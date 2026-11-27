@@ -1,0 +1,343 @@
+// Drizzle schema for the local SQLite database (docs/PLAN.md, Section 5).
+// Some tables are schema only in Phase 1 (dish families, nutrition, diets):
+// creating them now avoids painful migrations later.
+import { sql } from 'drizzle-orm';
+import {
+  type AnySQLiteColumn,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core';
+
+import type {
+  Allergen,
+  DietDefinitionType,
+  DietFlag,
+  DietStatus,
+  Difficulty,
+  I18nText,
+  Nutrients,
+  OriginRole,
+  OriginStatus,
+  PhotoOwnerType,
+  PlaceLevel,
+  ScalingRule,
+  SourceType,
+  ThemeType,
+  VariantType,
+} from './types';
+
+const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
+const bool = (name: string) => integer(name, { mode: 'boolean' });
+/** Unix epoch milliseconds. */
+const timestamp = (name: string) => integer(name);
+
+// ---------- Ingredients (canonical dictionary) ----------
+
+export const ingredients = sqliteTable('ingredients', {
+  id: text('id').primaryKey(),
+  names: json<I18nText>('names').notNull(),
+  synonyms: json<Partial<Record<string, string[]>>>('synonyms')
+    .notNull()
+    .default(sql`'{}'`),
+  category: text('category').notNull(),
+  defaultUnit: text('default_unit'),
+  densityGPerMl: real('density_g_per_ml'),
+  avgUnitWeightG: real('avg_unit_weight_g'),
+  shelfLifeDaysDefault: integer('shelf_life_days_default'),
+  barcodeLinks: json<string[]>('barcode_links')
+    .notNull()
+    .default(sql`'[]'`),
+  dietFlags: json<DietFlag[]>('diet_flags')
+    .notNull()
+    .default(sql`'[]'`),
+  allergens: json<Allergen[]>('allergens')
+    .notNull()
+    .default(sql`'[]'`),
+  isSeeded: bool('is_seeded').notNull().default(false),
+});
+
+// ---------- Culinary atlas ----------
+
+export const places = sqliteTable(
+  'places',
+  {
+    id: text('id').primaryKey(),
+    parentId: text('parent_id').references((): AnySQLiteColumn => places.id, {
+      onDelete: 'cascade',
+    }),
+    level: text('level').$type<PlaceLevel>().notNull(),
+    names: json<I18nText>('names').notNull(),
+    isoCode: text('iso_code'),
+    lat: real('lat'),
+    lng: real('lng'),
+    descriptionI18n: json<I18nText>('description_i18n'),
+    isSeeded: bool('is_seeded').notNull().default(false),
+  },
+  (t) => [index('places_parent_idx').on(t.parentId)],
+);
+
+export const themes = sqliteTable('themes', {
+  id: text('id').primaryKey(),
+  type: text('type').$type<ThemeType>().notNull(),
+  names: json<I18nText>('names').notNull(),
+  descriptionI18n: json<I18nText>('description_i18n'),
+  period: text('period'),
+  months: json<number[]>('months'),
+  placeId: text('place_id').references(() => places.id, { onDelete: 'set null' }),
+  isSeeded: bool('is_seeded').notNull().default(false),
+});
+
+// ---------- Dish families (schema only in Phase 1) ----------
+
+export const dishFamilies = sqliteTable('dish_families', {
+  id: text('id').primaryKey(),
+  canonicalLabel: text('canonical_label').notNull(),
+  descriptionI18n: json<I18nText>('description_i18n'),
+  originStatus: text('origin_status').$type<OriginStatus>().notNull().default('unknown'),
+  originNotesI18n: json<I18nText>('origin_notes_i18n'),
+});
+
+// ---------- Diets (schema only in Phase 1) ----------
+
+export const dietDefinitions = sqliteTable('diet_definitions', {
+  id: text('id').primaryKey(),
+  names: json<I18nText>('names').notNull(),
+  type: text('type').$type<DietDefinitionType>().notNull(),
+  excludedFlags: json<DietFlag[]>('excluded_flags')
+    .notNull()
+    .default(sql`'[]'`),
+  thresholds: json<Record<string, { max?: number; min?: number }>>('thresholds')
+    .notNull()
+    .default(sql`'{}'`),
+  descriptionI18n: json<I18nText>('description_i18n'),
+});
+
+// ---------- Recipes ----------
+
+export const recipes = sqliteTable(
+  'recipes',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description'),
+    languageOriginal: text('language_original'),
+    servingsBase: real('servings_base').notNull().default(4),
+    yieldNote: text('yield_note'),
+    cuisine: text('cuisine'),
+    course: text('course'),
+    tags: json<string[]>('tags')
+      .notNull()
+      .default(sql`'[]'`),
+    difficulty: text('difficulty').$type<Difficulty>(),
+    prepMin: integer('prep_min'),
+    cookMin: integer('cook_min'),
+    restMin: integer('rest_min'),
+    sourceType: text('source_type').$type<SourceType>().notNull().default('manual'),
+    sourceRef: text('source_ref'),
+    sourceAttribution: text('source_attribution'),
+    coverPhotoId: text('cover_photo_id'),
+    isFavorite: bool('is_favorite').notNull().default(false),
+    rating: integer('rating'),
+    notes: text('notes'),
+    version: integer('version').notNull().default(1),
+    parentRecipeId: text('parent_recipe_id').references((): AnySQLiteColumn => recipes.id, {
+      onDelete: 'set null',
+    }),
+    variantType: text('variant_type').$type<VariantType>(),
+    targetDietId: text('target_diet_id').references(() => dietDefinitions.id, {
+      onDelete: 'set null',
+    }),
+    variantSummary: text('variant_summary'),
+    dishLocalName: text('dish_local_name'),
+    dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, {
+      onDelete: 'set null',
+    }),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [index('recipes_parent_idx').on(t.parentRecipeId)],
+);
+
+export const recipeIngredients = sqliteTable(
+  'recipe_ingredients',
+  {
+    id: text('id').primaryKey(),
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    rawText: text('raw_text').notNull(),
+    quantity: real('quantity'),
+    unit: text('unit'),
+    preparation: text('preparation'),
+    groupLabel: text('group_label'),
+    optional: bool('optional').notNull().default(false),
+    orderIndex: integer('order_index').notNull(),
+    scalingRule: text('scaling_rule').$type<ScalingRule>().notNull().default('linear'),
+  },
+  (t) => [index('recipe_ingredients_recipe_idx').on(t.recipeId)],
+);
+
+export const recipeSteps = sqliteTable(
+  'recipe_steps',
+  {
+    id: text('id').primaryKey(),
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    orderIndex: integer('order_index').notNull(),
+    text: text('text').notNull(),
+    temperatureC: real('temperature_c'),
+    durationSec: integer('duration_sec'),
+    heatLevel: text('heat_level'),
+    ingredientRefs: json<string[]>('ingredient_refs')
+      .notNull()
+      .default(sql`'[]'`),
+    scienceNote: text('science_note'),
+    timer: bool('timer').notNull().default(false),
+  },
+  (t) => [index('recipe_steps_recipe_idx').on(t.recipeId)],
+);
+
+/** Polymorphic owner (recipe, step, inventory scan), so no foreign key: repositories clean up. */
+export const photos = sqliteTable(
+  'photos',
+  {
+    id: text('id').primaryKey(),
+    ownerType: text('owner_type').$type<PhotoOwnerType>().notNull(),
+    ownerId: text('owner_id').notNull(),
+    uriLocal: text('uri_local').notNull(),
+    uriRemote: text('uri_remote'),
+    width: integer('width'),
+    height: integer('height'),
+    orderIndex: integer('order_index').notNull().default(0),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (t) => [index('photos_owner_idx').on(t.ownerType, t.ownerId)],
+);
+
+export const recipeOrigins = sqliteTable(
+  'recipe_origins',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    placeId: text('place_id')
+      .notNull()
+      .references(() => places.id, { onDelete: 'cascade' }),
+    role: text('role').$type<OriginRole>().notNull().default('primary'),
+    confidence: real('confidence'),
+    confirmed: bool('confirmed').notNull().default(true),
+  },
+  (t) => [
+    primaryKey({ columns: [t.recipeId, t.placeId] }),
+    index('recipe_origins_place_idx').on(t.placeId),
+  ],
+);
+
+export const recipeThemes = sqliteTable(
+  'recipe_themes',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    themeId: text('theme_id')
+      .notNull()
+      .references(() => themes.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.recipeId, t.themeId] }),
+    index('recipe_themes_theme_idx').on(t.themeId),
+  ],
+);
+
+// ---------- Schema only in Phase 1 ----------
+
+export const dishFamilyMembers = sqliteTable('dish_family_members', {
+  id: text('id').primaryKey(),
+  dishFamilyId: text('dish_family_id')
+    .notNull()
+    .references(() => dishFamilies.id, { onDelete: 'cascade' }),
+  localName: text('local_name').notNull(),
+  language: text('language'),
+  placeId: text('place_id').references(() => places.id, { onDelete: 'set null' }),
+  recipeId: text('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
+  keyDifferencesI18n: json<I18nText[]>('key_differences_i18n')
+    .notNull()
+    .default(sql`'[]'`),
+  sources: json<string[]>('sources')
+    .notNull()
+    .default(sql`'[]'`),
+});
+
+export const originClaims = sqliteTable('origin_claims', {
+  id: text('id').primaryKey(),
+  dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, { onDelete: 'cascade' }),
+  recipeId: text('recipe_id').references(() => recipes.id, { onDelete: 'cascade' }),
+  placeId: text('place_id')
+    .notNull()
+    .references(() => places.id, { onDelete: 'cascade' }),
+  claimNoteI18n: json<I18nText>('claim_note_i18n'),
+  sources: json<string[]>('sources')
+    .notNull()
+    .default(sql`'[]'`),
+});
+
+export const ingredientNutrition = sqliteTable('ingredient_nutrition', {
+  ingredientId: text('ingredient_id')
+    .primaryKey()
+    .references(() => ingredients.id, { onDelete: 'cascade' }),
+  kcal: real('kcal'),
+  proteinG: real('protein_g'),
+  fatG: real('fat_g'),
+  satFatG: real('sat_fat_g'),
+  carbsG: real('carbs_g'),
+  sugarG: real('sugar_g'),
+  fiberG: real('fiber_g'),
+  saltG: real('salt_g'),
+  source: text('source'),
+  sourceVersion: text('source_version'),
+  isUserOverride: bool('is_user_override').notNull().default(false),
+});
+
+export const recipeNutrition = sqliteTable('recipe_nutrition', {
+  recipeId: text('recipe_id')
+    .primaryKey()
+    .references(() => recipes.id, { onDelete: 'cascade' }),
+  perPortion: json<Nutrients>('per_portion').notNull(),
+  perRecipe: json<Nutrients>('per_recipe').notNull(),
+  completeness: real('completeness').notNull(),
+  computedAt: timestamp('computed_at').notNull(),
+});
+
+export const recipeDiets = sqliteTable(
+  'recipe_diets',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    dietId: text('diet_id')
+      .notNull()
+      .references(() => dietDefinitions.id, { onDelete: 'cascade' }),
+    status: text('status').$type<DietStatus>().notNull(),
+    reasons: json<string[]>('reasons')
+      .notNull()
+      .default(sql`'[]'`),
+    userOverride: bool('user_override').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.recipeId, t.dietId] })],
+);
+
+// ---------- App bookkeeping ----------
+
+/** Small key/value table, e.g. the version of the seed data already loaded. */
+export const appMeta = sqliteTable('app_meta', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});

@@ -1,0 +1,87 @@
+// Shared column value types. Relative imports only: drizzle-kit loads these files too.
+import type { Language } from '../../i18n/languages';
+
+/** Text stored in several languages. `local` holds a dialect or local form (e.g. Sardinian). */
+export type I18nText = Partial<Record<Language, string>> & { local?: string };
+
+export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export const SOURCE_TYPES = ['manual', 'photo_text', 'pdf', 'docx', 'url', 'dish_photo'] as const;
+export type SourceType = (typeof SOURCE_TYPES)[number];
+
+export const VARIANT_TYPES = ['regional', 'dietary', 'personal'] as const;
+export type VariantType = (typeof VARIANT_TYPES)[number];
+
+export const SCALING_RULES = ['linear', 'sublinear', 'fixed', 'to_taste'] as const;
+export type ScalingRule = (typeof SCALING_RULES)[number];
+
+export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan'] as const;
+export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
+
+export const PLACE_LEVELS = ['country', 'region', 'province_area', 'city_town'] as const;
+export type PlaceLevel = (typeof PLACE_LEVELS)[number];
+
+export const ORIGIN_ROLES = ['primary', 'variant_of', 'popular_in'] as const;
+export type OriginRole = (typeof ORIGIN_ROLES)[number];
+
+export const THEME_TYPES = [
+  'historical',
+  'seasonal',
+  'festival',
+  'occasion',
+  'dietary_tradition',
+] as const;
+export type ThemeType = (typeof THEME_TYPES)[number];
+
+export const DIET_FLAGS = [
+  'animal_origin',
+  'meat',
+  'fish',
+  'dairy',
+  'egg',
+  'honey',
+  'gluten',
+  'lactose',
+  'added_sugar',
+] as const;
+export type DietFlag = (typeof DIET_FLAGS)[number];
+
+/** The 14 EU allergens (Regulation 1169/2011, Annex II). */
+export const ALLERGENS = [
+  'gluten',
+  'crustaceans',
+  'eggs',
+  'fish',
+  'peanuts',
+  'soy',
+  'milk',
+  'nuts',
+  'celery',
+  'mustard',
+  'sesame',
+  'sulphites',
+  'lupin',
+  'molluscs',
+] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
+export const DIET_STATUSES = ['compliant', 'not_compliant', 'unknown'] as const;
+export type DietStatus = (typeof DIET_STATUSES)[number];
+
+export const DIET_DEFINITION_TYPES = ['exclusion', 'macro_threshold', 'mixed'] as const;
+export type DietDefinitionType = (typeof DIET_DEFINITION_TYPES)[number];
+
+export const ORIGIN_STATUSES = ['agreed', 'disputed', 'unknown'] as const;
+export type OriginStatus = (typeof ORIGIN_STATUSES)[number];
+
+export type Nutrients = {
+  kcal: number;
+  proteinG: number;
+  fatG: number;
+  satFatG: number;
+  carbsG: number;
+  sugarG: number;
+  fiberG: number;
+  saltG: number;
+};

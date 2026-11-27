@@ -1,0 +1,86 @@
+import { z } from 'zod';
+
+import { DIFFICULTIES, ORIGIN_ROLES, SCALING_RULES } from '@/db/schema/types';
+import { UNIT_CODES } from './units';
+
+// Error messages are i18n keys in the `recipes` namespace (validation.*).
+const optionalText = z
+  .string()
+  .trim()
+  .transform((value) => (value === '' ? null : value))
+  .nullable()
+  .default(null);
+
+const optionalNonNegativeInt = z
+  .number()
+  .int('validation.wholeNumber')
+  .min(0, 'validation.notNegative')
+  .nullable()
+  .default(null);
+
+export const recipeIngredientInputSchema = z.object({
+  ingredientId: z.string().nullable().default(null),
+  rawText: z.string().trim().min(1, 'validation.required'),
+  quantity: z.number().positive('validation.positive').nullable().default(null),
+  unit: z.enum(UNIT_CODES).nullable().default(null),
+  preparation: optionalText,
+  groupLabel: optionalText,
+  optional: z.boolean().default(false),
+  scalingRule: z.enum(SCALING_RULES).default('linear'),
+});
+
+export const recipeStepInputSchema = z.object({
+  text: z.string().trim().min(1, 'validation.required'),
+  temperatureC: z
+    .number()
+    .min(-50, 'validation.outOfRange')
+    .max(400, 'validation.outOfRange')
+    .nullable()
+    .default(null),
+  durationSec: optionalNonNegativeInt,
+  timer: z.boolean().default(false),
+});
+
+export const recipeOriginInputSchema = z.object({
+  placeId: z.string().min(1),
+  role: z.enum(ORIGIN_ROLES).default('primary'),
+});
+
+export const recipeInputSchema = z
+  .object({
+    title: z.string().trim().min(1, 'validation.required'),
+    description: optionalText,
+    servingsBase: z.number().positive('validation.positive').default(4),
+    yieldNote: optionalText,
+    cuisine: optionalText,
+    course: optionalText,
+    tags: z
+      .array(z.string().trim().min(1))
+      .default([])
+      .transform((tags) => [...new Set(tags)]),
+    difficulty: z.enum(DIFFICULTIES).nullable().default(null),
+    prepMin: optionalNonNegativeInt,
+    cookMin: optionalNonNegativeInt,
+    restMin: optionalNonNegativeInt,
+    notes: optionalText,
+    sourceAttribution: optionalText,
+    dishLocalName: optionalText,
+    ingredients: z.array(recipeIngredientInputSchema).default([]),
+    steps: z.array(recipeStepInputSchema).default([]),
+    origins: z.array(recipeOriginInputSchema).default([]),
+    themeIds: z
+      .array(z.string().min(1))
+      .default([])
+      .transform((ids) => [...new Set(ids)]),
+  })
+  .refine((recipe) => recipe.origins.filter((o) => o.role === 'primary').length <= 1, {
+    message: 'validation.onePrimaryOrigin',
+    path: ['origins'],
+  });
+
+/** What the form produces (before defaults). */
+export type RecipeInputDraft = z.input<typeof recipeInputSchema>;
+/** Validated, normalised recipe ready to be stored. */
+export type RecipeInput = z.output<typeof recipeInputSchema>;
+export type RecipeIngredientInput = z.output<typeof recipeIngredientInputSchema>;
+export type RecipeStepInput = z.output<typeof recipeStepInputSchema>;
