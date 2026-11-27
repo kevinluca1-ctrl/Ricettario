@@ -1,16 +1,18 @@
 import { eq, sql } from 'drizzle-orm';
 
 import { migrateRecipeTermsToIds } from '../repositories/terms';
-import { appMeta, ingredients, terms } from '../schema/tables';
+import { appMeta, ingredients, places, terms, themes } from '../schema/tables';
 import type { AppDb } from '../types';
 import { INGREDIENT_SEED } from './ingredients';
+import { PLACE_SEED } from './places';
 import { TERM_SEED } from './terms';
+import { THEME_SEED } from './themes';
 
 /**
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -53,6 +55,38 @@ export function runSeed(db: AppDb): boolean {
             group: sql`excluded."group"`,
             names: sql`excluded.names`,
             sortOrder: sql`excluded.sort_order`,
+            isSeeded: true,
+          },
+        })
+        .run();
+    }
+    // Parents come first in PLACE_SEED, so chunked inserts keep foreign keys valid.
+    for (const chunk of chunks(PLACE_SEED, CHUNK)) {
+      tx.insert(places)
+        .values(chunk.map((row) => ({ ...row, isSeeded: true })))
+        .onConflictDoUpdate({
+          target: places.id,
+          set: {
+            parentId: sql`excluded.parent_id`,
+            level: sql`excluded.level`,
+            names: sql`excluded.names`,
+            isoCode: sql`excluded.iso_code`,
+            isSeeded: true,
+          },
+        })
+        .run();
+    }
+    for (const chunk of chunks(THEME_SEED, CHUNK)) {
+      tx.insert(themes)
+        .values(chunk.map((row) => ({ ...row, isSeeded: true })))
+        .onConflictDoUpdate({
+          target: themes.id,
+          set: {
+            type: sql`excluded.type`,
+            names: sql`excluded.names`,
+            period: sql`excluded.period`,
+            months: sql`excluded.months`,
+            placeId: sql`excluded.place_id`,
             isSeeded: true,
           },
         })

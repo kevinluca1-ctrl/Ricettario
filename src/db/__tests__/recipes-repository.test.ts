@@ -14,7 +14,7 @@ import {
   toRecipeInput,
   updateRecipe,
 } from '../repositories/recipes';
-import { photos, places, recipeIngredients, recipes, recipeSteps, themes } from '../schema/tables';
+import { photos, recipeIngredients, recipes, recipeSteps } from '../schema/tables';
 import { runSeed } from '../seed';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
@@ -42,28 +42,6 @@ const carbonara: RecipeInputDraft = {
   ],
 };
 
-function seedAtlas(db: AppDb) {
-  db.insert(places)
-    .values([
-      { id: 'it', level: 'country', names: { en: 'Italy' } },
-      { id: 'it-sar', parentId: 'it', level: 'region', names: { en: 'Sardinia' } },
-      {
-        id: 'it-sar-gallura',
-        parentId: 'it-sar',
-        level: 'province_area',
-        names: { en: 'Gallura' },
-      },
-      { id: 'it-laz', parentId: 'it', level: 'region', names: { en: 'Lazio' } },
-    ])
-    .run();
-  db.insert(themes)
-    .values([
-      { id: 'christmas', type: 'seasonal', names: { en: 'Christmas' } },
-      { id: 'cucina_povera', type: 'historical', names: { en: 'Cucina povera' } },
-    ])
-    .run();
-}
-
 describe('recipes repository', () => {
   let db: AppDb;
   let tick: number;
@@ -72,14 +50,13 @@ describe('recipes repository', () => {
   beforeEach(async () => {
     db = await createTestDb();
     runSeed(db);
-    seedAtlas(db);
     tick = 1_000;
   });
 
   it('creates and reads back a full recipe in order', () => {
     const id = createRecipe(
       db,
-      { ...carbonara, origins: [{ placeId: 'it-laz' }], themeIds: ['cucina_povera'] },
+      { ...carbonara, origins: [{ placeId: 'it.lazio' }], themeIds: ['cucina_povera'] },
       { now },
     );
     const detail = getRecipe(db, id);
@@ -104,7 +81,7 @@ describe('recipes repository', () => {
     expect(detail?.steps.map((row) => row.orderIndex)).toEqual([0, 1, 2]);
     expect(detail?.steps[0]).toMatchObject({ durationSec: 600, timer: true });
     expect(detail?.origins).toEqual([
-      expect.objectContaining({ placeId: 'it-laz', role: 'primary', confirmed: true }),
+      expect.objectContaining({ placeId: 'it.lazio', role: 'primary', confirmed: true }),
     ]);
     expect(detail?.themeIds).toEqual(['cucina_povera']);
   });
@@ -125,7 +102,7 @@ describe('recipes repository', () => {
         ...carbonara,
         origins: [
           { placeId: 'it', role: 'primary' },
-          { placeId: 'it-laz', role: 'primary' },
+          { placeId: 'it.lazio', role: 'primary' },
         ],
       }),
     ).toThrow(/onePrimaryOrigin/);
@@ -235,7 +212,7 @@ describe('recipes repository', () => {
     beforeEach(() => {
       carbonaraId = createRecipe(
         db,
-        { ...carbonara, origins: [{ placeId: 'it-laz' }], themeIds: ['cucina_povera'] },
+        { ...carbonara, origins: [{ placeId: 'it.lazio' }], themeIds: ['cucina_povera'] },
         { now },
       );
       culurgionesId = createRecipe(
@@ -247,7 +224,7 @@ describe('recipes repository', () => {
           course: 'Primo',
           tags: ['handmade'],
           ingredients: [{ rawText: 'Pecorino sardo' }, { rawText: 'Potatoes 50% mashed' }],
-          origins: [{ placeId: 'it-sar-gallura' }],
+          origins: [{ placeId: 'it.sardegna.gallura' }],
           themeIds: ['christmas', 'cucina_povera'],
         },
         { now },
@@ -294,15 +271,15 @@ describe('recipes repository', () => {
     });
 
     it('filters by place including everything below it', () => {
-      expect(ids({ placeId: 'it-sar-gallura' })).toEqual([culurgionesId]);
-      expect(ids({ placeId: 'it-sar' })).toEqual([culurgionesId]);
+      expect(ids({ placeId: 'it.sardegna.gallura' })).toEqual([culurgionesId]);
+      expect(ids({ placeId: 'it.sardegna' })).toEqual([culurgionesId]);
       expect(ids({ placeId: 'it' })).toEqual([culurgionesId, carbonaraId]);
-      expect(ids({ placeId: 'it-laz' })).toEqual([carbonaraId]);
+      expect(ids({ placeId: 'it.lazio' })).toEqual([carbonaraId]);
     });
 
     it('filters by theme and combines with place', () => {
       expect(ids({ themeId: 'christmas' })).toEqual([culurgionesId, stollenId]);
-      expect(ids({ themeId: 'christmas', placeId: 'it-sar' })).toEqual([culurgionesId]);
+      expect(ids({ themeId: 'christmas', placeId: 'it.sardegna' })).toEqual([culurgionesId]);
     });
 
     it('shows the cover photo', () => {
@@ -324,6 +301,7 @@ describe('recipes repository', () => {
         tags: ['baking', 'classic', 'handmade', 'quick'],
         cuisines: ['German', 'Italian', 'Sardinian'],
         courses: ['Dessert', 'Primo'],
+        themeIds: expect.arrayContaining(['christmas', 'cucina_povera']),
       });
     });
 

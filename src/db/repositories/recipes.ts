@@ -375,7 +375,12 @@ export function pickRandomRecipeId(
   return ids[index]?.id ?? null;
 }
 
-export type RecipeFacets = { tags: string[]; cuisines: string[]; courses: string[] };
+export type RecipeFacets = {
+  tags: string[];
+  cuisines: string[];
+  courses: string[];
+  themeIds: string[];
+};
 
 /** Distinct values the user has used so far, for filter chips and form suggestions. */
 export function listRecipeFacets(db: AppDb): RecipeFacets {
@@ -395,10 +400,17 @@ export function listRecipeFacets(db: AppDb): RecipeFacets {
     )
     .map((row) => row.value);
 
+  const themeIds = db
+    .selectDistinct({ id: recipeThemes.themeId })
+    .from(recipeThemes)
+    .all()
+    .map((row) => row.id);
+
   return {
     tags,
     cuisines: distinctColumn(recipes.cuisine),
     courses: distinctColumn(recipes.course),
+    themeIds,
   };
 }
 
