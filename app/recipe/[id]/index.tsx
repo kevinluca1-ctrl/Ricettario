@@ -1,0 +1,231 @@
+import { Image } from 'expo-image';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Button,
+  Chip,
+  Dialog,
+  Divider,
+  IconButton,
+  List,
+  Menu,
+  Portal,
+  Text,
+  useTheme,
+} from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
+import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { StepList } from '@/features/recipes/components/StepList';
+import { formatNumber } from '@/features/recipes/format';
+import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { spacing } from '@/theme';
+
+export default function RecipeDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const { language, formatMinutes } = useRecipeFormat();
+  const mutate = useDbMutation();
+  const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  if (!detail) {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: '' }} />
+        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
+      </View>
+    );
+  }
+
+  const { recipe } = detail;
+  const cover = detail.photos.find((photo) => photo.id === recipe.coverPhotoId) ?? null;
+  const times = (
+    [
+      ['prep', recipe.prepMin],
+      ['cook', recipe.cookMin],
+      ['rest', recipe.restMin],
+    ] as const
+  ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
+  const hasMore = !!(recipe.dishLocalName || recipe.sourceAttribution);
+
+  const onDelete = () => {
+    setConfirmDelete(false);
+    mutate((db) => deleteRecipe(db, recipe.id));
+    router.back();
+  };
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: recipe.title,
+          headerRight: () => (
+            <View style={styles.headerActions}>
+              <IconButton
+                icon={recipe.isFavorite ? 'star' : 'star-outline'}
+                accessibilityLabel={
+                  recipe.isFavorite ? t('detail.removeFavorite') : t('detail.addFavorite')
+                }
+                onPress={() => mutate((db) => setFavorite(db, recipe.id, !recipe.isFavorite))}
+                testID="toggle-favorite"
+              />
+              <Menu
+                visible={menuOpen}
+                onDismiss={() => setMenuOpen(false)}
+                anchor={
+                  <IconButton
+                    icon="dots-vertical"
+                    onPress={() => setMenuOpen(true)}
+                    testID="recipe-menu"
+                  />
+                }
+              >
+                <Menu.Item
+                  leadingIcon="pencil-outline"
+                  title={t('detail.edit')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/recipe/[id]/edit', params: { id: recipe.id } });
+                  }}
+                />
+                <Menu.Item
+                  leadingIcon="delete-outline"
+                  title={t('detail.delete')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    setConfirmDelete(true);
+                  }}
+                />
+              </Menu>
+            </View>
+          ),
+        }}
+      />
+
+      <ScrollView contentContainerStyle={styles.content}>
+        {cover ? (
+          <Image source={{ uri: cover.uriLocal }} style={styles.cover} contentFit="cover" />
+        ) : null}
+
+        <View style={styles.section}>
+          <Text variant="headlineSmall">{recipe.title}</Text>
+          {recipe.description ? <Text variant="bodyLarge">{recipe.description}</Text> : null}
+          <View style={styles.chips}>
+            <Chip icon="account-group-outline" compact>
+              {t('detail.servings', {
+                count: recipe.servingsBase,
+                value: formatNumber(recipe.servingsBase, language),
+              })}
+            </Chip>
+            {times.map(([kind, minutes]) => (
+              <Chip key={kind} icon="clock-outline" compact>
+                {`${t(`detail.${kind}`)} ${formatMinutes(minutes)}`}
+              </Chip>
+            ))}
+            {recipe.difficulty ? (
+              <Chip icon="chef-hat" compact>
+                {t(`difficulty.${recipe.difficulty}`)}
+              </Chip>
+            ) : null}
+          </View>
+          {recipe.yieldNote ? (
+            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              {recipe.yieldNote}
+            </Text>
+          ) : null}
+          {recipe.tags.length > 0 || recipe.cuisine || recipe.course ? (
+            <View style={styles.chips}>
+              {[recipe.cuisine, recipe.course, ...recipe.tags]
+                .filter((value): value is string => !!value)
+                .map((value) => (
+                  <Chip key={value} compact mode="outlined">
+                    {value}
+                  </Chip>
+                ))}
+            </View>
+          ) : null}
+        </View>
+
+        <Divider />
+        <View style={styles.section}>
+          <Text variant="titleLarge">{t('detail.ingredients')}</Text>
+          {detail.ingredients.length > 0 ? (
+            <IngredientList ingredients={detail.ingredients} />
+          ) : (
+            <Text variant="bodyMedium">{t('detail.noIngredients')}</Text>
+          )}
+        </View>
+
+        <Divider />
+        <View style={styles.section}>
+          <Text variant="titleLarge">{t('detail.steps')}</Text>
+          {detail.steps.length > 0 ? (
+            <StepList steps={detail.steps} />
+          ) : (
+            <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
+          )}
+        </View>
+
+        {recipe.notes ? (
+          <>
+            <Divider />
+            <View style={styles.section}>
+              <Text variant="titleLarge">{t('detail.notes')}</Text>
+              <Text variant="bodyLarge">{recipe.notes}</Text>
+            </View>
+          </>
+        ) : null}
+
+        {hasMore ? (
+          <List.Accordion
+            title={t('detail.more')}
+            left={(props) => <List.Icon {...props} icon="book-open-page-variant-outline" />}
+          >
+            {recipe.dishLocalName ? (
+              <List.Item title={recipe.dishLocalName} description={t('detail.localName')} />
+            ) : null}
+            {recipe.sourceAttribution ? (
+              <List.Item title={recipe.sourceAttribution} description={t('detail.source')} />
+            ) : null}
+          </List.Accordion>
+        ) : null}
+      </ScrollView>
+
+      <Portal>
+        <Dialog visible={confirmDelete} onDismiss={() => setConfirmDelete(false)}>
+          <Dialog.Title>{t('detail.deleteTitle')}</Dialog.Title>
+          <Dialog.Content style={styles.dialogContent}>
+            <Text variant="bodyMedium">{t('detail.deleteBody', { title: recipe.title })}</Text>
+            {detail.variants.length > 0 ? (
+              <Text variant="bodyMedium">
+                {t('detail.deleteVariantsNote', { count: detail.variants.length })}
+              </Text>
+            ) : null}
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setConfirmDelete(false)}>{t('detail.cancel')}</Button>
+            <Button onPress={onDelete} textColor={theme.colors.error} testID="confirm-delete">
+              {t('detail.delete')}
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  headerActions: { flexDirection: 'row' },
+  content: { paddingBottom: spacing.xl },
+  cover: { width: '100%', aspectRatio: 4 / 3 },
+  section: { padding: spacing.md, gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  dialogContent: { gap: spacing.sm },
+});

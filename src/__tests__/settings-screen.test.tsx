@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
-import SettingsScreen from '../../app/settings';
+import SettingsScreen from '../../app/(tabs)/settings';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { SETTING_KEYS } from '@/lib/storage';

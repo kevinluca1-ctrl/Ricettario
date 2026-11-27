@@ -1,7 +1,8 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -10,8 +11,8 @@ import { initI18n, loadLanguagePreference, type Language, type LanguagePreferenc
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { darkTheme, lightTheme } from '@/theme';
 
-// A reload or deep link to /settings still gets Home underneath it (back arrow works).
-export const unstable_settings = { initialRouteName: 'index' };
+// A reload or deep link to a recipe still gets the tabs underneath it (back arrow works).
+export const unstable_settings = { anchor: '(tabs)' };
 
 type Boot = { preference: LanguagePreference; language: Language };
 
@@ -36,19 +37,21 @@ export default function RootLayout() {
   if (!boot) return null;
 
   return (
-    <LanguageProvider initialPreference={boot.preference} initialLanguage={boot.language}>
-      <PaperProvider theme={theme}>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <DatabaseProvider>
-          <AppStack />
-        </DatabaseProvider>
-      </PaperProvider>
-    </LanguageProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <LanguageProvider initialPreference={boot.preference} initialLanguage={boot.language}>
+        <PaperProvider theme={theme}>
+          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+          <DatabaseProvider>
+            <AppStack />
+          </DatabaseProvider>
+        </PaperProvider>
+      </LanguageProvider>
+    </GestureHandlerRootView>
   );
 }
 
 function AppStack() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('recipes');
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
     <Stack
@@ -58,8 +61,14 @@ function AppStack() {
         contentStyle: { backgroundColor: theme.colors.background },
       }}
     >
-      <Stack.Screen name="index" options={{ title: t('app.name') }} />
-      <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
+      <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
+      <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

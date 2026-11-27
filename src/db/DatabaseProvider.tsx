@@ -39,6 +39,17 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
   return <DatabaseContext.Provider value={value}>{children}</DatabaseContext.Provider>;
 }
 
+/** Provides an already prepared database, e.g. an in-memory one in tests. */
+export function StaticDatabaseProvider({ db, children }: { db: AppDb; children: ReactNode }) {
+  const [dataVersion, setDataVersion] = useState(0);
+  const notifyChanged = useCallback(() => setDataVersion((v) => v + 1), []);
+  const value = useMemo(
+    () => ({ db, dataVersion, notifyChanged }),
+    [db, dataVersion, notifyChanged],
+  );
+  return <DatabaseContext.Provider value={value}>{children}</DatabaseContext.Provider>;
+}
+
 function trySeed(db: AppDb): { error: Error | null } {
   try {
     runSeed(db);

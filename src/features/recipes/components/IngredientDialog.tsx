@@ -1,0 +1,231 @@
+import { useCallback, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Button,
+  Dialog,
+  HelperText,
+  List,
+  Menu,
+  Portal,
+  Switch,
+  Text,
+  TextInput,
+  useTheme,
+} from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import { useDbQuery } from '@/db/DatabaseProvider';
+import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
+import { spacing } from '@/theme';
+import { parseQuantity } from '../format';
+import { emptyIngredient, type IngredientFormItem } from '../form';
+import { UNIT_CODES } from '../units';
+import { useRecipeFormat } from '../useRecipeFormat';
+
+type Props = {
+  /** The row to edit, or null to add a new one. Undefined hides the dialog. */
+  item: IngredientFormItem | null | undefined;
+  onDismiss: () => void;
+  onSave: (item: IngredientFormItem) => void;
+  onRemove?: () => void;
+};
+
+export function IngredientDialog({ item, onDismiss, onSave, onRemove }: Props) {
+  if (item === undefined) return null;
+  // Remount per row so the fields start from that row's values.
+  return (
+    <IngredientDialogContent
+      key={item?.key ?? 'new'}
+      item={item}
+      onDismiss={onDismiss}
+      onSave={onSave}
+      onRemove={onRemove}
+    />
+  );
+}
+
+function IngredientDialogContent({
+  item,
+  onDismiss,
+  onSave,
+  onRemove,
+}: Props & { item: IngredientFormItem | null }) {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const { language, unitLabel } = useRecipeFormat();
+  const [draft, setDraft] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
+  const [unitMenuOpen, setUnitMenuOpen] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const allIngredients = useDbQuery(listIngredients);
+  const suggestions = useMemo(
+    () => (showSuggestions ? matchIngredients(allIngredients, draft.rawText, language, 6) : []),
+    [allIngredients, draft.rawText, language, showSuggestions],
+  );
+
+  const quantity = parseQuantity(draft.quantity);
+  const nameError = submitted && draft.rawText.trim() === '';
+  const quantityError = !quantity.ok;
+  const update = useCallback(
+    (patch: Partial<IngredientFormItem>) => setDraft((current) => ({ ...current, ...patch })),
+    [],
+  );
+
+  const save = () => {
+    setSubmitted(true);
+    if (draft.rawText.trim() === '' || !quantity.ok) return;
+    onSave({ ...draft, rawText: draft.rawText.trim(), preparation: draft.preparation.trim() });
+  };
+
+  return (
+    <Portal>
+      <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
+        <Dialog.Title>
+          {item ? t('form.ingredientDialog.editTitle') : t('form.ingredientDialog.addTitle')}
+        </Dialog.Title>
+        <Dialog.ScrollArea style={styles.scrollArea}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+            <TextInput
+              mode="outlined"
+              label={t('form.ingredientDialog.name')}
+              value={draft.rawText}
+              autoFocus={!item}
+              error={nameError}
+              testID="ingredient-name"
+              onChangeText={(rawText) => {
+                // Typing a different name drops the link to the canonical ingredient.
+                update({ rawText, ingredientId: null });
+                setShowSuggestions(true);
+              }}
+              right={draft.ingredientId ? <TextInput.Icon icon="link-variant" /> : undefined}
+            />
+            {nameError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
+            {suggestions.length > 0 ? (
+              <View style={[styles.suggestions, { borderColor: theme.colors.outlineVariant }]}>
+                {suggestions.map((suggestion) => {
+                  const name = localizedName(suggestion.names, language);
+                  return (
+                    <List.Item
+                      key={suggestion.id}
+                      title={name}
+                      left={(props) => <List.Icon {...props} icon="link-variant" />}
+                      onPress={() => {
+                        update({
+                          rawText: name,
+                          ingredientId: suggestion.id,
+                          unit:
+                            draft.unit ?? (suggestion.defaultUnit as IngredientFormItem['unit']),
+                        });
+                        setShowSuggestions(false);
+                      }}
+                    />
+                  );
+                })}
+              </View>
+            ) : null}
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {draft.ingredientId
+                ? t('form.ingredientDialog.linked')
+                : t('form.ingredientDialog.notLinked')}
+            </Text>
+
+            <View style={styles.row}>
+              <TextInput
+                mode="outlined"
+                label={t('form.ingredientDialog.quantity')}
+                value={draft.quantity}
+                keyboardType="decimal-pad"
+                error={quantityError}
+                style={styles.quantity}
+                testID="ingredient-quantity"
+                onChangeText={(text) => update({ quantity: text })}
+                onFocus={() => setShowSuggestions(false)}
+              />
+              <Menu
+                visible={unitMenuOpen}
+                onDismiss={() => setUnitMenuOpen(false)}
+                anchor={
+                  <Button
+                    mode="outlined"
+                    icon="chevron-down"
+                    contentStyle={styles.unitButtonContent}
+                    style={styles.unitButton}
+                    onPress={() => setUnitMenuOpen(true)}
+                    testID="ingredient-unit"
+                  >
+                    {draft.unit ? unitLabel(draft.unit, 2) : t('form.ingredientDialog.unit')}
+                  </Button>
+                }
+              >
+                <ScrollView style={styles.unitMenu}>
+                  <Menu.Item
+                    title={t('form.ingredientDialog.noUnit')}
+                    onPress={() => {
+                      update({ unit: null });
+                      setUnitMenuOpen(false);
+                    }}
+                  />
+                  {UNIT_CODES.map((code) => (
+                    <Menu.Item
+                      key={code}
+                      title={unitLabel(code, 2)}
+                      leadingIcon={draft.unit === code ? 'check' : undefined}
+                      onPress={() => {
+                        update({ unit: code });
+                        setUnitMenuOpen(false);
+                      }}
+                    />
+                  ))}
+                </ScrollView>
+              </Menu>
+            </View>
+            {quantityError ? (
+              <HelperText type="error">{t('validation.invalidNumber')}</HelperText>
+            ) : null}
+
+            <TextInput
+              mode="outlined"
+              label={t('form.ingredientDialog.preparation')}
+              value={draft.preparation}
+              onChangeText={(text) => update({ preparation: text })}
+              onFocus={() => setShowSuggestions(false)}
+            />
+            <View style={styles.switchRow}>
+              <Text variant="bodyLarge" style={styles.flex}>
+                {t('form.ingredientDialog.optional')}
+              </Text>
+              <Switch value={draft.optional} onValueChange={(optional) => update({ optional })} />
+            </View>
+          </ScrollView>
+        </Dialog.ScrollArea>
+        <Dialog.Actions>
+          {onRemove ? (
+            <Button textColor={theme.colors.error} onPress={onRemove} style={styles.remove}>
+              {t('form.remove')}
+            </Button>
+          ) : null}
+          <Button onPress={onDismiss}>{t('form.cancel')}</Button>
+          <Button onPress={save} testID="ingredient-ok">
+            {t('form.ok')}
+          </Button>
+        </Dialog.Actions>
+      </Dialog>
+    </Portal>
+  );
+}
+
+const styles = StyleSheet.create({
+  dialog: { maxHeight: '90%' },
+  scrollArea: { paddingHorizontal: 0 },
+  content: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
+  suggestions: { borderWidth: 1, borderRadius: 4 },
+  row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
+  quantity: { flex: 1 },
+  unitButton: { flex: 1, borderRadius: 4 },
+  unitButtonContent: { flexDirection: 'row-reverse', height: 48 },
+  unitMenu: { maxHeight: 320 },
+  switchRow: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
+  remove: { marginRight: 'auto' },
+});
