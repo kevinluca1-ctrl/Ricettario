@@ -24,7 +24,13 @@
       "bundler": "metro",
       "output": "single"
     },
-    "plugins": ["expo-router", "expo-localization", "expo-font", "expo-sqlite"],
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      "expo-font",
+      "expo-sqlite",
+      "expo-image"
+    ],
     "scheme": "ricettario",
     "experiments": {
       "typedRoutes": true
