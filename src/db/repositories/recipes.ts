@@ -1,0 +1,415 @@
+import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+
+import { newId } from '@/lib/id';
+import {
+  recipeInputSchema,
+  type RecipeInput,
+  type RecipeInputDraft,
+} from '@/features/recipes/schema';
+import {
+  photos,
+  recipeIngredients,
+  recipeOrigins,
+  recipes,
+  recipeSteps,
+  recipeThemes,
+} from '../schema/tables';
+import type { VariantType } from '../schema/types';
+import type { AppDb } from '../types';
+
+export type RecipeRow = typeof recipes.$inferSelect;
+export type RecipeIngredientRow = typeof recipeIngredients.$inferSelect;
+export type RecipeStepRow = typeof recipeSteps.$inferSelect;
+export type RecipeOriginRow = typeof recipeOrigins.$inferSelect;
+export type PhotoRow = typeof photos.$inferSelect;
+
+export type RecipeLink = { id: string; title: string };
+
+export type RecipeDetail = {
+  recipe: RecipeRow;
+  ingredients: RecipeIngredientRow[];
+  steps: RecipeStepRow[];
+  origins: RecipeOriginRow[];
+  themeIds: string[];
+  photos: PhotoRow[];
+  parent: RecipeLink | null;
+  variants: RecipeLink[];
+};
+
+export type RecipeSummary = Pick<
+  RecipeRow,
+  | 'id'
+  | 'title'
+  | 'cuisine'
+  | 'course'
+  | 'tags'
+  | 'prepMin'
+  | 'cookMin'
+  | 'restMin'
+  | 'isFavorite'
+  | 'parentRecipeId'
+  | 'variantType'
+> & { coverUri: string | null };
+
+export type RecipeFilter = {
+  /** Matches title, local dish name and ingredient text. */
+  search?: string;
+  tag?: string;
+  cuisine?: string;
+  course?: string;
+  /** Includes every place below it (Sardinia finds Gallura). */
+  placeId?: string;
+  themeId?: string;
+};
+
+type Clock = () => number;
+
+/** Write the child rows of a recipe (ingredients, steps, origins, themes). */
+function insertChildren(db: AppDb, recipeId: string, input: RecipeInput) {
+  if (input.ingredients.length > 0) {
+    db.insert(recipeIngredients)
+      .values(
+        input.ingredients.map((ingredient, index) => ({
+          id: newId(),
+          recipeId,
+          ...ingredient,
+          orderIndex: index,
+        })),
+      )
+      .run();
+  }
+  if (input.steps.length > 0) {
+    db.insert(recipeSteps)
+      .values(
+        input.steps.map((step, index) => ({
+          id: newId(),
+          recipeId,
+          ...step,
+          orderIndex: index,
+        })),
+      )
+      .run();
+  }
+  if (input.origins.length > 0) {
+    db.insert(recipeOrigins)
+      .values(input.origins.map((origin) => ({ recipeId, ...origin, confirmed: true })))
+      .run();
+  }
+  if (input.themeIds.length > 0) {
+    db.insert(recipeThemes)
+      .values(input.themeIds.map((themeId) => ({ recipeId, themeId })))
+      .run();
+  }
+}
+
+function recipeColumns(input: RecipeInput) {
+  const { ingredients: _i, steps: _s, origins: _o, themeIds: _t, ...columns } = input;
+  return columns;
+}
+
+export function createRecipe(
+  db: AppDb,
+  draft: RecipeInputDraft,
+  options: {
+    now?: Clock;
+    parentRecipeId?: string;
+    variantType?: VariantType;
+    variantSummary?: string | null;
+  } = {},
+): string {
+  const input = recipeInputSchema.parse(draft);
+  const now = (options.now ?? Date.now)();
+  const id = newId();
+  db.transaction((tx) => {
+    tx.insert(recipes)
+      .values({
+        id,
+        ...recipeColumns(input),
+        sourceType: 'manual',
+        parentRecipeId: options.parentRecipeId ?? null,
+        variantType: options.variantType ?? null,
+        variantSummary: options.variantSummary ?? null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+    insertChildren(tx, id, input);
+  });
+  return id;
+}
+
+/** Replaces all fields and child rows. Photos are managed separately. */
+export function updateRecipe(
+  db: AppDb,
+  id: string,
+  draft: RecipeInputDraft,
+  options: { now?: Clock } = {},
+): void {
+  const input = recipeInputSchema.parse(draft);
+  const now = (options.now ?? Date.now)();
+  db.transaction((tx) => {
+    const updated = tx
+      .update(recipes)
+      .set({ ...recipeColumns(input), updatedAt: now, version: sql`${recipes.version} + 1` })
+      .where(eq(recipes.id, id))
+      .returning({ id: recipes.id })
+      .all();
+    if (updated.length === 0) throw new Error(`Recipe not found: ${id}`);
+    tx.delete(recipeIngredients).where(eq(recipeIngredients.recipeId, id)).run();
+    tx.delete(recipeSteps).where(eq(recipeSteps.recipeId, id)).run();
+    tx.delete(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).run();
+    tx.delete(recipeThemes).where(eq(recipeThemes.recipeId, id)).run();
+    insertChildren(tx, id, input);
+  });
+}
+
+export function setFavorite(db: AppDb, id: string, isFavorite: boolean): void {
+  db.update(recipes).set({ isFavorite }).where(eq(recipes.id, id)).run();
+}
+
+/**
+ * Deletes a recipe and its child rows. Variants keep existing and lose the link.
+ * Returns the local photo files the caller should delete from disk.
+ */
+export function deleteRecipe(db: AppDb, id: string): { photoUris: string[] } {
+  return db.transaction((tx) => {
+    const stepIds = tx
+      .select({ id: recipeSteps.id })
+      .from(recipeSteps)
+      .where(eq(recipeSteps.recipeId, id))
+      .all()
+      .map((row) => row.id);
+    const ownerMatch = or(
+      and(eq(photos.ownerType, 'recipe'), eq(photos.ownerId, id)),
+      stepIds.length > 0
+        ? and(eq(photos.ownerType, 'step'), inArray(photos.ownerId, stepIds))
+        : undefined,
+    );
+    const photoUris = tx
+      .select({ uri: photos.uriLocal })
+      .from(photos)
+      .where(ownerMatch)
+      .all()
+      .map((row) => row.uri);
+    tx.delete(photos).where(ownerMatch).run();
+    tx.delete(recipes).where(eq(recipes.id, id)).run();
+    return { photoUris };
+  });
+}
+
+export function getRecipe(db: AppDb, id: string): RecipeDetail | null {
+  const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
+  if (!recipe) return null;
+
+  const parent = recipe.parentRecipeId
+    ? (db
+        .select({ id: recipes.id, title: recipes.title })
+        .from(recipes)
+        .where(eq(recipes.id, recipe.parentRecipeId))
+        .get() ?? null)
+    : null;
+
+  return {
+    recipe,
+    ingredients: db
+      .select()
+      .from(recipeIngredients)
+      .where(eq(recipeIngredients.recipeId, id))
+      .orderBy(asc(recipeIngredients.orderIndex))
+      .all(),
+    steps: db
+      .select()
+      .from(recipeSteps)
+      .where(eq(recipeSteps.recipeId, id))
+      .orderBy(asc(recipeSteps.orderIndex))
+      .all(),
+    origins: db.select().from(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).all(),
+    themeIds: db
+      .select({ themeId: recipeThemes.themeId })
+      .from(recipeThemes)
+      .where(eq(recipeThemes.recipeId, id))
+      .all()
+      .map((row) => row.themeId),
+    photos: db
+      .select()
+      .from(photos)
+      .where(and(eq(photos.ownerType, 'recipe'), eq(photos.ownerId, id)))
+      .orderBy(asc(photos.orderIndex), asc(photos.createdAt))
+      .all(),
+    parent,
+    variants: db
+      .select({ id: recipes.id, title: recipes.title })
+      .from(recipes)
+      .where(eq(recipes.parentRecipeId, id))
+      .orderBy(asc(recipes.title))
+      .all(),
+  };
+}
+
+/** Turns a recipe back into form input, e.g. to edit it or copy it into a variant. */
+export function toRecipeInput(detail: RecipeDetail): RecipeInput {
+  const { recipe } = detail;
+  return {
+    title: recipe.title,
+    description: recipe.description,
+    servingsBase: recipe.servingsBase,
+    yieldNote: recipe.yieldNote,
+    cuisine: recipe.cuisine,
+    course: recipe.course,
+    tags: recipe.tags,
+    difficulty: recipe.difficulty,
+    prepMin: recipe.prepMin,
+    cookMin: recipe.cookMin,
+    restMin: recipe.restMin,
+    notes: recipe.notes,
+    sourceAttribution: recipe.sourceAttribution,
+    dishLocalName: recipe.dishLocalName,
+    ingredients: detail.ingredients.map((row) => ({
+      ingredientId: row.ingredientId,
+      rawText: row.rawText,
+      quantity: row.quantity,
+      unit: row.unit as RecipeInput['ingredients'][number]['unit'],
+      preparation: row.preparation,
+      groupLabel: row.groupLabel,
+      optional: row.optional,
+      scalingRule: row.scalingRule,
+    })),
+    steps: detail.steps.map((row) => ({
+      text: row.text,
+      temperatureC: row.temperatureC,
+      durationSec: row.durationSec,
+      timer: row.timer,
+    })),
+    origins: detail.origins.map((row) => ({ placeId: row.placeId, role: row.role })),
+    themeIds: detail.themeIds,
+  };
+}
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+function filterConditions(filter: RecipeFilter): SQL[] {
+  const conditions: SQL[] = [];
+  const search = filter.search?.trim();
+  if (search) {
+    const pattern = `%${escapeLike(search)}%`;
+    conditions.push(sql`(
+      ${recipes.title} LIKE ${pattern} ESCAPE '\\'
+      OR ${recipes.dishLocalName} LIKE ${pattern} ESCAPE '\\'
+      OR EXISTS (
+        SELECT 1 FROM ${recipeIngredients}
+        WHERE ${recipeIngredients.recipeId} = ${recipes.id}
+          AND ${recipeIngredients.rawText} LIKE ${pattern} ESCAPE '\\'
+      )
+    )`);
+  }
+  if (filter.tag) {
+    conditions.push(
+      sql`EXISTS (SELECT 1 FROM json_each(${recipes.tags}) WHERE json_each.value = ${filter.tag})`,
+    );
+  }
+  if (filter.cuisine) conditions.push(eq(recipes.cuisine, filter.cuisine));
+  if (filter.course) conditions.push(eq(recipes.course, filter.course));
+  if (filter.placeId) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${recipeOrigins}
+      WHERE ${recipeOrigins.recipeId} = ${recipes.id}
+        AND ${recipeOrigins.placeId} IN (
+          WITH RECURSIVE sub(id) AS (
+            SELECT ${filter.placeId}
+            UNION ALL
+            SELECT places.id FROM places JOIN sub ON places.parent_id = sub.id
+          )
+          SELECT id FROM sub
+        )
+    )`);
+  }
+  if (filter.themeId) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${recipeThemes}
+      WHERE ${recipeThemes.recipeId} = ${recipes.id} AND ${recipeThemes.themeId} = ${filter.themeId}
+    )`);
+  }
+  return conditions;
+}
+
+export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary[] {
+  return db
+    .select({
+      id: recipes.id,
+      title: recipes.title,
+      cuisine: recipes.cuisine,
+      course: recipes.course,
+      tags: recipes.tags,
+      prepMin: recipes.prepMin,
+      cookMin: recipes.cookMin,
+      restMin: recipes.restMin,
+      isFavorite: recipes.isFavorite,
+      parentRecipeId: recipes.parentRecipeId,
+      variantType: recipes.variantType,
+      coverUri: photos.uriLocal,
+    })
+    .from(recipes)
+    .leftJoin(photos, eq(photos.id, recipes.coverPhotoId))
+    .where(and(...filterConditions(filter)))
+    .orderBy(desc(recipes.isFavorite), sql`${recipes.title} COLLATE NOCASE`)
+    .all();
+}
+
+export function pickRandomRecipeId(
+  db: AppDb,
+  filter: RecipeFilter = {},
+  random: () => number = Math.random,
+): string | null {
+  const ids = db
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(and(...filterConditions(filter)))
+    .all();
+  if (ids.length === 0) return null;
+  const index = Math.min(ids.length - 1, Math.floor(random() * ids.length));
+  return ids[index]?.id ?? null;
+}
+
+export type RecipeFacets = { tags: string[]; cuisines: string[]; courses: string[] };
+
+/** Distinct values the user has used so far, for filter chips and form suggestions. */
+export function listRecipeFacets(db: AppDb): RecipeFacets {
+  const distinctColumn = (column: typeof recipes.cuisine | typeof recipes.course) =>
+    db
+      .selectDistinct({ value: column })
+      .from(recipes)
+      .where(sql`${column} IS NOT NULL`)
+      .orderBy(sql`${column} COLLATE NOCASE`)
+      .all()
+      .map((row) => row.value)
+      .filter((value): value is string => value !== null);
+
+  const tags = db
+    .all<{ value: string }>(
+      sql`SELECT DISTINCT json_each.value AS value FROM ${recipes}, json_each(${recipes.tags}) ORDER BY value COLLATE NOCASE`,
+    )
+    .map((row) => row.value);
+
+  return {
+    tags,
+    cuisines: distinctColumn(recipes.cuisine),
+    courses: distinctColumn(recipes.course),
+  };
+}
+
+/** Number of recipes without a parent, plus variants. Handy for empty states. */
+export function countRecipes(db: AppDb): { originals: number; variants: number } {
+  const originals = db
+    .select({ n: sql<number>`count(*)` })
+    .from(recipes)
+    .where(isNull(recipes.parentRecipeId))
+    .get();
+  const all = db
+    .select({ n: sql<number>`count(*)` })
+    .from(recipes)
+    .get();
+  const originalsCount = originals?.n ?? 0;
+  return { originals: originalsCount, variants: (all?.n ?? 0) - originalsCount };
+}
