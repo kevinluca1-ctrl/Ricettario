@@ -65,7 +65,7 @@
       "yieldNote": "Ergibt (z. B. eine Tarte mit 26 cm)",
       "cuisine": "Küche",
       "course": "Gang",
-      "tags": "Schlagwort hinzufügen",
+      "tags": "Schlagwörter",
       "difficulty": "Schwierigkeit",
       "prepMin": "Vorbereitung (Min.)",
       "cookMin": "Garen (Min.)",
@@ -110,7 +110,16 @@
     "cancel": "Abbrechen",
     "remove": "Entfernen",
     "dragHandle": "Zum Umsortieren ziehen",
-    "group": "Gruppe: {{label}}"
+    "group": "Gruppe: {{label}}",
+    "picker": {
+      "choose": "Auswählen",
+      "search": "Suchen",
+      "none": "Keine Angabe",
+      "addCustom": "„{{name}}“ als eigenen Eintrag hinzufügen",
+      "noMatch": "Nichts in der Bibliothek passt.",
+      "done": "Fertig",
+      "custom": "Eigener Eintrag"
+    }
   },
   "difficulty": {
     "easy": "Einfach",
@@ -173,5 +182,13 @@
     "invalidNumber": "Keine gültige Zahl",
     "onePrimaryOrigin": "Nur eine Hauptherkunft ist erlaubt",
     "invalidValue": "Ungültiger Wert"
+  },
+  "tagGroups": {
+    "effort": "Zeit und Aufwand",
+    "occasion": "Anlass",
+    "technique": "Zubereitungsart",
+    "character": "Charakter",
+    "main_ingredient": "Hauptzutat",
+    "custom": "Deine eigenen Schlagwörter"
   }
 }

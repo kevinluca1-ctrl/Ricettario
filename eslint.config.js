@@ -33,6 +33,7 @@ module.exports = defineConfig([
               'name',
               'icon',
               'leadingIcon',
+              'kind',
               'source',
               'value',
               'mode',

@@ -22,8 +22,6 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
-import { listRecipeFacets } from '@/db/repositories/recipes';
 import { DIFFICULTIES } from '@/db/schema/types';
 import { radius, spacing } from '@/theme';
 import { ingredientLineParts, parseQuantity } from '../format';
@@ -41,6 +39,7 @@ import { useRecipeFormat } from '../useRecipeFormat';
 import { GroupDialog } from './GroupDialog';
 import { IngredientDialog } from './IngredientDialog';
 import { StepDialog } from './StepDialog';
+import { TermField } from './TermPicker';
 
 type Props = {
   initialValues: RecipeFormValues;
@@ -62,7 +61,6 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
   const theme = useTheme();
   const errorText = useErrorText();
   const navigation = useNavigation();
-  const facets = useDbQuery(listRecipeFacets);
   // Set once the form is valid; saving happens in an effect so the leave guard is off by then.
   const [saved, setSaved] = useState<RecipeInput | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -208,25 +206,27 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
 
         <Controller
           control={control}
-          name="cuisine"
+          name="course"
           render={({ field }) => (
-            <SuggestionInput
-              label={t('form.fields.cuisine')}
-              value={field.value}
-              onChange={field.onChange}
-              suggestions={facets.cuisines}
+            <TermField
+              kind="course"
+              label={t('form.fields.course')}
+              value={field.value ? [field.value] : []}
+              onChange={(ids) => field.onChange(ids[0] ?? '')}
+              testID="pick-course"
             />
           )}
         />
         <Controller
           control={control}
-          name="course"
+          name="cuisine"
           render={({ field }) => (
-            <SuggestionInput
-              label={t('form.fields.course')}
-              value={field.value}
-              onChange={field.onChange}
-              suggestions={facets.courses}
+            <TermField
+              kind="cuisine"
+              label={t('form.fields.cuisine')}
+              value={field.value ? [field.value] : []}
+              onChange={(ids) => field.onChange(ids[0] ?? '')}
+              testID="pick-cuisine"
             />
           )}
         />
@@ -234,7 +234,14 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
           control={control}
           name="tags"
           render={({ field }) => (
-            <TagInput value={field.value} onChange={field.onChange} suggestions={facets.tags} />
+            <TermField
+              kind="tag"
+              multiple
+              label={t('form.fields.tags')}
+              value={field.value}
+              onChange={field.onChange}
+              testID="pick-tags"
+            />
           )}
         />
 
@@ -288,94 +295,6 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         </Dialog>
       </Portal>
     </>
-  );
-}
-
-// ---------- Small inputs ----------
-
-function SuggestionInput({
-  label,
-  value,
-  onChange,
-  suggestions,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  suggestions: string[];
-}) {
-  const needle = value.trim().toLowerCase();
-  const matches = suggestions
-    .filter((s) => s.toLowerCase() !== needle && s.toLowerCase().startsWith(needle))
-    .slice(0, 8);
-  return (
-    <View style={styles.gapSm}>
-      <TextInput mode="outlined" label={label} value={value} onChangeText={onChange} />
-      {matches.length > 0 ? (
-        <View style={styles.chips}>
-          {matches.map((suggestion) => (
-            <Chip key={suggestion} compact mode="outlined" onPress={() => onChange(suggestion)}>
-              {suggestion}
-            </Chip>
-          ))}
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function TagInput({
-  value,
-  onChange,
-  suggestions,
-}: {
-  value: string[];
-  onChange: (tags: string[]) => void;
-  suggestions: string[];
-}) {
-  const { t } = useTranslation('recipes');
-  const [text, setText] = useState('');
-  const add = (tag: string) => {
-    const clean = tag.trim();
-    if (clean && !value.includes(clean)) onChange([...value, clean]);
-    setText('');
-  };
-  const needle = text.trim().toLowerCase();
-  const unused = suggestions
-    .filter((s) => !value.includes(s) && s.toLowerCase().startsWith(needle))
-    .slice(0, 10);
-
-  return (
-    <View style={styles.gapSm}>
-      <TextInput
-        mode="outlined"
-        label={t('form.fields.tags')}
-        value={text}
-        onChangeText={(next) => {
-          // A comma finishes a tag, which is handy on phone keyboards.
-          if (next.endsWith(',')) add(next.slice(0, -1));
-          else setText(next);
-        }}
-        onSubmitEditing={() => add(text)}
-        submitBehavior="submit"
-        right={text.trim() ? <TextInput.Icon icon="plus" onPress={() => add(text)} /> : undefined}
-        testID="tag-input"
-      />
-      {value.length > 0 || unused.length > 0 ? (
-        <View style={styles.chips}>
-          {value.map((tag) => (
-            <Chip key={tag} compact onClose={() => onChange(value.filter((v) => v !== tag))}>
-              {tag}
-            </Chip>
-          ))}
-          {unused.map((tag) => (
-            <Chip key={`s-${tag}`} compact mode="outlined" icon="plus" onPress={() => add(tag)}>
-              {tag}
-            </Chip>
-          ))}
-        </View>
-      ) : null}
-    </View>
   );
 }
 

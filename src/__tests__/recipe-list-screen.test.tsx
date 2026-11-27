@@ -41,12 +41,17 @@ describe('recipe list screen', () => {
   });
 
   it('lists recipes and searches them', async () => {
-    createRecipe(db, { title: 'Culurgiones', cuisine: 'Sardinian', cookMin: 90 });
-    createRecipe(db, { title: 'Stollen', cuisine: 'German' });
+    createRecipe(db, {
+      title: 'Culurgiones',
+      cuisine: 'cuisine.italian',
+      course: 'course.first_course',
+      cookMin: 90,
+    });
+    createRecipe(db, { title: 'Stollen', cuisine: 'cuisine.german' });
     await renderList(db);
 
     expect(screen.getByText('Culurgiones')).toBeTruthy();
-    expect(screen.getByText('Sardinian · 1 h 30 min')).toBeTruthy();
+    expect(screen.getByText('Italian · First course (pasta, risotto) · 1 h 30 min')).toBeTruthy();
     expect(screen.getByText('Stollen')).toBeTruthy();
 
     await act(async () => {

@@ -22,6 +22,7 @@ import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { StepList } from '@/features/recipes/components/StepList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { useTerms } from '@/features/recipes/useTerms';
 import { spacing } from '@/theme';
 
 export default function RecipeDetailScreen() {
@@ -29,6 +30,7 @@ export default function RecipeDetailScreen() {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
+  const { label } = useTerms();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -145,7 +147,7 @@ export default function RecipeDetailScreen() {
                 .filter((value): value is string => !!value)
                 .map((value) => (
                   <Chip key={value} compact mode="outlined">
-                    {value}
+                    {label(value)}
                   </Chip>
                 ))}
             </View>

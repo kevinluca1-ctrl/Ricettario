@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { RecipeSummary } from '@/db/repositories/recipes';
 import { radius, spacing } from '@/theme';
 import { useRecipeFormat } from '../useRecipeFormat';
+import { useTerms } from '../useTerms';
 
 type Props = { recipe: RecipeSummary; onPress: () => void };
 
@@ -13,9 +14,14 @@ export function RecipeListItem({ recipe, onPress }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { formatMinutes } = useRecipeFormat();
+  const { label } = useTerms();
 
   const totalMin = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0) + (recipe.restMin ?? 0);
-  const meta = [recipe.cuisine, recipe.course, totalMin > 0 ? formatMinutes(totalMin) : null]
+  const meta = [
+    recipe.cuisine && label(recipe.cuisine),
+    recipe.course && label(recipe.course),
+    totalMin > 0 ? formatMinutes(totalMin) : null,
+  ]
     .filter(Boolean)
     .join(' · ');
 

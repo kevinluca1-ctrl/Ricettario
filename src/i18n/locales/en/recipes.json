@@ -65,7 +65,7 @@
       "yieldNote": "Yield note (e.g. one 26 cm tart)",
       "cuisine": "Cuisine",
       "course": "Course",
-      "tags": "Add a tag",
+      "tags": "Tags",
       "difficulty": "Difficulty",
       "prepMin": "Prep (min)",
       "cookMin": "Cook (min)",
@@ -110,7 +110,16 @@
     "cancel": "Cancel",
     "remove": "Remove",
     "dragHandle": "Drag to reorder",
-    "group": "Group: {{label}}"
+    "group": "Group: {{label}}",
+    "picker": {
+      "choose": "Choose",
+      "search": "Search",
+      "none": "None",
+      "addCustom": "Add \"{{name}}\" as custom",
+      "noMatch": "Nothing in the library matches.",
+      "done": "Done",
+      "custom": "Custom"
+    }
   },
   "difficulty": {
     "easy": "Easy",
@@ -173,5 +182,13 @@
     "invalidNumber": "Not a valid number",
     "onePrimaryOrigin": "Only one primary origin is allowed",
     "invalidValue": "Invalid value"
+  },
+  "tagGroups": {
+    "effort": "Time and effort",
+    "occasion": "Occasion",
+    "technique": "Technique",
+    "character": "Character",
+    "main_ingredient": "Main ingredient",
+    "custom": "Your own tags"
   }
 }

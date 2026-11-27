@@ -13,11 +13,10 @@ import {
 } from '@/db/repositories/recipes';
 import { FilterMenu } from '@/features/recipes/components/FilterMenu';
 import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
+import { useTerms } from '@/features/recipes/useTerms';
 import { spacing } from '@/theme';
 
 type Filters = Omit<RecipeFilter, 'search'>;
-
-const toOptions = (values: string[]) => values.map((value) => ({ value, label: value }));
 
 export default function RecipeListScreen() {
   const { t } = useTranslation('recipes');
@@ -25,6 +24,11 @@ export default function RecipeListScreen() {
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
   const [filters, setFilters] = useState<Filters>({});
+  const { label } = useTerms();
+  const toOptions = (ids: string[]) =>
+    ids
+      .map((value) => ({ value, label: label(value) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
 
   const filter = useMemo(() => ({ ...filters, search: deferredSearch }), [filters, deferredSearch]);
   const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));

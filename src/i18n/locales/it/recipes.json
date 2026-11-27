@@ -65,7 +65,7 @@
       "yieldNote": "Resa (es. una crostata da 26 cm)",
       "cuisine": "Cucina",
       "course": "Portata",
-      "tags": "Aggiungi un'etichetta",
+      "tags": "Etichette",
       "difficulty": "Difficoltà",
       "prepMin": "Preparazione (min)",
       "cookMin": "Cottura (min)",
@@ -110,7 +110,16 @@
     "cancel": "Annulla",
     "remove": "Rimuovi",
     "dragHandle": "Trascina per riordinare",
-    "group": "Gruppo: {{label}}"
+    "group": "Gruppo: {{label}}",
+    "picker": {
+      "choose": "Scegli",
+      "search": "Cerca",
+      "none": "Nessuna",
+      "addCustom": "Aggiungi «{{name}}» come voce personale",
+      "noMatch": "Nessuna voce della libreria corrisponde.",
+      "done": "Fatto",
+      "custom": "Voce personale"
+    }
   },
   "difficulty": {
     "easy": "Facile",
@@ -173,5 +182,13 @@
     "invalidNumber": "Numero non valido",
     "onePrimaryOrigin": "È consentita una sola origine principale",
     "invalidValue": "Valore non valido"
+  },
+  "tagGroups": {
+    "effort": "Tempo e impegno",
+    "occasion": "Occasione",
+    "technique": "Tecnica",
+    "character": "Carattere",
+    "main_ingredient": "Ingrediente principale",
+    "custom": "Le tue etichette"
   }
 }
