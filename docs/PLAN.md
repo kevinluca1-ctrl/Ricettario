@@ -485,7 +485,7 @@ Recipe + target diet
 > Checkbox = phase completed and tagged.
 
 ### Phase 0: Project setup
-- [ ] Done
+- [x] Done
 
 **Goal:** Empty but production-grade skeleton.
 **Tasks:**
