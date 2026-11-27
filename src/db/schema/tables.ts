@@ -26,6 +26,7 @@ import type {
   PlaceLevel,
   ScalingRule,
   SourceType,
+  TermKind,
   ThemeType,
   VariantType,
 } from './types';
@@ -59,6 +60,26 @@ export const ingredients = sqliteTable('ingredients', {
     .default(sql`'[]'`),
   isSeeded: bool('is_seeded').notNull().default(false),
 });
+
+// ---------- Term library (cuisines, courses, tags) ----------
+
+/**
+ * Recipes store term ids in `cuisine`, `course` and `tags`, so labels follow the
+ * UI language. Seeded terms come with the app; custom terms are added by the user.
+ */
+export const terms = sqliteTable(
+  'terms',
+  {
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<TermKind>().notNull(),
+    group: text('group'),
+    names: json<I18nText>('names').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isSeeded: bool('is_seeded').notNull().default(false),
+    isHidden: bool('is_hidden').notNull().default(false),
+  },
+  (t) => [index('terms_kind_idx').on(t.kind)],
+);
 
 // ---------- Culinary atlas ----------
 

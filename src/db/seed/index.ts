@@ -1,14 +1,16 @@
 import { eq, sql } from 'drizzle-orm';
 
-import { appMeta, ingredients } from '../schema/tables';
+import { migrateRecipeTermsToIds } from '../repositories/terms';
+import { appMeta, ingredients, terms } from '../schema/tables';
 import type { AppDb } from '../types';
 import { INGREDIENT_SEED } from './ingredients';
+import { TERM_SEED } from './terms';
 
 /**
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -41,6 +43,23 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
+    for (const chunk of chunks(TERM_SEED, CHUNK)) {
+      tx.insert(terms)
+        .values(chunk.map((row) => ({ ...row, isSeeded: true })))
+        .onConflictDoUpdate({
+          target: terms.id,
+          set: {
+            kind: sql`excluded.kind`,
+            group: sql`excluded."group"`,
+            names: sql`excluded.names`,
+            sortOrder: sql`excluded.sort_order`,
+            isSeeded: true,
+          },
+        })
+        .run();
+    }
+    // Version 2 introduced the term library: convert older free-text values.
+    migrateRecipeTermsToIds(tx);
     tx.insert(appMeta)
       .values({ key: SEED_VERSION_KEY, value: String(SEED_VERSION) })
       .onConflictDoUpdate({ target: appMeta.key, set: { value: String(SEED_VERSION) } })

@@ -85,3 +85,16 @@ export type Nutrients = {
   fiberG: number;
   saltG: number;
 };
+
+export const TERM_KINDS = ['cuisine', 'course', 'tag'] as const;
+export type TermKind = (typeof TERM_KINDS)[number];
+
+/** Groups that structure the tag picker. */
+export const TAG_GROUPS = [
+  'effort',
+  'occasion',
+  'technique',
+  'character',
+  'main_ingredient',
+] as const;
+export type TagGroup = (typeof TAG_GROUPS)[number];
