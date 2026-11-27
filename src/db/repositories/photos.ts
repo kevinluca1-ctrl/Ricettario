@@ -1,0 +1,113 @@
+import { and, asc, eq, sql } from 'drizzle-orm';
+
+import { newId } from '@/lib/id';
+import { photos, recipes } from '../schema/tables';
+import type { AppDb } from '../types';
+
+export type NewPhoto = { path: string; width: number | null; height: number | null };
+
+function recipePhotos(db: AppDb, recipeId: string) {
+  return db
+    .select()
+    .from(photos)
+    .where(and(eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)))
+    .orderBy(asc(photos.orderIndex), asc(photos.createdAt))
+    .all();
+}
+
+/** Adds photos at the end. The first photo of a recipe becomes its cover. */
+export function addRecipePhotos(
+  db: AppDb,
+  recipeId: string,
+  files: readonly NewPhoto[],
+  now: () => number = Date.now,
+): string[] {
+  if (files.length === 0) return [];
+  return db.transaction((tx) => {
+    const recipe = tx
+      .select({ coverPhotoId: recipes.coverPhotoId })
+      .from(recipes)
+      .where(eq(recipes.id, recipeId))
+      .get();
+    if (!recipe) throw new Error(`Recipe not found: ${recipeId}`);
+
+    const last = tx
+      .select({ max: sql<number | null>`max(${photos.orderIndex})` })
+      .from(photos)
+      .where(and(eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)))
+      .get();
+    const start = (last?.max ?? -1) + 1;
+    const createdAt = now();
+    const ids = files.map(() => newId());
+    tx.insert(photos)
+      .values(
+        files.map((file, index) => ({
+          id: ids[index] ?? newId(),
+          ownerType: 'recipe' as const,
+          ownerId: recipeId,
+          uriLocal: file.path,
+          width: file.width,
+          height: file.height,
+          orderIndex: start + index,
+          createdAt,
+        })),
+      )
+      .run();
+    if (!recipe.coverPhotoId && ids[0]) {
+      tx.update(recipes).set({ coverPhotoId: ids[0] }).where(eq(recipes.id, recipeId)).run();
+    }
+    return ids;
+  });
+}
+
+export function setCoverPhoto(db: AppDb, recipeId: string, photoId: string): void {
+  const photo = db
+    .select({ id: photos.id })
+    .from(photos)
+    .where(
+      and(eq(photos.id, photoId), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)),
+    )
+    .get();
+  if (!photo) throw new Error(`Photo ${photoId} does not belong to recipe ${recipeId}`);
+  db.update(recipes).set({ coverPhotoId: photoId }).where(eq(recipes.id, recipeId)).run();
+}
+
+/**
+ * Removes a recipe photo. If it was the cover, the next photo takes over.
+ * Returns the stored file path so the caller can delete the file.
+ */
+export function deleteRecipePhoto(db: AppDb, photoId: string): string | null {
+  return db.transaction((tx) => {
+    const photo = tx.select().from(photos).where(eq(photos.id, photoId)).get();
+    if (!photo) return null;
+    tx.delete(photos).where(eq(photos.id, photoId)).run();
+    if (photo.ownerType === 'recipe') {
+      const recipe = tx
+        .select({ coverPhotoId: recipes.coverPhotoId })
+        .from(recipes)
+        .where(eq(recipes.id, photo.ownerId))
+        .get();
+      if (recipe?.coverPhotoId === photoId) {
+        const next = recipePhotos(tx, photo.ownerId)[0]?.id ?? null;
+        tx.update(recipes).set({ coverPhotoId: next }).where(eq(recipes.id, photo.ownerId)).run();
+      }
+    }
+    return photo.uriLocal;
+  });
+}
+
+/** New order for a recipe's photos, given as the full list of ids. */
+export function reorderRecipePhotos(
+  db: AppDb,
+  recipeId: string,
+  orderedIds: readonly string[],
+): void {
+  db.transaction((tx) => {
+    orderedIds.forEach((id, index) => {
+      tx.update(photos)
+        .set({ orderIndex: index })
+        .where(and(eq(photos.id, id), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)))
+        .run();
+    });
+  });
+}
