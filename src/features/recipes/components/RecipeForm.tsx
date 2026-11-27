@@ -23,6 +23,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { DIFFICULTIES } from '@/db/schema/types';
+import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
 import { radius, spacing } from '@/theme';
 import { ingredientLineParts, parseQuantity } from '../format';
 import {
@@ -58,6 +59,7 @@ function useErrorText() {
 
 export function RecipeForm({ initialValues, onSubmit }: Props) {
   const { t } = useTranslation('recipes');
+  const { t: tAtlas } = useTranslation('atlas');
   const theme = useTheme();
   const errorText = useErrorText();
   const navigation = useNavigation();
@@ -243,6 +245,20 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
               testID="pick-tags"
             />
           )}
+        />
+
+        <Text variant="titleMedium" style={styles.sectionTitle}>
+          {tAtlas('origin.section')}
+        </Text>
+        <Controller
+          control={control}
+          name="origins"
+          render={({ field }) => <OriginField value={field.value} onChange={field.onChange} />}
+        />
+        <Controller
+          control={control}
+          name="themeIds"
+          render={({ field }) => <ThemeField value={field.value} onChange={field.onChange} />}
         />
 
         <Controller

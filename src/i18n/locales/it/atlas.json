@@ -1,0 +1,41 @@
+{
+  "origin": {
+    "section": "Origine e temi",
+    "primary": "Origine",
+    "popularIn": "Tipico anche di",
+    "choose": "Scegli luogo",
+    "add": "Aggiungi luogo",
+    "search": "Cerca paese, regione, zona o località",
+    "all": "Tutti i paesi",
+    "selectHere": "Scegli {{name}}",
+    "noResults": "Nessun luogo trovato.",
+    "browse": "Mostra i luoghi in {{name}}",
+    "levels": {
+      "country": "Paese",
+      "region": "Regione",
+      "province_area": "Zona",
+      "city_town": "Località"
+    }
+  },
+  "themes": {
+    "title": "Temi",
+    "choose": "Scegli temi",
+    "done": "Fatto",
+    "types": {
+      "historical": "Storia e tradizione",
+      "seasonal": "Stagione",
+      "festival": "Feste e ricorrenze",
+      "occasion": "Occasione",
+      "dietary_tradition": "Tradizione alimentare"
+    }
+  },
+  "filters": {
+    "origin": "Origine",
+    "theme": "Tema"
+  },
+  "detail": {
+    "origin": "Origine",
+    "popularIn": "Tipico anche di",
+    "themes": "Temi"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "origin": {
+    "section": "Herkunft und Themen",
+    "primary": "Herkunft",
+    "popularIn": "Auch typisch für",
+    "choose": "Ort wählen",
+    "add": "Ort hinzufügen",
+    "search": "Land, Region, Gegend oder Ort suchen",
+    "all": "Alle Länder",
+    "selectHere": "{{name}} wählen",
+    "noResults": "Kein Ort gefunden.",
+    "browse": "Orte in {{name}} anzeigen",
+    "levels": {
+      "country": "Land",
+      "region": "Region",
+      "province_area": "Gegend",
+      "city_town": "Ort"
+    }
+  },
+  "themes": {
+    "title": "Themen",
+    "choose": "Themen wählen",
+    "done": "Fertig",
+    "types": {
+      "historical": "Geschichte und Tradition",
+      "seasonal": "Jahreszeit",
+      "festival": "Feste und Feiertage",
+      "occasion": "Anlass",
+      "dietary_tradition": "Ernährungstradition"
+    }
+  },
+  "filters": {
+    "origin": "Herkunft",
+    "theme": "Thema"
+  },
+  "detail": {
+    "origin": "Herkunft",
+    "popularIn": "Auch typisch für",
+    "themes": "Themen"
+  }
+}

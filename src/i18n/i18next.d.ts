@@ -1,4 +1,5 @@
 import 'i18next';
+import type enAtlas from './locales/en/atlas.json';
 import type enCommon from './locales/en/common.json';
 import type enRecipes from './locales/en/recipes.json';
 
@@ -9,6 +10,7 @@ declare module 'i18next' {
     resources: {
       common: typeof enCommon;
       recipes: typeof enRecipes;
+      atlas: typeof enAtlas;
     };
   }
 }

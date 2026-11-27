@@ -55,6 +55,8 @@ module.exports = defineConfig([
           callees: {
             exclude: [
               't',
+              'tAtlas',
+              'setPicking',
               'require',
               'includes',
               'startsWith',

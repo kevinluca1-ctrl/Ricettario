@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, FAB, Searchbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, FAB, Searchbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
@@ -11,6 +11,8 @@ import {
   listRecipes,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
+import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterMenu } from '@/features/recipes/components/FilterMenu';
 import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
 import { useTerms } from '@/features/recipes/useTerms';
@@ -25,6 +27,9 @@ export default function RecipeListScreen() {
   const deferredSearch = useDeferredValue(search);
   const [filters, setFilters] = useState<Filters>({});
   const { label } = useTerms();
+  const { t: tAtlas } = useTranslation('atlas');
+  const { placeName, themeName } = useAtlas();
+  const [pickingPlace, setPickingPlace] = useState(false);
   const toOptions = (ids: string[]) =>
     ids
       .map((value) => ({ value, label: label(value) }))
@@ -73,6 +78,24 @@ export default function RecipeListScreen() {
               value={filters.tag}
               onChange={setFilter('tag')}
             />
+            <Chip
+              selected={!!filters.placeId}
+              showSelectedOverlay
+              icon={filters.placeId ? 'map-marker' : 'chevron-down'}
+              onPress={() => setPickingPlace(true)}
+              onClose={filters.placeId ? () => setFilter('placeId')(undefined) : undefined}
+              testID="filter-origin"
+            >
+              {filters.placeId ? placeName(filters.placeId) : tAtlas('filters.origin')}
+            </Chip>
+            <FilterMenu
+              label={tAtlas('filters.theme')}
+              options={facets.themeIds
+                .map((id) => ({ value: id, label: themeName(id) }))
+                .sort((a, b) => a.label.localeCompare(b.label))}
+              value={filters.themeId}
+              onChange={setFilter('themeId')}
+            />
           </ScrollView>
         </View>
       ) : null}
@@ -112,6 +135,15 @@ export default function RecipeListScreen() {
           )
         }
       />
+
+      {pickingPlace ? (
+        <PlacePickerDialog
+          title={tAtlas('filters.origin')}
+          initialPlaceId={filters.placeId}
+          onSelect={(placeId) => setFilter('placeId')(placeId)}
+          onDismiss={() => setPickingPlace(false)}
+        />
+      ) : null}
 
       <FAB
         icon="plus"

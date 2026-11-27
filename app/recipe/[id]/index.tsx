@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { useAtlas } from '@/features/atlas/useAtlas';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { StepList } from '@/features/recipes/components/StepList';
@@ -32,6 +33,8 @@ export default function RecipeDetailScreen() {
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
   const { label } = useTerms();
+  const { t: tAtlas } = useTranslation('atlas');
+  const { placePath, themeName } = useAtlas();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,7 +57,14 @@ export default function RecipeDetailScreen() {
       ['rest', recipe.restMin],
     ] as const
   ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
-  const hasMore = !!(recipe.dishLocalName || recipe.sourceAttribution);
+  const primaryOrigin = detail.origins.find((origin) => origin.role === 'primary');
+  const popularIn = detail.origins.filter((origin) => origin.role === 'popular_in');
+  const hasMore = !!(
+    recipe.dishLocalName ||
+    recipe.sourceAttribution ||
+    detail.origins.length > 0 ||
+    detail.themeIds.length > 0
+  );
 
   const onDelete = () => {
     setConfirmDelete(false);
@@ -192,11 +202,47 @@ export default function RecipeDetailScreen() {
             title={t('detail.more')}
             left={(props) => <List.Icon {...props} icon="book-open-page-variant-outline" />}
           >
+            {primaryOrigin ? (
+              <List.Item
+                title={placePath(primaryOrigin.placeId)}
+                description={tAtlas('detail.origin')}
+                titleNumberOfLines={3}
+                left={(props) => <List.Icon {...props} icon="map-marker-outline" />}
+              />
+            ) : null}
+            {popularIn.length > 0 ? (
+              <List.Item
+                title={popularIn.map((origin) => placePath(origin.placeId)).join('\n')}
+                description={tAtlas('detail.popularIn')}
+                titleNumberOfLines={8}
+                left={(props) => <List.Icon {...props} icon="map-marker-multiple-outline" />}
+              />
+            ) : null}
             {recipe.dishLocalName ? (
-              <List.Item title={recipe.dishLocalName} description={t('detail.localName')} />
+              <List.Item
+                title={recipe.dishLocalName}
+                description={t('detail.localName')}
+                left={(props) => <List.Icon {...props} icon="translate" />}
+              />
+            ) : null}
+            {detail.themeIds.length > 0 ? (
+              <View style={styles.accordionChips}>
+                <Text variant="labelLarge">{tAtlas('detail.themes')}</Text>
+                <View style={styles.chips}>
+                  {detail.themeIds.map((id) => (
+                    <Chip key={id} compact mode="outlined">
+                      {themeName(id)}
+                    </Chip>
+                  ))}
+                </View>
+              </View>
             ) : null}
             {recipe.sourceAttribution ? (
-              <List.Item title={recipe.sourceAttribution} description={t('detail.source')} />
+              <List.Item
+                title={recipe.sourceAttribution}
+                description={t('detail.source')}
+                left={(props) => <List.Icon {...props} icon="book-outline" />}
+              />
             ) : null}
           </List.Accordion>
         ) : null}
@@ -232,4 +278,5 @@ const styles = StyleSheet.create({
   section: { padding: spacing.md, gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dialogContent: { gap: spacing.sm },
+  accordionChips: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
 });

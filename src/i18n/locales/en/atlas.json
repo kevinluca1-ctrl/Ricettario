@@ -1,0 +1,41 @@
+{
+  "origin": {
+    "section": "Origin and themes",
+    "primary": "Origin",
+    "popularIn": "Also typical in",
+    "choose": "Choose place",
+    "add": "Add place",
+    "search": "Search country, region, area or town",
+    "all": "All countries",
+    "selectHere": "Choose {{name}}",
+    "noResults": "No place found.",
+    "browse": "Show places in {{name}}",
+    "levels": {
+      "country": "Country",
+      "region": "Region",
+      "province_area": "Area",
+      "city_town": "Town"
+    }
+  },
+  "themes": {
+    "title": "Themes",
+    "choose": "Choose themes",
+    "done": "Done",
+    "types": {
+      "historical": "History and tradition",
+      "seasonal": "Season",
+      "festival": "Festivals and holidays",
+      "occasion": "Occasion",
+      "dietary_tradition": "Dietary tradition"
+    }
+  },
+  "filters": {
+    "origin": "Origin",
+    "theme": "Theme"
+  },
+  "detail": {
+    "origin": "Origin",
+    "popularIn": "Also typical in",
+    "themes": "Themes"
+  }
+}
