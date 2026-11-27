@@ -190,5 +190,24 @@
     "character": "Charakter",
     "main_ingredient": "Hauptzutat",
     "custom": "Deine eigenen Schlagwörter"
+  },
+  "photos": {
+    "title": "Fotos",
+    "add": "Foto hinzufügen",
+    "addFirst": "Foto hinzufügen",
+    "camera": "Foto aufnehmen",
+    "gallery": "Aus der Galerie wählen",
+    "setCover": "Als Titelbild verwenden",
+    "isCover": "Titelbild",
+    "delete": "Foto löschen",
+    "deleteTitle": "Foto löschen?",
+    "deleteBody": "Das Foto wird aus diesem Rezept entfernt. Deine Galerie bleibt unverändert.",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "importing_one": "Foto wird hinzugefügt …",
+    "importing_other": "{{count}} Fotos werden hinzugefügt …",
+    "cameraDenied": "Der Kamerazugriff wurde verweigert. Du kannst ihn in den Systemeinstellungen erlauben.",
+    "importFailed": "Das Foto konnte nicht hinzugefügt werden.",
+    "open": "Foto {{index}} öffnen"
   }
 }

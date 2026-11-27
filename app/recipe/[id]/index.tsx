@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -18,11 +17,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { StepList } from '@/features/recipes/components/StepList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useTerms } from '@/features/recipes/useTerms';
+import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
 
 export default function RecipeDetailScreen() {
@@ -46,7 +47,6 @@ export default function RecipeDetailScreen() {
   }
 
   const { recipe } = detail;
-  const cover = detail.photos.find((photo) => photo.id === recipe.coverPhotoId) ?? null;
   const times = (
     [
       ['prep', recipe.prepMin],
@@ -58,7 +58,8 @@ export default function RecipeDetailScreen() {
 
   const onDelete = () => {
     setConfirmDelete(false);
-    mutate((db) => deleteRecipe(db, recipe.id));
+    const { photoUris } = mutate((db) => deleteRecipe(db, recipe.id));
+    deletePhotoFiles(photoUris);
     router.back();
   };
 
@@ -111,9 +112,11 @@ export default function RecipeDetailScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.content}>
-        {cover ? (
-          <Image source={{ uri: cover.uriLocal }} style={styles.cover} contentFit="cover" />
-        ) : null}
+        <RecipePhotos
+          recipeId={recipe.id}
+          photos={detail.photos}
+          coverPhotoId={recipe.coverPhotoId}
+        />
 
         <View style={styles.section}>
           <Text variant="headlineSmall">{recipe.title}</Text>
@@ -226,7 +229,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
-  cover: { width: '100%', aspectRatio: 4 / 3 },
   section: { padding: spacing.md, gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dialogContent: { gap: spacing.sm },

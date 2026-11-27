@@ -190,5 +190,24 @@
     "character": "Carattere",
     "main_ingredient": "Ingrediente principale",
     "custom": "Le tue etichette"
+  },
+  "photos": {
+    "title": "Foto",
+    "add": "Aggiungi foto",
+    "addFirst": "Aggiungi una foto",
+    "camera": "Scatta una foto",
+    "gallery": "Scegli dalla galleria",
+    "setCover": "Usa come copertina",
+    "isCover": "Foto di copertina",
+    "delete": "Elimina foto",
+    "deleteTitle": "Eliminare la foto?",
+    "deleteBody": "La foto viene rimossa da questa ricetta. La tua galleria non cambia.",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "importing_one": "Aggiunta della foto…",
+    "importing_other": "Aggiunta di {{count}} foto…",
+    "cameraDenied": "L'accesso alla fotocamera è stato negato. Puoi consentirlo nelle impostazioni di sistema.",
+    "importFailed": "Non è stato possibile aggiungere la foto.",
+    "open": "Apri la foto {{index}}"
   }
 }

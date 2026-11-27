@@ -4,6 +4,7 @@ import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeSummary } from '@/db/repositories/recipes';
+import { resolvePhotoUri } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
@@ -29,7 +30,11 @@ export function RecipeListItem({ recipe, onPress }: Props) {
     <Pressable onPress={onPress} testID={`recipe-${recipe.id}`}>
       <Surface style={styles.card} elevation={0} mode="flat">
         {recipe.coverUri ? (
-          <Image source={{ uri: recipe.coverUri }} style={styles.thumb} contentFit="cover" />
+          <Image
+            source={{ uri: resolvePhotoUri(recipe.coverUri) }}
+            style={styles.thumb}
+            contentFit="cover"
+          />
         ) : (
           <View style={[styles.thumb, { backgroundColor: theme.colors.surfaceVariant }]}>
             <Icon source="silverware-fork-knife" size={28} color={theme.colors.onSurfaceVariant} />

@@ -1,0 +1,245 @@
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  Menu,
+  Portal,
+  Snackbar,
+  Text,
+  useTheme,
+} from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import { useDbMutation } from '@/db/DatabaseProvider';
+import { deleteRecipePhoto, setCoverPhoto } from '@/db/repositories/photos';
+import type { PhotoRow } from '@/db/repositories/recipes';
+import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
+import { palette, radius, spacing } from '@/theme';
+import { usePhotoImport } from '../usePhotoImport';
+
+type Props = { recipeId: string; photos: PhotoRow[]; coverPhotoId: string | null };
+
+/**
+ * Cover image plus a strip of all photos. Photos are saved right away, so this
+ * works the same for new and existing recipes.
+ */
+export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const mutate = useDbMutation();
+  const { fromCamera, fromGallery, importing, error, clearError } = usePhotoImport(recipeId);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [viewing, setViewing] = useState<PhotoRow | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
+
+  const cover = photos.find((photo) => photo.id === coverPhotoId) ?? null;
+  const pick = (source: () => Promise<void>) => {
+    setMenuOpen(false);
+    void source();
+  };
+
+  const addMenu = (anchor: React.ReactNode) => (
+    <Menu visible={menuOpen} onDismiss={() => setMenuOpen(false)} anchor={anchor}>
+      <Menu.Item
+        leadingIcon="camera-outline"
+        title={t('photos.camera')}
+        onPress={() => pick(fromCamera)}
+      />
+      <Menu.Item
+        leadingIcon="image-multiple-outline"
+        title={t('photos.gallery')}
+        onPress={() => pick(fromGallery)}
+      />
+    </Menu>
+  );
+
+  return (
+    <View>
+      {cover ? (
+        <Pressable
+          onPress={() => setViewing(cover)}
+          accessibilityLabel={t('photos.open', { index: 1 })}
+        >
+          <Image
+            source={{ uri: resolvePhotoUri(cover.uriLocal) }}
+            style={styles.cover}
+            contentFit="cover"
+          />
+        </Pressable>
+      ) : (
+        addMenu(
+          <Pressable
+            onPress={() => setMenuOpen(true)}
+            style={[styles.placeholder, { backgroundColor: theme.colors.surfaceVariant }]}
+            testID="add-first-photo"
+          >
+            <Icon source="camera-plus-outline" size={32} color={theme.colors.onSurfaceVariant} />
+            <Text variant="labelLarge" style={{ color: theme.colors.onSurfaceVariant }}>
+              {t('photos.addFirst')}
+            </Text>
+          </Pressable>,
+        )
+      )}
+
+      {photos.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.strip}
+        >
+          {photos.map((photo, index) => (
+            <Pressable
+              key={photo.id}
+              onPress={() => setViewing(photo)}
+              accessibilityLabel={t('photos.open', { index: index + 1 })}
+            >
+              <Image
+                source={{ uri: resolvePhotoUri(photo.uriLocal) }}
+                style={[
+                  styles.thumb,
+                  photo.id === coverPhotoId && {
+                    borderColor: theme.colors.primary,
+                    borderWidth: 2,
+                  },
+                ]}
+                contentFit="cover"
+              />
+            </Pressable>
+          ))}
+          {addMenu(
+            <Pressable
+              onPress={() => setMenuOpen(true)}
+              style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
+              accessibilityLabel={t('photos.add')}
+              testID="add-photo"
+            >
+              <Icon source="plus" size={24} color={theme.colors.onSurfaceVariant} />
+            </Pressable>,
+          )}
+        </ScrollView>
+      ) : null}
+
+      {importing > 0 ? (
+        <View style={styles.importing}>
+          <ActivityIndicator size="small" />
+          <Text variant="bodySmall">{t('photos.importing', { count: importing })}</Text>
+        </View>
+      ) : null}
+
+      <Modal
+        visible={viewing !== null}
+        onRequestClose={() => setViewing(null)}
+        animationType="fade"
+      >
+        <View style={styles.viewer}>
+          {viewing ? (
+            <Image
+              source={{ uri: resolvePhotoUri(viewing.uriLocal) }}
+              style={styles.full}
+              contentFit="contain"
+            />
+          ) : null}
+          <View style={styles.viewerBar}>
+            <IconButton
+              icon="close"
+              iconColor={palette.white}
+              onPress={() => setViewing(null)}
+              accessibilityLabel={t('photos.close')}
+            />
+            <View style={styles.viewerActions}>
+              {viewing && viewing.id !== coverPhotoId ? (
+                <Button
+                  textColor={palette.white}
+                  icon="image-check-outline"
+                  onPress={() => {
+                    const id = viewing.id;
+                    mutate((db) => setCoverPhoto(db, recipeId, id));
+                    setViewing(null);
+                  }}
+                >
+                  {t('photos.setCover')}
+                </Button>
+              ) : (
+                <Text style={styles.viewerLabel}>{t('photos.isCover')}</Text>
+              )}
+              <IconButton
+                icon="delete-outline"
+                iconColor={palette.white}
+                accessibilityLabel={t('photos.delete')}
+                onPress={() => {
+                  setConfirmDelete(viewing);
+                  setViewing(null);
+                }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Portal>
+        <Dialog visible={confirmDelete !== null} onDismiss={() => setConfirmDelete(null)}>
+          <Dialog.Title>{t('photos.deleteTitle')}</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">{t('photos.deleteBody')}</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setConfirmDelete(null)}>{t('photos.cancel')}</Button>
+            <Button
+              textColor={theme.colors.error}
+              onPress={() => {
+                const photo = confirmDelete;
+                setConfirmDelete(null);
+                if (!photo) return;
+                const path = mutate((db) => deleteRecipePhoto(db, photo.id));
+                if (path) deletePhotoFiles([path]);
+              }}
+            >
+              {t('photos.delete')}
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+        <Snackbar visible={error !== null} onDismiss={clearError} duration={5000}>
+          {error ? t(`photos.${error}`) : ''}
+        </Snackbar>
+      </Portal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  cover: { width: '100%', aspectRatio: 4 / 3 },
+  placeholder: {
+    height: 140,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  strip: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  thumb: { width: 64, height: 64, borderRadius: radius.sm },
+  addTile: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  importing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+  viewer: { flex: 1, backgroundColor: palette.black },
+  full: { flex: 1 },
+  viewerBar: {
+    position: 'absolute',
+    top: spacing.xl,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  viewerActions: { flexDirection: 'row', alignItems: 'center' },
+  viewerLabel: { color: palette.white, paddingHorizontal: spacing.md },
+});

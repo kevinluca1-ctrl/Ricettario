@@ -190,5 +190,24 @@
     "character": "Character",
     "main_ingredient": "Main ingredient",
     "custom": "Your own tags"
+  },
+  "photos": {
+    "title": "Photos",
+    "add": "Add photo",
+    "addFirst": "Add a photo",
+    "camera": "Take photo",
+    "gallery": "Choose from gallery",
+    "setCover": "Use as cover",
+    "isCover": "Cover photo",
+    "delete": "Delete photo",
+    "deleteTitle": "Delete photo?",
+    "deleteBody": "The photo is removed from this recipe. Your gallery is not affected.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "importing_one": "Adding photo…",
+    "importing_other": "Adding {{count}} photos…",
+    "cameraDenied": "Camera access was denied. You can allow it in the system settings.",
+    "importFailed": "The photo could not be added.",
+    "open": "Open photo {{index}}"
   }
 }

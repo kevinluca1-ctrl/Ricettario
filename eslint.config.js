@@ -48,6 +48,8 @@ module.exports = defineConfig([
               'submitBehavior',
               'autoCapitalize',
               'textContentType',
+              'size',
+              'animationType',
             ],
           },
           callees: {
