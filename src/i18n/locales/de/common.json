@@ -3,11 +3,6 @@
     "name": "Ricettario",
     "tagline": "Deine Rezepte, deine Küche, dein Atlas."
   },
-  "home": {
-    "welcome": "Willkommen",
-    "intro": "Das Rezeptarchiv kommt bald. Bis dahin kannst du in den Einstellungen die Sprache der App wählen.",
-    "openSettings": "Einstellungen"
-  },
   "settings": {
     "title": "Einstellungen",
     "language": {
@@ -25,5 +20,9 @@
   "database": {
     "errorTitle": "Die Datenbank konnte nicht geöffnet werden",
     "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, schicke diese Meldung an die Entwicklung:"
+  },
+  "tabs": {
+    "recipes": "Rezepte",
+    "settings": "Einstellungen"
   }
 }

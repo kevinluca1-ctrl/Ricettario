@@ -115,6 +115,8 @@ export function createRecipe(
     parentRecipeId?: string;
     variantType?: VariantType;
     variantSummary?: string | null;
+    /** UI language the recipe was written in. */
+    languageOriginal?: string | null;
   } = {},
 ): string {
   const input = recipeInputSchema.parse(draft);
@@ -126,6 +128,7 @@ export function createRecipe(
         id,
         ...recipeColumns(input),
         sourceType: 'manual',
+        languageOriginal: options.languageOriginal ?? null,
         parentRecipeId: options.parentRecipeId ?? null,
         variantType: options.variantType ?? null,
         variantSummary: options.variantSummary ?? null,

@@ -1,0 +1,110 @@
+import {
+  formatNumber,
+  ingredientLineParts,
+  numberToInput,
+  parseOptionalNumber,
+  parseQuantity,
+  splitMinutes,
+} from '../format';
+
+describe('parseQuantity', () => {
+  it.each([
+    ['', null],
+    ['  ', null],
+    ['200', 200],
+    ['1,5', 1.5],
+    ['1.5', 1.5],
+    [',5', 0.5],
+    ['1/2', 0.5],
+    ['3 / 4', 0.75],
+    ['1 1/2', 1.5],
+    ['½', 0.5],
+    ['1½', 1.5],
+    ['2 ¼', 2.25],
+  ])('%j -> %p', (text, expected) => {
+    expect(parseQuantity(text)).toEqual({ ok: true, value: expected });
+  });
+
+  it.each(['abc', '1/0', '1 1/0', '1,2,3', '1..5', '2 eggs', '1 000'])('rejects %j', (text) => {
+    expect(parseQuantity(text)).toEqual({ ok: false });
+  });
+});
+
+describe('parseOptionalNumber', () => {
+  it('accepts decimals with comma or point and negatives', () => {
+    expect(parseOptionalNumber('180')).toEqual({ ok: true, value: 180 });
+    expect(parseOptionalNumber('2,5')).toEqual({ ok: true, value: 2.5 });
+    expect(parseOptionalNumber('-18')).toEqual({ ok: true, value: -18 });
+    expect(parseOptionalNumber('')).toEqual({ ok: true, value: null });
+    expect(parseOptionalNumber('1/2')).toEqual({ ok: false });
+  });
+});
+
+describe('formatNumber', () => {
+  it('uses the decimal separator of the language and at most 2 decimals', () => {
+    expect(formatNumber(1.5, 'de')).toBe('1,5');
+    expect(formatNumber(1.5, 'it')).toBe('1,5');
+    expect(formatNumber(1.5, 'en')).toBe('1.5');
+    expect(formatNumber(1 / 3, 'en')).toBe('0.33');
+    expect(formatNumber(1000, 'de')).toBe('1000');
+  });
+
+  it('round-trips through the form', () => {
+    for (const value of [0.25, 1.5, 200, 1000]) {
+      for (const language of ['de', 'en', 'it'] as const) {
+        expect(parseQuantity(numberToInput(value, language))).toEqual({ ok: true, value });
+      }
+    }
+    expect(numberToInput(null, 'de')).toBe('');
+  });
+});
+
+describe('splitMinutes', () => {
+  it('splits into hours and minutes', () => {
+    expect(splitMinutes(45)).toEqual({ hours: 0, minutes: 45 });
+    expect(splitMinutes(90)).toEqual({ hours: 1, minutes: 30 });
+    expect(splitMinutes(120)).toEqual({ hours: 2, minutes: 0 });
+    expect(splitMinutes(-5)).toEqual({ hours: 0, minutes: 0 });
+  });
+});
+
+describe('ingredientLineParts', () => {
+  const options = {
+    language: 'en' as const,
+    unitLabel: (unit: string, count: number) => (count === 1 ? unit : `${unit}s`),
+    optionalLabel: 'optional',
+  };
+  const base = {
+    rawText: 'tomato',
+    quantity: null,
+    unit: null,
+    preparation: null,
+    optional: false,
+  };
+
+  it('formats amount, unit and notes', () => {
+    expect(
+      ingredientLineParts({ ...base, quantity: 200, unit: 'g', preparation: 'diced' }, options),
+    ).toEqual({ amount: '200 gs', name: 'tomato', notes: ['diced'] });
+  });
+
+  it('hides the piece unit', () => {
+    expect(ingredientLineParts({ ...base, quantity: 2, unit: 'pc' }, options).amount).toBe('2');
+  });
+
+  it('moves "to taste" to the notes', () => {
+    expect(ingredientLineParts({ ...base, unit: 'to_taste' }, options)).toEqual({
+      amount: null,
+      name: 'tomato',
+      notes: ['to_taste'],
+    });
+  });
+
+  it('shows a unit without an amount and marks optional', () => {
+    expect(ingredientLineParts({ ...base, unit: 'bunch', optional: true }, options)).toEqual({
+      amount: 'bunch',
+      name: 'tomato',
+      notes: ['optional'],
+    });
+  });
+});

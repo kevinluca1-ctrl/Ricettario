@@ -1,0 +1,248 @@
+import type { Difficulty, ScalingRule } from '@/db/schema/types';
+import type { Language } from '@/i18n/languages';
+import { newId } from '@/lib/id';
+import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
+import { recipeInputSchema, type RecipeInput, type RecipeInputDraft } from './schema';
+import type { UnitCode } from './units';
+
+/**
+ * Form state. Numbers are kept as typed text so "1," does not jump around while
+ * typing. Ingredient groups are header rows in the list, so they can be dragged
+ * like ingredients; on save each ingredient gets the label of the header above it.
+ */
+export type IngredientFormItem = {
+  key: string;
+  kind: 'ingredient';
+  ingredientId: string | null;
+  rawText: string;
+  quantity: string;
+  unit: UnitCode | null;
+  preparation: string;
+  optional: boolean;
+  scalingRule: ScalingRule;
+};
+
+export type GroupFormItem = { key: string; kind: 'group'; label: string };
+
+export type IngredientFormRow = IngredientFormItem | GroupFormItem;
+
+export type StepFormRow = {
+  key: string;
+  text: string;
+  temperature: string;
+  minutes: string;
+  timer: boolean;
+};
+
+export type RecipeFormValues = {
+  title: string;
+  description: string;
+  servings: string;
+  yieldNote: string;
+  cuisine: string;
+  course: string;
+  tags: string[];
+  difficulty: Difficulty | null;
+  prepMin: string;
+  cookMin: string;
+  restMin: string;
+  notes: string;
+  sourceAttribution: string;
+  dishLocalName: string;
+  ingredients: IngredientFormRow[];
+  steps: StepFormRow[];
+  origins: RecipeInput['origins'];
+  themeIds: string[];
+};
+
+/** Top-level fields that can carry an error message (an i18n key in `recipes`). */
+export type RecipeFormField =
+  Exclude<keyof RecipeFormValues, 'ingredients' | 'steps'> | 'ingredients' | 'steps';
+export type RecipeFormErrors = Partial<Record<RecipeFormField, string>>;
+
+export function emptyIngredient(): IngredientFormItem {
+  return {
+    key: newId(),
+    kind: 'ingredient',
+    ingredientId: null,
+    rawText: '',
+    quantity: '',
+    unit: null,
+    preparation: '',
+    optional: false,
+    scalingRule: 'linear',
+  };
+}
+
+export function emptyStep(): StepFormRow {
+  return { key: newId(), text: '', temperature: '', minutes: '', timer: false };
+}
+
+export function toFormValues(input: RecipeInput | null, language: Language): RecipeFormValues {
+  const num = (value: number | null) => numberToInput(value, language);
+  if (!input) {
+    return {
+      title: '',
+      description: '',
+      servings: '4',
+      yieldNote: '',
+      cuisine: '',
+      course: '',
+      tags: [],
+      difficulty: null,
+      prepMin: '',
+      cookMin: '',
+      restMin: '',
+      notes: '',
+      sourceAttribution: '',
+      dishLocalName: '',
+      ingredients: [],
+      steps: [],
+      origins: [],
+      themeIds: [],
+    };
+  }
+
+  const ingredients: IngredientFormRow[] = [];
+  let currentGroup: string | null = null;
+  for (const item of input.ingredients) {
+    if (item.groupLabel !== currentGroup) {
+      currentGroup = item.groupLabel;
+      // Ingredients without a group after a group are rare; they simply join that group.
+      if (currentGroup) ingredients.push({ key: newId(), kind: 'group', label: currentGroup });
+    }
+    ingredients.push({
+      key: newId(),
+      kind: 'ingredient',
+      ingredientId: item.ingredientId,
+      rawText: item.rawText,
+      quantity: num(item.quantity),
+      unit: item.unit,
+      preparation: item.preparation ?? '',
+      optional: item.optional,
+      scalingRule: item.scalingRule,
+    });
+  }
+
+  return {
+    title: input.title,
+    description: input.description ?? '',
+    servings: num(input.servingsBase),
+    yieldNote: input.yieldNote ?? '',
+    cuisine: input.cuisine ?? '',
+    course: input.course ?? '',
+    tags: input.tags,
+    difficulty: input.difficulty,
+    prepMin: num(input.prepMin),
+    cookMin: num(input.cookMin),
+    restMin: num(input.restMin),
+    notes: input.notes ?? '',
+    sourceAttribution: input.sourceAttribution ?? '',
+    dishLocalName: input.dishLocalName ?? '',
+    ingredients,
+    steps: input.steps.map((step) => ({
+      key: newId(),
+      text: step.text,
+      temperature: num(step.temperatureC),
+      minutes:
+        step.durationSec === null ? '' : num(Math.round((step.durationSec / 60) * 100) / 100),
+      timer: step.timer,
+    })),
+    origins: input.origins,
+    themeIds: input.themeIds,
+  };
+}
+
+export type FormConversion =
+  { ok: true; input: RecipeInput } | { ok: false; errors: RecipeFormErrors };
+
+/** Validates the form and turns it into a recipe ready for the repository. */
+export function fromFormValues(values: RecipeFormValues): FormConversion {
+  const errors: RecipeFormErrors = {};
+  const number = (field: RecipeFormField, text: string, parse = parseOptionalNumber) => {
+    const parsed = parse(text);
+    if (!parsed.ok) {
+      errors[field] = 'validation.invalidNumber';
+      return null;
+    }
+    return parsed.value;
+  };
+
+  const servings = number('servings', values.servings);
+  const prepMin = number('prepMin', values.prepMin);
+  const cookMin = number('cookMin', values.cookMin);
+  const restMin = number('restMin', values.restMin);
+
+  const ingredients: NonNullable<RecipeInputDraft['ingredients']> = [];
+  let groupLabel: string | null = null;
+  for (const row of values.ingredients) {
+    if (row.kind === 'group') {
+      groupLabel = row.label.trim() || null;
+      continue;
+    }
+    const quantity = parseQuantity(row.quantity);
+    if (!quantity.ok) errors.ingredients = 'validation.invalidNumber';
+    ingredients.push({
+      ingredientId: row.ingredientId,
+      rawText: row.rawText,
+      quantity: quantity.ok ? quantity.value : null,
+      unit: row.unit,
+      preparation: row.preparation,
+      groupLabel,
+      optional: row.optional,
+      scalingRule: row.scalingRule,
+    });
+  }
+
+  const steps: NonNullable<RecipeInputDraft['steps']> = values.steps.map((step) => {
+    const temperature = parseOptionalNumber(step.temperature);
+    const minutes = parseOptionalNumber(step.minutes);
+    if (!temperature.ok || !minutes.ok) errors.steps = 'validation.invalidNumber';
+    return {
+      text: step.text,
+      temperatureC: temperature.ok ? temperature.value : null,
+      durationSec: minutes.ok && minutes.value !== null ? Math.round(minutes.value * 60) : null,
+      timer: step.timer,
+    };
+  });
+
+  const draft: RecipeInputDraft = {
+    title: values.title,
+    description: values.description,
+    // An empty servings field is an error, not "use the default".
+    servingsBase: servings ?? Number.NaN,
+    yieldNote: values.yieldNote,
+    cuisine: values.cuisine,
+    course: values.course,
+    tags: values.tags,
+    difficulty: values.difficulty,
+    prepMin,
+    cookMin,
+    restMin,
+    notes: values.notes,
+    sourceAttribution: values.sourceAttribution,
+    dishLocalName: values.dishLocalName,
+    ingredients,
+    steps,
+    origins: values.origins,
+    themeIds: values.themeIds,
+  };
+
+  const result = recipeInputSchema.safeParse(draft);
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const [head] = issue.path;
+      const field = (head === 'servingsBase' ? 'servings' : head) as RecipeFormField | undefined;
+      if (field && !errors[field]) {
+        errors[field] =
+          field === 'servings' && servings === null
+            ? 'validation.required'
+            : issue.message.startsWith('validation.')
+              ? issue.message
+              : 'validation.invalidValue';
+      }
+    }
+  }
+  if (Object.keys(errors).length > 0 || !result.success) return { ok: false, errors };
+  return { ok: true, input: result.data };
+}

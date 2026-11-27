@@ -3,11 +3,6 @@
     "name": "Ricettario",
     "tagline": "Le tue ricette, la tua cucina, il tuo atlante."
   },
-  "home": {
-    "welcome": "Benvenuto",
-    "intro": "L'archivio delle ricette arriverà presto. Per ora puoi scegliere la lingua dell'app nelle impostazioni.",
-    "openSettings": "Impostazioni"
-  },
   "settings": {
     "title": "Impostazioni",
     "language": {
@@ -25,5 +20,9 @@
   "database": {
     "errorTitle": "Impossibile aprire il database",
     "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, invia questo messaggio allo sviluppatore:"
+  },
+  "tabs": {
+    "recipes": "Ricette",
+    "settings": "Impostazioni"
   }
 }
