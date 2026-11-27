@@ -21,5 +21,9 @@
     "de": "Deutsch",
     "en": "English",
     "it": "Italiano"
+  },
+  "database": {
+    "errorTitle": "Impossibile aprire il database",
+    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, invia questo messaggio allo sviluppatore:"
   }
 }
