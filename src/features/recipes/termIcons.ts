@@ -7,7 +7,7 @@ export type TermIcon = { kind: 'icon'; name: string } | { kind: 'emoji'; value: 
 const COURSE_ICONS: Record<string, string> = {
   starter: 'food-variant',
   soup: 'pot-steam-outline',
-  first_course: 'pasta',
+  first_course: 'noodles',
   main_course: 'food-steak',
   side_dish: 'carrot',
   salad: 'leaf',
@@ -98,7 +98,7 @@ const TAG_ICONS: Record<string, string> = {
   sous_vide: 'waves',
   yeast_dough: 'bread-slice-outline',
   sourdough: 'bread-slice',
-  homemade_pasta: 'pasta',
+  homemade_pasta: 'noodles',
   // character
   classic: 'star-outline',
   traditional: 'book-heart-outline',
@@ -115,7 +115,7 @@ const TAG_ICONS: Record<string, string> = {
   elegant: 'diamond-stone',
   to_try: 'bookmark-outline',
   // main ingredient
-  pasta: 'pasta',
+  pasta: 'noodles',
   rice: 'rice',
   grains: 'barley',
   potatoes: 'food-variant',

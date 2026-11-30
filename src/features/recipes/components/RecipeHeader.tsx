@@ -155,7 +155,7 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
                 size={14}
                 color={theme.colors.onSecondaryContainer}
               />
-              <Text variant="labelMedium" style={{ color: theme.colors.onSecondaryContainer }}>
+              <Text style={[styles.pillText, { color: theme.colors.onSecondaryContainer }]}>
                 {label(id)}
               </Text>
             </View>
@@ -167,7 +167,7 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
               accessibilityRole="button"
               testID="toggle-tags"
             >
-              <Text variant="labelMedium" style={{ color: muted }}>
+              <Text style={[styles.pillText, { color: muted }]}>
                 {showAllTags ? t('detail.tagsLess') : t('detail.tagsMore', { count: hiddenCount })}
               </Text>
             </Pressable>
@@ -231,5 +231,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.lg,
   },
+  // Plain text style: Android clips the last letter and descenders of text with
+  // letter spacing inside small containers ("Quic", "Budget" cut at the bottom).
+  pillText: { fontSize: 13, lineHeight: 18, letterSpacing: 0, fontWeight: '500' },
   morePill: { borderWidth: StyleSheet.hairlineWidth, backgroundColor: 'transparent' },
 });
