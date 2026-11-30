@@ -10,6 +10,29 @@
       "description": "Choose the language of the app. System follows your phone.",
       "system": "System language",
       "systemCurrent": "System language ({{language}})"
+    },
+    "backup": {
+      "title": "Backup",
+      "description": "Save all recipes, photos and your own entries in one ZIP file, e.g. to Google Drive or your computer. Restoring replaces the whole archive.",
+      "export": "Create backup",
+      "exporting": "Creating backup…",
+      "exported": "Backup created: {{recipes}} recipes, {{photos}} photos.",
+      "restore": "Restore from backup",
+      "restoring": "Restoring…",
+      "confirmTitle": "Replace your archive?",
+      "confirmBody": "The backup from {{date}} contains {{recipes}} recipes and {{photos}} photos. Everything currently in the app will be replaced by it. This cannot be undone, so consider creating a backup first.",
+      "confirm": "Replace",
+      "cancel": "Cancel",
+      "restored": "Backup restored: {{recipes}} recipes, {{photos}} photos.",
+      "lastBackup": "Last backup: {{date}}",
+      "never": "No backup created yet.",
+      "errors": {
+        "notABackup": "This file is not a Ricettario backup.",
+        "newerVersion": "This backup was made with a newer version of the app. Please update the app first.",
+        "damaged": "The backup is damaged. Nothing was changed.",
+        "missingImage": "A photo is missing. Nothing was changed.",
+        "unknown": "Something went wrong. Nothing was changed."
+      }
     }
   },
   "language": {

@@ -8,6 +8,7 @@ import {
   isLanguagePreference,
   LANGUAGE_PREFERENCES,
 } from '@/i18n';
+import { BackupSection } from '@/features/backup/BackupSection';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
           ))}
         </RadioButton.Group>
       </List.Section>
+      <BackupSection />
     </ScrollView>
   );
 }

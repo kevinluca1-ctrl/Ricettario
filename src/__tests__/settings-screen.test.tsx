@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import SettingsScreen from '../../app/(tabs)/settings';
+import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
+import { createTestDb } from '@/db/testing/testDb';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { SETTING_KEYS } from '@/lib/storage';
@@ -15,7 +17,9 @@ it('switches the UI language and persists the choice', async () => {
   await render(
     <LanguageProvider initialPreference="system" initialLanguage={language}>
       <PaperProvider theme={lightTheme}>
-        <SettingsScreen />
+        <StaticDatabaseProvider db={await createTestDb()}>
+          <SettingsScreen />
+        </StaticDatabaseProvider>
       </PaperProvider>
     </LanguageProvider>,
   );
@@ -26,5 +30,8 @@ it('switches the UI language and persists the choice', async () => {
   await fireEvent.press(screen.getByTestId('language-it'));
 
   expect(screen.getByText('Lingua')).toBeTruthy();
+  // The backup section follows the language too.
+  expect(screen.getByText('Crea backup')).toBeTruthy();
+  expect(screen.getByText('Nessun backup creato finora.')).toBeTruthy();
   expect(await AsyncStorage.getItem(SETTING_KEYS.uiLanguage)).toBe('it');
 });

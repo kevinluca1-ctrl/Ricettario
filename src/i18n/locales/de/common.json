@@ -10,6 +10,29 @@
       "description": "Wähle die Sprache der App. Systemsprache folgt deinem Handy.",
       "system": "Systemsprache",
       "systemCurrent": "Systemsprache ({{language}})"
+    },
+    "backup": {
+      "title": "Sicherung",
+      "description": "Speichere alle Rezepte, Fotos und eigenen Einträge in einer ZIP-Datei, z. B. in Google Drive oder auf deinem Computer. Beim Wiederherstellen wird das ganze Archiv ersetzt.",
+      "export": "Sicherung erstellen",
+      "exporting": "Sicherung wird erstellt …",
+      "exported": "Sicherung erstellt: {{recipes}} Rezepte, {{photos}} Fotos.",
+      "restore": "Aus Sicherung wiederherstellen",
+      "restoring": "Wird wiederhergestellt …",
+      "confirmTitle": "Archiv ersetzen?",
+      "confirmBody": "Die Sicherung vom {{date}} enthält {{recipes}} Rezepte und {{photos}} Fotos. Alles, was gerade in der App ist, wird dadurch ersetzt. Das kann nicht rückgängig gemacht werden, erstelle also besser vorher eine Sicherung.",
+      "confirm": "Ersetzen",
+      "cancel": "Abbrechen",
+      "restored": "Sicherung wiederhergestellt: {{recipes}} Rezepte, {{photos}} Fotos.",
+      "lastBackup": "Letzte Sicherung: {{date}}",
+      "never": "Noch keine Sicherung erstellt.",
+      "errors": {
+        "notABackup": "Diese Datei ist keine Ricettario-Sicherung.",
+        "newerVersion": "Diese Sicherung stammt aus einer neueren App-Version. Bitte aktualisiere zuerst die App.",
+        "damaged": "Die Sicherung ist beschädigt. Es wurde nichts verändert.",
+        "missingImage": "Ein Foto fehlt. Es wurde nichts verändert.",
+        "unknown": "Etwas ist schiefgegangen. Es wurde nichts verändert."
+      }
     }
   },
   "language": {

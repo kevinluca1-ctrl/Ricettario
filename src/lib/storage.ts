@@ -22,4 +22,5 @@ export async function writeSetting(key: string, value: string): Promise<void> {
 
 export const SETTING_KEYS = {
   uiLanguage: 'settings.uiLanguage',
+  lastBackupAt: 'backup.lastBackupAt',
 } as const;

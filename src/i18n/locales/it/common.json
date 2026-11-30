@@ -10,6 +10,29 @@
       "description": "Scegli la lingua dell'app. Lingua di sistema segue il tuo telefono.",
       "system": "Lingua di sistema",
       "systemCurrent": "Lingua di sistema ({{language}})"
+    },
+    "backup": {
+      "title": "Backup",
+      "description": "Salva tutte le ricette, le foto e le tue voci in un unico file ZIP, ad esempio su Google Drive o sul computer. Il ripristino sostituisce l'intero archivio.",
+      "export": "Crea backup",
+      "exporting": "Creazione del backup…",
+      "exported": "Backup creato: {{recipes}} ricette, {{photos}} foto.",
+      "restore": "Ripristina da backup",
+      "restoring": "Ripristino in corso…",
+      "confirmTitle": "Sostituire l'archivio?",
+      "confirmBody": "Il backup del {{date}} contiene {{recipes}} ricette e {{photos}} foto. Tutto ciò che è ora nell'app verrà sostituito. L'operazione non si può annullare: conviene creare prima un backup.",
+      "confirm": "Sostituisci",
+      "cancel": "Annulla",
+      "restored": "Backup ripristinato: {{recipes}} ricette, {{photos}} foto.",
+      "lastBackup": "Ultimo backup: {{date}}",
+      "never": "Nessun backup creato finora.",
+      "errors": {
+        "notABackup": "Questo file non è un backup di Ricettario.",
+        "newerVersion": "Questo backup è stato creato con una versione più recente dell'app. Aggiorna prima l'app.",
+        "damaged": "Il backup è danneggiato. Non è stato modificato nulla.",
+        "missingImage": "Manca una foto. Non è stato modificato nulla.",
+        "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
+      }
     }
   },
   "language": {

@@ -93,6 +93,11 @@ export function useDbQuery<T>(query: (db: AppDb) => T): T {
   return useMemo(() => query(db), [db, dataVersion, query]);
 }
 
+/** Tells every `useDbQuery` to re-run, e.g. after an async restore. */
+export function useDbRefresh(): () => void {
+  return useDatabaseContext().notifyChanged;
+}
+
 /** Wraps a write so every `useDbQuery` refreshes afterwards. */
 export function useDbMutation() {
   const { db, notifyChanged } = useDatabaseContext();
