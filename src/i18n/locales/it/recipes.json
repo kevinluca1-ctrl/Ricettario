@@ -96,7 +96,16 @@
       "preparation": "Preparazione (es. tritato finemente)",
       "optional": "Ingrediente facoltativo",
       "linked": "Collegato all'elenco degli ingredienti",
-      "notLinked": "Testo libero, non collegato all'elenco degli ingredienti"
+      "notLinked": "Testo libero, non collegato all'elenco degli ingredienti",
+      "scaling": {
+        "label": "Quando cambiano le porzioni",
+        "linear": "In proporzione",
+        "sublinear": "Meno",
+        "fixed": "Fisso",
+        "linearHint": "Aumenta e diminuisce con le porzioni.",
+        "sublinearHint": "Aumenta più lentamente delle porzioni, es. sale, spezie, lievito.",
+        "fixedHint": "Resta uguale, es. una foglia di alloro o il grasso per la teglia."
+      }
     },
     "groupDialog": {
       "addTitle": "Aggiungi gruppo",
@@ -231,5 +240,11 @@
     "cancel": "Annulla",
     "creating": "Creazione della variante…",
     "failed": "Non è stato possibile creare la variante."
+  },
+  "scaling": {
+    "fewer": "Meno porzioni",
+    "more": "Più porzioni",
+    "reset": "Torna a {{value}}",
+    "scaledNote": "Le quantità sono ricalcolate. Quelle citate nel procedimento no."
   }
 }

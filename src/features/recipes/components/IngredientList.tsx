@@ -4,17 +4,27 @@ import { useTranslation } from 'react-i18next';
 
 import type { RecipeIngredientRow } from '@/db/repositories/recipes';
 import { spacing } from '@/theme';
+import { scaleRecipe } from '@/features/scaling/scale';
 import { ingredientLineParts } from '../format';
 import { useRecipeFormat } from '../useRecipeFormat';
 
-/** Read-only ingredient list, grouped under their group labels. */
-export function IngredientList({ ingredients }: { ingredients: RecipeIngredientRow[] }) {
+type Props = {
+  ingredients: RecipeIngredientRow[];
+  baseServings: number;
+  /** Servings to show amounts for; defaults to the recipe's own. */
+  servings?: number;
+};
+
+/** Read-only ingredient list, grouped under their group labels, scaled to the chosen servings. */
+export function IngredientList({ ingredients, baseServings, servings = baseServings }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
 
-  const groups: { label: string | null; rows: RecipeIngredientRow[] }[] = [];
-  for (const row of ingredients) {
+  type Row = (typeof scaledRows)[number];
+  const scaledRows = scaleRecipe(ingredients, baseServings, servings);
+  const groups: { label: string | null; rows: Row[] }[] = [];
+  for (const row of scaledRows) {
     const last = groups.at(-1);
     if (last && last.label === row.groupLabel) last.rows.push(row);
     else groups.push({ label: row.groupLabel, rows: [row] });
@@ -30,15 +40,20 @@ export function IngredientList({ ingredients }: { ingredients: RecipeIngredientR
             </Text>
           ) : null}
           {group.rows.map((row) => {
-            const parts = ingredientLineParts(row, {
-              language,
-              unitLabel,
-              optionalLabel: t('detail.optional'),
-            });
+            const parts = ingredientLineParts(
+              { ...row, quantity: row.scaled.quantity, unit: row.scaled.unit },
+              {
+                language,
+                unitLabel,
+                optionalLabel: t('detail.optional'),
+              },
+            );
+            const amount =
+              parts.amount && row.scaled.approximate ? `≈ ${parts.amount}` : parts.amount;
             return (
               <View key={row.id} style={styles.row}>
                 <Text variant="bodyLarge" style={styles.amount}>
-                  {parts.amount ?? ''}
+                  {amount ?? ''}
                 </Text>
                 <Text variant="bodyLarge" style={styles.name}>
                   {parts.name}

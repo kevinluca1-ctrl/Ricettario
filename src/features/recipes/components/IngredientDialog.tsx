@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   useTheme,
+  SegmentedButtons,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +22,9 @@ import { parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { UNIT_CODES } from '../units';
 import { useRecipeFormat } from '../useRecipeFormat';
+
+/** "To taste" is set through the unit, so it is not offered here. */
+const SCALING_CHOICES = ['linear', 'sublinear', 'fixed'] as const;
 
 type Props = {
   /** The row to edit, or null to add a new one. Undefined hides the dialog. */
@@ -191,6 +195,22 @@ function IngredientDialogContent({
               onChangeText={(text) => update({ preparation: text })}
               onFocus={() => setShowSuggestions(false)}
             />
+            <Text variant="labelLarge">{t('form.ingredientDialog.scaling.label')}</Text>
+            <SegmentedButtons
+              value={draft.scalingRule === 'to_taste' ? 'linear' : draft.scalingRule}
+              onValueChange={(value) =>
+                update({ scalingRule: value as IngredientFormItem['scalingRule'] })
+              }
+              buttons={SCALING_CHOICES.map((rule) => ({
+                value: rule,
+                label: t(`form.ingredientDialog.scaling.${rule}`),
+              }))}
+            />
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {t(
+                `form.ingredientDialog.scaling.${draft.scalingRule === 'to_taste' ? 'linear' : draft.scalingRule}Hint`,
+              )}
+            </Text>
             <View style={styles.switchRow}>
               <Text variant="bodyLarge" style={styles.flex}>
                 {t('form.ingredientDialog.optional')}

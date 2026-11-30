@@ -20,6 +20,7 @@ import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes'
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
 import { formatNumber } from '@/features/recipes/format';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
@@ -42,6 +43,8 @@ export default function RecipeDetailScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
+  // Null means "as written": a new recipe or an edited base resets the choice.
+  const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [variantFailed, setVariantFailed] = useState(false);
   const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
@@ -55,6 +58,7 @@ export default function RecipeDetailScreen() {
   }
 
   const { recipe } = detail;
+  const servings = chosenServings ?? recipe.servingsBase;
   const times = (
     [
       ['prep', recipe.prepMin],
@@ -192,7 +196,23 @@ export default function RecipeDetailScreen() {
         <View style={styles.section}>
           <Text variant="titleLarge">{t('detail.ingredients')}</Text>
           {detail.ingredients.length > 0 ? (
-            <IngredientList ingredients={detail.ingredients} />
+            <>
+              <ServingsStepper
+                base={recipe.servingsBase}
+                value={servings}
+                onChange={setChosenServings}
+              />
+              <IngredientList
+                ingredients={detail.ingredients}
+                baseServings={recipe.servingsBase}
+                servings={servings}
+              />
+              {servings !== recipe.servingsBase ? (
+                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                  {t('scaling.scaledNote')}
+                </Text>
+              ) : null}
+            </>
           ) : (
             <Text variant="bodyMedium">{t('detail.noIngredients')}</Text>
           )}

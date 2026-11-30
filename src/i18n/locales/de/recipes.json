@@ -96,7 +96,16 @@
       "preparation": "Zubereitung (z. B. fein gehackt)",
       "optional": "Optionale Zutat",
       "linked": "Mit der Zutatenliste verknüpft",
-      "notLinked": "Freitext, nicht mit der Zutatenliste verknüpft"
+      "notLinked": "Freitext, nicht mit der Zutatenliste verknüpft",
+      "scaling": {
+        "label": "Beim Ändern der Portionen",
+        "linear": "Anteilig",
+        "sublinear": "Weniger",
+        "fixed": "Fest",
+        "linearHint": "Wächst und schrumpft mit den Portionen.",
+        "sublinearHint": "Wächst langsamer als die Portionen, z. B. Salz, Gewürze, Hefe.",
+        "fixedHint": "Bleibt gleich, z. B. ein Lorbeerblatt oder Fett für die Form."
+      }
     },
     "groupDialog": {
       "addTitle": "Gruppe hinzufügen",
@@ -231,5 +240,11 @@
     "cancel": "Abbrechen",
     "creating": "Variante wird erstellt …",
     "failed": "Die Variante konnte nicht erstellt werden."
+  },
+  "scaling": {
+    "fewer": "Weniger Portionen",
+    "more": "Mehr Portionen",
+    "reset": "Zurück auf {{value}}",
+    "scaledNote": "Die Mengen sind umgerechnet. Mengenangaben im Zubereitungstext nicht."
   }
 }

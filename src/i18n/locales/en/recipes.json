@@ -96,7 +96,16 @@
       "preparation": "Preparation (e.g. finely chopped)",
       "optional": "Optional ingredient",
       "linked": "Linked to the ingredient list",
-      "notLinked": "Free text, not linked to the ingredient list"
+      "notLinked": "Free text, not linked to the ingredient list",
+      "scaling": {
+        "label": "When changing servings",
+        "linear": "Scales",
+        "sublinear": "Less",
+        "fixed": "Fixed",
+        "linearHint": "Grows and shrinks with the servings.",
+        "sublinearHint": "Grows more slowly than the servings, e.g. salt, spices, yeast.",
+        "fixedHint": "Stays the same, e.g. one bay leaf or grease for the tin."
+      }
     },
     "groupDialog": {
       "addTitle": "Add group",
@@ -231,5 +240,11 @@
     "cancel": "Cancel",
     "creating": "Creating variant…",
     "failed": "The variant could not be created."
+  },
+  "scaling": {
+    "fewer": "Fewer servings",
+    "more": "More servings",
+    "reset": "Back to {{value}}",
+    "scaledNote": "Amounts are scaled. Quantities mentioned in the method text are not."
   }
 }
