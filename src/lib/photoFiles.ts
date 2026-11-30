@@ -32,6 +32,15 @@ export async function importPhoto(
   return { path: `${PHOTO_DIR}/${name}`, width: saved.width, height: saved.height };
 }
 
+/** Duplicates a stored photo, e.g. for a recipe variant, so each recipe owns its files. */
+export async function copyPhotoFile(stored: string): Promise<string> {
+  const directory = new Directory(Paths.document, PHOTO_DIR);
+  directory.create({ idempotent: true, intermediates: true });
+  const name = `${newId()}.jpg`;
+  await new File(resolvePhotoUri(stored)).copy(new File(directory, name));
+  return `${PHOTO_DIR}/${name}`;
+}
+
 /** Best effort: a missing file is not an error. */
 export function deletePhotoFiles(paths: readonly string[]): void {
   for (const path of paths) {

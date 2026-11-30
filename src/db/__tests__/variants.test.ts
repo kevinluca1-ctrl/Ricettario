@@ -1,0 +1,126 @@
+/** @jest-environment node */
+import { addRecipePhotos, setCoverPhoto } from '../repositories/photos';
+import {
+  createRecipe,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  toRecipeInput,
+  updateRecipe,
+} from '../repositories/recipes';
+import { createVariant } from '../repositories/variants';
+import { runSeed } from '../seed';
+import { createTestDb } from '../testing/testDb';
+import type { AppDb } from '../types';
+
+describe('recipe variants', () => {
+  let db: AppDb;
+  let parentId: string;
+
+  beforeEach(async () => {
+    db = await createTestDb();
+    runSeed(db);
+    parentId = createRecipe(
+      db,
+      {
+        title: 'Culurgiones',
+        cuisine: 'cuisine.italian',
+        tags: ['tag.homemade_pasta'],
+        ingredients: [
+          { rawText: 'Potatoes', quantity: 1, unit: 'kg', groupLabel: 'Filling' },
+          { rawText: 'Pecorino sardo', quantity: 150, unit: 'g', groupLabel: 'Filling' },
+        ],
+        steps: [{ text: 'Make the filling.' }, { text: 'Close them like ears of wheat.' }],
+        origins: [{ placeId: 'it.sardegna.ogliastra' }],
+        themeIds: ['cucina_povera'],
+      },
+      { now: () => 1, languageOriginal: 'it' },
+    );
+  });
+
+  it('copies everything, links to the parent and leaves the parent unchanged', () => {
+    const before = getRecipe(db, parentId);
+    const variantId = createVariant(
+      db,
+      parentId,
+      { variantType: 'regional', title: 'Culurgiones di Barbagia', variantSummary: ' with mint ' },
+      () => 2,
+    );
+
+    const variant = getRecipe(db, variantId);
+    const after = getRecipe(db, parentId);
+    expect(after?.recipe).toEqual(before?.recipe);
+    expect(after && toRecipeInput(after)).toEqual(before && toRecipeInput(before));
+
+    expect(variant?.recipe).toMatchObject({
+      title: 'Culurgiones di Barbagia',
+      parentRecipeId: parentId,
+      variantType: 'regional',
+      variantSummary: 'with mint',
+      languageOriginal: 'it',
+      createdAt: 2,
+    });
+    const copy = variant && toRecipeInput(variant);
+    expect(copy).toEqual({
+      ...(before && toRecipeInput(before)),
+      title: 'Culurgiones di Barbagia',
+    });
+    expect(variant?.parent).toEqual({ id: parentId, title: 'Culurgiones' });
+    expect(after?.variants).toEqual([{ id: variantId, title: 'Culurgiones di Barbagia' }]);
+  });
+
+  it('editing the variant does not touch the parent', () => {
+    const variantId = createVariant(db, parentId, {
+      variantType: 'personal',
+      title: 'Mine',
+      variantSummary: null,
+    });
+    const variant = getRecipe(db, variantId);
+    if (!variant) throw new Error('missing');
+    updateRecipe(db, variantId, { ...toRecipeInput(variant), ingredients: [], steps: [] });
+    expect(getRecipe(db, parentId)?.ingredients).toHaveLength(2);
+    expect(getRecipe(db, parentId)?.steps).toHaveLength(2);
+  });
+
+  it('uses the photo copies and keeps the cover choice', () => {
+    const [, second] = addRecipePhotos(db, parentId, [
+      { path: 'photos/a.jpg', width: 10, height: 10 },
+      { path: 'photos/b.jpg', width: 10, height: 10 },
+    ]);
+    setCoverPhoto(db, parentId, second ?? '');
+    const variantId = createVariant(db, parentId, {
+      variantType: 'personal',
+      title: 'Copy',
+      variantSummary: null,
+      photos: [
+        { path: 'photos/a2.jpg', width: 10, height: 10 },
+        { path: 'photos/b2.jpg', width: 10, height: 10 },
+      ],
+    });
+    const variant = getRecipe(db, variantId);
+    expect(variant?.photos.map((p) => p.uriLocal)).toEqual(['photos/a2.jpg', 'photos/b2.jpg']);
+    const cover = variant?.photos.find((p) => p.id === variant.recipe.coverPhotoId);
+    expect(cover?.uriLocal).toBe('photos/b2.jpg');
+    // Deleting the variant only frees the variant's own files.
+    expect(deleteRecipe(db, variantId).photoUris.sort()).toEqual([
+      'photos/a2.jpg',
+      'photos/b2.jpg',
+    ]);
+    expect(getRecipe(db, parentId)?.photos).toHaveLength(2);
+  });
+
+  it('is listed and marked as a variant', () => {
+    createVariant(db, parentId, { variantType: 'personal', title: 'Mine', variantSummary: null });
+    const rows = listRecipes(db, { placeId: 'it.sardegna' });
+    expect(rows.map((r) => [r.title, r.parentRecipeId === parentId])).toEqual([
+      ['Culurgiones', false],
+      ['Mine', true],
+    ]);
+  });
+
+  it('rejects an unknown parent', () => {
+    expect(() =>
+      createVariant(db, 'nope', { variantType: 'personal', title: 'x', variantSummary: null }),
+    ).toThrow(/not found/);
+  });
+});
