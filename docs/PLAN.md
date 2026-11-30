@@ -2,8 +2,8 @@
 
 > Working title: **Ricettario** (placeholder, rename anytime)
 > Purpose of this file: single source of truth for building the app step by step in Claude Code.
-> Status: Planning. Nothing built yet. Revision 3 (adds culinary atlas, nutrition/macros, diets, diet variants, dish families; replaces automatic supermarket price lookup with in-store shopping mode, own prices, price history and an editable store pick list).
-> Date: 2026-11-27
+> Status: Phase 0 done, Phase 1 built and in device testing. Revision 4 (adds smart entry: suggested and prefilled fields, dish dictionary, open recipe and image sources; details the import feature for multi-page handwritten scans and sharing into the app). Revision 3 added the culinary atlas, nutrition/macros, diets, diet variants and dish families, and replaced automatic supermarket price lookup with in-store shopping mode, own prices, price history and an editable store pick list.
+> Date: 2026-11-27, revised 2026-11-30
 
 ---
 
@@ -115,6 +115,15 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F45 | Diets | Diet compliance explanation: why a recipe is or is not keto/vegan ("contains honey", "42 g carbs per portion") | S | Educational + practical |
 | F46 | Diets | EU 14 major allergens flagged per recipe | S | Uses ingredient categories |
 | F47 | Diets | Personal diet profile: preferred diets and exclusions applied as default filters | C | |
+| F52 | Smart entry | Title suggestions with the canonical name and spelling while typing ("creme brulee" offers "Crème brûlée"), in DE/EN/IT | S | Local dish dictionary offline, Wikidata labels online (6.10) |
+| F53 | Smart entry | Choosing a suggested dish prefills cuisine, course, origin, typical themes, difficulty and time estimates; every prefilled field is visibly marked as a suggestion until confirmed or edited | S | "Accept all" and per-field undo; never overwrites what the user typed |
+| F54 | Smart entry | Cover photo suggestions from free-licensed sources (Wikimedia Commons), with license and attribution stored and shown | S | Own photos always rank first; nothing is saved without a tap |
+| F55 | Smart entry | Step photo suggestions where a source provides them (e.g. step images in an imported web recipe) | C | No open source has step photos for arbitrary dishes; optional AI illustrations only if D14 says yes, always labeled |
+| F56 | Smart entry | "Start from a known recipe": search open recipe sources and import a result as a draft into the normal review flow | S | TheMealDB first (license, D13); same draft and questionnaire as Phase 3 |
+| F57 | Smart entry | Smart ingredient rows: default unit, typical amount per serving and common preparations suggested per canonical ingredient | S | Unit default exists since Phase 1; amounts come from the dish dictionary and the user's own archive |
+| F58 | Smart entry | Suggestions learn from the user's own archive (usual cuisines, tags, servings, own spellings) and rank those first | C | Local only, no data leaves the phone |
+| F59 | Capture | Multi-page scans: several photos of one handwritten or printed recipe (e.g. front and back of a card) become one draft; the original scans stay attached to the recipe | M | Extends F04 |
+| F60 | Capture | Share into the app: share a web page, PDF, DOCX or photo from another app (browser, WhatsApp, Files) straight into the import flow | S | Needs a development build (Expo Go cannot register share targets) |
 
 ---
 
@@ -422,6 +431,34 @@ Recipe + target diet
 - Shown as a draft with sources; nothing joins a family without confirmation.
 - Display on the recipe card: one small chip row, e.g. `Also known as: Burek (BA) · Byrek (AL) · +3`. Tap opens the family page.
 
+### 6.10 Smart entry: suggestions and prefill (F52 to F58)
+
+Goal: typing a dish name should do most of the work. Example: the user types "creme brulee"; the title field offers **Crème brûlée**; accepting it prefills *Cuisine: French*, *Course: Dessert*, *Difficulty: Medium*, *Origin: France*, a typical time, and offers a cover photo. Every prefilled value is visibly a suggestion.
+
+**Source ladder** (fastest and most private first; each level only fills what the previous one left empty):
+
+| Level | Source | Works offline | Provides | Notes |
+|---|---|---|---|---|
+| 1 | The user's own archive | Yes | Own spellings, usual cuisines, tags, servings | Ranked first (F58) |
+| 2 | Local **dish dictionary** (seeded, like the ingredient list) | Yes | Canonical names in DE/EN/IT plus local names, cuisine, course, origin place, themes, difficulty, typical times, key ingredients, dish family hint | Curated seed, a few hundred common dishes at first, grows by version like the other seeds |
+| 3 | **Wikidata** (open, CC0 data, no API key) | No | Dish labels in many languages, aliases, country of origin, image (via Wikimedia Commons), "subclass of" for the dish family | Query only the typed dish name; results cached; respects D12 |
+| 4 | **Wikimedia Commons** | No | Free-licensed photos (mostly CC BY / CC BY-SA, some public domain) | Store license, author and source URL with the photo; show attribution in the photo viewer and exports |
+| 5 | **TheMealDB** (open recipe API) | No | Several hundred complete recipes (ingredients, instructions, category, area, photo), English only | Free test key for development; a production key requires becoming a supporter (D13). Used for F56, not for silent prefill |
+| 6 | **AI via Edge Function** (Phase 3 backend) | No | Fills what is still unknown (difficulty, times, likely themes), translates names, proposes the dictionary entry for an unknown dish | Draft only, same Zod contract and confidence badges as 6.2/6.3 |
+
+Considered and not planned for prefill: **Spoonacular** (large, paid tiers, terms restrict storing results, so it does not fit an archive), **Edamam** (mostly links to third-party sites, not full recipes). Both stay options for Discover (F24) if licenses fit. Check every license and terms of service again before implementation.
+
+**UI rules for suggestions**
+- A prefilled field gets a tinted background, a small "suggested" icon and the source in the helper text ("Suggested from: dish dictionary"). Typing in the field, or tapping the check, confirms it; the marking disappears.
+- Suggestions never overwrite something the user typed. Changing the title again only updates fields that are still unconfirmed suggestions.
+- "Accept all suggestions" and per-field undo; one tap removes all unconfirmed suggestions.
+- Photos are offered, never added automatically. The chosen photo is downloaded and stored like an own photo, with its attribution.
+- When offline, levels 3 to 6 are skipped silently; nothing waits for the network.
+
+**Step photos (F55), honestly:** no open source offers photos for each step of arbitrary dishes. Step photos come from (a) the user's own photos per step (the data model already supports photos owned by a step), (b) step images in an imported web recipe (schema.org `HowToStep.image`), kept with attribution, or (c) optional AI-generated illustrations, only if decision D14 says yes, always labeled "illustration" and never presented as a real photo.
+
+**Data model additions:** `DishDictionaryEntry` (id, names {de,en,it,local}, aliases, cuisine term, course term, place id, theme ids, difficulty, typical prep/cook minutes, key ingredient ids, wikidata id), and on `Photo`: `source` (own | wikimedia | import | ai_illustration), `license`, `author`, `source_url`.
+
 ---
 
 ## 7. Feasibility study
@@ -522,6 +559,7 @@ Include a language switcher (System / Deutsch / English / Italiano) that persist
 - **Culinary atlas foundation (F30, F32, F33):** Place hierarchy, Theme, RecipeOrigin, RecipeTheme tables; seed Germany, Italy (all regions + key provinces/areas, Sardinia in detail) and a starter list of historical + seasonal themes; origin picker (drill-down + search) and theme chips in the recipe form; filter the archive by place and theme
 - **Schema only (UI comes later):** DishFamily, DishFamilyMember, OriginClaim, variant fields on Recipe (`parent_recipe_id`, `variant_type`), Ingredient `diet_flags` and `allergens`, IngredientNutrition, DietDefinition. Creating the tables now avoids painful migrations later
 - Manual "Create variant" action (copies recipe, sets parent, variant_type = personal/regional)
+- **Term library (added on request):** cuisines, courses and tags come from a seeded, translated library (DE/EN/IT); recipes store term ids; custom terms only when nothing matches, then reusable
 
 **Acceptance:** Create, edit, delete a recipe with photos fully offline; backup and restore on a fresh install works; a recipe can be tagged e.g. Italy > Sardinia > Gallura and "Christmas" + "cucina povera", and found again via those filters; a manual variant is linked to its parent and the parent is unchanged.
 
@@ -573,6 +611,9 @@ data, show me the source, its license and the mapping approach for my approval.
 - Store source attribution
 - Draft also suggests origin (place + confidence), themes and local dish name; confirmed via questionnaire (F31)
 - Imported ingredients are matched to canonical ingredients (so macros and diet badges work immediately); unmatched ones go into the questionnaire
+- **Multi-page scans (F59):** pick or shoot several photos for one recipe (e.g. front and back of a handwritten card, or a two-page cookbook spread); they are read as one draft; the original scans are attached to the saved recipe as photos with source "import"
+- **Handwriting:** test set includes the family's own handwriting in German and Italian; the original scan is always shown next to the draft so unclear words can be checked
+- **Share into the app (F60):** share a URL, PDF, DOCX or photo from the browser, WhatsApp or Files into the import flow (requires switching from Expo Go to a development build; document how to install it)
 
 **Acceptance:** 10 test inputs (2 handwritten in different languages, 2 PDFs, 2 DOCX, 4 URLs) import into editable drafts; questionnaire only shows real uncertainties.
 
@@ -581,6 +622,30 @@ data, show me the source, its license and the mapping approach for my approval.
 Implement Phase 3. The AI API key must only live in Supabase Edge Function secrets.
 Define the Zod schema for DraftRecipe first and show it to me before writing the
 prompts. AI output is always a draft that the user confirms.
+```
+
+---
+
+### Phase 3b: Smart entry and suggestions
+- [ ] Done
+
+**Goal:** Typing a dish name fills most of the form with clearly marked suggestions (Section 6.10).
+**Tasks:**
+- Dish dictionary seed (first a few hundred common German, Italian and international dishes, Sardinian dishes in depth) with names in DE/EN/IT plus local names, linked to the existing term library, places and themes
+- Suggestion engine as pure functions: rank candidates from own archive, dictionary and (online) Wikidata; merge per field without overwriting user input; unit tests for the merge rules
+- Title field with spelling and name suggestions (F52); prefill of cuisine, course, origin, themes, difficulty, times (F53); suggestion styling, "accept all", undo
+- Wikidata lookup (online, cached, opt-out in settings per D12); cover photo suggestions from Wikimedia Commons with license and attribution stored (F54); Photo gets `source`, `license`, `author`, `source_url`
+- Smart ingredient rows: typical amounts per serving and preparations (F57)
+- "Start from a known recipe" via TheMealDB into the Phase 3 draft review (F56), depending on D13
+- AI fallback through the Phase 3 backend for unknown dishes (draft, confidence badges)
+
+**Acceptance:** Typing "creme brulee" (or "crème brûlée", "Creme Brulee") offers "Crème brûlée"; accepting it prefills French / Dessert / Medium / origin France, each marked as suggested; editing one field confirms only that field; offline the dictionary still works; a suggested photo shows its license and author; nothing the user typed is ever overwritten.
+
+**Prompt:**
+```
+Implement Phase 3b from docs/PLAN.md (Section 6.10). Start with the dish dictionary
+schema and the pure suggestion/merge functions with tests. Show me the list of sources,
+their licenses and what is sent over the network before adding any online lookup.
 ```
 
 ---
@@ -747,6 +812,9 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D9 | Primary nutrition database | Phase 2 | USDA FoodData Central (public domain) + Open Food Facts for barcodes; evaluate German BLS / Italian CREA licenses as a second step |
 | D10 | Default thresholds for keto, low carb, low sugar, high protein (per portion) | Phase 2 | Sensible defaults shipped, editable in settings |
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
+| D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | On, with a one-time notice and a switch in settings |
+| D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | Development only until the app is used daily; then decide |
+| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | No |
 
 ---
 
