@@ -292,5 +292,47 @@
     },
     "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut) and CIQUAL 2020 (ANSES). Cooking, frying fat and water loss change the real values.",
     "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values."
+  },
+  "diets": {
+    "title": "Diets",
+    "none": "No diet fits fully.",
+    "why": "Why?",
+    "sheetTitle": "Diets and allergens",
+    "status": {
+      "compliant": "Fits",
+      "not_compliant": "Does not fit",
+      "unknown": "Not sure"
+    },
+    "reasons": {
+      "contains": "contains {{ingredient}}",
+      "unknownIngredients": "not linked to the ingredient list: {{ingredients}}",
+      "incompleteData": "not enough nutrition data",
+      "carbsG_max": "{{value}} g carbohydrates per portion, at most {{limit}} g",
+      "carbsEnergyPct_max": "{{value}} % of energy from carbohydrates, at most {{limit}} %",
+      "sugarPer100g_max": "{{value}} g sugars per 100 g, at most {{limit}} g",
+      "proteinEnergyPct_min": "{{value}} % of energy from protein, at least {{limit}} %",
+      "animalWeightPct_min": "{{value}} % animal products, needs {{limit}} %"
+    },
+    "allergensTitle": "Allergens (EU 14)",
+    "allergensNone": "None of the 14 EU allergens found.",
+    "allergensUnknown": "Some ingredients are not linked, so allergens may be missing.",
+    "note": "Diets and allergens are worked out from the linked ingredients. This is information, not medical advice.",
+    "close": "Close",
+    "allergens": {
+      "gluten": "Gluten",
+      "crustaceans": "Crustaceans",
+      "eggs": "Eggs",
+      "fish": "Fish",
+      "peanuts": "Peanuts",
+      "soy": "Soy",
+      "milk": "Milk",
+      "nuts": "Nuts",
+      "celery": "Celery",
+      "mustard": "Mustard",
+      "sesame": "Sesame",
+      "sulphites": "Sulphites",
+      "lupin": "Lupin",
+      "molluscs": "Molluscs"
+    }
   }
 }

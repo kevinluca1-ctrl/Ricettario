@@ -1,11 +1,18 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 
-import type { NutritionInput } from '@/features/nutrition/computeNutrition';
-import { ingredientNutrition, ingredients, recipeIngredients } from '../schema/tables';
+import type { DietInput, DietRule } from '@/features/diets/classifyDiets';
+import {
+  dietDefinitions,
+  ingredientNutrition,
+  ingredients,
+  recipeIngredients,
+} from '../schema/tables';
 import type { AppDb } from '../types';
 
-/** A recipe's ingredient lines with what the nutrition engine needs. */
-export function getRecipeNutritionInputs(db: AppDb, recipeId: string): NutritionInput[] {
+export type DietDefinitionRow = typeof dietDefinitions.$inferSelect;
+
+/** A recipe's ingredient lines with what the nutrition and diet engines need. */
+export function getRecipeNutritionInputs(db: AppDb, recipeId: string): DietInput[] {
   return db
     .select({
       rawText: recipeIngredients.rawText,
@@ -16,6 +23,9 @@ export function getRecipeNutritionInputs(db: AppDb, recipeId: string): Nutrition
       densityGPerMl: ingredients.densityGPerMl,
       avgUnitWeightG: ingredients.avgUnitWeightG,
       defaultUnit: ingredients.defaultUnit,
+      dietFlags: ingredients.dietFlags,
+      allergens: ingredients.allergens,
+      category: ingredients.category,
       nutritionId: ingredientNutrition.ingredientId,
       kcal: ingredientNutrition.kcal,
       proteinG: ingredientNutrition.proteinG,
@@ -40,6 +50,9 @@ export function getRecipeNutritionInputs(db: AppDb, recipeId: string): Nutrition
       quantity: row.quantity,
       unit: row.unit,
       optional: row.optional,
+      dietFlags: row.ingredientId ? row.dietFlags : null,
+      allergens: row.ingredientId ? row.allergens : null,
+      category: row.ingredientId ? row.category : null,
       ingredient: row.ingredientId
         ? {
             densityGPerMl: row.densityGPerMl,
@@ -59,5 +72,22 @@ export function getRecipeNutritionInputs(db: AppDb, recipeId: string): Nutrition
             saltG: row.saltG,
           }
         : null,
+    }));
+}
+
+/** Diet rules in their seed order. */
+export function listDietDefinitions(
+  db: AppDb,
+): (DietRule & { names: DietDefinitionRow['names'] })[] {
+  return db
+    .select()
+    .from(dietDefinitions)
+    .orderBy(sql`rowid`)
+    .all()
+    .map((row) => ({
+      id: row.id,
+      names: row.names,
+      excludedFlags: row.excludedFlags,
+      thresholds: row.thresholds as DietRule['thresholds'],
     }));
 }

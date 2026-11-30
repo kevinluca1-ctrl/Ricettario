@@ -292,5 +292,47 @@
     },
     "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut) und CIQUAL 2020 (ANSES). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
     "empty": "Verknüpfe Zutaten mit der Zutatenliste und gib Mengen an, um Nährwerte zu sehen."
+  },
+  "diets": {
+    "title": "Ernährungsformen",
+    "none": "Keine Ernährungsform passt vollständig.",
+    "why": "Warum?",
+    "sheetTitle": "Ernährungsformen und Allergene",
+    "status": {
+      "compliant": "Passt",
+      "not_compliant": "Passt nicht",
+      "unknown": "Unklar"
+    },
+    "reasons": {
+      "contains": "enthält {{ingredient}}",
+      "unknownIngredients": "nicht mit der Zutatenliste verknüpft: {{ingredients}}",
+      "incompleteData": "zu wenige Nährwertdaten",
+      "carbsG_max": "{{value}} g Kohlenhydrate pro Portion, höchstens {{limit}} g",
+      "carbsEnergyPct_max": "{{value}} % der Energie aus Kohlenhydraten, höchstens {{limit}} %",
+      "sugarPer100g_max": "{{value}} g Zucker pro 100 g, höchstens {{limit}} g",
+      "proteinEnergyPct_min": "{{value}} % der Energie aus Eiweiß, mindestens {{limit}} %",
+      "animalWeightPct_min": "{{value}} % tierische Zutaten, nötig sind {{limit}} %"
+    },
+    "allergensTitle": "Allergene (EU 14)",
+    "allergensNone": "Keines der 14 EU-Allergene gefunden.",
+    "allergensUnknown": "Einige Zutaten sind nicht verknüpft, daher können Allergene fehlen.",
+    "note": "Ernährungsformen und Allergene werden aus den verknüpften Zutaten ermittelt. Das ist eine Information, keine medizinische Beratung.",
+    "close": "Schließen",
+    "allergens": {
+      "gluten": "Gluten",
+      "crustaceans": "Krebstiere",
+      "eggs": "Eier",
+      "fish": "Fisch",
+      "peanuts": "Erdnüsse",
+      "soy": "Soja",
+      "milk": "Milch",
+      "nuts": "Schalenfrüchte",
+      "celery": "Sellerie",
+      "mustard": "Senf",
+      "sesame": "Sesam",
+      "sulphites": "Sulfite",
+      "lupin": "Lupinen",
+      "molluscs": "Weichtiere"
+    }
   }
 }

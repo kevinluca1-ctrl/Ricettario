@@ -16,9 +16,10 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
-import { getRecipeNutritionInputs } from '@/db/repositories/nutrition';
+import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
+import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
@@ -38,6 +39,7 @@ export default function RecipeDetailScreen() {
   const { placePath, themeName } = useAtlas();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const dietRules = useDbQuery(listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -176,6 +178,7 @@ export default function RecipeDetailScreen() {
             baseServings={recipe.servingsBase}
             servings={servings}
           />
+          <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
         </View>
 
         <Divider />

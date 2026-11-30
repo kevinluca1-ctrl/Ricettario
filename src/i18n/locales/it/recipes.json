@@ -292,5 +292,47 @@
     },
     "note": "Stime per 100 g di ingredienti crudi da BLS 4.0 (Max Rubner-Institut) e CIQUAL 2020 (ANSES). Cottura, grassi di frittura e perdita d'acqua cambiano i valori reali.",
     "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali."
+  },
+  "diets": {
+    "title": "Regimi alimentari",
+    "none": "Nessun regime alimentare è pienamente adatto.",
+    "why": "Perché?",
+    "sheetTitle": "Regimi alimentari e allergeni",
+    "status": {
+      "compliant": "Adatto",
+      "not_compliant": "Non adatto",
+      "unknown": "Incerto"
+    },
+    "reasons": {
+      "contains": "contiene {{ingredient}}",
+      "unknownIngredients": "non collegato all'elenco degli ingredienti: {{ingredients}}",
+      "incompleteData": "dati nutrizionali insufficienti",
+      "carbsG_max": "{{value}} g di carboidrati per porzione, al massimo {{limit}} g",
+      "carbsEnergyPct_max": "{{value}} % dell'energia dai carboidrati, al massimo {{limit}} %",
+      "sugarPer100g_max": "{{value}} g di zuccheri per 100 g, al massimo {{limit}} g",
+      "proteinEnergyPct_min": "{{value}} % dell'energia dalle proteine, almeno {{limit}} %",
+      "animalWeightPct_min": "{{value}} % di prodotti animali, ne servono {{limit}} %"
+    },
+    "allergensTitle": "Allergeni (UE 14)",
+    "allergensNone": "Nessuno dei 14 allergeni UE trovato.",
+    "allergensUnknown": "Alcuni ingredienti non sono collegati, quindi potrebbero mancare allergeni.",
+    "note": "Regimi alimentari e allergeni sono ricavati dagli ingredienti collegati. È un'informazione, non un consiglio medico.",
+    "close": "Chiudi",
+    "allergens": {
+      "gluten": "Glutine",
+      "crustaceans": "Crostacei",
+      "eggs": "Uova",
+      "fish": "Pesce",
+      "peanuts": "Arachidi",
+      "soy": "Soia",
+      "milk": "Latte",
+      "nuts": "Frutta a guscio",
+      "celery": "Sedano",
+      "mustard": "Senape",
+      "sesame": "Sesamo",
+      "sulphites": "Solfiti",
+      "lupin": "Lupini",
+      "molluscs": "Molluschi"
+    }
   }
 }
