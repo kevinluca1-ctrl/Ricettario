@@ -12,7 +12,7 @@ import {
   searchTerms,
   type TermRow,
 } from '@/db/repositories/terms';
-import { TAG_GROUPS, type TermKind } from '@/db/schema/types';
+import { APPLIANCE_GROUPS, TAG_GROUPS, type TermKind } from '@/db/schema/types';
 import { spacing } from '@/theme';
 import { useTerms } from '../useTerms';
 
@@ -116,14 +116,19 @@ function TermPickerDialog({
     }
   };
 
-  // Without a search, tags are shown in their groups; custom tags come last.
+  // Without a search, tags and equipment are shown in their groups; custom entries come last.
   const sections = useMemo(() => {
-    if (kind !== 'tag' || query.trim()) return [{ key: 'all', title: null, items: results }];
-    const groups = [...TAG_GROUPS, 'custom'] as const;
-    return groups
+    if ((kind !== 'tag' && kind !== 'appliance') || query.trim()) {
+      return [{ key: 'all', title: null, items: results }];
+    }
+    const groups: readonly string[] = kind === 'tag' ? TAG_GROUPS : APPLIANCE_GROUPS;
+    return [...groups, 'custom']
       .map((group) => ({
         key: group,
-        title: t(`tagGroups.${group}`),
+        title:
+          kind === 'tag'
+            ? t(`tagGroups.${group}` as 'tagGroups.effort')
+            : t(`applianceGroups.${group}` as 'applianceGroups.heat'),
         items: results.filter((term: TermRow) =>
           group === 'custom' ? !term.isSeeded : term.group === group,
         ),

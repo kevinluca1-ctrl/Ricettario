@@ -31,6 +31,7 @@ import {
 } from '../form';
 import type { RecipeInput } from '../schema';
 import { useRecipeFormat } from '../useRecipeFormat';
+import { EquipmentEditor } from './Equipment';
 import { GroupDialog } from './GroupDialog';
 import { IngredientDialog } from './IngredientDialog';
 import { ReorderSheet } from './ReorderSheet';
@@ -263,6 +264,15 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
               error={fieldError('ingredients')}
             />
           )}
+        />
+
+        <Text variant="titleMedium" style={styles.sectionTitle}>
+          {t('form.sections.equipment')}
+        </Text>
+        <Controller
+          control={control}
+          name="appliances"
+          render={({ field }) => <EquipmentEditor value={field.value} onChange={field.onChange} />}
         />
 
         <Controller

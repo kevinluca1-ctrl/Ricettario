@@ -74,7 +74,9 @@
     },
     "tagsMore": "+{{count}} more",
     "tagsLess": "Show less",
-    "alternatives": "or {{list}}"
+    "alternatives": "or {{list}}",
+    "equipment": "Equipment",
+    "equipmentOptional": "optional"
   },
   "form": {
     "newTitle": "New recipe",
@@ -89,7 +91,8 @@
       "basics": "Basics",
       "ingredients": "Ingredients",
       "steps": "Method",
-      "extra": "Notes and source"
+      "extra": "Notes and source",
+      "equipment": "Special equipment"
     },
     "fields": {
       "title": "Title",
@@ -135,7 +138,8 @@
         "fixedHint": "Stays the same, e.g. one bay leaf or grease for the tin."
       },
       "alternatives": "Alternatives",
-      "addAlternative": "Add an alternative (e.g. long grain rice)"
+      "addAlternative": "Add an alternative (e.g. long grain rice)",
+      "includeInNutrition": "Count towards nutrition values"
     },
     "groupDialog": {
       "addTitle": "Add group",
@@ -164,7 +168,10 @@
       "done": "Done",
       "custom": "Custom"
     },
-    "reorder": "Reorder"
+    "reorder": "Reorder",
+    "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",
+    "equipmentOptional": "Optional",
+    "equipmentAlternatives": "Alternatives"
   },
   "difficulty": {
     "easy": "Easy",
@@ -383,5 +390,12 @@
       "reset": "Reset",
       "done": "Time is up!"
     }
+  },
+  "applianceGroups": {
+    "heat": "Cooking equipment",
+    "electric": "Electric helpers",
+    "baking": "Baking tins",
+    "tools": "Special tools",
+    "custom": "Your own equipment"
   }
 }

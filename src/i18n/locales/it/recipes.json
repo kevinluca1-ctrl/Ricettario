@@ -74,7 +74,9 @@
     },
     "tagsMore": "+{{count}} altre",
     "tagsLess": "Meno",
-    "alternatives": "oppure {{list}}"
+    "alternatives": "oppure {{list}}",
+    "equipment": "Attrezzatura",
+    "equipmentOptional": "facoltativo"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -89,7 +91,8 @@
       "basics": "Dati principali",
       "ingredients": "Ingredienti",
       "steps": "Procedimento",
-      "extra": "Note e fonte"
+      "extra": "Note e fonte",
+      "equipment": "Attrezzatura speciale"
     },
     "fields": {
       "title": "Titolo",
@@ -135,7 +138,8 @@
         "fixedHint": "Resta uguale, es. una foglia di alloro o il grasso per la teglia."
       },
       "alternatives": "Alternative",
-      "addAlternative": "Aggiungi un'alternativa (es. riso a chicco lungo)"
+      "addAlternative": "Aggiungi un'alternativa (es. riso a chicco lungo)",
+      "includeInNutrition": "Conta nei valori nutrizionali"
     },
     "groupDialog": {
       "addTitle": "Aggiungi gruppo",
@@ -164,7 +168,10 @@
       "done": "Fatto",
       "custom": "Voce personale"
     },
-    "reorder": "Riordina"
+    "reorder": "Riordina",
+    "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",
+    "equipmentOptional": "Facoltativo",
+    "equipmentAlternatives": "Alternative"
   },
   "difficulty": {
     "easy": "Facile",
@@ -383,5 +390,12 @@
       "reset": "Azzera",
       "done": "Tempo scaduto!"
     }
+  },
+  "applianceGroups": {
+    "heat": "Attrezzi di cottura",
+    "electric": "Aiuti elettrici",
+    "baking": "Stampi da forno",
+    "tools": "Utensili speciali",
+    "custom": "La tua attrezzatura"
   }
 }

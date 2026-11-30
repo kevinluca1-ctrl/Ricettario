@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
+  Checkbox,
   Chip,
   Dialog,
   HelperText,
@@ -305,6 +306,22 @@ function IngredientDialogContent({
               </Text>
               <Switch value={draft.optional} onValueChange={(optional) => update({ optional })} />
             </View>
+            {draft.optional ? (
+              <View style={styles.switchRow}>
+                <Checkbox.Android
+                  status={draft.includeInNutrition ? 'checked' : 'unchecked'}
+                  onPress={() => update({ includeInNutrition: !draft.includeInNutrition })}
+                  testID="include-in-nutrition"
+                />
+                <Text
+                  variant="bodyMedium"
+                  style={styles.flex}
+                  onPress={() => update({ includeInNutrition: !draft.includeInNutrition })}
+                >
+                  {t('form.ingredientDialog.includeInNutrition')}
+                </Text>
+              </View>
+            ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

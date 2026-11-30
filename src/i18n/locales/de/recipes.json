@@ -74,7 +74,9 @@
     },
     "tagsMore": "+{{count}} weitere",
     "tagsLess": "Weniger",
-    "alternatives": "oder {{list}}"
+    "alternatives": "oder {{list}}",
+    "equipment": "Ausstattung",
+    "equipmentOptional": "optional"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -89,7 +91,8 @@
       "basics": "Grunddaten",
       "ingredients": "Zutaten",
       "steps": "Zubereitung",
-      "extra": "Notizen und Quelle"
+      "extra": "Notizen und Quelle",
+      "equipment": "Besondere Ausstattung"
     },
     "fields": {
       "title": "Titel",
@@ -135,7 +138,8 @@
         "fixedHint": "Bleibt gleich, z. B. ein Lorbeerblatt oder Fett für die Form."
       },
       "alternatives": "Alternativen",
-      "addAlternative": "Alternative hinzufügen (z. B. Langkornreis)"
+      "addAlternative": "Alternative hinzufügen (z. B. Langkornreis)",
+      "includeInNutrition": "In die Nährwerte einrechnen"
     },
     "groupDialog": {
       "addTitle": "Gruppe hinzufügen",
@@ -164,7 +168,10 @@
       "done": "Fertig",
       "custom": "Eigener Eintrag"
     },
-    "reorder": "Sortieren"
+    "reorder": "Sortieren",
+    "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",
+    "equipmentOptional": "Optional",
+    "equipmentAlternatives": "Alternativen"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -383,5 +390,12 @@
       "reset": "Zurücksetzen",
       "done": "Die Zeit ist um!"
     }
+  },
+  "applianceGroups": {
+    "heat": "Kochgeräte",
+    "electric": "Elektrische Helfer",
+    "baking": "Backformen",
+    "tools": "Spezialwerkzeug",
+    "custom": "Deine eigenen Geräte"
   }
 }

@@ -22,6 +22,7 @@ import { useAtlas } from '@/features/atlas/useAtlas';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
+import { EquipmentList } from '@/features/recipes/components/Equipment';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
@@ -169,6 +170,16 @@ export default function RecipeDetailScreen() {
             <Text variant="bodyMedium">{t('detail.noIngredients')}</Text>
           )}
         </View>
+
+        {recipe.appliances.length > 0 ? (
+          <>
+            <Divider />
+            <View style={styles.section}>
+              <Text variant="titleLarge">{t('detail.equipment')}</Text>
+              <EquipmentList items={recipe.appliances} />
+            </View>
+          </>
+        ) : null}
 
         <Divider />
         <View style={styles.section}>

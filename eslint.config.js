@@ -52,6 +52,7 @@ module.exports = defineConfig([
               'size',
               'animationType',
               'accessibilityRole',
+              'status',
             ],
           },
           callees: {
