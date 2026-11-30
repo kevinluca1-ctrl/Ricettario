@@ -4,7 +4,39 @@ import { newId } from '@/lib/id';
 import { photos, recipes } from '../schema/tables';
 import type { AppDb } from '../types';
 
-export type NewPhoto = { path: string; width: number | null; height: number | null };
+export type PhotoCrop = { x: number; y: number; w: number; h: number };
+
+export type NewPhoto = {
+  path: string;
+  width: number | null;
+  height: number | null;
+  crop?: PhotoCrop | null;
+};
+
+function cropColumns(crop: PhotoCrop | null | undefined) {
+  return {
+    cropX: crop?.x ?? null,
+    cropY: crop?.y ?? null,
+    cropW: crop?.w ?? null,
+    cropH: crop?.h ?? null,
+  };
+}
+
+/** Saves (or clears with null) the display crop of a photo. The file is not changed. */
+export function setPhotoCrop(db: AppDb, photoId: string, crop: PhotoCrop | null): void {
+  db.update(photos).set(cropColumns(crop)).where(eq(photos.id, photoId)).run();
+}
+
+/** The stored crop of a photo row, or null for the centred default. */
+export function photoCrop(row: {
+  cropX: number | null;
+  cropY: number | null;
+  cropW: number | null;
+  cropH: number | null;
+}): PhotoCrop | null {
+  const { cropX: x, cropY: y, cropW: w, cropH: h } = row;
+  return x === null || y === null || w === null || h === null ? null : { x, y, w, h };
+}
 
 function recipePhotos(db: AppDb, recipeId: string) {
   return db
@@ -48,6 +80,7 @@ export function addRecipePhotos(
           uriLocal: file.path,
           width: file.width,
           height: file.height,
+          ...cropColumns(file.crop),
           orderIndex: start + index,
           createdAt,
         })),

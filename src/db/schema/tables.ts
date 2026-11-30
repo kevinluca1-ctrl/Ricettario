@@ -237,6 +237,11 @@ export const photos = sqliteTable(
     uriRemote: text('uri_remote'),
     width: integer('width'),
     height: integer('height'),
+    /** Non-destructive crop, normalised 0..1 of the image (null: centred default). */
+    cropX: real('crop_x'),
+    cropY: real('crop_y'),
+    cropW: real('crop_w'),
+    cropH: real('crop_h'),
     orderIndex: integer('order_index').notNull().default(0),
     createdAt: timestamp('created_at').notNull(),
   },

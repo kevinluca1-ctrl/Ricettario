@@ -2,6 +2,8 @@
 import { createRecipe, deleteRecipe, getRecipe, listRecipes } from '../repositories/recipes';
 import {
   addRecipePhotos,
+  photoCrop,
+  setPhotoCrop,
   deleteRecipePhoto,
   reorderRecipePhotos,
   setCoverPhoto,
@@ -66,5 +68,24 @@ describe('photos repository', () => {
   it('returns photo files when the recipe is deleted', () => {
     addRecipePhotos(db, recipeId, [file('a'), file('b')]);
     expect(deleteRecipe(db, recipeId).photoUris.sort()).toEqual(['photos/a.jpg', 'photos/b.jpg']);
+  });
+
+  it('stores, clears and lists a non-destructive crop', () => {
+    const crop = { x: 0.1, y: 0.2, w: 0.5, h: 0.5 };
+    const [a] = addRecipePhotos(db, recipeId, [{ ...file('a'), crop }]);
+    const stored = getRecipe(db, recipeId)?.photos[0];
+    expect(stored && photoCrop(stored)).toEqual(crop);
+    expect(listRecipes(db)[0]).toMatchObject({
+      coverUri: 'photos/a.jpg',
+      coverWidth: 1600,
+      coverHeight: 1200,
+      coverCropX: 0.1,
+      coverCropW: 0.5,
+    });
+
+    setPhotoCrop(db, a ?? '', { x: 0, y: 0, w: 1, h: 0.75 });
+    expect(photoCrop(getRecipe(db, recipeId)!.photos[0]!)).toEqual({ x: 0, y: 0, w: 1, h: 0.75 });
+    setPhotoCrop(db, a ?? '', null);
+    expect(photoCrop(getRecipe(db, recipeId)!.photos[0]!)).toBeNull();
   });
 });

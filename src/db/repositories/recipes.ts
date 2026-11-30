@@ -49,7 +49,15 @@ export type RecipeSummary = Pick<
   | 'isFavorite'
   | 'parentRecipeId'
   | 'variantType'
-> & { coverUri: string | null };
+> & {
+  coverUri: string | null;
+  coverWidth: number | null;
+  coverHeight: number | null;
+  coverCropX: number | null;
+  coverCropY: number | null;
+  coverCropW: number | null;
+  coverCropH: number | null;
+};
 
 export type RecipeFilter = {
   /** Matches title, local dish name and ingredient text. */
@@ -352,6 +360,12 @@ export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary
       parentRecipeId: recipes.parentRecipeId,
       variantType: recipes.variantType,
       coverUri: photos.uriLocal,
+      coverWidth: photos.width,
+      coverHeight: photos.height,
+      coverCropX: photos.cropX,
+      coverCropY: photos.cropY,
+      coverCropW: photos.cropW,
+      coverCropH: photos.cropH,
     })
     .from(recipes)
     .leftJoin(photos, eq(photos.id, recipes.coverPhotoId))
