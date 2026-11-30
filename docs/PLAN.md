@@ -809,7 +809,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D6 | App name and branding | Phase 10 | Working title |
 | D7 | Which countries get a detailed place hierarchy at launch? | Phase 1 | Germany + Italy in depth, other countries at country/region level |
 | D8 | How deep should educational content go (short card vs. long article)? | Phase 9 | Short cards (max ~120 words) with optional "read more" sources |
-| D9 | Primary nutrition database | Phase 2 | USDA FoodData Central (public domain) + Open Food Facts for barcodes; evaluate German BLS / Italian CREA licenses as a second step |
+| D9 | Primary nutrition database | Phase 2 | **Decided 2026-11-30: European sources.** Primary: German BLS 4.0 (Max Rubner-Institut, Dec 2025, 7,140 foods, CC BY 4.0, attribution required). Gaps: French CIQUAL (ANSES, Etalab open licence). Italian CREA only after its license is confirmed. Switch to EFSA's open EU food composition database (EU FCDB) once published. WHO/FAO publish standards (INFOODS), not a general database. Open Food Facts stays for barcodes (Phase 5). The mapping table records source and version per ingredient |
 | D10 | Default thresholds for keto, low carb, low sugar, high protein (per portion) | Phase 2 | Sensible defaults shipped, editable in settings |
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | On, with a one-time notice and a switch in settings |
