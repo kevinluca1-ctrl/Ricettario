@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { Button, Dialog, HelperText, Portal, TextInput, useTheme } from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { newId } from '@/lib/id';
 import type { GroupFormItem } from '../form';
@@ -37,7 +39,7 @@ function GroupDialogContent({
           {group ? t('form.groupDialog.editTitle') : t('form.groupDialog.addTitle')}
         </Dialog.Title>
         <Dialog.Content>
-          <TextInput
+          <StableTextInput
             mode="outlined"
             label={t('form.groupDialog.label')}
             value={label}

@@ -1,17 +1,9 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Chip,
-  Dialog,
-  IconButton,
-  List,
-  Portal,
-  Text,
-  TextInput,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Chip, Dialog, IconButton, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { placePath, searchPlaces, type PlaceRow } from '@/db/repositories/atlas';
 import { localizedName } from '@/db/repositories/ingredients';
@@ -85,13 +77,13 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
       <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.header}>
-          <TextInput
+          <StableTextInput
             mode="outlined"
             dense
             placeholder={t('origin.search')}
             value={query}
             onChangeText={setQuery}
-            left={<TextInput.Icon icon="magnify" />}
+            left={<StableTextInput.Icon icon="magnify" />}
             testID="place-search"
           />
           {!searching ? (

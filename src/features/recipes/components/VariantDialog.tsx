@@ -8,9 +8,10 @@ import {
   Portal,
   SegmentedButtons,
   Text,
-  TextInput,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import type { VariantType } from '@/db/schema/types';
 import { spacing } from '@/theme';
@@ -48,7 +49,7 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }
               label: t(`variant.types.${type}`),
             }))}
           />
-          <TextInput
+          <StableTextInput
             mode="outlined"
             label={t('variant.title')}
             value={title}
@@ -57,7 +58,7 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }
             testID="variant-title"
           />
           {titleMissing ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
-          <TextInput
+          <StableTextInput
             mode="outlined"
             label={t('variant.summary')}
             value={summary}

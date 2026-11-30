@@ -1,16 +1,9 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Dialog,
-  HelperText,
-  Portal,
-  Switch,
-  Text,
-  TextInput,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { spacing } from '@/theme';
 import { parseOptionalNumber } from '../format';
@@ -58,7 +51,7 @@ function StepDialogContent({
         </Dialog.Title>
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <TextInput
+            <StableTextInput
               mode="outlined"
               label={t('form.stepDialog.text')}
               value={draft.text}
@@ -71,7 +64,7 @@ function StepDialogContent({
             />
             {textError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
             <View style={styles.row}>
-              <TextInput
+              <StableTextInput
                 mode="outlined"
                 label={t('form.stepDialog.temperature')}
                 value={draft.temperature}
@@ -80,7 +73,7 @@ function StepDialogContent({
                 style={styles.flex}
                 onChangeText={(value) => setDraft((d) => ({ ...d, temperature: value }))}
               />
-              <TextInput
+              <StableTextInput
                 mode="outlined"
                 label={t('form.stepDialog.minutes')}
                 value={draft.minutes}

@@ -9,11 +9,12 @@ import {
   Portal,
   Switch,
   Text,
-  TextInput,
   useTheme,
   SegmentedButtons,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
@@ -90,7 +91,7 @@ function IngredientDialogContent({
         </Dialog.Title>
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <TextInput
+            <StableTextInput
               mode="outlined"
               label={t('form.ingredientDialog.name')}
               value={draft.rawText}
@@ -102,7 +103,7 @@ function IngredientDialogContent({
                 update({ rawText, ingredientId: null });
                 setShowSuggestions(true);
               }}
-              right={draft.ingredientId ? <TextInput.Icon icon="link-variant" /> : undefined}
+              right={draft.ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined}
             />
             {nameError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
             {suggestions.length > 0 ? (
@@ -135,7 +136,7 @@ function IngredientDialogContent({
             </Text>
 
             <View style={styles.row}>
-              <TextInput
+              <StableTextInput
                 mode="outlined"
                 label={t('form.ingredientDialog.quantity')}
                 value={draft.quantity}
@@ -188,7 +189,7 @@ function IngredientDialogContent({
               <HelperText type="error">{t('validation.invalidNumber')}</HelperText>
             ) : null}
 
-            <TextInput
+            <StableTextInput
               mode="outlined"
               label={t('form.ingredientDialog.preparation')}
               value={draft.preparation}

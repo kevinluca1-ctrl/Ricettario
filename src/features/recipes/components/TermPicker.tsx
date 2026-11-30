@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, List, Portal, Text, TextInput, useTheme } from 'react-native-paper';
+import { Button, Chip, Dialog, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { useDbMutation } from '@/db/DatabaseProvider';
 import {
@@ -134,13 +136,13 @@ function TermPickerDialog({
       <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.search}>
-          <TextInput
+          <StableTextInput
             mode="outlined"
             dense
             placeholder={t('form.picker.search')}
             value={query}
             onChangeText={setQuery}
-            left={<TextInput.Icon icon="magnify" />}
+            left={<StableTextInput.Icon icon="magnify" />}
             testID={`picker-search-${kind}`}
           />
         </View>

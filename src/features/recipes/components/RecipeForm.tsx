@@ -17,10 +17,11 @@ import {
   Portal,
   Surface,
   Text,
-  TextInput,
   useTheme,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
@@ -117,7 +118,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         const message = fieldError(name);
         return (
           <View style={options.style}>
-            <TextInput
+            <StableTextInput
               mode="outlined"
               label={label}
               value={field.value as string}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, TextInput } from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+
+import { StableTextInput } from '@/components/StableTextInput';
 
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -62,7 +64,7 @@ export function NutritionFilterDialog({ ranges, onApply, onDismiss }: Props) {
             <Text variant="bodySmall">{t('list.nutritionFilter.hint')}</Text>
             {FIELDS.map(({ key, bound }) => (
               <View key={key}>
-                <TextInput
+                <StableTextInput
                   mode="outlined"
                   dense
                   keyboardType="decimal-pad"
