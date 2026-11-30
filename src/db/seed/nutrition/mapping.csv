@@ -1,0 +1,346 @@
+ingredient_id,source,code,quality,note
+tomato,BLS 4.0,G561100,exact,
+cherry_tomato,BLS 4.0,G561100,proxy,"tomato, raw"
+onion,BLS 4.0,G480100,exact,
+red_onion,BLS 4.0,G480100,close,common onion
+shallot,BLS 4.0,G485100,exact,
+spring_onion,BLS 4.0,G482100,exact,
+garlic,BLS 4.0,G490100,exact,
+leek,BLS 4.0,G470100,exact,
+carrot,BLS 4.0,G620100,exact,
+celery,BLS 4.0,G220100,exact,
+celeriac,BLS 4.0,G660100,exact,
+potato,BLS 4.0,K110100,exact,
+sweet_potato,BLS 4.0,K420100,exact,
+zucchini,BLS 4.0,G582100,exact,
+eggplant,BLS 4.0,G510100,exact,
+bell_pepper,BLS 4.0,G543100,close,red bell pepper
+chili_pepper,BLS 4.0,G554100,exact,
+cucumber,BLS 4.0,G520100,exact,
+pumpkin,BLS 4.0,G581000,close,Hokkaido squash
+spinach,BLS 4.0,G211100,exact,
+chard,BLS 4.0,G230100,exact,
+kale,BLS 4.0,G322100,exact,
+black_kale,BLS 4.0,G322100,proxy,curly kale
+white_cabbage,BLS 4.0,G342100,exact,
+red_cabbage,BLS 4.0,G341100,exact,
+savoy_cabbage,BLS 4.0,G343100,exact,
+sauerkraut,BLS 4.0,G345100,exact,
+cauliflower,BLS 4.0,G311100,exact,
+broccoli,BLS 4.0,G312100,exact,
+broccoli_rabe,BLS 4.0,G420100,proxy,turnip greens (Stielmus)
+brussels_sprouts,BLS 4.0,G332100,exact,
+kohlrabi,BLS 4.0,G331100,exact,
+fennel,BLS 4.0,G430100,exact,
+artichoke,BLS 4.0,G410100,exact,
+asparagus_green,BLS 4.0,G450100,close,"asparagus, raw"
+asparagus_white,BLS 4.0,G450100,exact,
+green_beans,BLS 4.0,G710100,exact,
+peas,BLS 4.0,G760100,exact,
+fava_beans_fresh,BLS 4.0,G730100,exact,
+corn,BLS 4.0,G570100,exact,
+beetroot,BLS 4.0,G613100,exact,
+radish,BLS 4.0,G691100,exact,
+parsnip,BLS 4.0,G640100,exact,
+turnip,BLS 4.0,G611100,exact,
+lettuce,BLS 4.0,G105100,exact,
+arugula,BLS 4.0,G130100,exact,
+radicchio,BLS 4.0,G106100,exact,
+endive,BLS 4.0,G102100,exact,
+lambs_lettuce,BLS 4.0,G104100,exact,
+mushroom,BLS 4.0,K701100,exact,
+porcini,BLS 4.0,K718100,exact,
+porcini_dried,BLS 4.0,K718400,exact,
+chanterelle,BLS 4.0,K713100,exact,
+olive_black,BLS 4.0,H520800,exact,
+olive_green,BLS 4.0,H510802,exact,
+capers,BLS 4.0,G012902,exact,
+sun_dried_tomato,BLS 4.0,G560400,exact,
+horseradish,BLS 4.0,G630100,exact,
+wild_garlic,BLS 4.0,G492100,exact,
+avocado,BLS 4.0,F502100,exact,
+ginger,BLS 4.0,R211200,exact,
+lemon,BLS 4.0,F601100,exact,
+lime,BLS 4.0,F602100,exact,
+orange,BLS 4.0,F603100,exact,
+mandarin,BLS 4.0,F606100,exact,
+apple,BLS 4.0,F110100,exact,
+pear,BLS 4.0,F130100,exact,
+banana,BLS 4.0,F503100,exact,
+strawberry,BLS 4.0,F301100,exact,
+raspberry,BLS 4.0,F302100,exact,
+blueberry,BLS 4.0,F304100,exact,
+cherry,BLS 4.0,F211100,exact,
+sour_cherry,BLS 4.0,F212100,exact,
+plum,BLS 4.0,F220100,exact,
+apricot,BLS 4.0,F201100,exact,
+peach,BLS 4.0,F203100,exact,
+fig,BLS 4.0,F505100,exact,
+grape,BLS 4.0,F310100,exact,
+pomegranate,BLS 4.0,F506100,exact,
+melon,BLS 4.0,F533100,exact,
+watermelon,BLS 4.0,F535100,exact,
+pineapple,BLS 4.0,F501100,exact,
+mango,BLS 4.0,F516100,exact,
+quince,BLS 4.0,F140100,exact,
+raisins,BLS 4.0,F840100,exact,
+dates,BLS 4.0,F504400,exact,dried
+dried_figs,BLS 4.0,F505400,exact,
+dried_apricots,BLS 4.0,F201400,exact,
+candied_peel,BLS 4.0,R381100,close,candied orange peel
+basil,BLS 4.0,G061000,exact,
+parsley,BLS 4.0,G250100,exact,
+rosemary,CIQUAL 2020,11068,exact,
+sage,CIQUAL 2020,11069,exact,
+thyme,CIQUAL 2020,11070,exact,
+oregano,CIQUAL 2020,11035,exact,dried
+marjoram,CIQUAL 2020,11034,exact,dried
+mint,CIQUAL 2020,11027,exact,
+dill,CIQUAL 2020,11093,exact,
+chives,BLS 4.0,G081100,exact,
+coriander_leaves,CIQUAL 2020,11094,exact,
+bay_leaf,CIQUAL 2020,11053,exact,
+tarragon,CIQUAL 2020,11092,exact,
+myrtle,,,none,no data; used in tiny amounts
+wild_fennel,BLS 4.0,G430100,proxy,"fennel, raw"
+lovage,,,none,no data; used in tiny amounts
+salt,BLS 4.0,R111000,exact,
+coarse_salt,BLS 4.0,R112000,close,sea salt
+black_pepper,CIQUAL 2020,11015,exact,
+white_pepper,CIQUAL 2020,11019,exact,
+chili_flakes,CIQUAL 2020,11088,close,cayenne pepper
+paprika_sweet,CIQUAL 2020,11049,exact,
+paprika_smoked,CIQUAL 2020,11049,proxy,paprika powder
+nutmeg,CIQUAL 2020,11048,exact,
+cinnamon,CIQUAL 2020,11025,exact,
+clove_spice,CIQUAL 2020,11052,exact,
+star_anise,,,none,no data; used in tiny amounts
+anise_seed,,,none,no data; used in tiny amounts
+fennel_seed,CIQUAL 2020,11066,exact,
+caraway,CIQUAL 2020,11064,exact,
+cumin,CIQUAL 2020,11042,exact,
+coriander_seed,CIQUAL 2020,11026,exact,
+juniper,,,none,no data; used in tiny amounts
+allspice,,,none,no data; used in tiny amounts
+cardamom,CIQUAL 2020,11075,exact,
+turmeric,CIQUAL 2020,11089,exact,
+curry_powder,CIQUAL 2020,11005,exact,
+saffron,CIQUAL 2020,11039,exact,
+vanilla_pod,,,none,no data; used in tiny amounts
+vanilla_extract,CIQUAL 2020,11065,exact,alcoholic extract
+vanilla_sugar,BLS 4.0,S114000,exact,
+mustard_seed,,,none,no data
+milk,BLS 4.0,M111300,exact,3.5 % fat
+cream,BLS 4.0,M173800,close,whipping cream 30 % fat
+sour_cream,BLS 4.0,M172500,exact,
+creme_fraiche,BLS 4.0,M176800,exact,
+butter,BLS 4.0,Q630000,exact,
+clarified_butter,BLS 4.0,Q683000,exact,
+buttermilk,BLS 4.0,M150000,exact,
+yogurt,BLS 4.0,M141300,exact,3.5 % fat
+greek_yogurt,BLS 4.0,M141500,close,cream yogurt 10 % fat
+quark,BLS 4.0,M713300,close,20 % fat in dry matter
+ricotta,BLS 4.0,M741600,exact,
+ricotta_sheep,CIQUAL 2020,19585,proxy,ricotta
+mascarpone,BLS 4.0,M7A6800,exact,
+mozzarella,BLS 4.0,M032100,exact,45 % fat in dry matter
+buffalo_mozzarella,CIQUAL 2020,19591,exact,
+burrata,CIQUAL 2020,19590,proxy,cow mozzarella; real burrata has more fat
+parmigiano,BLS 4.0,M306400,exact,Parmesan
+grana_padano,CIQUAL 2020,12123,exact,
+pecorino_romano,BLS 4.0,M410700,proxy,semi-hard sheep cheese; Romano is harder and saltier
+pecorino_sardo,BLS 4.0,M410700,close,semi-hard sheep cheese
+fiore_sardo,BLS 4.0,M410700,close,semi-hard sheep cheese
+gorgonzola,BLS 4.0,M5B1600,exact,
+fontina,BLS 4.0,M406700,exact,
+provolone,BLS 4.0,M313600,exact,
+scamorza,BLS 4.0,M313600,proxy,provolone (also pasta filata)
+taleggio,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter
+emmental,BLS 4.0,M304600,exact,
+gouda,BLS 4.0,M402600,exact,
+bergkaese,BLS 4.0,M302700,exact,
+feta,BLS 4.0,M012200,exact,
+goat_cheese,BLS 4.0,M7A1600,close,fresh goat cheese
+cream_cheese,BLS 4.0,M710700,close,cream cheese 50 % fat in dry matter
+egg,BLS 4.0,E111100,exact,
+egg_yolk,BLS 4.0,E112100,exact,
+egg_white,BLS 4.0,E113100,exact,
+beef_minced,BLS 4.0,U010100,exact,
+mixed_minced,BLS 4.0,U050100,exact,
+beef_steak,BLS 4.0,U131100,exact,
+beef_stew,BLS 4.0,U151100,exact,
+beef_roast,BLS 4.0,U171100,exact,
+veal,BLS 4.0,U482100,close,veal leg
+veal_shank,BLS 4.0,U471100,exact,
+pork_loin,BLS 4.0,U611100,exact,
+pork_shoulder,BLS 4.0,U632100,close,pork neck
+pork_belly,BLS 4.0,U642100,exact,
+pork_chop,BLS 4.0,U522100,exact,
+suckling_pig,,,none,no data
+lamb,BLS 4.0,U817100,close,"lamb, cushion"
+kid_goat,BLS 4.0,V122100,close,goat meat
+chicken_whole,BLS 4.0,V414100,exact,
+chicken_breast,BLS 4.0,V4A6100,exact,
+chicken_thigh,BLS 4.0,V4A5100,exact,
+turkey_breast,BLS 4.0,V486100,exact,
+duck,BLS 4.0,V464100,exact,
+goose,BLS 4.0,V474100,exact,
+rabbit,BLS 4.0,V132100,exact,
+venison,BLS 4.0,V212100,exact,
+wild_boar,BLS 4.0,V250100,exact,
+liver,BLS 4.0,V532100,close,calf liver
+guanciale,CIQUAL 2020,28471,proxy,"pork jowl, raw; cured guanciale is drier"
+pancetta,CIQUAL 2020,28858,exact,
+bacon,BLS 4.0,W411300,exact,
+speck,BLS 4.0,W410400,close,smoked cured ham
+prosciutto_crudo,BLS 4.0,W441000,exact,Parma ham
+cooked_ham,BLS 4.0,W424000,exact,
+salami,BLS 4.0,W140000,exact,
+mortadella,BLS 4.0,W275000,exact,
+nduja,,,none,no data
+italian_sausage,BLS 4.0,W222100,proxy,German bratwurst
+bratwurst,BLS 4.0,W222100,exact,
+frankfurter,BLS 4.0,W211200,exact,
+lard,BLS 4.0,Q860000,exact,
+salmon,BLS 4.0,T410100,exact,
+smoked_salmon,BLS 4.0,T410600,exact,
+tuna_canned,BLS 4.0,T121702,exact,"in oil, drained"
+tuna_fresh,BLS 4.0,T121100,exact,
+cod,BLS 4.0,T204100,exact,
+salt_cod,BLS 4.0,T800200,exact,
+sea_bass,CIQUAL 2020,26072,exact,
+sea_bream,CIQUAL 2020,26080,exact,
+trout,BLS 4.0,T422100,exact,
+sardine,BLS 4.0,T105100,exact,
+anchovy,BLS 4.0,T104100,exact,
+anchovy_fillet,BLS 4.0,T104702,exact,"in oil, drained"
+herring,BLS 4.0,T102100,exact,
+mullet_roe,,,none,no data
+swordfish,BLS 4.0,T612100,exact,
+shrimp,BLS 4.0,T753100,exact,
+mussels,BLS 4.0,T792100,exact,
+clams,BLS 4.0,T797100,exact,
+squid,BLS 4.0,T020100,exact,
+octopus,CIQUAL 2020,10018,exact,
+cuttlefish,BLS 4.0,T020100,proxy,squid
+sea_urchin,,,none,no data
+lobster,BLS 4.0,T730100,exact,
+flour_00,BLS 4.0,C214100,close,wheat flour type 405
+flour_405,BLS 4.0,C214100,exact,
+flour_550,BLS 4.0,C214200,exact,
+flour_wholewheat,BLS 4.0,C211000,exact,
+flour_rye,BLS 4.0,C223300,close,type 1150
+flour_spelt,BLS 4.0,C234000,close,type 630
+semolina,BLS 4.0,C219300,exact,
+semolina_rimacinata,BLS 4.0,C219300,close,durum semolina
+cornmeal,BLS 4.0,C346000,exact,
+cornstarch,BLS 4.0,C446000,exact,
+potato_starch,BLS 4.0,K230000,exact,
+rice_arborio,BLS 4.0,C352000,close,polished rice
+rice_long,BLS 4.0,C352000,exact,
+rice_basmati,CIQUAL 2020,9119,exact,
+farro,BLS 4.0,C240100,exact,
+barley,BLS 4.0,C148000,exact,
+oats,BLS 4.0,C133000,exact,
+couscous,BLS 4.0,C119200,exact,
+fregola,BLS 4.0,E401000,proxy,dried pasta
+bulgur,BLS 4.0,C119100,exact,
+quinoa,BLS 4.0,C118000,exact,
+breadcrumbs,BLS 4.0,B821000,exact,
+stale_bread,BLS 4.0,B251000,proxy,"mixed wheat bread, fresh weight"
+bread,BLS 4.0,B251000,close,mixed wheat bread
+bread_roll,BLS 4.0,B511000,exact,
+carasau,,,none,no data
+spaghetti,BLS 4.0,E401000,exact,dried pasta
+linguine,BLS 4.0,E401000,exact,dried pasta
+bucatini,BLS 4.0,E401000,exact,dried pasta
+penne,BLS 4.0,E401000,exact,dried pasta
+rigatoni,BLS 4.0,E401000,exact,dried pasta
+fusilli,BLS 4.0,E401000,exact,dried pasta
+orecchiette,BLS 4.0,E401000,exact,dried pasta
+malloreddus,BLS 4.0,E401000,exact,dried pasta
+tagliatelle,BLS 4.0,E432000,exact,egg pasta
+pappardelle,BLS 4.0,E432000,exact,egg pasta
+lasagne_sheets,BLS 4.0,E432000,close,egg pasta
+gnocchi,BLS 4.0,K270000,exact,
+egg_noodles,BLS 4.0,E432000,exact,
+spaetzle,BLS 4.0,E438000,close,fresh egg pasta
+short_pasta,BLS 4.0,E401000,exact,dried pasta
+chickpeas,BLS 4.0,G770400,exact,dried
+lentils,BLS 4.0,H725100,exact,dried
+borlotti_beans,BLS 4.0,H739400,close,dried beans
+cannellini_beans,BLS 4.0,H739400,close,dried beans
+kidney_beans,BLS 4.0,H742100,exact,dried
+fava_beans_dried,BLS 4.0,H750100,exact,
+split_peas,BLS 4.0,G760400,exact,
+tofu,BLS 4.0,H861000,exact,
+almonds,BLS 4.0,H210100,exact,
+ground_almonds,BLS 4.0,H210100,exact,
+hazelnuts,BLS 4.0,H130100,exact,
+walnuts,BLS 4.0,H120100,exact,
+pine_nuts,BLS 4.0,H320100,exact,
+pistachios,BLS 4.0,H250100,exact,
+chestnuts,BLS 4.0,H230100,exact,
+sesame_seeds,BLS 4.0,H420100,exact,
+sunflower_seeds,BLS 4.0,H430100,exact,
+pumpkin_seeds,BLS 4.0,H310100,exact,
+poppy_seeds,BLS 4.0,H450100,exact,
+flax_seeds,BLS 4.0,H410100,exact,
+peanuts,BLS 4.0,H110600,exact,roasted
+olive_oil,BLS 4.0,Q120000,exact,
+extra_virgin_olive_oil,BLS 4.0,Q120000,exact,
+sunflower_oil,BLS 4.0,Q320000,exact,
+rapeseed_oil,BLS 4.0,Q180000,exact,
+sesame_oil,BLS 4.0,Q230000,exact,
+margarine,BLS 4.0,Q400000,exact,
+sugar,BLS 4.0,S111000,exact,
+brown_sugar,BLS 4.0,S112000,exact,
+powdered_sugar,BLS 4.0,S111100,exact,
+honey,BLS 4.0,S120000,exact,
+corbezzolo_honey,BLS 4.0,S120000,close,honey
+maple_syrup,BLS 4.0,S151100,exact,
+baking_powder,BLS 4.0,R421100,exact,
+baking_soda,CIQUAL 2020,11507,exact,
+fresh_yeast,BLS 4.0,R459000,exact,
+dry_yeast,BLS 4.0,R458000,exact,
+sourdough_starter,,,none,depends on flour and water
+gelatin,BLS 4.0,R468000,exact,
+cocoa_powder,BLS 4.0,S713000,exact,
+dark_chocolate,BLS 4.0,S560000,exact,
+milk_chocolate,BLS 4.0,S539900,exact,
+white_chocolate,CIQUAL 2020,31010,exact,
+marzipan,BLS 4.0,S421000,exact,
+ladyfingers,BLS 4.0,D710200,exact,
+puff_pastry,BLS 4.0,X9A6020,close,with butter
+shortcrust_pastry,BLS 4.0,Y8A8030,exact,
+jam,BLS 4.0,S132000,exact,
+sapa,BLS 4.0,S157000,close,grape syrup
+tomato_passata,BLS 4.0,R161200,exact,
+canned_tomatoes,BLS 4.0,G568900,exact,
+tomato_paste,BLS 4.0,R160000,exact,
+wine_vinegar,BLS 4.0,R121000,exact,
+balsamic_vinegar,BLS 4.0,R125000,exact,
+apple_cider_vinegar,BLS 4.0,R123100,exact,
+mustard,BLS 4.0,R132000,exact,medium hot
+mayonnaise,BLS 4.0,Q991000,exact,
+ketchup,BLS 4.0,R141100,exact,
+soy_sauce,BLS 4.0,R143000,exact,
+worcestershire,,,none,no data
+pesto_genovese,BLS 4.0,X372012,exact,
+vegetable_stock,BLS 4.0,X416243,exact,
+chicken_stock,BLS 4.0,X411243,exact,
+beef_stock,BLS 4.0,Y183013,exact,
+stock_cube,BLS 4.0,R810000,exact,
+water,BLS 4.0,N110000,exact,
+sparkling_water,BLS 4.0,N127000,exact,
+white_wine,BLS 4.0,P210000,exact,dry
+red_wine,BLS 4.0,P2A3000,exact,dry
+vernaccia,BLS 4.0,P210000,proxy,dry white wine
+marsala,CIQUAL 2020,1015,exact,
+beer,BLS 4.0,P163000,exact,
+grappa,CIQUAL 2020,1001,close,clear fruit brandy
+rum,BLS 4.0,P743000,exact,
+myrtle_liqueur,CIQUAL 2020,1003,proxy,liqueur
+espresso,BLS 4.0,N411100,exact,
+apple_juice,BLS 4.0,F110600,exact,
+orange_juice,BLS 4.0,F603600,exact,

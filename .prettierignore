@@ -5,3 +5,4 @@ web-build
 package-lock.json
 docs/PLAN.md
 src/db/migrations
+src/db/seed/nutrition/values.json
