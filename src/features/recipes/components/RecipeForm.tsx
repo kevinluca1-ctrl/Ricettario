@@ -71,11 +71,19 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
     formState: { errors, isDirty },
   } = useForm<RecipeFormValues>({ defaultValues: initialValues });
 
-  // Ask before leaving with unsaved changes.
-  const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
-  usePreventRemove(isDirty && !saved, ({ data }) => {
-    setPendingLeave(() => () => navigation.dispatch(data.action));
+  // Ask before leaving with unsaved changes. The navigation action is kept until
+  // the user decides; "Discard" first turns the guard off, then leaves in an
+  // effect, otherwise the guard would catch the same action again.
+  type LeaveAction = Parameters<typeof navigation.dispatch>[0];
+  const [pendingLeave, setPendingLeave] = useState<LeaveAction | null>(null);
+  const [discarding, setDiscarding] = useState<LeaveAction | null>(null);
+  usePreventRemove(isDirty && !saved && !discarding, ({ data }) => {
+    setPendingLeave(data.action);
   });
+
+  useEffect(() => {
+    if (discarding) navigation.dispatch(discarding);
+  }, [discarding, navigation]);
 
   useEffect(() => {
     if (saved) onSubmit(saved);
@@ -302,10 +310,10 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
             <Button
               textColor={theme.colors.error}
               onPress={() => {
-                const leave = pendingLeave;
+                setDiscarding(pendingLeave);
                 setPendingLeave(null);
-                leave?.();
               }}
+              testID="discard-changes"
             >
               {t('form.discard')}
             </Button>
