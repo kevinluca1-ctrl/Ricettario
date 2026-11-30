@@ -20,13 +20,11 @@ import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes'
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
-import { formatNumber } from '@/features/recipes/format';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
-import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
-import { useTerms } from '@/features/recipes/useTerms';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
 
@@ -34,8 +32,6 @@ export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { language, formatMinutes } = useRecipeFormat();
-  const { label } = useTerms();
   const { t: tAtlas } = useTranslation('atlas');
   const { placePath, themeName } = useAtlas();
   const mutate = useDbMutation();
@@ -59,13 +55,6 @@ export default function RecipeDetailScreen() {
 
   const { recipe } = detail;
   const servings = chosenServings ?? recipe.servingsBase;
-  const times = (
-    [
-      ['prep', recipe.prepMin],
-      ['cook', recipe.cookMin],
-      ['rest', recipe.restMin],
-    ] as const
-  ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
   const primaryOrigin = detail.origins.find((origin) => origin.role === 'primary');
   const popularIn = detail.origins.filter((origin) => origin.role === 'popular_in');
   const hasMore = !!(
@@ -148,49 +137,7 @@ export default function RecipeDetailScreen() {
           coverPhotoId={recipe.coverPhotoId}
         />
 
-        <View style={styles.section}>
-          <Text variant="headlineSmall">{recipe.title}</Text>
-          {recipe.description ? <Text variant="bodyLarge">{recipe.description}</Text> : null}
-          <View style={styles.chips}>
-            <Chip icon="account-group-outline" compact>
-              {t('detail.servings', {
-                count: recipe.servingsBase,
-                value: formatNumber(recipe.servingsBase, language),
-              })}
-            </Chip>
-            {times.map(([kind, minutes]) => (
-              <Chip key={kind} icon="clock-outline" compact>
-                {`${t(`detail.${kind}`)} ${formatMinutes(minutes)}`}
-              </Chip>
-            ))}
-            {recipe.difficulty ? (
-              <Chip icon="chef-hat" compact>
-                {t(`difficulty.${recipe.difficulty}`)}
-              </Chip>
-            ) : null}
-            {recipe.variantType ? (
-              <Chip icon="source-branch" compact>
-                {t('detail.variantBadge', { type: t(`variant.types.${recipe.variantType}`) })}
-              </Chip>
-            ) : null}
-          </View>
-          {recipe.yieldNote ? (
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {recipe.yieldNote}
-            </Text>
-          ) : null}
-          {recipe.tags.length > 0 || recipe.cuisine || recipe.course ? (
-            <View style={styles.chips}>
-              {[recipe.cuisine, recipe.course, ...recipe.tags]
-                .filter((value): value is string => !!value)
-                .map((value) => (
-                  <Chip key={value} compact mode="outlined">
-                    {label(value)}
-                  </Chip>
-                ))}
-            </View>
-          ) : null}
-        </View>
+        <RecipeHeader recipe={recipe} />
 
         <Divider />
         <View style={styles.section}>

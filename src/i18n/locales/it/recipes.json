@@ -46,7 +46,19 @@
     "timer": "Timer",
     "variantOf": "Variante di",
     "variants": "Varianti",
-    "variantBadge": "Variante {{type}}"
+    "variantBadge": "Variante {{type}}",
+    "short": {
+      "prep": "Prep.",
+      "cook": "Cottura",
+      "rest": "Riposo"
+    },
+    "facts": {
+      "difficulty": "Difficoltà",
+      "servings_one": "porzione",
+      "servings_other": "porzioni"
+    },
+    "tagsMore": "+{{count}} altre",
+    "tagsLess": "Meno"
   },
   "form": {
     "newTitle": "Nuova ricetta",

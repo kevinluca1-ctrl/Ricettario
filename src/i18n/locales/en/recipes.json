@@ -46,7 +46,19 @@
     "timer": "Timer",
     "variantOf": "Variant of",
     "variants": "Variants",
-    "variantBadge": "{{type}} variant"
+    "variantBadge": "{{type}} variant",
+    "short": {
+      "prep": "Prep",
+      "cook": "Cook",
+      "rest": "Rest"
+    },
+    "facts": {
+      "difficulty": "Difficulty",
+      "servings_one": "serving",
+      "servings_other": "servings"
+    },
+    "tagsMore": "+{{count}} more",
+    "tagsLess": "Show less"
   },
   "form": {
     "newTitle": "New recipe",
