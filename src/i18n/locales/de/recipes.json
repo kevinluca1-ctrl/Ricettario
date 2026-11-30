@@ -163,7 +163,8 @@
       "noMatch": "Nichts in der Bibliothek passt.",
       "done": "Fertig",
       "custom": "Eigener Eintrag"
-    }
+    },
+    "reorder": "Sortieren"
   },
   "difficulty": {
     "easy": "Einfach",

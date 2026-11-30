@@ -1,19 +1,12 @@
 import { Stack, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, type Path } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
-import {
-  NestableDraggableFlatList,
-  NestableScrollContainer,
-  ScaleDecorator,
-  type RenderItemParams,
-} from 'react-native-draggable-flatlist';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
   Chip,
   Dialog,
   HelperText,
-  Icon,
   Portal,
   Surface,
   Text,
@@ -40,6 +33,7 @@ import type { RecipeInput } from '../schema';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { GroupDialog } from './GroupDialog';
 import { IngredientDialog } from './IngredientDialog';
+import { ReorderSheet } from './ReorderSheet';
 import { StepDialog } from './StepDialog';
 import { TermField } from './TermPicker';
 
@@ -147,10 +141,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
           ),
         }}
       />
-      <NestableScrollContainer
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-      >
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {saveFailed ? (
           <Surface
             style={[styles.banner, { backgroundColor: theme.colors.errorContainer }]}
@@ -288,7 +279,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         {textField('notes', t('form.fields.notes'), { multiline: true })}
         {textField('dishLocalName', t('form.fields.dishLocalName'))}
         {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
-      </NestableScrollContainer>
+      </ScrollView>
 
       <Portal>
         <Dialog visible={pendingLeave !== null} onDismiss={() => setPendingLeave(null)}>
@@ -315,21 +306,82 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
   );
 }
 
-// ---------- Reorderable lists ----------
-
-function DragHandle({ drag, label }: { drag: () => void; label: string }) {
-  const theme = useTheme();
-  return (
-    <Pressable onPressIn={drag} hitSlop={8} accessibilityLabel={label} style={styles.handle}>
-      <Icon source="drag" size={24} color={theme.colors.onSurfaceVariant} />
-    </Pressable>
-  );
-}
+// ---------- Ingredient and step lists ----------
+// Plain lists: they scroll with the form. Reordering happens in ReorderSheet.
 
 type IngredientEditing =
   | { kind: 'ingredient'; index: number | null; item: IngredientFormItem | null }
   | { kind: 'group'; index: number | null; item: GroupFormItem | null }
   | null;
+
+function useIngredientLabel() {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const { language, unitLabel } = useRecipeFormat();
+  return function renderIngredientLabel(item: IngredientFormRow) {
+    if (item.kind === 'group') {
+      return (
+        <Text variant="titleSmall" style={{ color: theme.colors.secondary }}>
+          {t('form.group', { label: item.label })}
+        </Text>
+      );
+    }
+    const quantity = parseQuantity(item.quantity);
+    const parts = ingredientLineParts(
+      {
+        rawText: item.rawText,
+        quantity: quantity.ok ? quantity.value : null,
+        unit: item.unit,
+        preparation: item.preparation || null,
+        optional: item.optional,
+        alternatives: item.alternatives,
+      },
+      {
+        language,
+        unitLabel,
+        optionalLabel: t('detail.optional'),
+        alternativesLabel: (list) => t('detail.alternatives', { list }),
+      },
+    );
+    return (
+      <Text variant="bodyLarge" numberOfLines={2}>
+        {parts.amount ? <Text style={styles.bold}>{`${parts.amount} `}</Text> : null}
+        {parts.name}
+        {parts.notes.length > 0 ? (
+          <Text
+            style={{ color: theme.colors.onSurfaceVariant }}
+          >{`, ${parts.notes.join(', ')}`}</Text>
+        ) : null}
+      </Text>
+    );
+  };
+}
+
+function SectionHeader({
+  title,
+  canReorder,
+  onReorder,
+  testID,
+}: {
+  title: string;
+  canReorder: boolean;
+  onReorder: () => void;
+  testID: string;
+}) {
+  const { t } = useTranslation('recipes');
+  return (
+    <View style={styles.sectionHeader}>
+      <Text variant="titleMedium" style={[styles.sectionTitle, styles.flex]}>
+        {title}
+      </Text>
+      {canReorder ? (
+        <Button compact icon="swap-vertical" onPress={onReorder} testID={testID}>
+          {t('form.reorder')}
+        </Button>
+      ) : null}
+    </View>
+  );
+}
 
 function IngredientEditor({
   rows,
@@ -342,8 +394,9 @@ function IngredientEditor({
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { language, unitLabel } = useRecipeFormat();
+  const label = useIngredientLabel();
   const [editing, setEditing] = useState<IngredientEditing>(null);
+  const [reordering, setReordering] = useState(false);
 
   const saveRow = (row: IngredientFormRow) => {
     if (editing?.index === null || editing === null) onChange([...rows, row]);
@@ -355,89 +408,35 @@ function IngredientEditor({
     setEditing(null);
   };
 
-  const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<IngredientFormRow>) => {
-    const open = () => {
-      const index = getIndex() ?? null;
-      setEditing(
-        item.kind === 'group'
-          ? { kind: 'group', index, item }
-          : { kind: 'ingredient', index, item },
-      );
-    };
-    let content;
-    if (item.kind === 'group') {
-      content = (
-        <Text variant="titleSmall" style={[styles.flex, { color: theme.colors.secondary }]}>
-          {t('form.group', { label: item.label })}
-        </Text>
-      );
-    } else {
-      const quantity = parseQuantity(item.quantity);
-      const parts = ingredientLineParts(
-        {
-          rawText: item.rawText,
-          quantity: quantity.ok ? quantity.value : null,
-          unit: item.unit,
-          preparation: item.preparation || null,
-          optional: item.optional,
-          alternatives: item.alternatives,
-        },
-        {
-          language,
-          unitLabel,
-          optionalLabel: t('detail.optional'),
-          alternativesLabel: (list) => t('detail.alternatives', { list }),
-        },
-      );
-      content = (
-        <Text variant="bodyLarge" style={styles.flex} numberOfLines={2}>
-          {parts.amount ? <Text style={styles.bold}>{`${parts.amount} `}</Text> : null}
-          {parts.name}
-          {parts.notes.length > 0 ? (
-            <Text
-              style={{ color: theme.colors.onSurfaceVariant }}
-            >{`, ${parts.notes.join(', ')}`}</Text>
-          ) : null}
-        </Text>
-      );
-    }
-    return (
-      <ScaleDecorator>
-        <Surface
-          elevation={isActive ? 2 : 0}
-          style={[styles.listRow, { backgroundColor: theme.colors.surface }]}
-        >
-          <DragHandle drag={drag} label={t('form.dragHandle')} />
-          <Pressable onPress={open} style={styles.listRowBody} disabled={isActive}>
-            {content}
-          </Pressable>
-        </Surface>
-      </ScaleDecorator>
-    );
-  };
-
   return (
     <View style={styles.gapSm}>
-      <Text variant="titleMedium" style={styles.sectionTitle}>
-        {t('form.sections.ingredients')}
-      </Text>
+      <SectionHeader
+        title={t('form.sections.ingredients')}
+        canReorder={rows.length > 1}
+        onReorder={() => setReordering(true)}
+        testID="reorder-ingredients"
+      />
       {rows.length === 0 ? (
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           {t('form.emptyIngredients')}
         </Text>
       ) : (
-        <>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {t('form.dragHint')}
-          </Text>
-          <NestableDraggableFlatList
-            data={rows}
-            keyExtractor={(row) => row.key}
-            onDragEnd={({ data }) => onChange(data)}
-            renderItem={renderItem}
-            activationDistance={8}
-          />
-        </>
+        rows.map((item, index) => (
+          <Pressable
+            key={item.key}
+            onPress={() =>
+              setEditing(
+                item.kind === 'group'
+                  ? { kind: 'group', index, item }
+                  : { kind: 'ingredient', index, item },
+              )
+            }
+            style={[styles.listRow, { backgroundColor: theme.colors.surface }]}
+            testID={`ingredient-row-${index}`}
+          >
+            {label(item)}
+          </Pressable>
+        ))
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={styles.chips}>
@@ -471,6 +470,19 @@ function IngredientEditor({
         onSave={saveRow}
         onRemove={editing?.index != null ? removeRow : undefined}
       />
+      {reordering ? (
+        <ReorderSheet
+          title={t('form.sections.ingredients')}
+          items={rows}
+          keyOf={(row) => row.key}
+          renderLabel={(row) => label(row)}
+          onCancel={() => setReordering(false)}
+          onDone={(next) => {
+            onChange(next);
+            setReordering(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -489,6 +501,7 @@ function StepEditor({
   const [editing, setEditing] = useState<{ index: number | null; step: StepFormRow | null } | null>(
     null,
   );
+  const [reordering, setReordering] = useState(false);
 
   const save = (step: StepFormRow) => {
     if (!editing || editing.index === null) onChange([...steps, step]);
@@ -500,56 +513,49 @@ function StepEditor({
     setEditing(null);
   };
 
-  const renderItem = ({ item, drag, isActive, getIndex }: RenderItemParams<StepFormRow>) => {
-    const index = getIndex() ?? 0;
+  const stepLabel = (item: StepFormRow, index: number) => {
     const extras = [
       item.temperature ? t('detail.temperature', { value: item.temperature }) : null,
       item.minutes ? t('time.minutes', { minutes: item.minutes }) : null,
     ].filter(Boolean);
     return (
-      <ScaleDecorator>
-        <Surface
-          elevation={isActive ? 2 : 0}
-          style={[styles.listRow, { backgroundColor: theme.colors.surface }]}
-        >
-          <DragHandle drag={drag} label={t('form.dragHandle')} />
-          <Pressable
-            style={styles.listRowBody}
-            disabled={isActive}
-            onPress={() => setEditing({ index, step: item })}
-          >
-            <Text variant="bodyLarge" numberOfLines={3} style={styles.flex}>
-              <Text style={styles.bold}>{`${index + 1}. `}</Text>
-              {item.text}
-            </Text>
-            {extras.length > 0 ? (
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {extras.join(' · ')}
-              </Text>
-            ) : null}
-          </Pressable>
-        </Surface>
-      </ScaleDecorator>
+      <View style={styles.stepLabel}>
+        <Text variant="bodyLarge" numberOfLines={3}>
+          <Text style={styles.bold}>{`${index + 1}. `}</Text>
+          {item.text}
+        </Text>
+        {extras.length > 0 ? (
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {extras.join(' · ')}
+          </Text>
+        ) : null}
+      </View>
     );
   };
 
   return (
     <View style={styles.gapSm}>
-      <Text variant="titleMedium" style={styles.sectionTitle}>
-        {t('form.sections.steps')}
-      </Text>
+      <SectionHeader
+        title={t('form.sections.steps')}
+        canReorder={steps.length > 1}
+        onReorder={() => setReordering(true)}
+        testID="reorder-steps"
+      />
       {steps.length === 0 ? (
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           {t('form.emptySteps')}
         </Text>
       ) : (
-        <NestableDraggableFlatList
-          data={steps}
-          keyExtractor={(step) => step.key}
-          onDragEnd={({ data }) => onChange(data)}
-          renderItem={renderItem}
-          activationDistance={8}
-        />
+        steps.map((item, index) => (
+          <Pressable
+            key={item.key}
+            onPress={() => setEditing({ index, step: item })}
+            style={[styles.listRow, { backgroundColor: theme.colors.surface }]}
+            testID={`step-row-${index}`}
+          >
+            {stepLabel(item, index)}
+          </Pressable>
+        ))
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={styles.chips}>
@@ -568,6 +574,19 @@ function StepEditor({
         onSave={save}
         onRemove={editing?.index != null ? remove : undefined}
       />
+      {reordering ? (
+        <ReorderSheet
+          title={t('form.sections.steps')}
+          items={steps}
+          keyOf={(step) => step.key}
+          renderLabel={(step, index) => stepLabel(step, index)}
+          onCancel={() => setReordering(false)}
+          onDone={(next) => {
+            onChange(next);
+            setReordering(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -586,9 +605,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radius.sm,
     marginBottom: spacing.xs,
-    paddingRight: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  listRowBody: { flex: 1, paddingVertical: spacing.sm, gap: 2 },
-  handle: { padding: spacing.sm },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center' },
+  stepLabel: { gap: 2 },
   bold: { fontWeight: '700' },
 });

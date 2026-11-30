@@ -163,7 +163,8 @@
       "noMatch": "Nothing in the library matches.",
       "done": "Done",
       "custom": "Custom"
-    }
+    },
+    "reorder": "Reorder"
   },
   "difficulty": {
     "easy": "Easy",

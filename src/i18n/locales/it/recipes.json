@@ -163,7 +163,8 @@
       "noMatch": "Nessuna voce della libreria corrisponde.",
       "done": "Fatto",
       "custom": "Voce personale"
-    }
+    },
+    "reorder": "Riordina"
   },
   "difficulty": {
     "easy": "Facile",
