@@ -1,50 +1,48 @@
-import { useState, type ComponentProps } from 'react';
-import { TextInput as NativeTextInput } from 'react-native';
+import { startTransition, useState, type ComponentProps } from 'react';
 import { TextInput } from 'react-native-paper';
 
-type Props = Omit<ComponentProps<typeof TextInput>, 'value' | 'defaultValue' | 'render'> & {
+type Props = Omit<ComponentProps<typeof TextInput>, 'value' | 'defaultValue'> & {
   value: string;
 };
 
+/** Recent texts this field reported, so a late echo of one is not taken as a new value. */
+const ECHO_MEMORY = 50;
+
 /**
- * Paper TextInput whose native field owns the text while typing.
+ * Text field that stays responsive with any keyboard (SwiftKey, Gboard, ...),
+ * including word suggestions and autocorrect.
  *
- * A controlled field gets its text set again on every keystroke; when that
- * arrives late (the screen behind it re-renders slowly), Android puts back an
- * older text and the cursor jumps and overwrites what was typed. Here the native
- * field only receives a starting text. A change that did not come from typing
- * (picking a suggestion, resetting the form) remounts the field with the new text.
+ * - Each keystroke is drawn from the field's own state right away; the parent
+ *   (e.g. the whole recipe form) is updated afterwards as low-priority work
+ *   (`startTransition`). So the field never gets an older text back, which made
+ *   the cursor jump and overwrite typed text.
+ * - The field is never remounted, so the keyboard never closes while typing.
+ * - A parent value that is a late echo of something typed here is ignored; any
+ *   other value (a picked suggestion, a reset) replaces the text.
  */
 export function StableTextInput({ value, onChangeText, ...rest }: Props) {
-  const [typed, setTyped] = useState(value);
-  const [mountValue, setMountValue] = useState(value);
-  const [generation, setGeneration] = useState(0);
+  const [text, setText] = useState(value);
+  const [known, setKnown] = useState<readonly string[]>([value]);
 
-  // The value changed from outside: remount with it (adjusting state during
-  // render is React's recommended pattern and happens before anything is drawn).
-  if (value !== typed) {
-    setTyped(value);
-    setMountValue(value);
-    setGeneration((g) => g + 1);
+  if (!known.includes(value)) {
+    // Adjusting state during render is React's pattern for this; it runs before drawing.
+    setKnown([value]);
+    setText(value);
   }
 
   return (
     <TextInput
-      key={generation}
       {...rest}
-      defaultValue={mountValue}
-      onChangeText={(text) => {
-        setTyped(text);
-        onChangeText?.(text);
+      value={text}
+      onChangeText={(next) => {
+        setText(next);
+        setKnown((current) => [...current.slice(-ECHO_MEMORY), next]);
+        if (onChangeText) {
+          startTransition(() => {
+            onChangeText(next);
+          });
+        }
       }}
-      // Paper passes its own `value`; the native field gets only the starting text.
-      render={({ value: _controlled, ...inputProps }) => (
-        // Paper types its ref for its own input; the native one accepts the same props.
-        <NativeTextInput
-          {...(inputProps as ComponentProps<typeof NativeTextInput>)}
-          defaultValue={mountValue}
-        />
-      )}
     />
   );
 }

@@ -15,22 +15,52 @@ function Harness() {
   );
 }
 
+/** Like a slow form: the parent catches up with typed text one tick late. */
+function LaggingHarness() {
+  const [text, setText] = useState('Ri');
+  return (
+    <PaperProvider theme={lightTheme}>
+      <StableTextInput
+        testID="lagging"
+        label="Title"
+        value={text}
+        onChangeText={(next) => setTimeout(() => setText(next), 0)}
+      />
+    </PaperProvider>
+  );
+}
+
 describe('StableTextInput', () => {
-  it('reports typing without setting the text back into the field', async () => {
+  it('shows typed text at once and keeps the same field', async () => {
     await render(<Harness />);
     const field = screen.getByTestId('field');
-    expect(field.props.value).toBeUndefined();
-    expect(field.props.defaultValue).toBe('Toast');
-
     await act(async () => fireEvent.changeText(field, 'Toast the rice'));
-    // Same native field (not remounted), still uncontrolled.
     expect(screen.getByTestId('field')).toBe(field);
-    expect(screen.getByTestId('field').props.value).toBeUndefined();
+    expect(screen.getByTestId('field').props.value).toBe('Toast the rice');
   });
 
   it('shows a value set from outside, e.g. a picked suggestion', async () => {
     await render(<Harness />);
+    const field = screen.getByTestId('field');
     await act(async () => fireEvent.press(screen.getByText('pick')));
-    expect(screen.getByTestId('field').props.defaultValue).toBe('Picked suggestion');
+    expect(screen.getByTestId('field').props.value).toBe('Picked suggestion');
+    // Still the same field: the keyboard would stay open.
+    expect(screen.getByTestId('field')).toBe(field);
+  });
+
+  it('never shows an older text when the parent lags behind typing', async () => {
+    jest.useFakeTimers();
+    await render(<LaggingHarness />);
+    const field = screen.getByTestId('lagging');
+    for (const text of ['Ris', 'Riso', 'Risot']) {
+      await act(async () => fireEvent.changeText(screen.getByTestId('lagging'), text));
+      expect(screen.getByTestId('lagging').props.value).toBe(text);
+    }
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    expect(screen.getByTestId('lagging').props.value).toBe('Risot');
+    expect(screen.getByTestId('lagging')).toBe(field);
+    jest.useRealTimers();
   });
 });
