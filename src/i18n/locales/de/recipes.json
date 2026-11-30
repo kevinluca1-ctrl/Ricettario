@@ -13,7 +13,9 @@
       "course": "Gang",
       "tag": "Schlagwort",
       "clear": "Filter zurücksetzen"
-    }
+    },
+    "random": "Zufälliges Rezept",
+    "randomEmpty": "Es gibt kein Rezept zur Auswahl."
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -41,7 +43,10 @@
     "noIngredients": "Noch keine Zutaten.",
     "noSteps": "Noch keine Schritte.",
     "temperature": "{{value}} °C",
-    "timer": "Timer"
+    "timer": "Timer",
+    "variantOf": "Variante von",
+    "variants": "Varianten",
+    "variantBadge": "Variante: {{type}}"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -209,5 +214,22 @@
     "cameraDenied": "Der Kamerazugriff wurde verweigert. Du kannst ihn in den Systemeinstellungen erlauben.",
     "importFailed": "Das Foto konnte nicht hinzugefügt werden.",
     "open": "Foto {{index}} öffnen"
+  },
+  "variant": {
+    "create": "Variante erstellen",
+    "explain": "Eine mit diesem Rezept verknüpfte Kopie. Das Original bleibt genau so, wie es ist.",
+    "type": "Art der Variante",
+    "types": {
+      "personal": "Persönlich",
+      "regional": "Regional",
+      "dietary": "Ernährung"
+    },
+    "title": "Titel der Variante",
+    "defaultTitle": "{{title}} (Variante)",
+    "summary": "Was ist anders? (z. B. mit Pancetta statt Guanciale)",
+    "confirm": "Erstellen",
+    "cancel": "Abbrechen",
+    "creating": "Variante wird erstellt …",
+    "failed": "Die Variante konnte nicht erstellt werden."
   }
 }

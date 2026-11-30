@@ -11,7 +11,17 @@ import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+
+// Render the header actions inline so tests can press them.
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+  Tabs: {
+    Screen: ({ options }: { options?: { headerRight?: () => ReactNode } }) =>
+      options?.headerRight ? options.headerRight() : null,
+  },
+}));
 jest.mock('expo-image', () => ({ Image: () => null }));
 
 async function renderList(db: AppDb) {
@@ -64,5 +74,33 @@ describe('recipe list screen', () => {
       fireEvent.changeText(screen.getByTestId('recipe-search'), 'nothing like this');
     });
     expect(screen.getByText('No recipe matches your search or filters.')).toBeTruthy();
+  });
+
+  it('opens a random recipe that matches the current search', async () => {
+    createRecipe(db, { title: 'Culurgiones' });
+    const stollen = createRecipe(db, { title: 'Stollen' });
+    await renderList(db);
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('recipe-search'), 'stol');
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('random-recipe'));
+    });
+    expect(router.push).toHaveBeenLastCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: stollen },
+    });
+  });
+
+  it('shows a message when no recipe matches', async () => {
+    createRecipe(db, { title: 'Culurgiones' });
+    await renderList(db);
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('recipe-search'), 'zzz');
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('random-recipe'));
+    });
+    expect(screen.getByText('There is no recipe to pick from.')).toBeTruthy();
   });
 });

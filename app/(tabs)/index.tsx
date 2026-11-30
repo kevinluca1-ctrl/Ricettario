@@ -1,14 +1,24 @@
-import { router } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, FAB, Searchbar, Text, useTheme } from 'react-native-paper';
+import {
+  Button,
+  Chip,
+  FAB,
+  IconButton,
+  Searchbar,
+  Snackbar,
+  Text,
+  useTheme,
+} from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
+import { useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   countRecipes,
   listRecipeFacets,
   listRecipes,
+  pickRandomRecipeId,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
@@ -45,8 +55,29 @@ export default function RecipeListScreen() {
   const setFilter = (key: keyof Filters) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
 
+  const db = useDb();
+  const [randomEmpty, setRandomEmpty] = useState(false);
+  const openRandom = () => {
+    const id = pickRandomRecipeId(db, filter);
+    if (id) router.push({ pathname: '/recipe/[id]', params: { id } });
+    else setRandomEmpty(true);
+  };
+
   return (
     <View style={styles.screen}>
+      <Tabs.Screen
+        options={{
+          headerRight: () =>
+            isEmptyArchive ? null : (
+              <IconButton
+                icon="dice-5-outline"
+                accessibilityLabel={t('list.random')}
+                onPress={openRandom}
+                testID="random-recipe"
+              />
+            ),
+        }}
+      />
       {!isEmptyArchive ? (
         <View style={styles.header}>
           <Searchbar
@@ -144,6 +175,10 @@ export default function RecipeListScreen() {
           onDismiss={() => setPickingPlace(false)}
         />
       ) : null}
+
+      <Snackbar visible={randomEmpty} onDismiss={() => setRandomEmpty(false)} duration={3000}>
+        {t('list.randomEmpty')}
+      </Snackbar>
 
       <FAB
         icon="plus"

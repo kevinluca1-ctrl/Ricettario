@@ -22,6 +22,8 @@ import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { StepList } from '@/features/recipes/components/StepList';
 import { formatNumber } from '@/features/recipes/format';
+import { VariantDialog } from '@/features/recipes/components/VariantDialog';
+import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useTerms } from '@/features/recipes/useTerms';
 import { deletePhotoFiles } from '@/lib/photoFiles';
@@ -39,6 +41,9 @@ export default function RecipeDetailScreen() {
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [variantOpen, setVariantOpen] = useState(false);
+  const [variantFailed, setVariantFailed] = useState(false);
+  const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
   if (!detail) {
     return (
@@ -63,7 +68,9 @@ export default function RecipeDetailScreen() {
     recipe.dishLocalName ||
     recipe.sourceAttribution ||
     detail.origins.length > 0 ||
-    detail.themeIds.length > 0
+    detail.themeIds.length > 0 ||
+    detail.parent ||
+    detail.variants.length > 0
   );
 
   const onDelete = () => {
@@ -108,6 +115,15 @@ export default function RecipeDetailScreen() {
                   }}
                 />
                 <Menu.Item
+                  leadingIcon="source-branch"
+                  title={t('variant.create')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    setVariantFailed(false);
+                    setVariantOpen(true);
+                  }}
+                />
+                <Menu.Item
                   leadingIcon="delete-outline"
                   title={t('detail.delete')}
                   onPress={() => {
@@ -146,6 +162,11 @@ export default function RecipeDetailScreen() {
             {recipe.difficulty ? (
               <Chip icon="chef-hat" compact>
                 {t(`difficulty.${recipe.difficulty}`)}
+              </Chip>
+            ) : null}
+            {recipe.variantType ? (
+              <Chip icon="source-branch" compact>
+                {t('detail.variantBadge', { type: t(`variant.types.${recipe.variantType}`) })}
               </Chip>
             ) : null}
           </View>
@@ -202,6 +223,36 @@ export default function RecipeDetailScreen() {
             title={t('detail.more')}
             left={(props) => <List.Icon {...props} icon="book-open-page-variant-outline" />}
           >
+            {detail.parent ? (
+              <List.Item
+                title={detail.parent.title}
+                description={
+                  recipe.variantSummary
+                    ? `${t('detail.variantOf')} · ${recipe.variantSummary}`
+                    : t('detail.variantOf')
+                }
+                descriptionNumberOfLines={3}
+                left={(props) => <List.Icon {...props} icon="source-branch" />}
+                right={(props) => <List.Icon {...props} icon="chevron-right" />}
+                onPress={() =>
+                  detail.parent &&
+                  router.push({ pathname: '/recipe/[id]', params: { id: detail.parent.id } })
+                }
+                testID="open-parent"
+              />
+            ) : null}
+            {detail.variants.map((variant) => (
+              <List.Item
+                key={variant.id}
+                title={variant.title}
+                description={t('detail.variants')}
+                left={(props) => <List.Icon {...props} icon="source-fork" />}
+                right={(props) => <List.Icon {...props} icon="chevron-right" />}
+                onPress={() =>
+                  router.push({ pathname: '/recipe/[id]', params: { id: variant.id } })
+                }
+              />
+            ))}
             {primaryOrigin ? (
               <List.Item
                 title={placePath(primaryOrigin.placeId)}
@@ -247,6 +298,27 @@ export default function RecipeDetailScreen() {
           </List.Accordion>
         ) : null}
       </ScrollView>
+
+      {variantOpen ? (
+        <VariantDialog
+          parentTitle={recipe.title}
+          busy={creatingVariant}
+          failed={variantFailed}
+          onDismiss={() => setVariantOpen(false)}
+          onCreate={(options) => {
+            setVariantFailed(false);
+            createVariant(recipe.id, options).then(
+              (variantId) => {
+                setVariantOpen(false);
+                // Open the copy for editing; back leads to the variant, then the original.
+                router.push({ pathname: '/recipe/[id]', params: { id: variantId } });
+                router.push({ pathname: '/recipe/[id]/edit', params: { id: variantId } });
+              },
+              () => setVariantFailed(true),
+            );
+          }}
+        />
+      ) : null}
 
       <Portal>
         <Dialog visible={confirmDelete} onDismiss={() => setConfirmDelete(false)}>

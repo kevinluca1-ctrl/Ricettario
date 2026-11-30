@@ -13,7 +13,9 @@
       "course": "Portata",
       "tag": "Etichetta",
       "clear": "Azzera filtri"
-    }
+    },
+    "random": "Ricetta a caso",
+    "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere."
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -41,7 +43,10 @@
     "noIngredients": "Ancora nessun ingrediente.",
     "noSteps": "Ancora nessun passaggio.",
     "temperature": "{{value}} °C",
-    "timer": "Timer"
+    "timer": "Timer",
+    "variantOf": "Variante di",
+    "variants": "Varianti",
+    "variantBadge": "Variante {{type}}"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -209,5 +214,22 @@
     "cameraDenied": "L'accesso alla fotocamera è stato negato. Puoi consentirlo nelle impostazioni di sistema.",
     "importFailed": "Non è stato possibile aggiungere la foto.",
     "open": "Apri la foto {{index}}"
+  },
+  "variant": {
+    "create": "Crea variante",
+    "explain": "Una copia collegata a questa ricetta. L'originale resta esattamente com'è.",
+    "type": "Tipo di variante",
+    "types": {
+      "personal": "Personale",
+      "regional": "Regionale",
+      "dietary": "Alimentare"
+    },
+    "title": "Titolo della variante",
+    "defaultTitle": "{{title}} (variante)",
+    "summary": "Cosa cambia? (es. con pancetta invece del guanciale)",
+    "confirm": "Crea",
+    "cancel": "Annulla",
+    "creating": "Creazione della variante…",
+    "failed": "Non è stato possibile creare la variante."
   }
 }
