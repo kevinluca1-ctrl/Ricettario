@@ -91,6 +91,15 @@ describe('computeNutrition', () => {
     expect(result.perRecipe.kcal).toBe(100);
   });
 
+  it('counts an optional item when it is marked to include', () => {
+    const result = computeNutrition(
+      [line({}), line({ optional: true, includeInNutrition: true })],
+      1,
+    );
+    expect(result.counted).toBe(2);
+    expect(result.perRecipe.kcal).toBe(200);
+  });
+
   it('reports what it could not count and why', () => {
     const result = computeNutrition(
       [

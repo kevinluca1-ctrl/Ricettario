@@ -22,6 +22,8 @@ export type NutritionInput = {
   quantity: number | null;
   unit: string | null;
   optional: boolean;
+  /** Optional lines count only when the user ticked "include in nutrition values". */
+  includeInNutrition?: boolean;
   ingredient: {
     densityGPerMl: number | null;
     avgUnitWeightG: number | null;
@@ -83,6 +85,17 @@ export function gramsOf(
   return null;
 }
 
+/**
+ * "To taste" lines never count; optional lines only when the user said so
+ * (e.g. the cheese on top that is almost always used).
+ */
+export function countsTowardsNutrition(
+  item: Pick<NutritionInput, 'optional' | 'unit' | 'includeInNutrition'>,
+): boolean {
+  if (item.unit === 'to_taste') return false;
+  return !item.optional || item.includeInNutrition === true;
+}
+
 export function computeNutrition(
   items: readonly NutritionInput[],
   servings: number,
@@ -93,8 +106,7 @@ export function computeNutrition(
   let withData = 0;
 
   for (const item of items) {
-    // Optional and "to taste" items are not part of the base recipe.
-    if (item.optional || item.unit === 'to_taste') continue;
+    if (!countsTowardsNutrition(item)) continue;
     counted += 1;
     if (!item.ingredient) {
       missing.push({ rawText: item.rawText, reason: 'notLinked' });

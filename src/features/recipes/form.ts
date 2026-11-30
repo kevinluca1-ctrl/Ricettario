@@ -1,4 +1,9 @@
-import type { Difficulty, IngredientAlternative, ScalingRule } from '@/db/schema/types';
+import type {
+  Difficulty,
+  IngredientAlternative,
+  RecipeAppliance,
+  ScalingRule,
+} from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
@@ -21,6 +26,7 @@ export type IngredientFormItem = {
   optional: boolean;
   scalingRule: ScalingRule;
   alternatives: IngredientAlternative[];
+  includeInNutrition: boolean;
 };
 
 export type GroupFormItem = { key: string; kind: 'group'; label: string };
@@ -54,6 +60,7 @@ export type RecipeFormValues = {
   steps: StepFormRow[];
   origins: RecipeInput['origins'];
   themeIds: string[];
+  appliances: RecipeAppliance[];
 };
 
 /** Top-level fields that can carry an error message (an i18n key in `recipes`). */
@@ -73,6 +80,7 @@ export function emptyIngredient(): IngredientFormItem {
     optional: false,
     scalingRule: 'linear',
     alternatives: [],
+    includeInNutrition: false,
   };
 }
 
@@ -102,6 +110,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       steps: [],
       origins: [],
       themeIds: [],
+      appliances: [],
     };
   }
 
@@ -124,6 +133,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       optional: item.optional,
       scalingRule: item.scalingRule,
       alternatives: item.alternatives,
+      includeInNutrition: item.includeInNutrition,
     });
   }
 
@@ -153,6 +163,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     })),
     origins: input.origins,
     themeIds: input.themeIds,
+    appliances: input.appliances,
   };
 }
 
@@ -195,6 +206,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
       optional: row.optional,
       scalingRule: row.scalingRule,
       alternatives: row.alternatives,
+      includeInNutrition: row.includeInNutrition,
     });
   }
 
@@ -230,6 +242,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     steps,
     origins: values.origins,
     themeIds: values.themeIds,
+    appliances: values.appliances,
   };
 
   const result = recipeInputSchema.safeParse(draft);

@@ -161,3 +161,37 @@ it('keeps alternative ingredients in the recipe and its variants', async () => {
   });
   expect(getRecipe(db, variant)?.ingredients[0]?.alternatives).toEqual(expected);
 });
+
+it('keeps equipment and the nutrition flag in the recipe and its variants', async () => {
+  const db = await createTestDb();
+  runSeed(db);
+  const appliances = [
+    { termId: 'appliance.stand_mixer', optional: false, alternatives: ['appliance.hand_mixer'] },
+    { termId: 'appliance.springform', optional: true, alternatives: [] },
+  ];
+  const id = createRecipe(db, {
+    title: 'Cheesecake',
+    appliances,
+    ingredients: [
+      { rawText: 'Quark', ingredientId: 'quark', quantity: 500, unit: 'g' },
+      {
+        rawText: 'Berries',
+        ingredientId: 'raspberry',
+        quantity: 100,
+        unit: 'g',
+        optional: true,
+        includeInNutrition: true,
+      },
+    ],
+  });
+  const detail = getRecipe(db, id);
+  expect(detail?.recipe.appliances).toEqual(appliances);
+  expect(detail?.ingredients[1]?.includeInNutrition).toBe(true);
+  const variant = createVariant(db, id, {
+    variantType: 'personal',
+    title: 'Copy',
+    variantSummary: null,
+  });
+  expect(getRecipe(db, variant)?.recipe.appliances).toEqual(appliances);
+  expect(getRecipe(db, variant)?.ingredients[1]?.includeInNutrition).toBe(true);
+});

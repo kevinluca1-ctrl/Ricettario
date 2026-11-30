@@ -86,7 +86,7 @@ export type Nutrients = {
   saltG: number;
 };
 
-export const TERM_KINDS = ['cuisine', 'course', 'tag'] as const;
+export const TERM_KINDS = ['cuisine', 'course', 'tag', 'appliance'] as const;
 export type TermKind = (typeof TERM_KINDS)[number];
 
 /** Groups that structure the tag picker. */
@@ -101,3 +101,10 @@ export type TagGroup = (typeof TAG_GROUPS)[number];
 
 /** Another ingredient that can replace a recipe line ("or long grain rice"). Same amount. */
 export type IngredientAlternative = { ingredientId: string | null; rawText: string };
+
+/** Groups of the equipment library. Basic kitchen items are not in it on purpose. */
+export const APPLIANCE_GROUPS = ['heat', 'electric', 'baking', 'tools'] as const;
+export type ApplianceGroup = (typeof APPLIANCE_GROUPS)[number];
+
+/** Special equipment a recipe needs, optional or replaceable by alternatives. */
+export type RecipeAppliance = { termId: string; optional: boolean; alternatives: string[] };

@@ -1,14 +1,14 @@
 // Term library seed: cuisines, courses and tags. Row: [slug, de, en, it].
 // Ids are `<kind>.<slug>` and stable: recipes and backups point to them.
 // The list order is the display order in pickers.
-import type { TagGroup, TermKind } from '../schema/types';
+import type { ApplianceGroup, TagGroup, TermKind } from '../schema/types';
 
 type Row = readonly [slug: string, de: string, en: string, it: string];
 
 export type TermSeed = {
   id: string;
   kind: TermKind;
-  group: TagGroup | null;
+  group: TagGroup | ApplianceGroup | null;
   names: { de: string; en: string; it: string };
   sortOrder: number;
 };
@@ -164,7 +164,7 @@ const TAGS: Record<TagGroup, readonly Row[]> = {
 function rows(
   kind: TermKind,
   list: readonly Row[],
-  group: TagGroup | null,
+  group: TagGroup | ApplianceGroup | null,
   offset = 0,
 ): TermSeed[] {
   return list.map(([slug, de, en, it], index) => ({
@@ -176,10 +176,99 @@ function rows(
   }));
 }
 
+// Special equipment only. Stove, camping stove, standard oven, knives, cutting
+// boards, basic pots and pans, bowls, sieves and similar are taken for granted.
+const APPLIANCES: Record<ApplianceGroup, readonly Row[]> = {
+  heat: [
+    ['convection_oven', 'Umluftbackofen', 'Convection oven', 'Forno ventilato'],
+    ['steam_oven', 'Dampfgarer', 'Steam oven', 'Forno a vapore'],
+    ['microwave', 'Mikrowelle', 'Microwave', 'Forno a microonde'],
+    ['grill_bbq', 'Grill (Holzkohle oder Gas)', 'Barbecue grill', 'Barbecue'],
+    ['smoker', 'Smoker', 'Smoker', 'Affumicatore'],
+    ['pizza_oven', 'Pizzaofen', 'Pizza oven', 'Forno per pizza'],
+    ['wood_oven', 'Holzofen', 'Wood-fired oven', 'Forno a legna'],
+    ['wok', 'Wok', 'Wok', 'Wok'],
+    ['dutch_oven', 'Gusseiserner Bräter (Dutch Oven)', 'Dutch oven', 'Pentola in ghisa'],
+    ['cast_iron_skillet', 'Gusseisenpfanne', 'Cast iron skillet', 'Padella in ghisa'],
+    ['griddle', 'Grillplatte (Plancha)', 'Griddle (plancha)', 'Piastra'],
+    ['crepe_pan', 'Crêpes-Pfanne', 'Crêpe pan', 'Padella per crêpes'],
+    ['pressure_cooker', 'Schnellkochtopf', 'Pressure cooker', 'Pentola a pressione'],
+    ['slow_cooker', 'Slow Cooker', 'Slow cooker', 'Slow cooker'],
+    [
+      'multicooker',
+      'Küchenmaschine mit Kochfunktion',
+      'Multicooker',
+      'Robot da cucina con cottura',
+    ],
+    ['air_fryer', 'Heißluftfritteuse', 'Air fryer', 'Friggitrice ad aria'],
+    ['deep_fryer', 'Fritteuse', 'Deep fryer', 'Friggitrice'],
+    ['sous_vide', 'Sous-vide-Garer', 'Sous vide cooker', 'Roner (sottovuoto)'],
+    ['rice_cooker', 'Reiskocher', 'Rice cooker', 'Cuociriso'],
+    ['steamer_basket', 'Dämpfeinsatz', 'Steamer basket', 'Cestello per cottura a vapore'],
+    ['clay_pot', 'Tontopf (Römertopf)', 'Clay pot', 'Pentola di terracotta'],
+    ['tagine', 'Tajine', 'Tagine', 'Tajine'],
+    ['fondue_set', 'Fondue-Set', 'Fondue set', 'Set da fonduta'],
+    ['raclette', 'Raclette-Grill', 'Raclette grill', 'Raclette'],
+    ['waffle_iron', 'Waffeleisen', 'Waffle iron', 'Piastra per waffle'],
+  ],
+  electric: [
+    ['stand_mixer', 'Küchenmaschine mit Rührschüssel', 'Stand mixer', 'Impastatrice planetaria'],
+    ['hand_mixer', 'Handrührgerät', 'Hand mixer', 'Sbattitore elettrico'],
+    ['immersion_blender', 'Stabmixer', 'Immersion blender', 'Frullatore a immersione'],
+    ['blender', 'Standmixer', 'Blender', 'Frullatore'],
+    ['food_processor', 'Zerkleinerer (Food Processor)', 'Food processor', 'Robot tritatutto'],
+    ['juicer', 'Entsafter', 'Juicer', 'Centrifuga'],
+    [
+      'spice_grinder',
+      'Gewürz- oder Kaffeemühle',
+      'Spice or coffee grinder',
+      'Macinino per spezie o caffè',
+    ],
+    ['ice_cream_maker', 'Eismaschine', 'Ice cream maker', 'Gelatiera'],
+    ['bread_maker', 'Brotbackautomat', 'Bread maker', 'Macchina del pane'],
+    ['dehydrator', 'Dörrautomat', 'Food dehydrator', 'Essiccatore'],
+    ['vacuum_sealer', 'Vakuumiergerät', 'Vacuum sealer', 'Macchina sottovuoto'],
+  ],
+  baking: [
+    ['springform', 'Springform', 'Springform pan', 'Tortiera apribile'],
+    ['tart_pan', 'Tarteform', 'Tart pan', 'Stampo per crostata'],
+    ['loaf_pan', 'Kastenform', 'Loaf pan', 'Stampo da plumcake'],
+    ['bundt_pan', 'Gugelhupfform', 'Bundt pan', 'Stampo per ciambella'],
+    ['muffin_tin', 'Muffinblech', 'Muffin tin', 'Teglia per muffin'],
+    ['baking_stone', 'Pizzastein', 'Pizza stone', 'Pietra refrattaria'],
+    ['proofing_basket', 'Gärkörbchen', 'Proofing basket', 'Cestino per lievitazione'],
+    ['piping_bag', 'Spritzbeutel', 'Piping bag', 'Sac à poche'],
+  ],
+  tools: [
+    ['kitchen_scale', 'Küchenwaage', 'Kitchen scale', 'Bilancia da cucina'],
+    ['thermometer', 'Küchenthermometer', 'Kitchen thermometer', 'Termometro da cucina'],
+    ['mortar', 'Mörser', 'Mortar and pestle', 'Mortaio'],
+    ['mandoline', 'Gemüsehobel (Mandoline)', 'Mandoline', 'Mandolina'],
+    ['spiralizer', 'Spiralschneider', 'Spiralizer', 'Taglia verdure a spirale'],
+    ['potato_ricer', 'Kartoffelpresse', 'Potato ricer', 'Schiacciapatate'],
+    ['pasta_machine', 'Nudelmaschine', 'Pasta machine', 'Macchina per la pasta'],
+    ['meat_grinder', 'Fleischwolf', 'Meat grinder', 'Tritacarne'],
+    [
+      'ravioli_cutter',
+      'Teigrad oder Ravioli-Ausstecher',
+      'Ravioli cutter',
+      'Rotella o stampo per ravioli',
+    ],
+    ['gnocchi_board', 'Gnocchi-Brett', 'Gnocchi board', 'Rigagnocchi'],
+    ['chitarra', 'Chitarra', 'Chitarra pasta cutter', 'Chitarra'],
+    ['kitchen_torch', 'Flambierbrenner', 'Kitchen torch', 'Cannello da cucina'],
+    ['cheesecloth', 'Passiertuch', 'Cheesecloth', 'Telo per filtrare'],
+    ['skewers', 'Spieße', 'Skewers', 'Spiedini'],
+  ],
+};
+
 export const TERM_SEED: readonly TermSeed[] = [
   ...rows('course', COURSES, null),
   ...rows('cuisine', CUISINES, null),
   ...Object.entries(TAGS).flatMap(([group, list], groupIndex) =>
     rows('tag', list, group as TagGroup, groupIndex * 100),
+  ),
+  ...Object.entries(APPLIANCES).flatMap(([group, list], groupIndex) =>
+    rows('appliance', list, group as ApplianceGroup, groupIndex * 100),
   ),
 ];

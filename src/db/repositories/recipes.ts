@@ -275,6 +275,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
     notes: recipe.notes,
     sourceAttribution: recipe.sourceAttribution,
     dishLocalName: recipe.dishLocalName,
+    appliances: recipe.appliances,
     ingredients: detail.ingredients.map((row) => ({
       ingredientId: row.ingredientId,
       rawText: row.rawText,
@@ -285,6 +286,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
       optional: row.optional,
       scalingRule: row.scalingRule,
       alternatives: row.alternatives,
+      includeInNutrition: row.includeInNutrition,
     })),
     steps: detail.steps.map((row) => ({
       text: row.text,

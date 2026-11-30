@@ -25,6 +25,7 @@ import type {
   OriginStatus,
   PhotoOwnerType,
   PlaceLevel,
+  RecipeAppliance,
   ScalingRule,
   SourceType,
   TermKind,
@@ -178,6 +179,9 @@ export const recipes = sqliteTable(
     dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, {
       onDelete: 'set null',
     }),
+    appliances: json<RecipeAppliance[]>('appliances')
+      .notNull()
+      .default(sql`'[]'`),
     createdAt: timestamp('created_at').notNull(),
     updatedAt: timestamp('updated_at').notNull(),
   },
@@ -205,6 +209,8 @@ export const recipeIngredients = sqliteTable(
     alternatives: json<IngredientAlternative[]>('alternatives')
       .notNull()
       .default(sql`'[]'`),
+    /** Optional lines count towards nutrition only when this is set. */
+    includeInNutrition: bool('include_in_nutrition').notNull().default(false),
   },
   (t) => [index('recipe_ingredients_recipe_idx').on(t.recipeId)],
 );

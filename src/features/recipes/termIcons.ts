@@ -1,6 +1,6 @@
 // Icons for library terms. Material Community Icons names (checked by a test),
 // flags as emoji for national cuisines. Custom terms fall back to their group icon.
-import type { TagGroup, TermKind } from '@/db/schema/types';
+import type { ApplianceGroup, TagGroup, TermKind } from '@/db/schema/types';
 
 export type TermIcon = { kind: 'icon'; name: string } | { kind: 'emoji'; value: string };
 
@@ -145,10 +145,19 @@ export const TAG_GROUP_ICONS: Record<TagGroup | 'custom', string> = {
   custom: 'tag-outline',
 };
 
+/** Equipment shows the icon of its group. */
+export const APPLIANCE_GROUP_ICONS: Record<ApplianceGroup, string> = {
+  heat: 'stove',
+  electric: 'blender-outline',
+  baking: 'cupcake',
+  tools: 'tools',
+};
+
 const FALLBACK: Record<TermKind, string> = {
   course: 'silverware-fork-knife',
   cuisine: 'earth',
   tag: 'tag-outline',
+  appliance: 'tools',
 };
 
 /** Regional indicator symbols: "IT" becomes the Italian flag. */
@@ -177,5 +186,6 @@ export const ALL_TERM_ICON_NAMES = [
   ...Object.values(CUISINE_ICONS),
   ...Object.values(TAG_ICONS),
   ...Object.values(TAG_GROUP_ICONS),
+  ...Object.values(APPLIANCE_GROUP_ICONS),
   ...Object.values(FALLBACK),
 ];

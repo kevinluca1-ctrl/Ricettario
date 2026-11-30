@@ -4,6 +4,7 @@
 import type { Allergen, DietFlag, DietStatus } from '@/db/schema/types';
 import {
   computeNutrition,
+  countsTowardsNutrition,
   gramsOf,
   type NutritionInput,
 } from '@/features/nutrition/computeNutrition';
@@ -57,7 +58,7 @@ export function dietMetrics(items: readonly DietInput[], servings: number): Diet
   let animalGrams = 0;
   let consideredGrams = 0;
   for (const item of items) {
-    if (item.optional || item.unit === 'to_taste') continue;
+    if (!countsTowardsNutrition(item)) continue;
     const grams = gramsOf(item);
     if (grams === null) continue;
     totalGrams += grams;
@@ -87,7 +88,7 @@ export function classifyDiet(
   metrics: DietMetrics,
 ): DietResult {
   const reasons: DietReason[] = [];
-  const counted = items.filter((item) => !item.optional && item.unit !== 'to_taste');
+  const counted = items.filter(countsTowardsNutrition);
 
   // Exclusions: one offending ingredient is enough to fail.
   if (rule.excludedFlags.length > 0) {
@@ -148,7 +149,7 @@ export function recipeAllergens(items: readonly DietInput[]): {
   let unknown = false;
   for (const item of items) {
     if (item.allergens === null) {
-      if (!item.optional && item.unit !== 'to_taste') unknown = true;
+      if (countsTowardsNutrition(item)) unknown = true;
       continue;
     }
     for (const allergen of item.allergens) found.add(allergen);

@@ -189,6 +189,14 @@ describe('classifyDiets', () => {
     expect(r.vegan?.status).toBe('compliant');
   });
 
+  it('counts an optional ingredient for diets once it is included in nutrition', () => {
+    const r = classify([
+      ...tomatoSalad,
+      item('anchovy_fillet', 4, 'pc', { optional: true, includeInNutrition: true }),
+    ]);
+    expect(r.vegan?.status).toBe('not_compliant');
+  });
+
   it('treats an empty recipe as unknown', () => {
     expect(classify([]).vegan?.status).toBe('unknown');
   });

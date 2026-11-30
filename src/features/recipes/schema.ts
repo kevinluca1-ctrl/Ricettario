@@ -27,6 +27,7 @@ export const recipeIngredientInputSchema = z.object({
   groupLabel: optionalText,
   optional: z.boolean().default(false),
   scalingRule: z.enum(SCALING_RULES).default('linear'),
+  includeInNutrition: z.boolean().default(false),
   alternatives: z
     .array(
       z.object({
@@ -76,6 +77,15 @@ export const recipeInputSchema = z
     ingredients: z.array(recipeIngredientInputSchema).default([]),
     steps: z.array(recipeStepInputSchema).default([]),
     origins: z.array(recipeOriginInputSchema).default([]),
+    appliances: z
+      .array(
+        z.object({
+          termId: z.string().min(1),
+          optional: z.boolean().default(false),
+          alternatives: z.array(z.string().min(1)).default([]),
+        }),
+      )
+      .default([]),
     themeIds: z
       .array(z.string().min(1))
       .default([])

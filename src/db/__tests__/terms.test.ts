@@ -136,3 +136,26 @@ describe('terms repository', () => {
     expect(migrateRecipeTermsToIds(fresh)).toBe(0);
   });
 });
+
+describe('equipment library', () => {
+  it('has special equipment in four groups and leaves out the basics', () => {
+    const equipment = TERM_SEED.filter((term) => term.kind === 'appliance');
+    expect(equipment.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(equipment.map((term) => term.group))).toEqual(
+      new Set(['heat', 'electric', 'baking', 'tools']),
+    );
+    const ids = equipment.map((term) => term.id);
+    expect(ids).toContain('appliance.convection_oven');
+    for (const basic of [
+      'stove',
+      'camping_stove',
+      'oven',
+      'knife',
+      'cutting_board',
+      'pot',
+      'pan',
+    ]) {
+      expect(ids).not.toContain(`appliance.${basic}`);
+    }
+  });
+});
