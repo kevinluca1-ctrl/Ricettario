@@ -44,6 +44,13 @@ describe('gramsOf', () => {
     expect(gramsOf(item)).toBeCloseTo(expected, 6);
   });
 
+  it('weighs a pinch and a dash by kitchen convention', () => {
+    expect(gramsOf({ quantity: 2, unit: 'pinch', ingredient: plain })).toBeCloseTo(0.8);
+    expect(
+      gramsOf({ quantity: 1, unit: 'dash', ingredient: { ...plain, densityGPerMl: 0.92 } }),
+    ).toBeCloseTo(0.92);
+  });
+
   it('does not guess weights it does not know', () => {
     expect(gramsOf({ quantity: 100, unit: 'ml', ingredient: plain })).toBeNull();
     expect(

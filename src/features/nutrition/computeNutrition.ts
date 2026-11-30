@@ -44,6 +44,10 @@ export type NutritionResult = {
   missing: { rawText: string; reason: MissingReason }[];
 };
 
+/** Kitchen conventions for approximate units. */
+export const PINCH_G = 0.4;
+export const DASH_ML = 1;
+
 const zero = (): Nutrients => ({
   kcal: 0,
   proteinG: 0,
@@ -70,6 +74,9 @@ export function gramsOf(
     const ml = toBase(quantity, unit as string);
     return ml !== null && ingredient?.densityGPerMl ? ml * ingredient.densityGPerMl : null;
   }
+  // Tiny but known amounts: a pinch of salt or spice, a dash of liquid.
+  if (unit === 'pinch') return quantity * PINCH_G;
+  if (unit === 'dash') return quantity * DASH_ML * (ingredient?.densityGPerMl ?? 1);
   const piece = ingredient?.avgUnitWeightG;
   if (!piece) return null;
   if (unit === null || unit === 'pc' || unit === ingredient?.defaultUnit) return quantity * piece;

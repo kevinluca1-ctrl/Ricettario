@@ -1,8 +1,17 @@
 import { eq, sql } from 'drizzle-orm';
 
 import { migrateRecipeTermsToIds } from '../repositories/terms';
-import { appMeta, ingredientNutrition, ingredients, places, terms, themes } from '../schema/tables';
+import {
+  appMeta,
+  dietDefinitions,
+  ingredientNutrition,
+  ingredients,
+  places,
+  terms,
+  themes,
+} from '../schema/tables';
 import type { AppDb } from '../types';
+import { DIET_SEED } from './diets';
 import { INGREDIENT_SEED } from './ingredients';
 import { NUTRITION_SEED } from './nutrition';
 import { PLACE_SEED } from './places';
@@ -13,7 +22,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -87,6 +96,11 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
+    // Diet rules: inserted once, so thresholds the user edits later are kept.
+    tx.insert(dietDefinitions)
+      .values([...DIET_SEED])
+      .onConflictDoNothing()
+      .run();
     // Parents come first in PLACE_SEED, so chunked inserts keep foreign keys valid.
     for (const chunk of chunks(PLACE_SEED, CHUNK)) {
       tx.insert(places)
