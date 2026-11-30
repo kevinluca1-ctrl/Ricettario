@@ -1,9 +1,10 @@
 import { eq, sql } from 'drizzle-orm';
 
 import { migrateRecipeTermsToIds } from '../repositories/terms';
-import { appMeta, ingredients, places, terms, themes } from '../schema/tables';
+import { appMeta, ingredientNutrition, ingredients, places, terms, themes } from '../schema/tables';
 import type { AppDb } from '../types';
 import { INGREDIENT_SEED } from './ingredients';
+import { NUTRITION_SEED } from './nutrition';
 import { PLACE_SEED } from './places';
 import { TERM_SEED } from './terms';
 import { THEME_SEED } from './themes';
@@ -12,7 +13,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -41,6 +42,10 @@ export function runSeed(db: AppDb): boolean {
             names: sql`excluded.names`,
             category: sql`excluded.category`,
             defaultUnit: sql`excluded.default_unit`,
+            dietFlags: sql`excluded.diet_flags`,
+            allergens: sql`excluded.allergens`,
+            densityGPerMl: sql`excluded.density_g_per_ml`,
+            avgUnitWeightG: sql`excluded.avg_unit_weight_g`,
           },
         })
         .run();
@@ -57,6 +62,28 @@ export function runSeed(db: AppDb): boolean {
             sortOrder: sql`excluded.sort_order`,
             isSeeded: true,
           },
+        })
+        .run();
+    }
+    // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020). Values the user changed stay.
+    for (const chunk of chunks(NUTRITION_SEED, CHUNK)) {
+      tx.insert(ingredientNutrition)
+        .values(chunk)
+        .onConflictDoUpdate({
+          target: ingredientNutrition.ingredientId,
+          set: {
+            kcal: sql`excluded.kcal`,
+            proteinG: sql`excluded.protein_g`,
+            fatG: sql`excluded.fat_g`,
+            satFatG: sql`excluded.sat_fat_g`,
+            carbsG: sql`excluded.carbs_g`,
+            sugarG: sql`excluded.sugar_g`,
+            fiberG: sql`excluded.fiber_g`,
+            saltG: sql`excluded.salt_g`,
+            source: sql`excluded.source`,
+            sourceVersion: sql`excluded.source_version`,
+          },
+          setWhere: sql`${ingredientNutrition.isUserOverride} = 0`,
         })
         .run();
     }

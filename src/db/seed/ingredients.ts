@@ -2,6 +2,8 @@
 // Ids are stable English slugs: never rename one, recipes and backups point to them.
 // Nutrition, density, diet flags and allergens are filled in Phase 2.
 
+import { ingredientProperties, type IngredientProperties } from './ingredientProperties';
+
 type Row = readonly [id: string, de: string, en: string, it: string, unit?: string];
 
 export type IngredientSeed = {
@@ -9,7 +11,7 @@ export type IngredientSeed = {
   category: string;
   names: { de: string; en: string; it: string };
   defaultUnit: string | null;
-};
+} & IngredientProperties;
 
 const CATEGORIES: Record<string, readonly Row[]> = {
   vegetable: [
@@ -418,5 +420,6 @@ export const INGREDIENT_SEED: readonly IngredientSeed[] = Object.entries(CATEGOR
       category,
       names: { de, en, it },
       defaultUnit: unit ?? null,
+      ...ingredientProperties(id, category),
     })),
 );
