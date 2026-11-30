@@ -73,7 +73,8 @@
       "servings_other": "porzioni"
     },
     "tagsMore": "+{{count}} altre",
-    "tagsLess": "Meno"
+    "tagsLess": "Meno",
+    "alternatives": "oppure {{list}}"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -132,7 +133,9 @@
         "linearHint": "Aumenta e diminuisce con le porzioni.",
         "sublinearHint": "Aumenta più lentamente delle porzioni, es. sale, spezie, lievito.",
         "fixedHint": "Resta uguale, es. una foglia di alloro o il grasso per la teglia."
-      }
+      },
+      "alternatives": "Alternative",
+      "addAlternative": "Aggiungi un'alternativa (es. riso a chicco lungo)"
     },
     "groupDialog": {
       "addTitle": "Aggiungi gruppo",

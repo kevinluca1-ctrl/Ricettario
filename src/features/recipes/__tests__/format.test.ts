@@ -100,6 +100,25 @@ describe('ingredientLineParts', () => {
     });
   });
 
+  it('lists alternatives after the other notes', () => {
+    expect(
+      ingredientLineParts(
+        {
+          ...base,
+          rawText: 'basmati rice',
+          quantity: 200,
+          unit: 'g',
+          alternatives: [{ rawText: 'long grain rice' }, { rawText: 'jasmine rice' }],
+        },
+        { ...options, alternativesLabel: (list) => `or ${list}` },
+      ),
+    ).toEqual({
+      amount: '200 gs',
+      name: 'basmati rice',
+      notes: ['or long grain rice, jasmine rice'],
+    });
+  });
+
   it('shows a unit without an amount and marks optional', () => {
     expect(ingredientLineParts({ ...base, unit: 'bunch', optional: true }, options)).toEqual({
       amount: 'bunch',

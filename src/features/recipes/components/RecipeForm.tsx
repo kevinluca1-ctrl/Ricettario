@@ -380,8 +380,14 @@ function IngredientEditor({
           unit: item.unit,
           preparation: item.preparation || null,
           optional: item.optional,
+          alternatives: item.alternatives,
         },
-        { language, unitLabel, optionalLabel: t('detail.optional') },
+        {
+          language,
+          unitLabel,
+          optionalLabel: t('detail.optional'),
+          alternativesLabel: (list) => t('detail.alternatives', { list }),
+        },
       );
       content = (
         <Text variant="bodyLarge" style={styles.flex} numberOfLines={2}>

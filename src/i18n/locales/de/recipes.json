@@ -73,7 +73,8 @@
       "servings_other": "Portionen"
     },
     "tagsMore": "+{{count}} weitere",
-    "tagsLess": "Weniger"
+    "tagsLess": "Weniger",
+    "alternatives": "oder {{list}}"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -132,7 +133,9 @@
         "linearHint": "Wächst und schrumpft mit den Portionen.",
         "sublinearHint": "Wächst langsamer als die Portionen, z. B. Salz, Gewürze, Hefe.",
         "fixedHint": "Bleibt gleich, z. B. ein Lorbeerblatt oder Fett für die Form."
-      }
+      },
+      "alternatives": "Alternativen",
+      "addAlternative": "Alternative hinzufügen (z. B. Langkornreis)"
     },
     "groupDialog": {
       "addTitle": "Gruppe hinzufügen",

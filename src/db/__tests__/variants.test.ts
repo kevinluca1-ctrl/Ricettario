@@ -27,7 +27,13 @@ describe('recipe variants', () => {
         cuisine: 'cuisine.italian',
         tags: ['tag.homemade_pasta'],
         ingredients: [
-          { rawText: 'Potatoes', quantity: 1, unit: 'kg', groupLabel: 'Filling' },
+          {
+            rawText: 'Potatoes',
+            quantity: 1,
+            unit: 'kg',
+            groupLabel: 'Filling',
+            alternatives: [{ ingredientId: 'sweet_potato', rawText: 'Sweet potatoes' }],
+          },
           { rawText: 'Pecorino sardo', quantity: 150, unit: 'g', groupLabel: 'Filling' },
         ],
         steps: [{ text: 'Make the filling.' }, { text: 'Close them like ears of wheat.' }],
@@ -123,4 +129,35 @@ describe('recipe variants', () => {
       createVariant(db, 'nope', { variantType: 'personal', title: 'x', variantSummary: null }),
     ).toThrow(/not found/);
   });
+});
+
+it('keeps alternative ingredients in the recipe and its variants', async () => {
+  const db = await createTestDb();
+  runSeed(db);
+  const id = createRecipe(db, {
+    title: 'Pilaf',
+    ingredients: [
+      {
+        rawText: 'Basmati rice',
+        ingredientId: 'rice_basmati',
+        quantity: 300,
+        unit: 'g',
+        alternatives: [
+          { ingredientId: 'rice_long', rawText: 'Long grain rice' },
+          { rawText: 'Jasmine rice' },
+        ],
+      },
+    ],
+  });
+  const expected = [
+    { ingredientId: 'rice_long', rawText: 'Long grain rice' },
+    { ingredientId: null, rawText: 'Jasmine rice' },
+  ];
+  expect(getRecipe(db, id)?.ingredients[0]?.alternatives).toEqual(expected);
+  const variant = createVariant(db, id, {
+    variantType: 'personal',
+    title: 'Copy',
+    variantSummary: null,
+  });
+  expect(getRecipe(db, variant)?.ingredients[0]?.alternatives).toEqual(expected);
 });

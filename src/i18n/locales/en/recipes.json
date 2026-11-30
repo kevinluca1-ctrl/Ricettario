@@ -73,7 +73,8 @@
       "servings_other": "servings"
     },
     "tagsMore": "+{{count}} more",
-    "tagsLess": "Show less"
+    "tagsLess": "Show less",
+    "alternatives": "or {{list}}"
   },
   "form": {
     "newTitle": "New recipe",
@@ -132,7 +133,9 @@
         "linearHint": "Grows and shrinks with the servings.",
         "sublinearHint": "Grows more slowly than the servings, e.g. salt, spices, yeast.",
         "fixedHint": "Stays the same, e.g. one bay leaf or grease for the tin."
-      }
+      },
+      "alternatives": "Alternatives",
+      "addAlternative": "Add an alternative (e.g. long grain rice)"
     },
     "groupDialog": {
       "addTitle": "Add group",

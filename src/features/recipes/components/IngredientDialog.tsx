@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
+  Chip,
   Dialog,
   HelperText,
   List,
@@ -62,12 +63,37 @@ function IngredientDialogContent({
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [altText, setAltText] = useState('');
 
   const allIngredients = useDbQuery(listIngredients);
   const suggestions = useMemo(
     () => (showSuggestions ? matchIngredients(allIngredients, draft.rawText, language, 6) : []),
     [allIngredients, draft.rawText, language, showSuggestions],
   );
+
+  const altSuggestions = useMemo(
+    () =>
+      matchIngredients(allIngredients, altText, language, 5).filter(
+        (candidate) =>
+          candidate.id !== draft.ingredientId &&
+          !draft.alternatives.some((alt) => alt.ingredientId === candidate.id),
+      ),
+    [allIngredients, altText, language, draft.ingredientId, draft.alternatives],
+  );
+  const addAlternative = (rawText: string, ingredientId: string | null) => {
+    const clean = rawText.trim();
+    if (!clean) return;
+    const duplicate = draft.alternatives.some(
+      (alt) => alt.rawText.toLowerCase() === clean.toLowerCase(),
+    );
+    if (!duplicate) {
+      setDraft((current) => ({
+        ...current,
+        alternatives: [...current.alternatives, { ingredientId, rawText: clean }],
+      }));
+    }
+    setAltText('');
+  };
 
   const quantity = parseQuantity(draft.quantity);
   const nameError = submitted && draft.rawText.trim() === '';
@@ -80,7 +106,18 @@ function IngredientDialogContent({
   const save = () => {
     setSubmitted(true);
     if (draft.rawText.trim() === '' || !quantity.ok) return;
-    onSave({ ...draft, rawText: draft.rawText.trim(), preparation: draft.preparation.trim() });
+    // Text typed in the alternatives field but not yet added still counts.
+    const pending = altText.trim();
+    const alternatives =
+      pending && !draft.alternatives.some((alt) => alt.rawText === pending)
+        ? [...draft.alternatives, { ingredientId: null, rawText: pending }]
+        : draft.alternatives;
+    onSave({
+      ...draft,
+      rawText: draft.rawText.trim(),
+      preparation: draft.preparation.trim(),
+      alternatives,
+    });
   };
 
   return (
@@ -196,6 +233,56 @@ function IngredientDialogContent({
               onChangeText={(text) => update({ preparation: text })}
               onFocus={() => setShowSuggestions(false)}
             />
+            <Text variant="labelLarge">{t('form.ingredientDialog.alternatives')}</Text>
+            {draft.alternatives.length > 0 ? (
+              <View style={styles.altChips}>
+                {draft.alternatives.map((alt) => (
+                  <Chip
+                    key={alt.rawText}
+                    compact
+                    icon={alt.ingredientId ? 'link-variant' : undefined}
+                    onClose={() =>
+                      update({
+                        alternatives: draft.alternatives.filter((other) => other !== alt),
+                      })
+                    }
+                  >
+                    {alt.rawText}
+                  </Chip>
+                ))}
+              </View>
+            ) : null}
+            <StableTextInput
+              mode="outlined"
+              dense
+              label={t('form.ingredientDialog.addAlternative')}
+              value={altText}
+              onChangeText={setAltText}
+              onFocus={() => setShowSuggestions(false)}
+              onSubmitEditing={() => addAlternative(altText, null)}
+              right={
+                altText.trim() ? (
+                  <StableTextInput.Icon icon="plus" onPress={() => addAlternative(altText, null)} />
+                ) : undefined
+              }
+              testID="ingredient-alternative"
+            />
+            {altText.trim().length >= 2 && altSuggestions.length > 0 ? (
+              <View style={[styles.suggestions, { borderColor: theme.colors.outlineVariant }]}>
+                {altSuggestions.map((suggestion) => {
+                  const name = localizedName(suggestion.names, language);
+                  return (
+                    <List.Item
+                      key={suggestion.id}
+                      title={name}
+                      left={(props) => <List.Icon {...props} icon="link-variant" />}
+                      onPress={() => addAlternative(name, suggestion.id)}
+                    />
+                  );
+                })}
+              </View>
+            ) : null}
+
             <Text variant="labelLarge">{t('form.ingredientDialog.scaling.label')}</Text>
             <SegmentedButtons
               value={draft.scalingRule === 'to_taste' ? 'linear' : draft.scalingRule}
@@ -249,4 +336,5 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   remove: { marginRight: 'auto' },
+  altChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 });

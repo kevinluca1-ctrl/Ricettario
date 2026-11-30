@@ -48,6 +48,7 @@ export function IngredientList({ ingredients, baseServings, servings = baseServi
                 language,
                 unitLabel,
                 optionalLabel: t('detail.optional'),
+                alternativesLabel: (list) => t('detail.alternatives', { list }),
               },
             );
             const amount =

@@ -98,11 +98,14 @@ export function ingredientLineParts(
     unit: string | null;
     preparation: string | null;
     optional: boolean;
+    alternatives?: readonly { rawText: string }[];
   },
   options: {
     language: Language;
     unitLabel: (unit: string, count: number) => string;
     optionalLabel: string;
+    /** "or long grain rice"; omitted when there are no alternatives. */
+    alternativesLabel?: (list: string) => string;
   },
 ): IngredientLineParts {
   const notes: string[] = [];
@@ -123,5 +126,8 @@ export function ingredientLineParts(
   }
 
   if (row.optional) notes.push(options.optionalLabel);
+  if (row.alternatives && row.alternatives.length > 0 && options.alternativesLabel) {
+    notes.push(options.alternativesLabel(row.alternatives.map((alt) => alt.rawText).join(', ')));
+  }
   return { amount, name: row.rawText, notes };
 }
