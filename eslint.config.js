@@ -48,6 +48,7 @@ module.exports = defineConfig([
               'submitBehavior',
               'autoCapitalize',
               'textContentType',
+              'density',
               'size',
               'animationType',
               'accessibilityRole',
@@ -70,7 +71,7 @@ module.exports = defineConfig([
             ],
           },
           'object-properties': {
-            exclude: ['[A-Z_-]+', 'pathname', 'kind', 'keyboardType'],
+            exclude: ['[A-Z_-]+', 'pathname', 'kind', 'keyboardType', 'value'],
           },
         },
       ],

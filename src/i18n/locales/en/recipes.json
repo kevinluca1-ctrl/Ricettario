@@ -266,5 +266,31 @@
     "more": "More servings",
     "reset": "Back to {{value}}",
     "scaledNote": "Amounts are scaled. Quantities mentioned in the method text are not."
+  },
+  "nutrition": {
+    "title": "Nutrition",
+    "perPortion": "Per portion",
+    "perRecipe_one": "Whole recipe ({{count}} serving)",
+    "perRecipe_other": "Whole recipe ({{count}} servings)",
+    "kcal": "kcal",
+    "proteinG": "Protein",
+    "carbsG": "Carbs",
+    "fatG": "Fat",
+    "sugarG": "Sugar",
+    "fiberG": "Fibre",
+    "satFatG": "Saturated fat",
+    "saltG": "Salt",
+    "more": "More values",
+    "less": "Fewer values",
+    "completeness": "Based on {{withData}} of {{counted}} ingredients.",
+    "missingTitle": "Not included",
+    "reasons": {
+      "notLinked": "not linked to the ingredient list",
+      "noData": "no nutrition data",
+      "noAmount": "no amount",
+      "unknownWeight": "weight unknown for this unit"
+    },
+    "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut) and CIQUAL 2020 (ANSES). Cooking, frying fat and water loss change the real values.",
+    "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values."
   }
 }

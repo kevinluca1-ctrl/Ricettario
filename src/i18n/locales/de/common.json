@@ -33,6 +33,11 @@
         "missingImage": "Ein Foto fehlt. Es wurde nichts verändert.",
         "unknown": "Etwas ist schiefgegangen. Es wurde nichts verändert."
       }
+    },
+    "about": {
+      "title": "Über die App und Quellen",
+      "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
+      "version": "Version {{version}}"
     }
   },
   "language": {

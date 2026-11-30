@@ -266,5 +266,31 @@
     "more": "Più porzioni",
     "reset": "Torna a {{value}}",
     "scaledNote": "Le quantità sono ricalcolate. Quelle citate nel procedimento no."
+  },
+  "nutrition": {
+    "title": "Valori nutrizionali",
+    "perPortion": "Per porzione",
+    "perRecipe_one": "Ricetta intera ({{count}} porzione)",
+    "perRecipe_other": "Ricetta intera ({{count}} porzioni)",
+    "kcal": "kcal",
+    "proteinG": "Proteine",
+    "carbsG": "Carboidrati",
+    "fatG": "Grassi",
+    "sugarG": "Zuccheri",
+    "fiberG": "Fibre",
+    "satFatG": "Grassi saturi",
+    "saltG": "Sale",
+    "more": "Altri valori",
+    "less": "Meno valori",
+    "completeness": "Calcolato su {{withData}} di {{counted}} ingredienti.",
+    "missingTitle": "Non considerati",
+    "reasons": {
+      "notLinked": "non collegato all'elenco degli ingredienti",
+      "noData": "nessun dato nutrizionale",
+      "noAmount": "nessuna quantità",
+      "unknownWeight": "peso sconosciuto per questa unità"
+    },
+    "note": "Stime per 100 g di ingredienti crudi da BLS 4.0 (Max Rubner-Institut) e CIQUAL 2020 (ANSES). Cottura, grassi di frittura e perdita d'acqua cambiano i valori reali.",
+    "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali."
   }
 }

@@ -266,5 +266,31 @@
     "more": "Mehr Portionen",
     "reset": "Zurück auf {{value}}",
     "scaledNote": "Die Mengen sind umgerechnet. Mengenangaben im Zubereitungstext nicht."
+  },
+  "nutrition": {
+    "title": "Nährwerte",
+    "perPortion": "Pro Portion",
+    "perRecipe_one": "Ganzes Rezept ({{count}} Portion)",
+    "perRecipe_other": "Ganzes Rezept ({{count}} Portionen)",
+    "kcal": "kcal",
+    "proteinG": "Eiweiß",
+    "carbsG": "Kohlenhydrate",
+    "fatG": "Fett",
+    "sugarG": "Zucker",
+    "fiberG": "Ballaststoffe",
+    "satFatG": "Gesättigte Fettsäuren",
+    "saltG": "Salz",
+    "more": "Weitere Werte",
+    "less": "Weniger Werte",
+    "completeness": "Berechnet aus {{withData}} von {{counted}} Zutaten.",
+    "missingTitle": "Nicht berücksichtigt",
+    "reasons": {
+      "notLinked": "nicht mit der Zutatenliste verknüpft",
+      "noData": "keine Nährwertdaten",
+      "noAmount": "keine Menge",
+      "unknownWeight": "Gewicht für diese Einheit unbekannt"
+    },
+    "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut) und CIQUAL 2020 (ANSES). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
+    "empty": "Verknüpfe Zutaten mit der Zutatenliste und gib Mengen an, um Nährwerte zu sehen."
   }
 }

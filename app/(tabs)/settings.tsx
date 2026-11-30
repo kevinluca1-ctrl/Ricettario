@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { ScrollView, StyleSheet } from 'react-native';
 import { List, RadioButton } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,19 @@ export default function SettingsScreen() {
         </RadioButton.Group>
       </List.Section>
       <BackupSection />
+      <List.Section>
+        <List.Subheader>{t('settings.about.title')}</List.Subheader>
+        <List.Item
+          title={t('settings.about.nutrition')}
+          titleNumberOfLines={8}
+          titleStyle={styles.description}
+          left={(props) => <List.Icon {...props} icon="database-outline" />}
+        />
+        <List.Item
+          title={t('settings.about.version', { version: Constants.expoConfig?.version ?? '' })}
+          left={(props) => <List.Icon {...props} icon="information-outline" />}
+        />
+      </List.Section>
     </ScrollView>
   );
 }

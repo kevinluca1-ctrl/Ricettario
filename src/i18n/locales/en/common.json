@@ -33,6 +33,11 @@
         "missingImage": "A photo is missing. Nothing was changed.",
         "unknown": "Something went wrong. Nothing was changed."
       }
+    },
+    "about": {
+      "title": "About and sources",
+      "nutrition": "Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table. Both licensed CC BY 4.0. Values were matched to the app's ingredients; some are close substitutes.",
+      "version": "Version {{version}}"
     }
   },
   "language": {

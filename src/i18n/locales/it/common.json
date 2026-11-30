@@ -33,6 +33,11 @@
         "missingImage": "Manca una foto. Non è stato modificato nulla.",
         "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
       }
+    },
+    "about": {
+      "title": "Informazioni e fonti",
+      "nutrition": "Valori nutrizionali: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, e ANSES (2020), tabella di composizione CIQUAL. Entrambi con licenza CC BY 4.0. I valori sono stati associati agli ingredienti dell'app; alcuni sono sostituti vicini.",
+      "version": "Versione {{version}}"
     }
   },
   "language": {
