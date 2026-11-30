@@ -234,7 +234,15 @@
     "importing_other": "{{count}} Fotos werden hinzugefügt …",
     "cameraDenied": "Der Kamerazugriff wurde verweigert. Du kannst ihn in den Systemeinstellungen erlauben.",
     "importFailed": "Das Foto konnte nicht hinzugefügt werden.",
-    "open": "Foto {{index}} öffnen"
+    "open": "Foto {{index}} öffnen",
+    "crop": {
+      "title": "Foto anpassen",
+      "hint": "Ziehen zum Verschieben, mit zwei Fingern zoomen.",
+      "reset": "Zurücksetzen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "adjust": "Ausschnitt anpassen"
+    }
   },
   "variant": {
     "create": "Variante erstellen",

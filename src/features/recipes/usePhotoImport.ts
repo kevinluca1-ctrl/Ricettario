@@ -7,8 +7,11 @@ import { deletePhotoFiles, importPhoto, type StoredPhoto } from '@/lib/photoFile
 
 export type PhotoImportError = 'cameraDenied' | 'importFailed';
 
-/** Picks photos from the camera or gallery, stores them in the app and links them to a recipe. */
-export function usePhotoImport(recipeId: string) {
+/**
+ * Picks photos from the camera or gallery, stores them in the app and links them
+ * to a recipe. `onAdded` receives the new photo ids, e.g. to open the crop editor.
+ */
+export function usePhotoImport(recipeId: string, onAdded?: (photoIds: string[]) => void) {
   const mutate = useDbMutation();
   const [importing, setImporting] = useState(0);
   const [error, setError] = useState<PhotoImportError | null>(null);
@@ -22,7 +25,8 @@ export function usePhotoImport(recipeId: string) {
         for (const asset of assets) {
           stored.push(await importPhoto(asset.uri, { width: asset.width, height: asset.height }));
         }
-        mutate((db) => addRecipePhotos(db, recipeId, stored));
+        const ids = mutate((db) => addRecipePhotos(db, recipeId, stored));
+        onAdded?.(ids);
       } catch {
         // Do not leave orphan files behind when something failed halfway.
         deletePhotoFiles(stored.map((photo) => photo.path));
@@ -31,7 +35,7 @@ export function usePhotoImport(recipeId: string) {
         setImporting(0);
       }
     },
-    [mutate, recipeId],
+    [mutate, recipeId, onAdded],
   );
 
   const fromCamera = useCallback(async () => {

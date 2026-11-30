@@ -234,7 +234,15 @@
     "importing_other": "Adding {{count}} photos…",
     "cameraDenied": "Camera access was denied. You can allow it in the system settings.",
     "importFailed": "The photo could not be added.",
-    "open": "Open photo {{index}}"
+    "open": "Open photo {{index}}",
+    "crop": {
+      "title": "Adjust photo",
+      "hint": "Drag to move, pinch to zoom.",
+      "reset": "Reset",
+      "save": "Save",
+      "cancel": "Cancel",
+      "adjust": "Adjust crop"
+    }
   },
   "variant": {
     "create": "Create variant",

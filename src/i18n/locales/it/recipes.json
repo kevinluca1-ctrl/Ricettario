@@ -234,7 +234,15 @@
     "importing_other": "Aggiunta di {{count}} foto…",
     "cameraDenied": "L'accesso alla fotocamera è stato negato. Puoi consentirlo nelle impostazioni di sistema.",
     "importFailed": "Non è stato possibile aggiungere la foto.",
-    "open": "Apri la foto {{index}}"
+    "open": "Apri la foto {{index}}",
+    "crop": {
+      "title": "Regola la foto",
+      "hint": "Trascina per spostare, pizzica per ingrandire.",
+      "reset": "Ripristina",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "adjust": "Regola il ritaglio"
+    }
   },
   "variant": {
     "create": "Crea variante",

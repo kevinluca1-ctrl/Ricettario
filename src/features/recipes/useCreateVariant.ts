@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
-import type { NewPhoto } from '@/db/repositories/photos';
+import { photoCrop, type NewPhoto } from '@/db/repositories/photos';
 import { getRecipe } from '@/db/repositories/recipes';
 import { createVariant, type VariantOptions } from '@/db/repositories/variants';
 import { copyPhotoFile, deletePhotoFiles } from '@/lib/photoFiles';
@@ -23,7 +23,7 @@ export function useCreateVariant() {
         for (const photo of parent.photos) {
           const path = await copyPhotoFile(photo.uriLocal);
           copied.push(path);
-          photos.push({ path, width: photo.width, height: photo.height });
+          photos.push({ path, width: photo.width, height: photo.height, crop: photoCrop(photo) });
         }
         return mutate((tx) => createVariant(tx, parentId, { ...options, photos }));
       } catch (error) {

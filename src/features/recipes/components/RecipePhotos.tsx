@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
@@ -16,8 +16,16 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation } from '@/db/DatabaseProvider';
-import { deleteRecipePhoto, setCoverPhoto } from '@/db/repositories/photos';
+import {
+  deleteRecipePhoto,
+  photoCrop,
+  setCoverPhoto,
+  setPhotoCrop,
+} from '@/db/repositories/photos';
 import type { PhotoRow } from '@/db/repositories/recipes';
+import { COVER_ASPECT } from '@/features/photos/crop';
+import { CropEditor } from '@/features/photos/CropEditor';
+import { CroppedImage } from '@/features/photos/CroppedImage';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
 import { usePhotoImport } from '../usePhotoImport';
@@ -32,7 +40,14 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const mutate = useDbMutation();
-  const { fromCamera, fromGallery, importing, error, clearError } = usePhotoImport(recipeId);
+  // Photo to crop: set right after adding photos or choosing a new cover.
+  const [croppingId, setCroppingId] = useState<string | null>(null);
+  const onAdded = useCallback((ids: string[]) => setCroppingId(ids[0] ?? null), []);
+  const { fromCamera, fromGallery, importing, error, clearError } = usePhotoImport(
+    recipeId,
+    onAdded,
+  );
+  const cropping = photos.find((photo) => photo.id === croppingId) ?? null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [viewing, setViewing] = useState<PhotoRow | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
@@ -65,10 +80,11 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
           onPress={() => setViewing(cover)}
           accessibilityLabel={t('photos.open', { index: 1 })}
         >
-          <Image
-            source={{ uri: resolvePhotoUri(cover.uriLocal) }}
-            style={styles.cover}
-            contentFit="cover"
+          <CroppedImage
+            uri={resolvePhotoUri(cover.uriLocal)}
+            size={cover}
+            crop={photoCrop(cover)}
+            aspect={COVER_ASPECT}
           />
         </Pressable>
       ) : (
@@ -160,6 +176,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
                     const id = viewing.id;
                     mutate((db) => setCoverPhoto(db, recipeId, id));
                     setViewing(null);
+                    setCroppingId(id);
                   }}
                 >
                   {t('photos.setCover')}
@@ -167,6 +184,16 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
               ) : (
                 <Text style={styles.viewerLabel}>{t('photos.isCover')}</Text>
               )}
+              <IconButton
+                icon="crop"
+                iconColor={palette.white}
+                accessibilityLabel={t('photos.crop.adjust')}
+                onPress={() => {
+                  setCroppingId(viewing?.id ?? null);
+                  setViewing(null);
+                }}
+                testID="photo-adjust"
+              />
               <IconButton
                 icon="delete-outline"
                 iconColor={palette.white}
@@ -180,6 +207,20 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
           </View>
         </View>
       </Modal>
+
+      {cropping && cropping.width && cropping.height ? (
+        <CropEditor
+          uri={resolvePhotoUri(cropping.uriLocal)}
+          image={{ width: cropping.width, height: cropping.height }}
+          initialCrop={photoCrop(cropping)}
+          onCancel={() => setCroppingId(null)}
+          onSave={(crop) => {
+            const id = cropping.id;
+            mutate((db) => setPhotoCrop(db, id, crop));
+            setCroppingId(null);
+          }}
+        />
+      ) : null}
 
       <Portal>
         <Dialog visible={confirmDelete !== null} onDismiss={() => setConfirmDelete(null)}>
@@ -212,7 +253,6 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
 }
 
 const styles = StyleSheet.create({
-  cover: { width: '100%', aspectRatio: 4 / 3 },
   placeholder: {
     height: 140,
     alignItems: 'center',
