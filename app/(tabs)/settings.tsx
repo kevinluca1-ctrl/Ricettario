@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { ScrollView, StyleSheet } from 'react-native';
-import { List, RadioButton } from 'react-native-paper';
+import { List, RadioButton, Switch } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -10,12 +10,14 @@ import {
   LANGUAGE_PREFERENCES,
 } from '@/i18n';
 import { BackupSection } from '@/features/backup/BackupSection';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { preference, setPreference } = useLanguage();
+  const { preference, setPreference: setLanguagePreference } = useLanguage();
+  const { showWwPoints, setPreference } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
 
   return (
@@ -30,7 +32,7 @@ export default function SettingsScreen() {
         <RadioButton.Group
           value={preference}
           onValueChange={(value) => {
-            if (isLanguagePreference(value)) void setPreference(value);
+            if (isLanguagePreference(value)) void setLanguagePreference(value);
           }}
         >
           {LANGUAGE_PREFERENCES.map((option) => (
@@ -48,6 +50,22 @@ export default function SettingsScreen() {
             />
           ))}
         </RadioButton.Group>
+      </List.Section>
+      <List.Section>
+        <List.Subheader>{t('settings.display.title')}</List.Subheader>
+        <List.Item
+          title={t('settings.display.wwPoints')}
+          description={t('settings.display.wwPointsDescription')}
+          descriptionNumberOfLines={6}
+          left={(props) => <List.Icon {...props} icon="scale-bathroom" />}
+          right={() => (
+            <Switch
+              value={showWwPoints}
+              onValueChange={(value) => setPreference('showWwPoints', value)}
+              testID="toggle-ww-points"
+            />
+          )}
+        />
       </List.Section>
       <BackupSection />
       <List.Section>

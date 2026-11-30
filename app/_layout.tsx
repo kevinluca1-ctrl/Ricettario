@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
+import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { darkTheme, lightTheme } from '@/theme';
 
@@ -41,9 +42,11 @@ export default function RootLayout() {
       <LanguageProvider initialPreference={boot.preference} initialLanguage={boot.language}>
         <PaperProvider theme={theme}>
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-          <DatabaseProvider>
-            <AppStack />
-          </DatabaseProvider>
+          <PreferencesProvider>
+            <DatabaseProvider>
+              <AppStack />
+            </DatabaseProvider>
+          </PreferencesProvider>
         </PaperProvider>
       </LanguageProvider>
     </GestureHandlerRootView>

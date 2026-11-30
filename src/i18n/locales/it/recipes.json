@@ -291,7 +291,10 @@
       "unknownWeight": "peso sconosciuto per questa unità"
     },
     "note": "Stime per 100 g di ingredienti crudi da BLS 4.0 (Max Rubner-Institut) e CIQUAL 2020 (ANSES). Cottura, grassi di frittura e perdita d'acqua cambiano i valori reali.",
-    "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali."
+    "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali.",
+    "wwPoints_one": "≈ {{count}} punto WW ({{scope}})",
+    "wwPoints_other": "≈ {{count}} punti WW ({{scope}})",
+    "wwPointsNote": "I punti WW sono una stima secondo la formula SmartPoints pubblicata (energia, grassi saturi, zuccheri, proteine). La tua app WW può mostrare valori diversi per gli alimenti ZeroPoint e il tuo piano personale. Nessun legame con WW International."
   },
   "diets": {
     "title": "Regimi alimentari",

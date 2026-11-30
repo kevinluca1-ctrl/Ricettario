@@ -38,6 +38,11 @@
       "title": "Über die App und Quellen",
       "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
       "version": "Version {{version}}"
+    },
+    "display": {
+      "title": "Anzeige",
+      "wwPoints": "Geschätzte WW-Punkte anzeigen",
+      "wwPointsDescription": "Ergänzt die Nährwerte jedes Rezepts um eine Schätzung der WW-Punkte (SmartPoints-Formel)."
     }
   },
   "language": {

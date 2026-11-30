@@ -59,6 +59,7 @@ module.exports = defineConfig([
               't',
               'tAtlas',
               'setPicking',
+              'setPreference',
               'require',
               'includes',
               'startsWith',

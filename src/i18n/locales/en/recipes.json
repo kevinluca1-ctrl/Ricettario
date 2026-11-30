@@ -291,7 +291,10 @@
       "unknownWeight": "weight unknown for this unit"
     },
     "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut) and CIQUAL 2020 (ANSES). Cooking, frying fat and water loss change the real values.",
-    "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values."
+    "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values.",
+    "wwPoints_one": "≈ {{count}} WW point ({{scope}})",
+    "wwPoints_other": "≈ {{count}} WW points ({{scope}})",
+    "wwPointsNote": "WW points are an estimate using the published SmartPoints formula (energy, saturated fat, sugar, protein). Your WW app may show other values because of ZeroPoint foods and your personal plan. Not affiliated with WW International."
   },
   "diets": {
     "title": "Diets",

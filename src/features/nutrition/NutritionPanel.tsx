@@ -7,7 +7,9 @@ import type { Nutrients } from '@/db/schema/types';
 import { formatNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { computeNutrition, type NutritionInput } from './computeNutrition';
+import { wwSmartPoints } from './wwPoints';
 
 type Props = { inputs: NutritionInput[]; baseServings: number; servings: number };
 
@@ -28,6 +30,7 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
   const { language } = useLanguage();
   const [scope, setScope] = useState<'portion' | 'recipe'>('portion');
   const [expanded, setExpanded] = useState(false);
+  const { showWwPoints } = usePreferences();
 
   const result = useMemo(() => computeNutrition(inputs, baseServings), [inputs, baseServings]);
   if (result.withData === 0) {
@@ -78,6 +81,21 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
         ))}
       </Surface>
 
+      {showWwPoints ? (
+        <View style={styles.points} testID="ww-points">
+          <Icon source="scale-bathroom" size={18} color={theme.colors.primary} />
+          <Text variant="titleSmall">
+            {t('nutrition.wwPoints', {
+              count: wwSmartPoints(values),
+              scope:
+                scope === 'portion'
+                  ? t('nutrition.perPortion')
+                  : t('nutrition.perRecipe', { count: servings }),
+            })}
+          </Text>
+        </View>
+      ) : null}
+
       <Pressable
         onPress={() => setExpanded((value) => !value)}
         style={styles.toggle}
@@ -118,6 +136,11 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {t('nutrition.note')}
           </Text>
+          {showWwPoints ? (
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {t('nutrition.wwPointsNote')}
+            </Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -142,4 +165,5 @@ const styles = StyleSheet.create({
   details: { gap: spacing.xs },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between' },
   missing: { gap: 2, marginTop: spacing.xs },
+  points: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });
