@@ -89,6 +89,9 @@ describe('terms repository', () => {
     expect(findOrCreateTerm(db, 'tag', 'nonna pina', 'de')).toBe(id);
     const tags = listTerms(db, 'tag');
     expect(tags.at(-1)).toMatchObject({ id, isSeeded: false, names: { it: 'Nonna Pina' } });
+    // Typed in lowercase, stored with a capital first letter.
+    const lower = findOrCreateTerm(db, 'cuisine', 'cucina gallurese', 'it');
+    expect(listTerms(db, 'cuisine').find((t) => t.id === lower)?.names.it).toBe('Cucina gallurese');
   });
 
   it('hides custom terms from search but not seeded ones', () => {

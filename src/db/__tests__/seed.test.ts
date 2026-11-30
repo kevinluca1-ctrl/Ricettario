@@ -39,7 +39,7 @@ describe('seed', () => {
       de: 'Mein Gewürz',
     });
     const tomato = db.select().from(ingredients).where(eq(ingredients.id, 'tomato')).get();
-    expect(tomato?.names.it).toBe('pomodoro');
+    expect(tomato?.names.it).toBe('Pomodoro');
     expect(tomato?.category).toBe('vegetable');
   });
 });

@@ -67,6 +67,15 @@ export function searchTerms(
     .map((entry) => entry.term);
 }
 
+/** Upper-cases the first letter, keeping a leading apostrophe ("'nduja" -> "'Nduja"). */
+export function capitalizeFirst(text: string): string {
+  const index = [...text].findIndex((char) => /\p{L}/u.test(char));
+  if (index < 0) return text;
+  const chars = [...text];
+  chars[index] = chars[index]!.toUpperCase();
+  return chars.join('');
+}
+
 /**
  * Returns the id of the term with this name, creating a custom term if the
  * library has none. The name is stored in the language it was typed in.
@@ -77,8 +86,10 @@ export function findOrCreateTerm(
   text: string,
   language: Language,
 ): string {
-  const clean = text.trim();
-  if (!clean) throw new Error('Term name must not be empty');
+  const trimmed = text.trim();
+  if (!trimmed) throw new Error('Term name must not be empty');
+  // Labels start with a capital letter in every language ("nonna pina" -> "Nonna pina").
+  const clean = capitalizeFirst(trimmed);
   const existing = findTermByName(listTerms(db, kind), kind, clean);
   if (existing) {
     if (existing.isHidden)
