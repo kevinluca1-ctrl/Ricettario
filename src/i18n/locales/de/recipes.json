@@ -353,5 +353,23 @@
       "lupin": "Lupinen",
       "molluscs": "Weichtiere"
     }
+  },
+  "cooking": {
+    "start": "Kochen starten",
+    "title": "Kochmodus",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "finish": "Fertig",
+    "ingredients": "Zutaten",
+    "otherTimers_one": "{{count}} Timer läuft in einem anderen Schritt.",
+    "otherTimers_other": "{{count}} Timer laufen in anderen Schritten.",
+    "timer": {
+      "start": "Timer starten",
+      "pause": "Pause",
+      "resume": "Fortsetzen",
+      "reset": "Zurücksetzen",
+      "done": "Die Zeit ist um!"
+    }
   }
 }

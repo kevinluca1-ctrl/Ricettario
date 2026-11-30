@@ -353,5 +353,23 @@
       "lupin": "Lupini",
       "molluscs": "Molluschi"
     }
+  },
+  "cooking": {
+    "start": "Inizia a cucinare",
+    "title": "Modalità cucina",
+    "stepOf": "Passaggio {{current}} di {{total}}",
+    "next": "Avanti",
+    "previous": "Indietro",
+    "finish": "Fatto",
+    "ingredients": "Ingredienti",
+    "otherTimers_one": "{{count}} timer è attivo in un altro passaggio.",
+    "otherTimers_other": "{{count}} timer sono attivi in altri passaggi.",
+    "timer": {
+      "start": "Avvia timer",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "reset": "Azzera",
+      "done": "Tempo scaduto!"
+    }
   }
 }

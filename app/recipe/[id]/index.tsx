@@ -185,6 +185,22 @@ export default function RecipeDetailScreen() {
         <View style={styles.section}>
           <Text variant="titleLarge">{t('detail.steps')}</Text>
           {detail.steps.length > 0 ? (
+            <Button
+              mode="contained"
+              icon="chef-hat"
+              style={styles.cookButton}
+              onPress={() =>
+                router.push({
+                  pathname: '/recipe/[id]/cook',
+                  params: { id: recipe.id, servings: String(servings) },
+                })
+              }
+              testID="start-cooking"
+            >
+              {t('cooking.start')}
+            </Button>
+          ) : null}
+          {detail.steps.length > 0 ? (
             <StepList steps={detail.steps} />
           ) : (
             <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
@@ -331,6 +347,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
   section: { padding: spacing.md, gap: spacing.sm },
+  cookButton: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dialogContent: { gap: spacing.sm },
   accordionChips: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },

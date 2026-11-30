@@ -353,5 +353,23 @@
       "lupin": "Lupin",
       "molluscs": "Molluscs"
     }
+  },
+  "cooking": {
+    "start": "Start cooking",
+    "title": "Cooking mode",
+    "stepOf": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "previous": "Back",
+    "finish": "Done",
+    "ingredients": "Ingredients",
+    "otherTimers_one": "{{count}} timer is running in another step.",
+    "otherTimers_other": "{{count}} timers are running in other steps.",
+    "timer": {
+      "start": "Start timer",
+      "pause": "Pause",
+      "resume": "Resume",
+      "reset": "Reset",
+      "done": "Time is up!"
+    }
   }
 }
