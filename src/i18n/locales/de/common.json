@@ -42,7 +42,10 @@
     "display": {
       "title": "Anzeige",
       "wwPoints": "Geschätzte WW-Punkte anzeigen",
-      "wwPointsDescription": "Ergänzt die Nährwerte jedes Rezepts um eine Schätzung der WW-Punkte (SmartPoints-Formel)."
+      "wwPointsDescription": "Ergänzt die Nährwerte jedes Rezepts um eine Schätzung der WW-Punkte (SmartPoints-Formel).",
+      "units": "Maßeinheiten",
+      "metric": "Metrisch (g, ml)",
+      "imperial": "Imperial (oz, lb, fl oz, Cups)"
     }
   },
   "language": {

@@ -207,7 +207,15 @@
     "pack_one": "confezione",
     "pack_other": "confezioni",
     "to_taste_one": "q.b.",
-    "to_taste_other": "q.b."
+    "to_taste_other": "q.b.",
+    "oz_one": "oz",
+    "oz_other": "oz",
+    "lb_one": "lb",
+    "lb_other": "lb",
+    "fl_oz_one": "fl oz",
+    "fl_oz_other": "fl oz",
+    "us_cup_one": "cup (USA)",
+    "us_cup_other": "cup (USA)"
   },
   "time": {
     "minutes": "{{minutes}} min",

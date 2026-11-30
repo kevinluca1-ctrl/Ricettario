@@ -5,6 +5,11 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { splitMinutes } from './format';
 import { isUnitCode } from './units';
 
+const IMPERIAL_UNITS = ['oz', 'lb', 'fl_oz', 'us_cup'] as const;
+function isImperialUnit(unit: string): unit is (typeof IMPERIAL_UNITS)[number] {
+  return (IMPERIAL_UNITS as readonly string[]).includes(unit);
+}
+
 /** Translated units and durations for the current UI language. */
 export function useRecipeFormat() {
   const { t } = useTranslation('recipes');
@@ -12,7 +17,9 @@ export function useRecipeFormat() {
 
   const unitLabel = useCallback(
     (unit: string, count: number) =>
-      isUnitCode(unit) ? t(`units.${unit}`, { count: count === 1 ? 1 : 2 }) : unit,
+      isUnitCode(unit) || isImperialUnit(unit)
+        ? t(`units.${unit}`, { count: count === 1 ? 1 : 2 })
+        : unit,
     [t],
   );
 

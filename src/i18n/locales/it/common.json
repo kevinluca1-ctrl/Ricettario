@@ -42,7 +42,10 @@
     "display": {
       "title": "Visualizzazione",
       "wwPoints": "Mostra i punti WW stimati",
-      "wwPointsDescription": "Aggiunge ai valori nutrizionali di ogni ricetta una stima dei punti WW (formula SmartPoints)."
+      "wwPointsDescription": "Aggiunge ai valori nutrizionali di ogni ricetta una stima dei punti WW (formula SmartPoints).",
+      "units": "Unità di misura",
+      "metric": "Metrico (g, ml)",
+      "imperial": "Imperiale (oz, lb, fl oz, cup)"
     }
   },
   "language": {

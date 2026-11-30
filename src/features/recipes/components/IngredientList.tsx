@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { RecipeIngredientRow } from '@/db/repositories/recipes';
 import { spacing } from '@/theme';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { scaleRecipe } from '@/features/scaling/scale';
 import { ingredientLineParts } from '../format';
 import { useRecipeFormat } from '../useRecipeFormat';
@@ -20,9 +21,10 @@ export function IngredientList({ ingredients, baseServings, servings = baseServi
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
+  const { unitSystem } = usePreferences();
 
   type Row = (typeof scaledRows)[number];
-  const scaledRows = scaleRecipe(ingredients, baseServings, servings);
+  const scaledRows = scaleRecipe(ingredients, baseServings, servings, unitSystem);
   const groups: { label: string | null; rows: Row[] }[] = [];
   for (const row of scaledRows) {
     const last = groups.at(-1);

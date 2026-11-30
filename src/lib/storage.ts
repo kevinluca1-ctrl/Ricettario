@@ -24,4 +24,5 @@ export const SETTING_KEYS = {
   uiLanguage: 'settings.uiLanguage',
   lastBackupAt: 'backup.lastBackupAt',
   showWwPoints: 'settings.showWwPoints',
+  unitSystem: 'settings.unitSystem',
 } as const;

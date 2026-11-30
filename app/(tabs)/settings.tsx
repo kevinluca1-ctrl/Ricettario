@@ -17,7 +17,7 @@ import { spacing } from '@/theme';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { preference, setPreference: setLanguagePreference } = useLanguage();
-  const { showWwPoints, setPreference } = usePreferences();
+  const { showWwPoints, unitSystem, setPreference } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
 
   return (
@@ -53,6 +53,27 @@ export default function SettingsScreen() {
       </List.Section>
       <List.Section>
         <List.Subheader>{t('settings.display.title')}</List.Subheader>
+        <List.Item
+          title={t('settings.display.units')}
+          left={(props) => <List.Icon {...props} icon="scale" />}
+        />
+        <RadioButton.Group
+          value={unitSystem}
+          onValueChange={(value) => {
+            if (value === 'metric' || value === 'imperial') setPreference('unitSystem', value);
+          }}
+        >
+          <RadioButton.Item
+            label={t('settings.display.metric')}
+            value="metric"
+            testID="units-metric"
+          />
+          <RadioButton.Item
+            label={t('settings.display.imperial')}
+            value="imperial"
+            testID="units-imperial"
+          />
+        </RadioButton.Group>
         <List.Item
           title={t('settings.display.wwPoints')}
           description={t('settings.display.wwPointsDescription')}

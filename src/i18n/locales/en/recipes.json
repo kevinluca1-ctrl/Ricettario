@@ -207,7 +207,15 @@
     "pack_one": "pack",
     "pack_other": "packs",
     "to_taste_one": "to taste",
-    "to_taste_other": "to taste"
+    "to_taste_other": "to taste",
+    "oz_one": "oz",
+    "oz_other": "oz",
+    "lb_one": "lb",
+    "lb_other": "lb",
+    "fl_oz_one": "fl oz",
+    "fl_oz_other": "fl oz",
+    "us_cup_one": "cup",
+    "us_cup_other": "cups"
   },
   "time": {
     "minutes": "{{minutes}} min",

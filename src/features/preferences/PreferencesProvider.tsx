@@ -10,12 +10,16 @@ import {
 
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 
+import type { UnitSystem } from '@/features/scaling/units';
+
 export type Preferences = {
   /** Show the estimated WW points in the nutrition section. Off by default. */
   showWwPoints: boolean;
+  /** How amounts are shown. Recipes are always stored in metric. */
+  unitSystem: UnitSystem;
 };
 
-const DEFAULTS: Preferences = { showWwPoints: false };
+const DEFAULTS: Preferences = { showWwPoints: false, unitSystem: 'metric' };
 
 type ContextValue = Preferences & {
   setPreference: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
@@ -25,6 +29,7 @@ const PreferencesContext = createContext<ContextValue | null>(null);
 
 const STORAGE: Record<keyof Preferences, string> = {
   showWwPoints: SETTING_KEYS.showWwPoints,
+  unitSystem: SETTING_KEYS.unitSystem,
 };
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */
@@ -33,9 +38,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void readSetting(STORAGE.showWwPoints).then((value) => {
-      if (active && value !== null) setPrefs((p) => ({ ...p, showWwPoints: value === 'true' }));
-    });
+    void Promise.all([readSetting(STORAGE.showWwPoints), readSetting(STORAGE.unitSystem)]).then(
+      ([ww, units]) => {
+        if (!active) return;
+        setPrefs((p) => ({
+          ...p,
+          ...(ww !== null ? { showWwPoints: ww === 'true' } : {}),
+          ...(units === 'imperial' || units === 'metric' ? { unitSystem: units } : {}),
+        }));
+      },
+    );
     return () => {
       active = false;
     };
