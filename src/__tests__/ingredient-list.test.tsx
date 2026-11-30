@@ -19,6 +19,7 @@ const row = (overrides: Partial<RecipeIngredientRow>): RecipeIngredientRow => ({
   optional: false,
   orderIndex: 0,
   scalingRule: 'linear',
+  alternatives: [],
   ...overrides,
 });
 

@@ -19,6 +19,7 @@ import type {
   DietStatus,
   Difficulty,
   I18nText,
+  IngredientAlternative,
   Nutrients,
   OriginRole,
   OriginStatus,
@@ -201,6 +202,9 @@ export const recipeIngredients = sqliteTable(
     optional: bool('optional').notNull().default(false),
     orderIndex: integer('order_index').notNull(),
     scalingRule: text('scaling_rule').$type<ScalingRule>().notNull().default('linear'),
+    alternatives: json<IngredientAlternative[]>('alternatives')
+      .notNull()
+      .default(sql`'[]'`),
   },
   (t) => [index('recipe_ingredients_recipe_idx').on(t.recipeId)],
 );

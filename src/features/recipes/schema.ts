@@ -27,6 +27,14 @@ export const recipeIngredientInputSchema = z.object({
   groupLabel: optionalText,
   optional: z.boolean().default(false),
   scalingRule: z.enum(SCALING_RULES).default('linear'),
+  alternatives: z
+    .array(
+      z.object({
+        ingredientId: z.string().nullable().default(null),
+        rawText: z.string().trim().min(1, 'validation.required'),
+      }),
+    )
+    .default([]),
 });
 
 export const recipeStepInputSchema = z.object({

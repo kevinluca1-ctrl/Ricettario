@@ -98,3 +98,6 @@ export const TAG_GROUPS = [
   'main_ingredient',
 ] as const;
 export type TagGroup = (typeof TAG_GROUPS)[number];
+
+/** Another ingredient that can replace a recipe line ("or long grain rice"). Same amount. */
+export type IngredientAlternative = { ingredientId: string | null; rawText: string };

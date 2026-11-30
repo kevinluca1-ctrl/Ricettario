@@ -284,6 +284,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
       groupLabel: row.groupLabel,
       optional: row.optional,
       scalingRule: row.scalingRule,
+      alternatives: row.alternatives,
     })),
     steps: detail.steps.map((row) => ({
       text: row.text,

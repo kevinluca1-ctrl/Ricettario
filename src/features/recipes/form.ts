@@ -1,4 +1,4 @@
-import type { Difficulty, ScalingRule } from '@/db/schema/types';
+import type { Difficulty, IngredientAlternative, ScalingRule } from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
@@ -20,6 +20,7 @@ export type IngredientFormItem = {
   preparation: string;
   optional: boolean;
   scalingRule: ScalingRule;
+  alternatives: IngredientAlternative[];
 };
 
 export type GroupFormItem = { key: string; kind: 'group'; label: string };
@@ -71,6 +72,7 @@ export function emptyIngredient(): IngredientFormItem {
     preparation: '',
     optional: false,
     scalingRule: 'linear',
+    alternatives: [],
   };
 }
 
@@ -121,6 +123,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       preparation: item.preparation ?? '',
       optional: item.optional,
       scalingRule: item.scalingRule,
+      alternatives: item.alternatives,
     });
   }
 
@@ -191,6 +194,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
       groupLabel,
       optional: row.optional,
       scalingRule: row.scalingRule,
+      alternatives: row.alternatives,
     });
   }
 

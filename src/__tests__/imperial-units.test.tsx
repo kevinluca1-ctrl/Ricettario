@@ -22,6 +22,7 @@ const row = (rawText: string, quantity: number, unit: string): RecipeIngredientR
   optional: false,
   orderIndex: 0,
   scalingRule: 'linear',
+  alternatives: [],
 });
 
 it('shows amounts in imperial units when chosen in settings', async () => {
