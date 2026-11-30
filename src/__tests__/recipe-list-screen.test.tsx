@@ -103,4 +103,35 @@ describe('recipe list screen', () => {
     });
     expect(screen.getByText('There is no recipe to pick from.')).toBeTruthy();
   });
+
+  it('filters by nutrition per portion', async () => {
+    createRecipe(db, {
+      title: 'Carbonara',
+      ingredients: [
+        { rawText: 'Spaghetti', ingredientId: 'spaghetti', quantity: 400, unit: 'g' },
+        { rawText: 'Guanciale', ingredientId: 'guanciale', quantity: 150, unit: 'g' },
+      ],
+    });
+    createRecipe(db, {
+      title: 'Steak',
+      servingsBase: 2,
+      ingredients: [{ rawText: 'Steak', ingredientId: 'beef_steak', quantity: 500, unit: 'g' }],
+    });
+    await renderList(db);
+    expect(screen.getByText('Carbonara')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('filter-nutrition'));
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('range-proteinG'), '30');
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('range-apply'));
+    });
+
+    expect(screen.queryByText('Carbonara')).toBeNull();
+    expect(screen.getByText('Steak')).toBeTruthy();
+    expect(screen.getByText('Nutrition (1 limit)')).toBeTruthy();
+  });
 });

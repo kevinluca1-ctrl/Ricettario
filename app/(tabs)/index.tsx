@@ -21,7 +21,18 @@ import {
   pickRandomRecipeId,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { listAllNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
+import { localizedName } from '@/db/repositories/ingredients';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
+import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
+import {
+  EMPTY_FACT_FILTER,
+  hasFactFilter,
+  matchesFactFilter,
+  recipeFacts,
+  type FactFilter,
+} from '@/features/diets/recipeFacts';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterMenu } from '@/features/recipes/components/FilterMenu';
 import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
@@ -37,6 +48,7 @@ export default function RecipeListScreen() {
   const deferredSearch = useDeferredValue(search);
   const [filters, setFilters] = useState<Filters>({});
   const { label } = useTerms();
+  const { language } = useLanguage();
   const { t: tAtlas } = useTranslation('atlas');
   const { placeName, themeName } = useAtlas();
   const [pickingPlace, setPickingPlace] = useState(false);
@@ -46,11 +58,29 @@ export default function RecipeListScreen() {
       .sort((a, b) => a.label.localeCompare(b.label));
 
   const filter = useMemo(() => ({ ...filters, search: deferredSearch }), [filters, deferredSearch]);
-  const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
+  const matching = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
+
+  // Diet and nutrition filters are computed with the same engines as the recipe card.
+  const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
+  const [editingRanges, setEditingRanges] = useState(false);
+  const dietRules = useDbQuery(listDietDefinitions);
+  const allInputs = useDbQuery(listAllNutritionInputs);
+  const factFilterActive = hasFactFilter(factFilter);
+  const recipes = useMemo(() => {
+    if (!factFilterActive) return matching;
+    return matching.filter((recipe) => {
+      const data = allInputs.get(recipe.id);
+      return data
+        ? matchesFactFilter(recipeFacts(data.inputs, data.servings, dietRules), factFilter)
+        : false;
+    });
+  }, [matching, factFilterActive, factFilter, allInputs, dietRules]);
+  const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
   const isEmptyArchive = total.originals + total.variants === 0;
-  const hasFilters = Object.values(filters).some(Boolean) || search.trim() !== '';
+  const hasFilters =
+    Object.values(filters).some(Boolean) || search.trim() !== '' || hasFactFilter(factFilter);
 
   const setFilter = (key: keyof Filters) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
@@ -58,7 +88,10 @@ export default function RecipeListScreen() {
   const db = useDb();
   const [randomEmpty, setRandomEmpty] = useState(false);
   const openRandom = () => {
-    const id = pickRandomRecipeId(db, filter);
+    // Pick among what is visible, so diet and nutrition filters count too.
+    const id = factFilterActive
+      ? recipes[Math.floor(Math.random() * recipes.length)]?.id
+      : pickRandomRecipeId(db, filter);
     if (id) router.push({ pathname: '/recipe/[id]', params: { id } });
     else setRandomEmpty(true);
   };
@@ -127,6 +160,33 @@ export default function RecipeListScreen() {
               value={filters.themeId}
               onChange={setFilter('themeId')}
             />
+            <FilterMenu
+              label={t('list.filters.diet')}
+              options={dietRules.map((rule) => ({
+                value: rule.id,
+                label: localizedName(rule.names, language),
+              }))}
+              value={factFilter.dietIds[0]}
+              onChange={(dietId) =>
+                setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }))
+              }
+            />
+            <Chip
+              selected={rangeCount > 0}
+              showSelectedOverlay
+              icon={rangeCount > 0 ? 'scale-balance' : 'chevron-down'}
+              onPress={() => setEditingRanges(true)}
+              onClose={
+                rangeCount > 0
+                  ? () => setFactFilter((current) => ({ ...current, ranges: {} }))
+                  : undefined
+              }
+              testID="filter-nutrition"
+            >
+              {rangeCount > 0
+                ? t('list.filters.nutritionActive', { count: rangeCount })
+                : t('list.filters.nutrition')}
+            </Chip>
           </ScrollView>
         </View>
       ) : null}
@@ -156,6 +216,7 @@ export default function RecipeListScreen() {
                 <Button
                   onPress={() => {
                     setFilters({});
+                    setFactFilter(EMPTY_FACT_FILTER);
                     setSearch('');
                   }}
                 >
@@ -166,6 +227,17 @@ export default function RecipeListScreen() {
           )
         }
       />
+
+      {editingRanges ? (
+        <NutritionFilterDialog
+          ranges={factFilter.ranges}
+          onDismiss={() => setEditingRanges(false)}
+          onApply={(ranges) => {
+            setFactFilter((current) => ({ ...current, ranges }));
+            setEditingRanges(false);
+          }}
+        />
+      ) : null}
 
       {pickingPlace ? (
         <PlacePickerDialog

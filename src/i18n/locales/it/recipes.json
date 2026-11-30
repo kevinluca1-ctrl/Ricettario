@@ -12,10 +12,25 @@
       "cuisine": "Cucina",
       "course": "Portata",
       "tag": "Etichetta",
-      "clear": "Azzera filtri"
+      "clear": "Azzera filtri",
+      "diet": "Regime",
+      "nutrition": "Valori nutrizionali",
+      "nutritionActive_one": "Valori ({{count}} limite)",
+      "nutritionActive_other": "Valori ({{count}} limiti)"
     },
     "random": "Ricetta a caso",
-    "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere."
+    "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
+    "nutritionFilter": {
+      "title": "Valori per porzione",
+      "hint": "Lascia vuoto un campo per nessun limite. Le ricette senza dati nutrizionali sufficienti non vengono mostrate.",
+      "kcal_max": "Energia al massimo (kcal)",
+      "proteinG_min": "Proteine almeno (g)",
+      "carbsG_max": "Carboidrati al massimo (g)",
+      "fatG_max": "Grassi al massimo (g)",
+      "sugarG_max": "Zuccheri al massimo (g)",
+      "apply": "Applica",
+      "clear": "Nessun limite"
+    }
   },
   "detail": {
     "servings_one": "{{value}} porzione",

@@ -6,15 +6,16 @@ import {
   ingredientNutrition,
   ingredients,
   recipeIngredients,
+  recipes,
 } from '../schema/tables';
 import type { AppDb } from '../types';
 
 export type DietDefinitionRow = typeof dietDefinitions.$inferSelect;
 
-/** A recipe's ingredient lines with what the nutrition and diet engines need. */
-export function getRecipeNutritionInputs(db: AppDb, recipeId: string): DietInput[] {
+function inputsQuery(db: AppDb) {
   return db
     .select({
+      recipeId: recipeIngredients.recipeId,
       rawText: recipeIngredients.rawText,
       quantity: recipeIngredients.quantity,
       unit: recipeIngredients.unit,
@@ -41,38 +42,68 @@ export function getRecipeNutritionInputs(db: AppDb, recipeId: string): DietInput
     .leftJoin(
       ingredientNutrition,
       eq(ingredientNutrition.ingredientId, recipeIngredients.ingredientId),
-    )
+    );
+}
+
+type InputRow = ReturnType<ReturnType<typeof inputsQuery>['all']>[number];
+
+function toInput(row: InputRow): DietInput {
+  const linked = row.ingredientId !== null;
+  return {
+    rawText: row.rawText,
+    quantity: row.quantity,
+    unit: row.unit,
+    optional: row.optional,
+    dietFlags: linked ? row.dietFlags : null,
+    allergens: linked ? row.allergens : null,
+    category: linked ? row.category : null,
+    ingredient: linked
+      ? {
+          densityGPerMl: row.densityGPerMl,
+          avgUnitWeightG: row.avgUnitWeightG,
+          defaultUnit: row.defaultUnit,
+        }
+      : null,
+    nutrition: row.nutritionId
+      ? {
+          kcal: row.kcal,
+          proteinG: row.proteinG,
+          fatG: row.fatG,
+          satFatG: row.satFatG,
+          carbsG: row.carbsG,
+          sugarG: row.sugarG,
+          fiberG: row.fiberG,
+          saltG: row.saltG,
+        }
+      : null,
+  };
+}
+
+/** A recipe's ingredient lines with what the nutrition and diet engines need. */
+export function getRecipeNutritionInputs(db: AppDb, recipeId: string): DietInput[] {
+  return inputsQuery(db)
     .where(eq(recipeIngredients.recipeId, recipeId))
     .orderBy(asc(recipeIngredients.orderIndex))
     .all()
-    .map((row) => ({
-      rawText: row.rawText,
-      quantity: row.quantity,
-      unit: row.unit,
-      optional: row.optional,
-      dietFlags: row.ingredientId ? row.dietFlags : null,
-      allergens: row.ingredientId ? row.allergens : null,
-      category: row.ingredientId ? row.category : null,
-      ingredient: row.ingredientId
-        ? {
-            densityGPerMl: row.densityGPerMl,
-            avgUnitWeightG: row.avgUnitWeightG,
-            defaultUnit: row.defaultUnit,
-          }
-        : null,
-      nutrition: row.nutritionId
-        ? {
-            kcal: row.kcal,
-            proteinG: row.proteinG,
-            fatG: row.fatG,
-            satFatG: row.satFatG,
-            carbsG: row.carbsG,
-            sugarG: row.sugarG,
-            fiberG: row.fiberG,
-            saltG: row.saltG,
-          }
-        : null,
-    }));
+    .map(toInput);
+}
+
+/** Inputs and servings of every recipe, for filtering the archive by facts. */
+export function listAllNutritionInputs(
+  db: AppDb,
+): Map<string, { servings: number; inputs: DietInput[] }> {
+  const result = new Map<string, { servings: number; inputs: DietInput[] }>();
+  for (const recipe of db
+    .select({ id: recipes.id, servings: recipes.servingsBase })
+    .from(recipes)
+    .all()) {
+    result.set(recipe.id, { servings: recipe.servings, inputs: [] });
+  }
+  const rows = inputsQuery(db)
+    .orderBy(asc(recipeIngredients.recipeId), asc(recipeIngredients.orderIndex))
+    .all();
+  for (const row of rows) result.get(row.recipeId)?.inputs.push(toInput(row));
+  return result;
 }
 
 /** Diet rules in their seed order. */

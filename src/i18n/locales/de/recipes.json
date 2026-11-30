@@ -12,10 +12,25 @@
       "cuisine": "Küche",
       "course": "Gang",
       "tag": "Schlagwort",
-      "clear": "Filter zurücksetzen"
+      "clear": "Filter zurücksetzen",
+      "diet": "Ernährung",
+      "nutrition": "Nährwerte",
+      "nutritionActive_one": "Nährwerte ({{count}} Grenze)",
+      "nutritionActive_other": "Nährwerte ({{count}} Grenzen)"
     },
     "random": "Zufälliges Rezept",
-    "randomEmpty": "Es gibt kein Rezept zur Auswahl."
+    "randomEmpty": "Es gibt kein Rezept zur Auswahl.",
+    "nutritionFilter": {
+      "title": "Nährwerte pro Portion",
+      "hint": "Leeres Feld heißt keine Grenze. Rezepte mit zu wenigen Nährwertdaten werden nicht angezeigt.",
+      "kcal_max": "Energie höchstens (kcal)",
+      "proteinG_min": "Eiweiß mindestens (g)",
+      "carbsG_max": "Kohlenhydrate höchstens (g)",
+      "fatG_max": "Fett höchstens (g)",
+      "sugarG_max": "Zucker höchstens (g)",
+      "apply": "Anwenden",
+      "clear": "Keine Grenzen"
+    }
   },
   "detail": {
     "servings_one": "{{value}} Portion",

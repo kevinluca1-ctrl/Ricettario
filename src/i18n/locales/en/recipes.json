@@ -12,10 +12,25 @@
       "cuisine": "Cuisine",
       "course": "Course",
       "tag": "Tag",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "diet": "Diet",
+      "nutrition": "Nutrition",
+      "nutritionActive_one": "Nutrition ({{count}} limit)",
+      "nutritionActive_other": "Nutrition ({{count}} limits)"
     },
     "random": "Random recipe",
-    "randomEmpty": "There is no recipe to pick from."
+    "randomEmpty": "There is no recipe to pick from.",
+    "nutritionFilter": {
+      "title": "Nutrition per portion",
+      "hint": "Leave a field empty for no limit. Recipes without enough nutrition data are not shown.",
+      "kcal_max": "Energy at most (kcal)",
+      "proteinG_min": "Protein at least (g)",
+      "carbsG_max": "Carbohydrates at most (g)",
+      "fatG_max": "Fat at most (g)",
+      "sugarG_max": "Sugar at most (g)",
+      "apply": "Apply",
+      "clear": "No limits"
+    }
   },
   "detail": {
     "servings_one": "{{value}} serving",
