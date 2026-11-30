@@ -1,0 +1,251 @@
+// Full archive backup (F28): every table as JSON plus the photo files, in one ZIP.
+// Pure code (database + bytes), so the round trip is unit tested in Node.
+// File access on the phone lives in `src/features/backup`.
+import { and, eq, sql, type SQL } from 'drizzle-orm';
+import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
+import JSZip from 'jszip';
+import { z } from 'zod';
+
+import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
+import journal from '../migrations/meta/_journal.json';
+import { migrateRecipeTermsToIds } from '../repositories/terms';
+import * as t from '../schema/tables';
+import type { AppDb } from '../types';
+
+export const BACKUP_FORMAT = 'ricettario-backup';
+export const BACKUP_FORMAT_VERSION = 1;
+/** Number of database migrations this app knows. A backup from a newer schema is refused. */
+export const SCHEMA_VERSION = journal.entries.length;
+
+const MANIFEST = 'manifest.json';
+const DATA = 'data.json';
+const IMAGES = 'images/';
+
+/**
+ * How each table is handled. "content" tables are the user's archive and are
+ * replaced completely. "reference" tables mix app seed data with the user's own
+ * rows: only the user's rows are backed up and replaced, the seed stays as the
+ * installed app ships it.
+ */
+type TableSpec = {
+  name: string;
+  table: SQLiteTable;
+  /** Rows the user owns. Undefined: all rows. */
+  own?: SQL;
+};
+
+const TABLES: readonly TableSpec[] = [
+  { name: 'ingredients', table: t.ingredients, own: eq(t.ingredients.isSeeded, false) },
+  { name: 'terms', table: t.terms, own: eq(t.terms.isSeeded, false) },
+  { name: 'places', table: t.places, own: eq(t.places.isSeeded, false) },
+  { name: 'themes', table: t.themes, own: eq(t.themes.isSeeded, false) },
+  { name: 'dish_families', table: t.dishFamilies },
+  { name: 'diet_definitions', table: t.dietDefinitions },
+  { name: 'recipes', table: t.recipes },
+  { name: 'recipe_ingredients', table: t.recipeIngredients },
+  { name: 'recipe_steps', table: t.recipeSteps },
+  { name: 'photos', table: t.photos },
+  { name: 'recipe_origins', table: t.recipeOrigins },
+  { name: 'recipe_themes', table: t.recipeThemes },
+  { name: 'dish_family_members', table: t.dishFamilyMembers },
+  { name: 'origin_claims', table: t.originClaims },
+  {
+    name: 'ingredient_nutrition',
+    table: t.ingredientNutrition,
+    own: eq(t.ingredientNutrition.isUserOverride, true),
+  },
+  { name: 'recipe_nutrition', table: t.recipeNutrition },
+  { name: 'recipe_diets', table: t.recipeDiets },
+];
+
+type Row = Record<string, unknown>;
+
+export type BackupData = {
+  tables: Record<string, Row[]>;
+};
+
+export type BackupManifest = {
+  format: typeof BACKUP_FORMAT;
+  formatVersion: number;
+  schemaVersion: number;
+  appVersion: string;
+  createdAt: number;
+  counts: { recipes: number; photos: number };
+};
+
+const manifestSchema = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  formatVersion: z.number().int(),
+  schemaVersion: z.number().int(),
+  appVersion: z.string(),
+  createdAt: z.number(),
+  counts: z.object({ recipes: z.number().int(), photos: z.number().int() }),
+});
+
+const dataSchema = z.object({
+  tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+});
+
+export class BackupError extends Error {
+  constructor(
+    readonly reason: 'notABackup' | 'newerVersion' | 'damaged' | 'missingImage',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'BackupError';
+  }
+}
+
+/** File name of a photo inside the ZIP (and in the photo folder after restore). */
+function imageName(stored: string): string {
+  const base = stored.split(/[\\/]/).pop() ?? stored;
+  return base.replace(/[^A-Za-z0-9._-]/g, '_');
+}
+
+/** Reads the archive. Photo paths are normalised to "photos/<file>". */
+export function snapshot(db: AppDb): BackupData {
+  const tables: Record<string, Row[]> = {};
+  for (const spec of TABLES) {
+    const query = db.select().from(spec.table);
+    const rows = (spec.own ? query.where(spec.own) : query).all() as Row[];
+    tables[spec.name] = rows;
+  }
+  tables.photos = (tables.photos ?? []).map((row) => ({
+    ...row,
+    uriLocal: `${PHOTO_DIR}/${imageName(String(row.uriLocal))}`,
+  }));
+  return { tables };
+}
+
+/** Photo files the backup needs: stored path in the app -> name in the ZIP. */
+export function photoFilesToBackup(db: AppDb): { stored: string; name: string }[] {
+  return db
+    .select({ uri: t.photos.uriLocal })
+    .from(t.photos)
+    .all()
+    .map((row) => ({ stored: row.uri, name: imageName(row.uri) }));
+}
+
+export async function createBackupZip(
+  data: BackupData,
+  images: ReadonlyMap<string, Uint8Array>,
+  meta: { appVersion: string; now?: () => number },
+): Promise<Uint8Array> {
+  const manifest: BackupManifest = {
+    format: BACKUP_FORMAT,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    schemaVersion: SCHEMA_VERSION,
+    appVersion: meta.appVersion,
+    createdAt: (meta.now ?? Date.now)(),
+    counts: {
+      recipes: data.tables.recipes?.length ?? 0,
+      photos: data.tables.photos?.length ?? 0,
+    },
+  };
+  const zip = new JSZip();
+  zip.file(MANIFEST, JSON.stringify(manifest, null, 2));
+  zip.file(DATA, JSON.stringify(data));
+  for (const [name, bytes] of images) {
+    // Photos are already JPEG: storing them uncompressed is faster and no bigger.
+    zip.file(`${IMAGES}${name}`, bytes, { compression: 'STORE' });
+  }
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+export type OpenedBackup = {
+  manifest: BackupManifest;
+  data: BackupData;
+  images: Map<string, Uint8Array>;
+};
+
+/** Reads and checks a backup ZIP without touching the database. */
+export async function openBackupZip(bytes: Uint8Array): Promise<OpenedBackup> {
+  let zip: JSZip;
+  try {
+    zip = await JSZip.loadAsync(bytes);
+  } catch {
+    throw new BackupError('notABackup', 'Not a ZIP file');
+  }
+  const manifestFile = zip.file(MANIFEST);
+  const dataFile = zip.file(DATA);
+  if (!manifestFile || !dataFile) throw new BackupError('notABackup', 'Missing manifest or data');
+
+  const manifestResult = manifestSchema.safeParse(safeJson(await manifestFile.async('string')));
+  if (!manifestResult.success) throw new BackupError('notABackup', 'Invalid manifest');
+  const manifest = manifestResult.data as BackupManifest;
+  if (manifest.formatVersion > BACKUP_FORMAT_VERSION || manifest.schemaVersion > SCHEMA_VERSION) {
+    throw new BackupError('newerVersion', 'Backup was made with a newer app version');
+  }
+
+  const dataResult = dataSchema.safeParse(safeJson(await dataFile.async('string')));
+  if (!dataResult.success) throw new BackupError('damaged', 'Invalid data');
+
+  const images = new Map<string, Uint8Array>();
+  for (const entry of Object.values(zip.files)) {
+    if (entry.dir || !entry.name.startsWith(IMAGES)) continue;
+    images.set(entry.name.slice(IMAGES.length), await entry.async('uint8array'));
+  }
+  for (const photo of dataResult.data.tables.photos ?? []) {
+    const name = imageName(String(photo.uriLocal));
+    if (!images.has(name)) throw new BackupError('missingImage', `Missing image ${name}`);
+  }
+  return { manifest, data: dataResult.data, images };
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Replaces the archive with the backup in one transaction: either everything is
+ * restored or nothing changes. Photo files must already be written to
+ * "photos/<name>". Returns the photo paths that were in use before, so the
+ * caller can delete files no longer referenced.
+ */
+export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: string[] } {
+  const previousPhotos = db
+    .select({ uri: t.photos.uriLocal })
+    .from(t.photos)
+    .all()
+    .map((row) => row.uri);
+
+  db.transaction((tx) => {
+    // Rows may reference each other in any order (variants, photos, origins):
+    // check foreign keys once at the end of the transaction.
+    tx.run(sql`PRAGMA defer_foreign_keys = ON`);
+    for (const spec of [...TABLES].reverse()) {
+      const query = tx.delete(spec.table);
+      (spec.own ? query.where(and(spec.own)) : query).run();
+    }
+    for (const spec of TABLES) {
+      const rows = data.tables[spec.name] ?? [];
+      for (let i = 0; i < rows.length; i += 50) {
+        const chunk = rows.slice(i, i + 50);
+        // Rows come from `snapshot`, so they have the table's own shape.
+        tx.insert(spec.table)
+          .values(chunk as never[])
+          .onConflictDoNothing()
+          .run();
+      }
+    }
+    const violations = tx.all(sql`PRAGMA foreign_key_check`);
+    if (violations.length > 0) {
+      throw new BackupError('damaged', `Backup has ${violations.length} broken references`);
+    }
+    // Backups older than the term library may still hold free-text values.
+    migrateRecipeTermsToIds(tx);
+  });
+  return { previousPhotos };
+}
+
+/** Paths that were in use before the restore and are not part of the restored archive. */
+export function orphanedPhotos(previous: readonly string[], data: BackupData): string[] {
+  const kept = new Set((data.tables.photos ?? []).map((row) => String(row.uriLocal)));
+  return previous.filter((path) => !kept.has(path) && !isAbsoluteUri(path));
+}
+
+export { imageName as backupImageName };
