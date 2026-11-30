@@ -1,12 +1,28 @@
-// Portion scaling with smart rounding (F10). Pure functions, no AI.
+// Portion scaling with smart rounding (F10) and display in the chosen unit system.
+// Pure functions, no AI.
 import type { ScalingRule } from '@/db/schema/types';
-import { convert, dimensionOf, displayUnit, type UnitSystem } from './units';
+import {
+  convert,
+  dimensionOf,
+  fromBase,
+  IMPERIAL_UNITS,
+  METRIC_UNITS,
+  SPOON_UNITS,
+  toBase,
+  type UnitSystem,
+} from './units';
 
 export type ScalableIngredient = {
   quantity: number | null;
   unit: string | null;
   scalingRule: ScalingRule;
+  /** From the linked ingredient: needed to show cups and spoons of solids in grams. */
+  densityGPerMl?: number | null;
+  /** From the linked ingredient: liquids are shown in ml, solids in grams. */
+  isLiquid?: boolean | null;
 };
+
+export type Amount = { quantity: number; unit: string };
 
 export type ScaledAmount = {
   /** Rounded amount to show, or null when there is none (to taste, no quantity). */
@@ -14,6 +30,8 @@ export type ScaledAmount = {
   unit: string | null;
   /** True when rounding moved the value noticeably (more than 10 %). */
   approximate: boolean;
+  /** For spoons: the same amount in ml or g (metric) or fl oz or oz (imperial). */
+  equivalent?: Amount;
 };
 
 /** Exponent for sublinear scaling: spices, salt, leavening grow slower than portions. */
@@ -36,9 +54,7 @@ export function scaleQuantity(quantity: number, rule: ScalingRule, factor: numbe
   }
 }
 
-function roundTo(value: number, step: number): number {
-  return Math.round(value / step) * step;
-}
+const roundTo = (value: number, step: number) => Math.round(value / step) * step;
 
 /** Kitchen rounding for grams and millilitres. */
 function roundMetric(value: number): number {
@@ -49,14 +65,17 @@ function roundMetric(value: number): number {
   return roundTo(value, 10);
 }
 
-/** Spoons and cups: quarters. Never rounds a non-zero amount down to nothing. */
-function roundQuarter(value: number): number {
-  return Math.max(0.25, roundTo(value, 0.25));
+/** Spoons and cups: quarters (thirds when closer). Never rounds a non-zero amount away. */
+function roundFraction(value: number): number {
+  const quarter = roundTo(value, 0.25);
+  const third = roundTo(value, 1 / 3);
+  const best = Math.abs(third - value) < Math.abs(quarter - value) ? third : quarter;
+  return Math.max(0.25, best);
 }
 
-/** Imperial ounces: quarters below 4 oz, halves below 16 oz, whole above. */
+/** Ounces and fluid ounces: fractions below 4, halves below 16, whole above. */
 function roundImperial(value: number): number {
-  if (value < 4) return Math.max(0.25, roundTo(value, 0.25));
+  if (value < 4) return Math.max(0.25, roundFraction(value));
   if (value < 16) return roundTo(value, 0.5);
   return Math.round(value);
 }
@@ -70,38 +89,40 @@ function roundCount(value: number, originalWasFractional: boolean): number {
   return Math.max(1, Math.round(value));
 }
 
-/** Bigger unit when the number gets large: 1500 g -> 1.5 kg, 1200 ml -> 1.2 l. */
-function normaliseMetric(quantity: number, unit: string): { quantity: number; unit: string } {
-  if (unit === 'g' && quantity >= 1000) return { quantity: quantity / 1000, unit: 'kg' };
-  if (unit === 'ml' && quantity >= 1000) return { quantity: quantity / 1000, unit: 'l' };
-  if (unit === 'kg' && quantity < 1) return { quantity: quantity * 1000, unit: 'g' };
-  if (unit === 'l' && quantity < 1) return { quantity: quantity * 1000, unit: 'ml' };
-  if ((unit === 'cl' || unit === 'dl') && quantity > 0) {
-    const ml = convert(quantity, unit, 'ml') ?? quantity;
-    return ml >= 1000 ? { quantity: ml / 1000, unit: 'l' } : { quantity, unit };
-  }
-  return { quantity, unit };
+/** Grams to g or kg, millilitres to ml or l, rounded. */
+function metricFromBase(base: number, kind: 'mass' | 'volume'): Amount {
+  if (base >= 1000)
+    return {
+      quantity: Math.max(0.05, roundTo(base / 1000, 0.05)),
+      unit: kind === 'mass' ? 'kg' : 'l',
+    };
+  return { quantity: roundMetric(base), unit: kind === 'mass' ? 'g' : 'ml' };
 }
 
-function roundForUnit(value: number, unit: string, originalWasFractional: boolean): number {
-  switch (dimensionOf(unit)) {
-    case 'mass':
-    case 'volume':
-      if (unit === 'kg' || unit === 'l') return Math.max(0.05, roundTo(value, 0.05));
-      if (unit === 'tsp' || unit === 'tbsp' || unit === 'cup' || unit === 'us_cup')
-        return roundQuarter(value);
-      if (unit === 'oz' || unit === 'fl_oz' || unit === 'lb') return roundImperial(value);
-      return roundMetric(value);
-    case 'count':
-      return roundCount(value, originalWasFractional);
-    case 'approximate':
-      return Math.max(1, Math.round(value));
-    case 'none':
-      return value;
-  }
+/** Grams to oz or lb, rounded. */
+function imperialMass(grams: number): Amount {
+  const oz = fromBase(grams, 'oz') ?? 0;
+  if (oz >= 16) return { quantity: roundImperial(oz / 16), unit: 'lb' };
+  return { quantity: roundImperial(oz), unit: 'oz' };
 }
 
-/** Scales one ingredient and rounds it for the kitchen. */
+/** Millilitres to fl oz, or cups from one cup up, rounded. */
+function imperialVolume(ml: number): Amount {
+  const cups = fromBase(ml, 'cup') ?? 0;
+  if (cups >= 1) return { quantity: roundFraction(cups), unit: 'cup' };
+  return { quantity: roundImperial(fromBase(ml, 'fl_oz') ?? 0), unit: 'fl_oz' };
+}
+
+/** A spoon or cup of this ingredient as grams (solids with a density) or millilitres. */
+function volumeAs(ml: number, ingredient: ScalableIngredient, system: UnitSystem): Amount {
+  const solidGrams =
+    !ingredient.isLiquid && ingredient.densityGPerMl ? ml * ingredient.densityGPerMl : null;
+  if (system === 'metric')
+    return solidGrams !== null ? metricFromBase(solidGrams, 'mass') : metricFromBase(ml, 'volume');
+  return solidGrams !== null ? imperialMass(solidGrams) : imperialVolume(ml);
+}
+
+/** Scales one ingredient, converts it to the chosen system and rounds it for the kitchen. */
 export function scaleIngredient(
   ingredient: ScalableIngredient,
   factor: number,
@@ -110,38 +131,52 @@ export function scaleIngredient(
   const { quantity, unit, scalingRule } = ingredient;
   if (quantity === null || unit === 'to_taste') return { quantity: null, unit, approximate: false };
 
-  // Unscaled metric amounts are shown exactly as written in the recipe.
-  if (factor === 1 && system === 'metric') return { quantity, unit, approximate: false };
-
+  const unscaled = factor === 1;
   const raw = scaleQuantity(quantity, scalingRule, factor);
-  if (unit === null) {
-    // A plain number ("2 lemons" without unit) behaves like pieces.
-    const rounded = roundCount(raw, !Number.isInteger(quantity));
-    return { quantity: rounded, unit, approximate: Math.abs(rounded - raw) / raw > 0.1 };
+  const approx = (shown: number, exact: number) =>
+    exact > 0 && Math.abs(shown - exact) / exact > 0.1;
+
+  // A plain number ("2 lemons" without unit) behaves like pieces.
+  if (unit === null || dimensionOf(unit) === 'count') {
+    const rounded = unscaled ? quantity : roundCount(raw, !Number.isInteger(quantity));
+    return { quantity: rounded, unit, approximate: approx(rounded, raw) };
+  }
+  if (dimensionOf(unit) === 'approximate') {
+    const rounded = unscaled ? quantity : Math.max(1, Math.round(raw));
+    return { quantity: rounded, unit, approximate: approx(rounded, raw) };
   }
 
-  let value = raw;
-  let shown = unit;
-  const target = displayUnit(unit, system);
-  if (target !== unit) {
-    value = convert(raw, unit, target) ?? raw;
-    shown = target;
-  } else if (system === 'metric') {
-    const normalised = normaliseMetric(raw, unit);
-    value = normalised.quantity;
-    shown = normalised.unit;
-  }
-  if (shown === 'oz' && value >= 16) {
-    value = value / 16;
-    shown = 'lb';
+  // Teaspoons and tablespoons are universal; their amount is added in brackets.
+  if (SPOON_UNITS.has(unit)) {
+    const spoons = unscaled ? quantity : roundFraction(raw);
+    const ml = toBase(spoons, unit) ?? 0;
+    return {
+      quantity: spoons,
+      unit,
+      approximate: approx(spoons, raw),
+      equivalent: volumeAs(ml, ingredient, system),
+    };
   }
 
-  const rounded = roundForUnit(value, shown, !Number.isInteger(quantity));
-  return {
-    quantity: rounded,
-    unit: shown,
-    approximate: value > 0 && Math.abs(rounded - value) / value > 0.1,
-  };
+  // Already in the chosen system: keep the unit, and the exact value when unscaled.
+  const keepsUnit = system === 'metric' ? METRIC_UNITS.has(unit) : IMPERIAL_UNITS.has(unit);
+  if (unscaled && keepsUnit) return { quantity, unit, approximate: false };
+
+  const base = toBase(raw, unit) ?? 0;
+  let shown: Amount;
+  if (unit === 'cup') {
+    // Cups: imperial keeps cups, metric shows grams for solids or ml for liquids.
+    shown =
+      system === 'imperial'
+        ? { quantity: unscaled ? quantity : roundFraction(raw), unit: 'cup' }
+        : volumeAs(base, ingredient, 'metric');
+  } else if (dimensionOf(unit) === 'mass') {
+    shown = system === 'metric' ? metricFromBase(base, 'mass') : imperialMass(base);
+  } else {
+    shown = system === 'metric' ? metricFromBase(base, 'volume') : imperialVolume(base);
+  }
+  const exact = convert(raw, unit, shown.unit, ingredient.densityGPerMl) ?? shown.quantity;
+  return { ...shown, approximate: approx(shown.quantity, exact) };
 }
 
 /** Scales a whole ingredient list from one number of servings to another. */

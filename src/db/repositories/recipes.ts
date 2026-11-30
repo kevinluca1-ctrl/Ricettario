@@ -1,4 +1,15 @@
-import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 
 import { newId } from '@/lib/id';
 import {
@@ -7,6 +18,7 @@ import {
   type RecipeInputDraft,
 } from '@/features/recipes/schema';
 import {
+  ingredients,
   photos,
   recipeIngredients,
   recipeOrigins,
@@ -25,9 +37,15 @@ export type PhotoRow = typeof photos.$inferSelect;
 
 export type RecipeLink = { id: string; title: string };
 
+/** An ingredient line plus what display needs from the linked ingredient. */
+export type RecipeIngredientView = RecipeIngredientRow & {
+  densityGPerMl: number | null;
+  isLiquid: boolean | null;
+};
+
 export type RecipeDetail = {
   recipe: RecipeRow;
-  ingredients: RecipeIngredientRow[];
+  ingredients: RecipeIngredientView[];
   steps: RecipeStepRow[];
   origins: RecipeOriginRow[];
   themeIds: string[];
@@ -223,8 +241,13 @@ export function getRecipe(db: AppDb, id: string): RecipeDetail | null {
   return {
     recipe,
     ingredients: db
-      .select()
+      .select({
+        ...getTableColumns(recipeIngredients),
+        densityGPerMl: ingredients.densityGPerMl,
+        isLiquid: ingredients.isLiquid,
+      })
       .from(recipeIngredients)
+      .leftJoin(ingredients, eq(ingredients.id, recipeIngredients.ingredientId))
       .where(eq(recipeIngredients.recipeId, id))
       .orderBy(asc(recipeIngredients.orderIndex))
       .all(),

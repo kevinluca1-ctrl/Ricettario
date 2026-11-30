@@ -197,8 +197,8 @@
     "tbsp_other": "tbsp",
     "cup_one": "cup",
     "cup_other": "cups",
-    "pc_one": "pc",
-    "pc_other": "pcs",
+    "pc_one": "pc.",
+    "pc_other": "pcs.",
     "pinch_one": "pinch",
     "pinch_other": "pinches",
     "dash_one": "dash",
@@ -224,9 +224,7 @@
     "lb_one": "lb",
     "lb_other": "lb",
     "fl_oz_one": "fl oz",
-    "fl_oz_other": "fl oz",
-    "us_cup_one": "cup",
-    "us_cup_other": "cups"
+    "fl_oz_other": "fl oz"
   },
   "time": {
     "minutes": "{{minutes}} min",
@@ -397,5 +395,37 @@
     "baking": "Baking tins",
     "tools": "Special tools",
     "custom": "Your own equipment"
+  },
+  "unitNames": {
+    "g": "Grams (g)",
+    "kg": "Kilograms (kg)",
+    "oz": "Ounces (oz)",
+    "lb": "Pounds (lb)",
+    "ml": "Millilitres (ml)",
+    "cl": "Centilitres (cl)",
+    "dl": "Decilitres (dl)",
+    "l": "Litres (l)",
+    "fl_oz": "Fluid ounces (fl oz)",
+    "cup": "Cups (US cup)",
+    "tsp": "Teaspoons (tsp)",
+    "tbsp": "Tablespoons (tbsp)",
+    "pc": "Pieces (pcs.)",
+    "clove": "Cloves",
+    "slice": "Slices",
+    "bunch": "Bunches",
+    "sprig": "Sprigs",
+    "leaf": "Leaves",
+    "can": "Cans",
+    "pack": "Packs",
+    "pinch": "Pinches",
+    "dash": "Dashes",
+    "to_taste": "To taste"
+  },
+  "unitGroups": {
+    "weight": "Weight",
+    "volume": "Volume",
+    "spoons": "Spoons",
+    "pieces": "Pieces",
+    "other": "Other"
   }
 }

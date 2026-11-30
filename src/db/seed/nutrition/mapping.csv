@@ -320,6 +320,7 @@ canned_tomatoes,BLS 4.0,G568900,exact,
 tomato_paste,BLS 4.0,R160000,exact,
 wine_vinegar,BLS 4.0,R121000,exact,
 balsamic_vinegar,BLS 4.0,R125000,exact,
+balsamic_cream,BLS 4.0,S157000,proxy,grape syrup; balsamic cream is a similar reduction of grape must
 apple_cider_vinegar,BLS 4.0,R123100,exact,
 mustard,BLS 4.0,R132000,exact,medium hot
 mayonnaise,BLS 4.0,Q991000,exact,

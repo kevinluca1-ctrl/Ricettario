@@ -378,6 +378,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['tomato_paste', 'Tomatenmark', 'Tomato paste', 'Concentrato di pomodoro', 'tbsp'],
     ['wine_vinegar', 'Weinessig', 'Wine vinegar', 'Aceto di vino', 'tbsp'],
     ['balsamic_vinegar', 'Balsamico', 'Balsamic vinegar', 'Aceto balsamico', 'tbsp'],
+    ['balsamic_cream', 'Balsamico-Creme', 'Balsamic cream', 'Crema di aceto balsamico', 'tbsp'],
     ['apple_cider_vinegar', 'Apfelessig', 'Cider vinegar', 'Aceto di mele', 'tbsp'],
     ['mustard', 'Senf', 'Mustard', 'Senape', 'tsp'],
     ['mayonnaise', 'Mayonnaise', 'Mayonnaise', 'Maionese', 'tbsp'],

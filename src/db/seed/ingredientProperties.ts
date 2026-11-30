@@ -10,6 +10,8 @@ export type IngredientProperties = {
   densityGPerMl: number | null;
   /** g of one piece in the ingredient's default count unit (or "pc"). Edible part. */
   avgUnitWeightG: number | null;
+  /** Measured by volume: spoons and cups show ml, not grams. */
+  isLiquid: boolean;
 };
 
 type PropertyRule = {
@@ -265,6 +267,7 @@ const OVERRIDES: Record<string, PropertyRule> = {
   tomato_paste: { density: 1.1 },
   wine_vinegar: { allergens: ['sulphites'], density: 1.01 },
   balsamic_vinegar: { allergens: ['sulphites'], density: 1.2 },
+  balsamic_cream: { flags: ['added_sugar'], allergens: ['sulphites'], density: 1.3 },
   apple_cider_vinegar: { density: 1.01 },
   mustard: { allergens: ['mustard'], density: 1.05 },
   mayonnaise: { flags: ['animal_origin', 'egg'], allergens: ['eggs', 'mustard'], density: 0.95 },
@@ -292,6 +295,46 @@ const OVERRIDES: Record<string, PropertyRule> = {
   orange_juice: { density: 1.04 },
 };
 
+/** Ingredients usually measured by volume (liquids, syrups, thin sauces). */
+const LIQUIDS = new Set([
+  'milk',
+  'buttermilk',
+  'cream',
+  'water',
+  'sparkling_water',
+  'olive_oil',
+  'extra_virgin_olive_oil',
+  'sunflower_oil',
+  'rapeseed_oil',
+  'sesame_oil',
+  'wine_vinegar',
+  'balsamic_vinegar',
+  'apple_cider_vinegar',
+  'balsamic_cream',
+  'soy_sauce',
+  'worcestershire',
+  'vegetable_stock',
+  'chicken_stock',
+  'beef_stock',
+  'white_wine',
+  'red_wine',
+  'vernaccia',
+  'marsala',
+  'beer',
+  'grappa',
+  'rum',
+  'myrtle_liqueur',
+  'espresso',
+  'apple_juice',
+  'orange_juice',
+  'vanilla_extract',
+  'honey',
+  'corbezzolo_honey',
+  'maple_syrup',
+  'sapa',
+  'tomato_passata',
+]);
+
 export function ingredientProperties(id: string, category: string): IngredientProperties {
   const rule = CATEGORY_RULES[category] ?? {};
   const own = OVERRIDES[id] ?? {};
@@ -300,5 +343,6 @@ export function ingredientProperties(id: string, category: string): IngredientPr
     allergens: [...new Set(own.allergens ?? rule.allergens ?? [])],
     densityGPerMl: own.density ?? null,
     avgUnitWeightG: own.piece ?? null,
+    isLiquid: LIQUIDS.has(id),
   };
 }

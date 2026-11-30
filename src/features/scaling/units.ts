@@ -1,10 +1,8 @@
-// Unit system (F11): pure functions, no UI. Metric is canonical; imperial is a
-// display conversion only.
-import type { UnitCode } from '@/features/recipes/units';
+// Unit system (F11): pure functions, no UI.
 
 export type Dimension = 'mass' | 'volume' | 'count' | 'approximate' | 'none';
 
-/** Grams for mass units, millilitres for volume units. Metric cup = 250 ml (DE/IT kitchens). */
+/** Grams per mass unit, millilitres per volume unit. Cup = US cup (recipes with cups are American). */
 const MASS_G: Partial<Record<string, number>> = { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 };
 const VOLUME_ML: Partial<Record<string, number>> = {
   ml: 1,
@@ -13,16 +11,18 @@ const VOLUME_ML: Partial<Record<string, number>> = {
   l: 1000,
   tsp: 5,
   tbsp: 15,
-  cup: 250,
+  cup: 236.5882365,
   fl_oz: 29.5735295625,
-  us_cup: 236.5882365,
 };
 const COUNT = new Set(['pc', 'clove', 'slice', 'bunch', 'sprig', 'leaf', 'can', 'pack']);
 const APPROXIMATE = new Set(['pinch', 'dash']);
 
-/** Display-only imperial units (not offered in the recipe form). */
-export type ImperialUnit = 'oz' | 'lb' | 'fl_oz' | 'us_cup';
-export type AnyUnit = UnitCode | ImperialUnit;
+/** Units that belong to one system; everything else (spoons, pieces) is universal. */
+export const METRIC_UNITS = new Set(['g', 'kg', 'ml', 'cl', 'dl', 'l']);
+export const IMPERIAL_UNITS = new Set(['oz', 'lb', 'fl_oz', 'cup']);
+export const SPOON_UNITS = new Set(['tsp', 'tbsp']);
+
+export type UnitSystem = 'metric' | 'imperial';
 
 export function dimensionOf(unit: string | null): Dimension {
   if (unit === null || unit === 'to_taste') return 'none';
@@ -78,15 +78,4 @@ export function toGrams(
   if (dimension === 'volume') return convert(quantity, unit, 'g', ingredient.densityGPerMl);
   if (unit === 'pc' && ingredient.avgUnitWeightG) return quantity * ingredient.avgUnitWeightG;
   return null;
-}
-
-export type UnitSystem = 'metric' | 'imperial';
-
-/** Unit to show a metric amount in, for the chosen unit system. */
-export function displayUnit(unit: string, system: UnitSystem): string {
-  if (system === 'metric') return unit;
-  if (unit === 'g' || unit === 'kg') return 'oz';
-  if (unit === 'ml' || unit === 'cl' || unit === 'dl' || unit === 'l') return 'fl_oz';
-  if (unit === 'cup') return 'us_cup';
-  return unit;
 }

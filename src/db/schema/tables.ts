@@ -49,6 +49,8 @@ export const ingredients = sqliteTable('ingredients', {
   category: text('category').notNull(),
   defaultUnit: text('default_unit'),
   densityGPerMl: real('density_g_per_ml'),
+  /** Measured by volume (milk, oil, wine): spoons and cups convert to ml, not grams. */
+  isLiquid: bool('is_liquid').notNull().default(false),
   avgUnitWeightG: real('avg_unit_weight_g'),
   shelfLifeDaysDefault: integer('shelf_life_days_default'),
   barcodeLinks: json<string[]>('barcode_links')

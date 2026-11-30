@@ -36,6 +36,13 @@
       "when": 1796056983423,
       "tag": "0004_equipment_and_nutrition_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796061854527,
+      "tag": "0005_ingredient_is_liquid",
+      "breakpoints": true
     }
   ]
 }

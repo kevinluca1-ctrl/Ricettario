@@ -3,14 +3,18 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeIngredientRow } from '@/db/repositories/recipes';
+
 import { spacing } from '@/theme';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { scaleRecipe } from '@/features/scaling/scale';
 import { ingredientLineParts } from '../format';
 import { useRecipeFormat } from '../useRecipeFormat';
 
+/** Density and liquid flag come from the linked ingredient when there is one. */
+type Row = RecipeIngredientRow & { densityGPerMl?: number | null; isLiquid?: boolean | null };
+
 type Props = {
-  ingredients: RecipeIngredientRow[];
+  ingredients: Row[];
   baseServings: number;
   /** Servings to show amounts for; defaults to the recipe's own. */
   servings?: number;
@@ -23,9 +27,9 @@ export function IngredientList({ ingredients, baseServings, servings = baseServi
   const { language, unitLabel } = useRecipeFormat();
   const { unitSystem } = usePreferences();
 
-  type Row = (typeof scaledRows)[number];
+  type ScaledRow = (typeof scaledRows)[number];
   const scaledRows = scaleRecipe(ingredients, baseServings, servings, unitSystem);
-  const groups: { label: string | null; rows: Row[] }[] = [];
+  const groups: { label: string | null; rows: ScaledRow[] }[] = [];
   for (const row of scaledRows) {
     const last = groups.at(-1);
     if (last && last.label === row.groupLabel) last.rows.push(row);
@@ -43,7 +47,12 @@ export function IngredientList({ ingredients, baseServings, servings = baseServi
           ) : null}
           {group.rows.map((row) => {
             const parts = ingredientLineParts(
-              { ...row, quantity: row.scaled.quantity, unit: row.scaled.unit },
+              {
+                ...row,
+                quantity: row.scaled.quantity,
+                unit: row.scaled.unit,
+                equivalent: row.scaled.equivalent,
+              },
               {
                 language,
                 unitLabel,

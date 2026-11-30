@@ -22,7 +22,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -55,6 +55,7 @@ export function runSeed(db: AppDb): boolean {
             allergens: sql`excluded.allergens`,
             densityGPerMl: sql`excluded.density_g_per_ml`,
             avgUnitWeightG: sql`excluded.avg_unit_weight_g`,
+            isLiquid: sql`excluded.is_liquid`,
           },
         })
         .run();

@@ -29,7 +29,7 @@ describe('gramsOf', () => {
     [{ quantity: 250, unit: 'g', ingredient: plain }, 250],
     [{ quantity: 1.5, unit: 'kg', ingredient: plain }, 1500],
     [{ quantity: 2, unit: 'tbsp', ingredient: { ...plain, densityGPerMl: 0.92 } }, 27.6],
-    [{ quantity: 1, unit: 'cup', ingredient: { ...plain, densityGPerMl: 0.53 } }, 132.5],
+    [{ quantity: 1, unit: 'cup', ingredient: { ...plain, densityGPerMl: 0.53 } }, 125.391765345],
     [{ quantity: 3, unit: 'pc', ingredient: { ...plain, avgUnitWeightG: 50 } }, 150],
     [{ quantity: 3, unit: null, ingredient: { ...plain, avgUnitWeightG: 50 } }, 150],
     [

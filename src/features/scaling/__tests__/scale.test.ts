@@ -108,9 +108,10 @@ describe('scaleIngredient', () => {
       quantity: 3.5,
       unit: 'oz',
     });
+    // From one cup up, imperial volumes show as cups.
     expect(scaleIngredient(ing(250, 'ml'), 1, 'imperial')).toMatchObject({
-      quantity: 8.5,
-      unit: 'fl_oz',
+      quantity: 1,
+      unit: 'cup',
     });
     expect(scaleIngredient(ing(2, 'tbsp'), 2, 'imperial')).toMatchObject({
       quantity: 4,
@@ -155,5 +156,73 @@ describe('scaleRecipe', () => {
         if (row.unit === 'pc') expect(Number.isInteger(row.scaled.quantity)).toBe(true);
       }
     }
+  });
+});
+
+describe('display in the chosen unit system', () => {
+  const flour = { densityGPerMl: 0.53, isLiquid: false };
+  const oil = { densityGPerMl: 0.92, isLiquid: true };
+  const show = (
+    quantity: number,
+    unit: string,
+    system: 'metric' | 'imperial',
+    extra: object = {},
+    factor = 1,
+  ) => scaleIngredient({ ...ing(quantity, unit), ...extra }, factor, system);
+
+  it('shows imperial recipes in metric when metric is set', () => {
+    expect(show(8, 'oz', 'metric')).toMatchObject({ quantity: 225, unit: 'g' });
+    expect(show(2, 'lb', 'metric')).toMatchObject({ quantity: 905, unit: 'g' });
+    expect(show(3, 'lb', 'metric')).toMatchObject({ quantity: 1.35, unit: 'kg' });
+    expect(show(4, 'fl_oz', 'metric')).toMatchObject({ quantity: 120, unit: 'ml' });
+  });
+
+  it('turns cups into grams for solids and millilitres for liquids', () => {
+    expect(show(1, 'cup', 'metric', flour)).toMatchObject({ quantity: 125, unit: 'g' });
+    expect(show(1, 'cup', 'metric', oil)).toMatchObject({ quantity: 235, unit: 'ml' });
+    expect(show(1, 'cup', 'metric')).toMatchObject({ quantity: 235, unit: 'ml' });
+    expect(show(1.5, 'cup', 'imperial', flour)).toMatchObject({ quantity: 1.5, unit: 'cup' });
+  });
+
+  it('shows metric recipes in imperial when imperial is set', () => {
+    expect(show(500, 'g', 'imperial')).toMatchObject({ quantity: 1, unit: 'lb' });
+    const flOz = show(100, 'ml', 'imperial');
+    expect(flOz.unit).toBe('fl_oz');
+    expect(flOz.quantity).toBeCloseTo(10 / 3);
+  });
+
+  it('keeps metric amounts exactly as written in metric', () => {
+    expect(show(123, 'g', 'metric')).toEqual({ quantity: 123, unit: 'g', approximate: false });
+  });
+
+  it('keeps spoons and adds the amount in brackets', () => {
+    expect(show(1, 'tbsp', 'metric', oil)).toMatchObject({
+      quantity: 1,
+      unit: 'tbsp',
+      equivalent: { quantity: 15, unit: 'ml' },
+    });
+    expect(show(1, 'tbsp', 'metric', flour)).toMatchObject({
+      unit: 'tbsp',
+      equivalent: { quantity: 8, unit: 'g' },
+    });
+    expect(show(2, 'tsp', 'metric', { densityGPerMl: 1.2, isLiquid: false })).toMatchObject({
+      equivalent: { quantity: 12, unit: 'g' },
+    });
+    expect(show(1, 'tbsp', 'imperial', oil)).toMatchObject({
+      unit: 'tbsp',
+      equivalent: { quantity: 0.5, unit: 'fl_oz' },
+    });
+    expect(show(1, 'tbsp', 'imperial', { densityGPerMl: 0.85, isLiquid: false })).toMatchObject({
+      equivalent: { quantity: 0.5, unit: 'oz' },
+    });
+  });
+
+  it('shows ml for spoons of unlinked ingredients', () => {
+    expect(show(1, 'tbsp', 'metric')).toMatchObject({ equivalent: { quantity: 15, unit: 'ml' } });
+  });
+
+  it('scales spoons to friendly fractions', () => {
+    expect(show(1, 'tbsp', 'metric', oil, 1.5)).toMatchObject({ quantity: 1.5, unit: 'tbsp' });
+    expect(show(1, 'tsp', 'metric', oil, 1 / 3)).toMatchObject({ quantity: 1 / 3, unit: 'tsp' });
   });
 });

@@ -1,4 +1,5 @@
 import {
+  formatAmount,
   formatNumber,
   ingredientLineParts,
   numberToInput,
@@ -125,5 +126,34 @@ describe('ingredientLineParts', () => {
       name: 'tomato',
       notes: ['optional'],
     });
+  });
+});
+
+describe('formatAmount', () => {
+  it.each([
+    [1.5, 'tbsp', '1½'],
+    [0.25, 'cup', '¼'],
+    [1 / 3, 'oz', '⅓'],
+    [2, 'tsp', '2'],
+    [0.5, 'g', '0.5'],
+    [1.5, 'pc', '1.5'],
+  ])('%p %s -> %p', (value, unit, text) => {
+    expect(formatAmount(value, unit, 'en')).toBe(text);
+  });
+
+  it('shows the equivalent in brackets', () => {
+    expect(
+      ingredientLineParts(
+        {
+          rawText: 'olive oil',
+          quantity: 1,
+          unit: 'tbsp',
+          preparation: null,
+          optional: false,
+          equivalent: { quantity: 15, unit: 'ml' },
+        },
+        { language: 'en', unitLabel: (unit) => unit, optionalLabel: 'optional' },
+      ).amount,
+    ).toBe('1 tbsp (15 ml)');
   });
 });

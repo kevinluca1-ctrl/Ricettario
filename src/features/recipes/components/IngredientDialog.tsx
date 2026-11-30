@@ -23,7 +23,7 @@ import { listIngredients, localizedName, matchIngredients } from '@/db/repositor
 import { spacing } from '@/theme';
 import { parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
-import { UNIT_CODES } from '../units';
+import { UNIT_GROUPS, type UnitGroup } from '../units';
 import { useRecipeFormat } from '../useRecipeFormat';
 
 /** "To taste" is set through the unit, so it is not offered here. */
@@ -209,16 +209,24 @@ function IngredientDialogContent({
                       setUnitMenuOpen(false);
                     }}
                   />
-                  {UNIT_CODES.map((code) => (
-                    <Menu.Item
-                      key={code}
-                      title={unitLabel(code, 2)}
-                      leadingIcon={draft.unit === code ? 'check' : undefined}
-                      onPress={() => {
-                        update({ unit: code });
-                        setUnitMenuOpen(false);
-                      }}
-                    />
+                  {(Object.keys(UNIT_GROUPS) as UnitGroup[]).map((group) => (
+                    <View key={group}>
+                      <Text variant="labelSmall" style={styles.unitGroup}>
+                        {t(`unitGroups.${group}`)}
+                      </Text>
+                      {UNIT_GROUPS[group].map((code) => (
+                        <Menu.Item
+                          key={code}
+                          title={t(`unitNames.${code}`)}
+                          leadingIcon={draft.unit === code ? 'check' : undefined}
+                          onPress={() => {
+                            update({ unit: code });
+                            setUnitMenuOpen(false);
+                          }}
+                          testID={`unit-${code}`}
+                        />
+                      ))}
+                    </View>
                   ))}
                 </ScrollView>
               </Menu>
@@ -349,7 +357,8 @@ const styles = StyleSheet.create({
   quantity: { flex: 1 },
   unitButton: { flex: 1, borderRadius: 4 },
   unitButtonContent: { flexDirection: 'row-reverse', height: 48 },
-  unitMenu: { maxHeight: 320 },
+  unitMenu: { maxHeight: 380 },
+  unitGroup: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, opacity: 0.7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   remove: { marginRight: 'auto' },

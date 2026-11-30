@@ -42,6 +42,6 @@ it('shows amounts in imperial units when chosen in settings', async () => {
     </LanguageProvider>,
   );
   expect(await screen.findByText('9 oz')).toBeTruthy();
-  expect(screen.getByText('8.5 fl oz')).toBeTruthy();
-  expect(screen.getByText('1 tsp')).toBeTruthy();
+  expect(screen.getByText('1 cup')).toBeTruthy();
+  expect(screen.getByText('1 tsp (¼ fl oz)')).toBeTruthy();
 });

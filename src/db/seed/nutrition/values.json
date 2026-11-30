@@ -224,6 +224,21 @@
   "sourceName": "Sodium bicarbonate",
   "quality": "exact"
  },
+ "balsamic_cream": {
+  "kcal": 270.0,
+  "proteinG": 0.838,
+  "fatG": 0.0,
+  "satFatG": 0.0,
+  "carbsG": 65.278,
+  "sugarG": 61.285,
+  "fiberG": 1.238,
+  "saltG": 0.03,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "S157000",
+  "sourceName": "Traubendicksaft",
+  "quality": "proxy"
+ },
  "balsamic_vinegar": {
   "kcal": 95.0,
   "proteinG": 0.0,

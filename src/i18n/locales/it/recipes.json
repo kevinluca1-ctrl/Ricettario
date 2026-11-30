@@ -195,10 +195,10 @@
     "tsp_other": "cucchiaini",
     "tbsp_one": "cucchiaio",
     "tbsp_other": "cucchiai",
-    "cup_one": "tazza",
-    "cup_other": "tazze",
-    "pc_one": "pz",
-    "pc_other": "pz",
+    "cup_one": "cup",
+    "cup_other": "cup",
+    "pc_one": "pz.",
+    "pc_other": "pz.",
     "pinch_one": "pizzico",
     "pinch_other": "pizzichi",
     "dash_one": "goccio",
@@ -224,9 +224,7 @@
     "lb_one": "lb",
     "lb_other": "lb",
     "fl_oz_one": "fl oz",
-    "fl_oz_other": "fl oz",
-    "us_cup_one": "cup (USA)",
-    "us_cup_other": "cup (USA)"
+    "fl_oz_other": "fl oz"
   },
   "time": {
     "minutes": "{{minutes}} min",
@@ -397,5 +395,37 @@
     "baking": "Stampi da forno",
     "tools": "Utensili speciali",
     "custom": "La tua attrezzatura"
+  },
+  "unitNames": {
+    "g": "Grammi (g)",
+    "kg": "Chilogrammi (kg)",
+    "oz": "Once (oz)",
+    "lb": "Libbre (lb)",
+    "ml": "Millilitri (ml)",
+    "cl": "Centilitri (cl)",
+    "dl": "Decilitri (dl)",
+    "l": "Litri (l)",
+    "fl_oz": "Once fluide (fl oz)",
+    "cup": "Cup (cup americana)",
+    "tsp": "Cucchiaini",
+    "tbsp": "Cucchiai",
+    "pc": "Pezzi (pz.)",
+    "clove": "Spicchi",
+    "slice": "Fette",
+    "bunch": "Mazzetti",
+    "sprig": "Rametti",
+    "leaf": "Foglie",
+    "can": "Lattine",
+    "pack": "Confezioni",
+    "pinch": "Pizzichi",
+    "dash": "Gocci",
+    "to_taste": "Quanto basta"
+  },
+  "unitGroups": {
+    "weight": "Peso",
+    "volume": "Volume",
+    "spoons": "Cucchiai",
+    "pieces": "Pezzi",
+    "other": "Altro"
   }
 }

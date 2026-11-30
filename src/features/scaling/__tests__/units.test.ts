@@ -1,4 +1,4 @@
-import { convert, dimensionOf, displayUnit, toBase, toGrams } from '../units';
+import { convert, dimensionOf, toBase, toGrams } from '../units';
 
 describe('units', () => {
   it.each([
@@ -23,10 +23,10 @@ describe('units', () => {
     [2, 'dl', 'ml', 200],
     [3, 'cl', 'ml', 30],
     [1, 'tbsp', 'tsp', 3],
-    [1, 'cup', 'ml', 250],
+    [1, 'cup', 'ml', 236.5882365],
     [100, 'g', 'oz', 3.527396195],
     [1, 'lb', 'g', 453.59237],
-    [1, 'us_cup', 'ml', 236.5882365],
+    [1, 'fl_oz', 'ml', 29.5735295625],
   ])('%p %s = %p %s', (quantity, from, to, expected) => {
     expect(convert(quantity, from, to)).toBeCloseTo(expected, 6);
   });
@@ -34,7 +34,7 @@ describe('units', () => {
   it('converts between volume and mass only with a density', () => {
     expect(convert(100, 'ml', 'g')).toBeNull();
     expect(convert(100, 'ml', 'g', 0.92)).toBeCloseTo(92);
-    expect(convert(1, 'cup', 'g', 0.53)).toBeCloseTo(132.5);
+    expect(convert(1, 'cup', 'g', 0.53)).toBeCloseTo(125.39, 1);
     expect(convert(46, 'g', 'ml', 0.92)).toBeCloseTo(50);
     expect(convert(1, 'pc', 'g', 1)).toBeNull();
     expect(convert(1, 'pinch', 'g')).toBeNull();
@@ -47,13 +47,5 @@ describe('units', () => {
     expect(toGrams(1, 'clove', {})).toBeNull();
     expect(toGrams(1.5, 'kg')).toBe(1500);
     expect(toBase(1, 'pc')).toBeNull();
-  });
-
-  it('maps metric units to imperial ones for display', () => {
-    expect(displayUnit('g', 'imperial')).toBe('oz');
-    expect(displayUnit('l', 'imperial')).toBe('fl_oz');
-    expect(displayUnit('cup', 'imperial')).toBe('us_cup');
-    expect(displayUnit('tbsp', 'imperial')).toBe('tbsp');
-    expect(displayUnit('g', 'metric')).toBe('g');
   });
 });

@@ -195,10 +195,10 @@
     "tsp_other": "TL",
     "tbsp_one": "EL",
     "tbsp_other": "EL",
-    "cup_one": "Tasse",
-    "cup_other": "Tassen",
-    "pc_one": "Stück",
-    "pc_other": "Stück",
+    "cup_one": "Cup",
+    "cup_other": "Cups",
+    "pc_one": "Stk.",
+    "pc_other": "Stk.",
     "pinch_one": "Prise",
     "pinch_other": "Prisen",
     "dash_one": "Schuss",
@@ -224,9 +224,7 @@
     "lb_one": "lb",
     "lb_other": "lb",
     "fl_oz_one": "fl oz",
-    "fl_oz_other": "fl oz",
-    "us_cup_one": "Cup (US)",
-    "us_cup_other": "Cups (US)"
+    "fl_oz_other": "fl oz"
   },
   "time": {
     "minutes": "{{minutes}} Min.",
@@ -397,5 +395,37 @@
     "baking": "Backformen",
     "tools": "Spezialwerkzeug",
     "custom": "Deine eigenen Geräte"
+  },
+  "unitNames": {
+    "g": "Gramm (g)",
+    "kg": "Kilogramm (kg)",
+    "oz": "Unzen (oz)",
+    "lb": "Pfund (lb)",
+    "ml": "Milliliter (ml)",
+    "cl": "Zentiliter (cl)",
+    "dl": "Deziliter (dl)",
+    "l": "Liter (l)",
+    "fl_oz": "Flüssigunzen (fl oz)",
+    "cup": "Cups (US-Cup)",
+    "tsp": "Teelöffel (TL)",
+    "tbsp": "Esslöffel (EL)",
+    "pc": "Stück (Stk.)",
+    "clove": "Zehen",
+    "slice": "Scheiben",
+    "bunch": "Bund",
+    "sprig": "Zweige",
+    "leaf": "Blätter",
+    "can": "Dosen",
+    "pack": "Packungen",
+    "pinch": "Prisen",
+    "dash": "Schuss",
+    "to_taste": "Nach Geschmack"
+  },
+  "unitGroups": {
+    "weight": "Gewicht",
+    "volume": "Volumen",
+    "spoons": "Löffel",
+    "pieces": "Stück",
+    "other": "Sonstiges"
   }
 }

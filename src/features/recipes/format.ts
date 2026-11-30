@@ -91,6 +91,28 @@ export type IngredientLineParts = {
  * Builds the parts of an ingredient line. Units come translated from the caller;
  * the "piece" unit is not shown ("2 eggs", not "2 pcs eggs").
  */
+/** Units usually written with fractions: spoons, cups and ounces. */
+const FRACTION_UNITS = new Set(['tsp', 'tbsp', 'cup', 'oz', 'lb', 'fl_oz']);
+const FRACTIONS: [number, string][] = [
+  [0.25, '¼'],
+  [1 / 3, '⅓'],
+  [0.5, '½'],
+  [2 / 3, '⅔'],
+  [0.75, '¾'],
+];
+
+/** 1.5 tbsp -> "1½", 0.25 cup -> "¼"; other units use the locale number format. */
+export function formatAmount(value: number, unit: string | null, language: Language): string {
+  if (unit && FRACTION_UNITS.has(unit)) {
+    const whole = Math.floor(value + 1e-9);
+    const rest = value - whole;
+    if (rest < 0.01) return String(whole);
+    const fraction = FRACTIONS.find(([v]) => Math.abs(v - rest) < 0.02);
+    if (fraction) return whole > 0 ? `${whole}${fraction[1]}` : fraction[1];
+  }
+  return formatNumber(value, language);
+}
+
 export function ingredientLineParts(
   row: {
     rawText: string;
@@ -99,6 +121,8 @@ export function ingredientLineParts(
     preparation: string | null;
     optional: boolean;
     alternatives?: readonly { rawText: string }[];
+    /** Same amount in another unit, shown in brackets: "1 tbsp (15 ml)". */
+    equivalent?: { quantity: number; unit: string };
   },
   options: {
     language: Language;
@@ -110,19 +134,25 @@ export function ingredientLineParts(
 ): IngredientLineParts {
   const notes: string[] = [];
   if (row.preparation) notes.push(row.preparation);
+  const show = (quantity: number, unit: string | null) =>
+    formatAmount(quantity, unit, options.language);
 
   let amount: string | null = null;
   if (row.unit === 'to_taste') {
     notes.push(options.unitLabel('to_taste', 1));
-    if (row.quantity !== null) amount = formatNumber(row.quantity, options.language);
+    if (row.quantity !== null) amount = show(row.quantity, null);
   } else if (row.quantity !== null) {
-    const number = formatNumber(row.quantity, options.language);
+    const number = show(row.quantity, row.unit);
     amount =
       row.unit && row.unit !== 'pc'
         ? `${number} ${options.unitLabel(row.unit, row.quantity)}`
         : number;
   } else if (row.unit && row.unit !== 'pc') {
     amount = options.unitLabel(row.unit, 1);
+  }
+  if (amount && row.equivalent) {
+    const { quantity, unit } = row.equivalent;
+    amount = `${amount} (${show(quantity, unit)} ${options.unitLabel(unit, quantity)})`;
   }
 
   if (row.optional) notes.push(options.optionalLabel);

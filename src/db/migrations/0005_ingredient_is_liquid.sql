@@ -1,0 +1,1 @@
+ALTER TABLE `ingredients` ADD `is_liquid` integer DEFAULT false NOT NULL;
