@@ -2,7 +2,7 @@
 
 > Working title: **Ricettario** (placeholder, rename anytime)
 > Purpose of this file: single source of truth for building the app step by step in Claude Code.
-> Status: Phase 0 done, Phase 1 built and in device testing. Revision 4 (adds smart entry: suggested and prefilled fields, dish dictionary, open recipe and image sources; details the import feature for multi-page handwritten scans and sharing into the app). Revision 3 added the culinary atlas, nutrition/macros, diets, diet variants and dish families, and replaced automatic supermarket price lookup with in-store shopping mode, own prices, price history and an editable store pick list.
+> Status: Phase 0 and Phase 1 done, Phase 2 in progress. Revision 4 (adds smart entry: suggested and prefilled fields, dish dictionary, open recipe and image sources; details the import feature for multi-page handwritten scans and sharing into the app). Revision 3 added the culinary atlas, nutrition/macros, diets, diet variants and dish families, and replaced automatic supermarket price lookup with in-store shopping mode, own prices, price history and an editable store pick list.
 > Date: 2026-11-27, revised 2026-11-30
 
 ---
@@ -546,7 +546,7 @@ Include a language switcher (System / Deutsch / English / Italiano) that persist
 ---
 
 ### Phase 1: Recipe archive (manual)
-- [ ] Done
+- [x] Done
 
 **Goal:** A usable recipe book without any AI.
 **Tasks:**
