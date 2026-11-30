@@ -294,7 +294,8 @@
     "empty": "Verknüpfe Zutaten mit der Zutatenliste und gib Mengen an, um Nährwerte zu sehen.",
     "wwPoints_one": "≈ {{count}} WW-Punkt ({{scope}})",
     "wwPoints_other": "≈ {{count}} WW-Punkte ({{scope}})",
-    "wwPointsNote": "Die WW-Punkte sind eine Schätzung nach der veröffentlichten SmartPoints-Formel (Energie, gesättigte Fettsäuren, Zucker, Eiweiß). Deine WW-App kann wegen ZeroPoint-Lebensmitteln und deines persönlichen Plans andere Werte zeigen. Keine Verbindung zu WW International."
+    "wwPointsNote": "Die WW-Punkte sind eine Schätzung nach der veröffentlichten SmartPoints-Formel (Energie, gesättigte Fettsäuren, Zucker, Eiweiß). Deine WW-App kann wegen ZeroPoint-Lebensmitteln und deines persönlichen Plans andere Werte zeigen. Keine Verbindung zu WW International.",
+    "wholeRecipe": "Ganzes Rezept"
   },
   "diets": {
     "title": "Ernährungsformen",

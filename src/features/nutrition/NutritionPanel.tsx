@@ -61,7 +61,8 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
         onValueChange={(value) => setScope(value as 'portion' | 'recipe')}
         buttons={[
           { value: 'portion', label: t('nutrition.perPortion') },
-          { value: 'recipe', label: t('nutrition.perRecipe', { count: servings }) },
+          // Short label: the button is narrow. The servings show in the stepper above.
+          { value: 'recipe', label: t('nutrition.wholeRecipe') },
         ]}
       />
       <Surface

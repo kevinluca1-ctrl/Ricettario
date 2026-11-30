@@ -61,7 +61,12 @@ export function DietSummary({ inputs, rules, servings }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.pills}>
+      {/* One scrolling row: wrapped rows of pills were clipped on Android. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.pills}
+      >
         {fits.length > 0 ? (
           fits.map((r) => (
             <View
@@ -79,7 +84,7 @@ export function DietSummary({ inputs, rules, servings }: Props) {
             {t('diets.none')}
           </Text>
         )}
-      </View>
+      </ScrollView>
       <Text
         variant="bodySmall"
         style={{ color: theme.colors.onSurfaceVariant }}
@@ -147,7 +152,7 @@ export function DietSummary({ inputs, rules, servings }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pills: { flexDirection: 'row', gap: 6, paddingVertical: 2 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

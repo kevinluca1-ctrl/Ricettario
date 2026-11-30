@@ -294,7 +294,8 @@
     "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali.",
     "wwPoints_one": "≈ {{count}} punto WW ({{scope}})",
     "wwPoints_other": "≈ {{count}} punti WW ({{scope}})",
-    "wwPointsNote": "I punti WW sono una stima secondo la formula SmartPoints pubblicata (energia, grassi saturi, zuccheri, proteine). La tua app WW può mostrare valori diversi per gli alimenti ZeroPoint e il tuo piano personale. Nessun legame con WW International."
+    "wwPointsNote": "I punti WW sono una stima secondo la formula SmartPoints pubblicata (energia, grassi saturi, zuccheri, proteine). La tua app WW può mostrare valori diversi per gli alimenti ZeroPoint e il tuo piano personale. Nessun legame con WW International.",
+    "wholeRecipe": "Ricetta intera"
   },
   "diets": {
     "title": "Regimi alimentari",

@@ -55,7 +55,7 @@ describe('NutritionPanel', () => {
   it('shows the whole recipe for the chosen servings', async () => {
     await renderPanel([pasta], 6);
     await act(async () => {
-      fireEvent.press(screen.getByText('Whole recipe (6 servings)'));
+      fireEvent.press(screen.getByText('Whole recipe'));
     });
     expect(screen.getByTestId('nutrition-kcal')).toHaveTextContent('2100');
   });
