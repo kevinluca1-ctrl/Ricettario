@@ -35,8 +35,12 @@ Last updated: 2026-12-04 (session 2)
   - `foundation/2.5.5-ui-primitives` (on `seed/cheeses`): `src/ui` with `Pill`, `Section`,
     `ConfirmDialog` (used by recipe header, diet summary, detail screen, four confirm
     dialogs); RecipeForm split into `components/form/` (632 to 285 lines) with
-    `useLeaveGuard`; `RecipeMoreInfo` out of the detail screen (365 to 257 lines).
-- 371 tests pass; lint, typecheck, format and the Android export are clean.
+    `useLeaveGuard`; `RecipeMoreInfo` out of the detail screen (365 to 257 lines); the
+    i18n lint rule checks only text props (label, title, placeholder, ...) instead of
+    excluding 24 non-text props, guarded by a test; hand-written memoisation removed
+    where the compiler compiles the component (kept for `useDbQuery` queries, providers,
+    hooks and CropEditor). 2.5.5 is done.
+- 373 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -46,7 +50,10 @@ Last updated: 2026-12-04 (session 2)
 1. Phone check of 2.5.2 to 2.5.4 passed (2026-12-04).
 2. Push: `git push -u origin foundation/2.5.4-rendering seed/cheeses foundation/2.5.5-ui-primitives`.
    Set `main` as the default branch on GitHub and open PRs in order.
-3. Phone check of the cheeses and 2.5.5 (pills, confirm dialogs, edit form, detail screen).
+3. Phone check of the cheeses and the first part of 2.5.5 passed (2026-12-04).
+4. Push `foundation/2.5.5-ui-primitives` again (lint rule and memoisation commits) and
+   phone-check: ingredient search, tag picker search and groups, theme picker, place
+   search, cooking mode steps, diet and nutrition panels.
 
 ## Notes for later steps
 
@@ -63,7 +70,7 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: rest of 2.5.5 (shrink the i18n lint allowlist by moving icon names and other non-visible literals to constants; remove hand-written memoisation the compiler covers). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: 2.5.6 (replace `react-native-draggable-flatlist`, drop `patch-package`). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
