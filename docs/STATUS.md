@@ -40,7 +40,14 @@ Last updated: 2026-12-04 (session 2)
     excluding 24 non-text props, guarded by a test; hand-written memoisation removed
     where the compiler compiles the component (kept for `useDbQuery` queries, providers,
     hooks and CropEditor). 2.5.5 is done.
-- 373 tests pass; lint, typecheck, format and the Android export are clean.
+  - `feature/step-photos` (on 2.5.5, worktree `../ricettario-step-photos`): photos per
+    preparation step for cooking mode. No migration (`photos.owner_type = 'step'` existed);
+    steps now keep their ids across edits (`src/db/repositories/steps.ts`), step input
+    carries its photos, `updateRecipe` returns files to delete, variants copy step photo
+    files. Step dialog: camera/gallery, view, remove; unsaved files are deleted when the
+    form closes. Cooking mode shows a 200 px strip, tap for the full photo; the recipe
+    card only shows a chip with the count. Shared `PhotoViewer` and `usePhotoPicker`.
+- 383 tests pass on `feature/step-photos` (373 on 2.5.5); lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -55,7 +62,15 @@ Last updated: 2026-12-04 (session 2)
    phone-check: ingredient search, tag picker search and groups, theme picker, place
    search, cooking mode steps, diet and nutrition panels.
 
+5. Push `feature/step-photos` and phone-check step photos: add from camera and gallery in
+   the step dialog, edit and reorder steps (photos stay), cooking mode strip and full view,
+   chip on the recipe card, variant copy, delete recipe.
+
 ## Notes for later steps
+
+- Step photos have no crop. Orphan files are only possible if the app is killed while
+  the form is open with newly picked step photos; a sweep of unreferenced files in
+  `photos/` could clean that up later.
 
 - `recipe_diets.reasons` stores reason kinds only; the detail screen computes full reasons
   live for the chosen servings.
