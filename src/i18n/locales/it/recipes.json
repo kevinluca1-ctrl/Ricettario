@@ -115,7 +115,7 @@
     "addStep": "Passaggio",
     "emptyIngredients": "Ancora nessun ingrediente.",
     "emptySteps": "Ancora nessun passaggio.",
-    "dragHint": "Tieni premuta la maniglia e trascina per riordinare.",
+    "dragHint": "Trascina la maniglia per riordinare.",
     "ungrouped": "Senza gruppo",
     "ingredientDialog": {
       "addTitle": "Aggiungi ingrediente",
@@ -158,6 +158,8 @@
     "cancel": "Annulla",
     "remove": "Rimuovi",
     "dragHandle": "Trascina per riordinare",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
     "group": "Gruppo: {{label}}",
     "picker": {
       "choose": "Scegli",

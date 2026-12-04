@@ -40,7 +40,14 @@ Last updated: 2026-12-04 (session 2)
     excluding 24 non-text props, guarded by a test; hand-written memoisation removed
     where the compiler compiles the component (kept for `useDbQuery` queries, providers,
     hooks and CropEditor). 2.5.5 is done.
-- 373 tests pass; lint, typecheck, format and the Android export are clean.
+  - `foundation/2.5.6-reorder` (on 2.5.5): `ReorderSheet` rebuilt on Gesture Handler 3
+    (`usePanGesture`) and Reanimated: drag starts on the handle, rows make room, the list
+    scrolls at the top and bottom edges, screen readers get "move up" and "move down".
+    Position maths in `src/features/recipes/reorder.ts` (unit tested).
+    `react-native-draggable-flatlist`, `patch-package`, `postinstall` and `patches/` are
+    gone. Jest now loads the Reanimated, Worklets and Gesture Handler mocks
+    (`jest.setup.ts`, with a no-op for a Reanimated 4.7 CSS handler call under jest-expo).
+- 391 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -54,6 +61,9 @@ Last updated: 2026-12-04 (session 2)
 4. Push `foundation/2.5.5-ui-primitives` again (lint rule and memoisation commits) and
    phone-check: ingredient search, tag picker search and groups, theme picker, place
    search, cooking mode steps, diet and nutrition panels.
+5. Phone check of 2.5.6 (not done yet; the user asked to continue without manual tests for
+   now): reorder ingredients and steps by drag in short and long lists, edge scrolling,
+   cancel keeps the old order, done saves the new one.
 
 ## Notes for later steps
 
@@ -70,7 +80,7 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: 2.5.6 (replace `react-native-draggable-flatlist`, drop `patch-package`). Then 2.5.7 and 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: 2.5.7 (migration-upgrade test, bench budgets in CI). Then 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes

@@ -115,7 +115,7 @@
     "addStep": "Schritt",
     "emptyIngredients": "Noch keine Zutaten.",
     "emptySteps": "Noch keine Schritte.",
-    "dragHint": "Zum Umsortieren den Griff halten und ziehen.",
+    "dragHint": "Zum Umsortieren am Griff ziehen.",
     "ungrouped": "Ohne Gruppe",
     "ingredientDialog": {
       "addTitle": "Zutat hinzufügen",
@@ -158,6 +158,8 @@
     "cancel": "Abbrechen",
     "remove": "Entfernen",
     "dragHandle": "Zum Umsortieren ziehen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
     "group": "Gruppe: {{label}}",
     "picker": {
       "choose": "Auswählen",

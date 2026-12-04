@@ -55,7 +55,8 @@ phone is roughly 3 to 5 times slower):
    screen (365), `IngredientDialog` (366); repository `recipes.ts` (470).
 2. Duplicated UI: pill/chip styles in `RecipeHeader` and `DietSummary`; section headers and
    empty states repeated per screen. No shared design tokens beyond the Paper theme.
-3. `react-native-draggable-flatlist` is unmaintained and patched with `patch-package`.
+3. `react-native-draggable-flatlist` was unmaintained and patched with `patch-package`
+   (replaced in 2.5.6).
 4. `babel-preset-expo` sits in `dependencies` instead of `devDependencies`.
 5. The i18n lint allowlist has grown to 25 attributes and 16 callee patterns; each new one is
    a hole where real UI text can slip through.
