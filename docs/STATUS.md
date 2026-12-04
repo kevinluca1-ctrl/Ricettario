@@ -72,7 +72,14 @@ Last updated: 2026-12-04 (session 2)
     (accent, umlaut and typo tolerant, own archive first on equal fit) and
     `mergeSuggestions` with confirm, confirm all, clear (never overwrites typed values).
     No UI yet.
-- 434 tests pass; lint, typecheck, format and the Android export are clean.
+  - `smart-entry/3b.2-title-suggestions` (on 3b.1): typing a title lists known dishes
+    (own recipes first, then the dictionary); picking one sets the title and fills
+    local name, cuisine, course, difficulty, times and origin as suggestions. Suggested
+    fields are tinted with "Suggested from: ..." and a Keep button; typing in a field
+    keeps only that field; a bar offers "Keep all" and "Remove". Typed values are never
+    overwritten. `useFormSuggestions` uses react-hook-form `subscribe` (not `watch`) so
+    the React Compiler still compiles RecipeForm. Maestro flow `title-suggestions.yaml`.
+- 438 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -110,9 +117,8 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: Phase 3b part 2, the title field with dish suggestions and the prefill UI in
-the recipe form (suggestion styling, accept all, undo), using the functions above. Then the
-online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
+Next step: phone check of the title suggestions. Then smart ingredient rows (typical
+amounts, F57) and the online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes

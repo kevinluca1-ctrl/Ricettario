@@ -1,0 +1,24 @@
+# Typing a dish name offers the known dish; picking it fills the form with marked
+# suggestions that can be kept or removed (Phase 3b).
+appId: app.ricettario
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-recipe
+- tapOn:
+    id: field-title
+- inputText: creme brulee
+- tapOn:
+    id: title-suggestion-creme_brulee
+- assertVisible:
+    id: suggestion-bar
+- assertVisible:
+    id: suggested-cuisine
+- tapOn:
+    id: suggestions-keep-all
+- assertNotVisible:
+    id: suggestion-bar
+- tapOn:
+    id: save-recipe
+- assertVisible: Crème brûlée

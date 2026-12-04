@@ -429,5 +429,21 @@
     "spoons": "Cucchiai",
     "pieces": "Pezzi",
     "other": "Altro"
+  },
+  "suggestions": {
+    "known": "Piatti noti",
+    "fromArchive": "Dalle tue ricette",
+    "suggestedFrom": "Suggerito da: {{source}}",
+    "source": {
+      "archive": "le tue ricette",
+      "dictionary": "dizionario dei piatti",
+      "wikidata": "Wikidata",
+      "ai": "bozza IA"
+    },
+    "keep": "Conferma",
+    "count_one": "{{count}} campo compilato come suggerimento.",
+    "count_other": "{{count}} campi compilati come suggerimenti.",
+    "acceptAll": "Conferma tutti",
+    "removeAll": "Rimuovi"
   }
 }

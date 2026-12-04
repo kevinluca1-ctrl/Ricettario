@@ -429,5 +429,21 @@
     "spoons": "Spoons",
     "pieces": "Pieces",
     "other": "Other"
+  },
+  "suggestions": {
+    "known": "Known dishes",
+    "fromArchive": "From your recipes",
+    "suggestedFrom": "Suggested from: {{source}}",
+    "source": {
+      "archive": "your recipes",
+      "dictionary": "dish dictionary",
+      "wikidata": "Wikidata",
+      "ai": "AI draft"
+    },
+    "keep": "Keep",
+    "count_one": "{{count}} field filled in as a suggestion.",
+    "count_other": "{{count}} fields filled in as suggestions.",
+    "acceptAll": "Keep all",
+    "removeAll": "Remove"
   }
 }

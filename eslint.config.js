@@ -46,6 +46,7 @@ module.exports = defineConfig([
               'setFilter',
               'fieldError',
               'textField',
+              'suggestable',
             ],
           },
           'object-properties': {

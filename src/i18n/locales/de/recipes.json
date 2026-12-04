@@ -429,5 +429,21 @@
     "spoons": "Löffel",
     "pieces": "Stück",
     "other": "Sonstiges"
+  },
+  "suggestions": {
+    "known": "Bekannte Gerichte",
+    "fromArchive": "Aus deinen Rezepten",
+    "suggestedFrom": "Vorschlag aus: {{source}}",
+    "source": {
+      "archive": "deinen Rezepten",
+      "dictionary": "Gerichte-Lexikon",
+      "wikidata": "Wikidata",
+      "ai": "KI-Entwurf"
+    },
+    "keep": "Übernehmen",
+    "count_one": "{{count}} Feld als Vorschlag ausgefüllt.",
+    "count_other": "{{count}} Felder als Vorschlag ausgefüllt.",
+    "acceptAll": "Alle übernehmen",
+    "removeAll": "Entfernen"
   }
 }
