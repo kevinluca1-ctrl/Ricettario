@@ -5,13 +5,13 @@ Proposals in section 4 need approval before implementation (CLAUDE.md: plan firs
 
 ## 1. Where the project stands
 
-| Area          | State                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------- |
-| Phases        | 0 and 1 done and tagged; Phase 2 implemented, waiting for the phone check                                     |
-| Code          | ~9,400 app lines, ~1,850 seed lines, ~3,700 test lines (39 files, 329 tests)                                  |
-| Data          | 346 ingredients, 182 terms, 11 diets, 331 nutrition rows (BLS 4.0, CIQUAL 2020); 6 migrations; seed version 8 |
-| Runtime       | Expo SDK 58, RN 0.88, new architecture, Hermes, Expo Go on Android                                            |
-| Quality gates | ESLint (incl. i18n rule), strict TS, Prettier, Jest; GitHub Actions CI runs on every push (green)             |
+| Area          | State                                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phases        | 0 and 1 done and tagged; Phase 2 implemented, waiting for the phone check                                                                                        |
+| Code          | ~9,400 app lines, ~1,850 seed lines, ~3,700 test lines (39 files, 329 tests)                                                                                     |
+| Data          | 346 ingredients, 182 terms, 11 diets, 331 nutrition rows (BLS 4.0, CIQUAL 2020); 6 migrations; seed version 8 (at the review; now 8 migrations, seed version 11) |
+| Runtime       | Expo SDK 58, RN 0.88, new architecture, Hermes, Expo Go on Android                                                                                               |
+| Quality gates | ESLint (incl. i18n rule), strict TS, Prettier, Jest; GitHub Actions CI runs on every push (green)                                                                |
 
 What works well and stays:
 

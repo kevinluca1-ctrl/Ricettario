@@ -63,7 +63,16 @@ Last updated: 2026-12-04 (session 2)
     Maestro flows in `.maestro/` (create and cook, reorder steps, discard, typing) with a
     Jest guard that their test ids exist. Not run yet: this Mac has no Maestro, emulator or
     EAS login.
-- 404 tests pass; lint, typecheck, format and the Android export are clean.
+- Phase 3b started offline (the plan's own prompt says to begin with the dictionary schema
+  and the pure suggestion functions; online sources wait for the user's license review):
+  - `smart-entry/3b.1-dish-dictionary` (on 2.5.8): `dishes` table (migration 0007, own
+    rows in backups), 149 seeded dishes in DE/EN/IT with local names and aliases, cuisine,
+    course, origin place, typical difficulty and times, key ingredients; 29 Sardinian.
+    `SEED_VERSION` 11. Pure functions in `src/features/suggestions/`: `matchDishes`
+    (accent, umlaut and typo tolerant, own archive first on equal fit) and
+    `mergeSuggestions` with confirm, confirm all, clear (never overwrites typed values).
+    No UI yet.
+- 434 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -101,8 +110,9 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: Phase 2.5 is complete in code once item 6 above is done and the flows pass.
-Then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: Phase 3b part 2, the title field with dish suggestions and the prefill UI in
+the recipe form (suggestion styling, accept all, undo), using the functions above. Then the
+online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes

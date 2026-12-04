@@ -116,6 +116,35 @@ export const themes = sqliteTable('themes', {
   isSeeded: bool('is_seeded').notNull().default(false),
 });
 
+// ---------- Dish dictionary (smart entry, docs/PLAN.md 6.10) ----------
+
+/**
+ * Known dishes that typing a title can suggest from, offline. Cuisine and course are
+ * term ids like on recipes. Seeded rows come with the app; the user may add own ones.
+ */
+export const dishes = sqliteTable('dishes', {
+  id: text('id').primaryKey(),
+  names: json<I18nText>('names').notNull(),
+  /** Other spellings and names people type, any language. */
+  aliases: json<string[]>('aliases')
+    .notNull()
+    .default(sql`'[]'`),
+  cuisine: text('cuisine'),
+  course: text('course'),
+  placeId: text('place_id').references(() => places.id, { onDelete: 'set null' }),
+  themeIds: json<string[]>('theme_ids')
+    .notNull()
+    .default(sql`'[]'`),
+  difficulty: text('difficulty').$type<Difficulty>(),
+  prepMin: integer('prep_min'),
+  cookMin: integer('cook_min'),
+  keyIngredientIds: json<string[]>('key_ingredient_ids')
+    .notNull()
+    .default(sql`'[]'`),
+  wikidataId: text('wikidata_id'),
+  isSeeded: bool('is_seeded').notNull().default(false),
+});
+
 // ---------- Dish families (schema only in Phase 1) ----------
 
 export const dishFamilies = sqliteTable('dish_families', {

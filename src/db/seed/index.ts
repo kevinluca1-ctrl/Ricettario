@@ -4,6 +4,7 @@ import { migrateRecipeTermsToIds } from '../repositories/terms';
 import {
   appMeta,
   dietDefinitions,
+  dishes,
   ingredientNutrition,
   ingredients,
   places,
@@ -12,6 +13,7 @@ import {
 } from '../schema/tables';
 import type { AppDb } from '../types';
 import { DIET_SEED } from './diets';
+import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
 import { NUTRITION_SEED } from './nutrition';
 import { PLACE_SEED } from './places';
@@ -22,7 +24,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -129,6 +131,27 @@ export function runSeed(db: AppDb): boolean {
             period: sql`excluded.period`,
             months: sql`excluded.months`,
             placeId: sql`excluded.place_id`,
+            isSeeded: true,
+          },
+        })
+        .run();
+    }
+    // Dish dictionary for smart entry; after places, which its rows point to.
+    for (const chunk of chunks(DISH_SEED, CHUNK)) {
+      tx.insert(dishes)
+        .values(chunk.map((row) => ({ ...row, isSeeded: true })))
+        .onConflictDoUpdate({
+          target: dishes.id,
+          set: {
+            names: sql`excluded.names`,
+            aliases: sql`excluded.aliases`,
+            cuisine: sql`excluded.cuisine`,
+            course: sql`excluded.course`,
+            placeId: sql`excluded.place_id`,
+            difficulty: sql`excluded.difficulty`,
+            prepMin: sql`excluded.prep_min`,
+            cookMin: sql`excluded.cook_min`,
+            keyIngredientIds: sql`excluded.key_ingredient_ids`,
             isSeeded: true,
           },
         })

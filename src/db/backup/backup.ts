@@ -40,6 +40,7 @@ const TABLES: readonly TableSpec[] = [
   { name: 'terms', table: t.terms, own: eq(t.terms.isSeeded, false) },
   { name: 'places', table: t.places, own: eq(t.places.isSeeded, false) },
   { name: 'themes', table: t.themes, own: eq(t.themes.isSeeded, false) },
+  { name: 'dishes', table: t.dishes, own: eq(t.dishes.isSeeded, false) },
   { name: 'dish_families', table: t.dishFamilies },
   { name: 'diet_definitions', table: t.dietDefinitions },
   { name: 'recipes', table: t.recipes },
