@@ -67,7 +67,7 @@ phone is roughly 3 to 5 times slower):
 2. Expo Go only: no development build, so no share intent (needed for Phase 3b import), no
    release-mode performance testing, no crash reporting.
 3. No end-to-end tests. Gesture, keyboard and scrolling bugs (SwiftKey, nested lists, discard
-   loop) were all found by hand on the phone.
+   loop) were all found by hand on the phone. (2.5.8: first Maestro flows in `.maestro/`.)
 4. No migration-upgrade test: a fresh database is tested, an old one upgraded step by step is
    not. (Added in 2.5.7: `src/db/__tests__/migration-upgrade.test.ts`.)
 5. Work goes straight to the feature branch in large commits; no review step.

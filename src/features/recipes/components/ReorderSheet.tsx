@@ -267,7 +267,11 @@ function ReorderRow({
         style={[styles.row, { backgroundColor: theme.colors.surface }]}
       >
         <GestureDetector gesture={pan}>
-          <View style={styles.handle} accessibilityLabel={t('form.dragHandle')}>
+          <View
+            style={styles.handle}
+            accessibilityLabel={t('form.dragHandle')}
+            testID={`reorder-handle-${index}`}
+          >
             <Icon source={DRAG_ICON} size={24} color={theme.colors.onSurfaceVariant} />
           </View>
         </GestureDetector>

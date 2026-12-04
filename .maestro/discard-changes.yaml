@@ -1,0 +1,20 @@
+# Leaving an edited form asks first; discarding leaves without saving (the discard loop
+# was a phone-only bug in Phase 2).
+appId: app.ricettario
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-recipe
+- tapOn:
+    id: field-title
+- inputText: Nicht speichern
+- hideKeyboard
+- back
+- assertVisible:
+    id: discard-changes
+- tapOn:
+    id: discard-changes
+- assertVisible:
+    id: add-recipe
+- assertNotVisible: Nicht speichern

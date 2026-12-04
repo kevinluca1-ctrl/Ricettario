@@ -54,23 +54,37 @@ Last updated: 2026-12-04 (session 2)
     section 5; CI runs it with `BENCH_BUDGET_FACTOR=2` and also builds the Android
     bundle. The bench caught the place filter at 4.9 ms (budget 3): the recursive place
     lookup ran once per recipe; now it is one uncorrelated subquery (1.55 ms).
-- 399 tests pass; lint, typecheck, format and the Android export are clean.
+  - `foundation/2.5.8-dev-build` (on 2.5.7): `expo-dev-client` and `eas.json` with
+    `development` (dev client APK), `preview` (release APK for Maestro) and `production`
+    profiles. Sentry (`@sentry/react-native`, `src/lib/monitoring.ts`) starts only when
+    `EXPO_PUBLIC_SENTRY_DSN` is set; it sends no personal data (no user, request, extras,
+    console breadcrumbs or breadcrumb texts; no screenshots), tested. Source map upload is
+    off (`SENTRY_DISABLE_AUTO_UPLOAD` in `eas.json`) until a Sentry project exists. Four
+    Maestro flows in `.maestro/` (create and cook, reorder steps, discard, typing) with a
+    Jest guard that their test ids exist. Not run yet: this Mac has no Maestro, emulator or
+    EAS login.
+- 404 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
 ## Waiting for the user
 
-1. Phone check of 2.5.2 to 2.5.4 passed (2026-12-04).
-2. Push: `git push -u origin foundation/2.5.4-rendering seed/cheeses foundation/2.5.5-ui-primitives`.
-   Set `main` as the default branch on GitHub and open PRs in order.
-3. Phone check of the cheeses and the first part of 2.5.5 passed (2026-12-04).
-4. Push `foundation/2.5.5-ui-primitives` again (lint rule and memoisation commits) and
-   phone-check: ingredient search, tag picker search and groups, theme picker, place
-   search, cooking mode steps, diet and nutrition panels.
-5. Phone check of 2.5.6 (not done yet; the user asked to continue without manual tests for
+1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
+   (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
+2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the
+   last branch).
+3. Phone check of the last 2.5.5 commits: ingredient search, tag picker search and groups,
+   theme picker, place search, cooking mode steps, diet and nutrition panels.
+4. Phone check of 2.5.6 (not done yet; the user asked to continue without manual tests for
    now): reorder ingredients and steps by drag in short and long lists, edge scrolling,
    cancel keeps the old order, done saves the new one.
+5. For 2.5.8, account steps only you can do:
+   `npm i -g eas-cli`, `eas login`, `eas init` (adds the project id to app.json, commit
+   it), then `eas build --profile development --platform android` and install the APK.
+   Start Metro with `npx expo start --dev-client`. Optional: create a Sentry project and
+   put its DSN in `.env` as `EXPO_PUBLIC_SENTRY_DSN=...`. Install Maestro and run
+   `maestro test .maestro` against a `preview` build.
 
 ## Notes for later steps
 
@@ -87,7 +101,8 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: 2.5.8 (development build, Sentry, first Maestro flows). Then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: Phase 2.5 is complete in code once item 6 above is done and the flows pass.
+Then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes

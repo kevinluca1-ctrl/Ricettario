@@ -1,0 +1,35 @@
+# Drag the first step below the last one in the reorder sheet (2.5.6) and check the
+# new order is shown and saved.
+appId: app.ricettario
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/new-recipe-with-steps.yaml
+    env:
+      TITLE: Maestro Reihenfolge
+- scrollUntilVisible:
+    element:
+      id: reorder-steps
+- tapOn:
+    id: reorder-steps
+- swipe:
+    from:
+      id: reorder-handle-0
+    direction: DOWN
+    duration: 1200
+- assertVisible:
+    text: .*Erster Schritt.*
+    below:
+      text: .*Dritter Schritt.*
+- tapOn:
+    id: reorder-done
+- tapOn:
+    id: save-recipe
+- scrollUntilVisible:
+    element:
+      text: .*Erster Schritt.*
+- assertVisible:
+    text: .*Erster Schritt.*
+    below:
+      text: .*Dritter Schritt.*

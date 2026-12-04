@@ -1,0 +1,32 @@
+# Create a recipe, see it in the list and detail, then step through cooking mode.
+appId: app.ricettario
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/new-recipe-with-steps.yaml
+    env:
+      TITLE: Maestro Sugo
+- tapOn:
+    id: save-recipe
+- assertVisible: Maestro Sugo
+- assertVisible: Tomaten
+- scrollUntilVisible:
+    element:
+      id: start-cooking
+- tapOn:
+    id: start-cooking
+- assertVisible:
+    id: cook-step-text
+    text: Erster Schritt
+- tapOn:
+    id: cook-next
+- assertVisible:
+    id: cook-step-text
+    text: Zweiter Schritt
+- tapOn:
+    id: cook-previous
+- assertVisible:
+    id: cook-step-text
+    text: Erster Schritt

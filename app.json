@@ -30,7 +30,8 @@
       "expo-font",
       "expo-sqlite",
       "expo-image",
-      "expo-sharing"
+      "expo-sharing",
+      "@sentry/react-native"
     ],
     "scheme": "ricettario",
     "experiments": {

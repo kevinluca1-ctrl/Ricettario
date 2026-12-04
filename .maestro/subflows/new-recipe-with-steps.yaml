@@ -1,0 +1,53 @@
+# Opens a new recipe and enters a title, two ingredients and three steps. Not saved.
+appId: app.ricettario
+---
+- tapOn:
+    id: add-recipe
+- tapOn:
+    id: field-title
+- inputText: ${TITLE}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: add-ingredient
+- tapOn:
+    id: add-ingredient
+- tapOn:
+    id: ingredient-name
+- inputText: Tomaten
+- tapOn:
+    id: ingredient-quantity
+- inputText: '400'
+- tapOn:
+    id: ingredient-ok
+- tapOn:
+    id: add-ingredient
+- tapOn:
+    id: ingredient-name
+- inputText: Basilikum
+- tapOn:
+    id: ingredient-ok
+- scrollUntilVisible:
+    element:
+      id: add-step
+- tapOn:
+    id: add-step
+- tapOn:
+    id: step-text
+- inputText: Erster Schritt
+- tapOn:
+    id: step-ok
+- tapOn:
+    id: add-step
+- tapOn:
+    id: step-text
+- inputText: Zweiter Schritt
+- tapOn:
+    id: step-ok
+- tapOn:
+    id: add-step
+- tapOn:
+    id: step-text
+- inputText: Dritter Schritt
+- tapOn:
+    id: step-ok

@@ -1,0 +1,37 @@
+# Typing in every text field keeps all characters and the cursor at the end (the
+# SwiftKey bug that led to StableTextInput). Run with the phone's own keyboard too.
+appId: app.ricettario
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: add-recipe
+- tapOn:
+    id: field-title
+- inputText: Spaghetti alla puttanesca della nonna
+- assertVisible:
+    id: field-title
+    text: Spaghetti alla puttanesca della nonna
+- tapOn:
+    id: field-description
+- inputText: Schnell, salzig und gut. Mit Oliven, Kapern und Sardellen.
+- assertVisible:
+    id: field-description
+    text: Schnell, salzig und gut. Mit Oliven, Kapern und Sardellen.
+- tapOn:
+    id: field-servings
+- eraseText
+- inputText: '3'
+- assertVisible:
+    id: field-servings
+    text: '3'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: field-notes
+- tapOn:
+    id: field-notes
+- inputText: Am besten mit Bronze-Spaghetti.
+- assertVisible:
+    id: field-notes
+    text: Am besten mit Bronze-Spaghetti.

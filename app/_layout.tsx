@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -11,6 +12,7 @@ import { initI18n, loadLanguagePreference, type Language, type LanguagePreferenc
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { initMonitoring } from '@/lib/monitoring';
 import { darkTheme, lightTheme } from '@/theme';
 
 // A reload or deep link to a recipe still gets the tabs underneath it (back arrow works).
@@ -18,7 +20,9 @@ export const unstable_settings = { anchor: '(tabs)' };
 
 type Boot = { preference: LanguagePreference; language: Language };
 
-export default function RootLayout() {
+const monitoring = initMonitoring();
+
+function RootLayout() {
   const scheme = useColorScheme();
   const theme = scheme === 'dark' ? darkTheme : lightTheme;
   const [boot, setBoot] = useState<Boot | null>(null);
@@ -78,3 +82,6 @@ function AppStack() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
 });
+
+// Sentry catches render errors and measures startup only when it is configured.
+export default monitoring ? Sentry.wrap(RootLayout) : RootLayout;
