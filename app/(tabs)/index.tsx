@@ -1,6 +1,7 @@
 import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
   Chip,
@@ -179,10 +180,11 @@ export default function RecipeListScreen() {
         </View>
       ) : null}
 
-      <FlatList
+      <FlashList
         data={recipes}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ItemSeparatorComponent={RowGap}
         renderItem={({ item }) => (
           <RecipeListItem
             recipe={item}
@@ -255,7 +257,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
   chips: { gap: spacing.sm, paddingBottom: spacing.xs },
-  list: { padding: spacing.md, gap: spacing.sm, paddingBottom: 96 },
+  // FlashList positions rows itself, so the gap comes from a separator, not `gap`.
+  list: { padding: spacing.md, paddingBottom: 96 },
+  separator: { height: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });
+
+function RowGap() {
+  return <View style={styles.separator} />;
+}
