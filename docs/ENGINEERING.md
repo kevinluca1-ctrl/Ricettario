@@ -11,7 +11,7 @@ Proposals in section 4 need approval before implementation (CLAUDE.md: plan firs
 | Code          | ~9,400 app lines, ~1,850 seed lines, ~3,700 test lines (39 files, 329 tests)                                  |
 | Data          | 346 ingredients, 182 terms, 11 diets, 331 nutrition rows (BLS 4.0, CIQUAL 2020); 6 migrations; seed version 8 |
 | Runtime       | Expo SDK 58, RN 0.88, new architecture, Hermes, Expo Go on Android                                            |
-| Quality gates | ESLint (incl. i18n rule), strict TS, Prettier, Jest; CI workflow exists but has never run (branch not pushed) |
+| Quality gates | ESLint (incl. i18n rule), strict TS, Prettier, Jest; GitHub Actions CI runs on every push (green)             |
 
 What works well and stays:
 
@@ -62,7 +62,7 @@ phone is roughly 3 to 5 times slower):
 
 ### 2.3 Process and tooling
 
-1. CI never ran; pushes depend on the user. Nothing checks a commit except my local runs.
+1. CI runs on push, but work lands directly on the feature branch: no pull requests, no review step, and pushes depend on the user.
 2. Expo Go only: no development build, so no share intent (needed for Phase 3b import), no
    release-mode performance testing, no crash reporting.
 3. No end-to-end tests. Gesture, keyboard and scrolling bugs (SwiftKey, nested lists, discard
@@ -141,7 +141,7 @@ Insert **Phase 2.5 Foundation** before Phase 3b; everything after builds on it.
 
 | Step  | Content                                                                        | Size |
 | ----- | ------------------------------------------------------------------------------ | ---- |
-| 2.5.1 | Push, CI green, PR workflow, `babel-preset-expo` move                          | S    |
+| 2.5.1 | PR workflow on `main`, `babel-preset-expo` move                                | S    |
 | 2.5.2 | Table-scoped invalidation + focus-aware queries + catalog                      | M    |
 | 2.5.3 | Persisted nutrition and diets, SQL filters, backfill                           | M    |
 | 2.5.4 | React Compiler, FlashList, thumbnails                                          | M    |

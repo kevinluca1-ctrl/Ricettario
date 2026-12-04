@@ -21,6 +21,7 @@ Full plan: docs/PLAN.md. Work only on the phase I name.
 
 ## Engineering
 
+- Current status and open items: docs/STATUS.md (read first, update at session end).
 - How we build and the performance budgets: docs/ENGINEERING.md.
 - Recurring tasks have project skills in .claude/skills: verify, db-change, ui-text, phone-check.
 - Text fields use StableTextInput; never Paper TextInput directly.
