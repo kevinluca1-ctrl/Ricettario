@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
 import journal from '../migrations/meta/_journal.json';
+import { rebuildAllRecipeFacts } from '../repositories/derived';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
 import * as t from '../schema/tables';
 import type { AppDb } from '../types';
@@ -54,9 +55,9 @@ const TABLES: readonly TableSpec[] = [
     table: t.ingredientNutrition,
     own: eq(t.ingredientNutrition.isUserOverride, true),
   },
-  { name: 'recipe_nutrition', table: t.recipeNutrition },
-  { name: 'recipe_diets', table: t.recipeDiets },
 ];
+// recipe_nutrition and recipe_diets are derived from the tables above: not backed up,
+// rebuilt after a restore. Older backups that contain them are read without them.
 
 type Row = Record<string, unknown>;
 
@@ -238,6 +239,7 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
     }
     // Backups older than the term library may still hold free-text values.
     migrateRecipeTermsToIds(tx);
+    rebuildAllRecipeFacts(tx);
   });
   return { previousPhotos };
 }

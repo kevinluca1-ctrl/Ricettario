@@ -12,7 +12,8 @@ import type { AppDb } from '../types';
 
 export type DietDefinitionRow = typeof dietDefinitions.$inferSelect;
 
-function inputsQuery(db: AppDb) {
+/** Ingredient lines joined with what the engines need; add `where` and `orderBy`. */
+export function nutritionInputsQuery(db: AppDb) {
   return db
     .select({
       recipeId: recipeIngredients.recipeId,
@@ -46,9 +47,9 @@ function inputsQuery(db: AppDb) {
     );
 }
 
-type InputRow = ReturnType<ReturnType<typeof inputsQuery>['all']>[number];
+type InputRow = ReturnType<ReturnType<typeof nutritionInputsQuery>['all']>[number];
 
-function toInput(row: InputRow): DietInput {
+export function toNutritionInput(row: InputRow): DietInput {
   const linked = row.ingredientId !== null;
   return {
     rawText: row.rawText,
@@ -83,11 +84,11 @@ function toInput(row: InputRow): DietInput {
 
 /** A recipe's ingredient lines with what the nutrition and diet engines need. */
 export function getRecipeNutritionInputs(db: AppDb, recipeId: string): DietInput[] {
-  return inputsQuery(db)
+  return nutritionInputsQuery(db)
     .where(eq(recipeIngredients.recipeId, recipeId))
     .orderBy(asc(recipeIngredients.orderIndex))
     .all()
-    .map(toInput);
+    .map(toNutritionInput);
 }
 
 /** Inputs and servings of every recipe, for filtering the archive by facts. */
@@ -101,10 +102,10 @@ export function listAllNutritionInputs(
     .all()) {
     result.set(recipe.id, { servings: recipe.servings, inputs: [] });
   }
-  const rows = inputsQuery(db)
+  const rows = nutritionInputsQuery(db)
     .orderBy(asc(recipeIngredients.recipeId), asc(recipeIngredients.orderIndex))
     .all();
-  for (const row of rows) result.get(row.recipeId)?.inputs.push(toInput(row));
+  for (const row of rows) result.get(row.recipeId)?.inputs.push(toNutritionInput(row));
   return result;
 }
 

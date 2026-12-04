@@ -11,6 +11,8 @@ import {
   type SQL,
 } from 'drizzle-orm';
 
+import { MIN_COMPLETENESS } from '@/features/diets/classifyDiets';
+import type { MacroFilterKey } from '@/features/diets/recipeFacts';
 import { newId } from '@/lib/id';
 import {
   recipeInputSchema,
@@ -20,7 +22,9 @@ import {
 import {
   ingredients,
   photos,
+  recipeDiets,
   recipeIngredients,
+  recipeNutrition,
   recipeOrigins,
   recipes,
   recipeSteps,
@@ -28,6 +32,7 @@ import {
 } from '../schema/tables';
 import type { VariantType } from '../schema/types';
 import type { AppDb } from '../types';
+import { refreshRecipeFacts } from './derived';
 
 export type RecipeRow = typeof recipes.$inferSelect;
 export type RecipeIngredientRow = typeof recipeIngredients.$inferSelect;
@@ -86,6 +91,13 @@ export type RecipeFilter = {
   /** Includes every place below it (Sardinia finds Gallura). */
   placeId?: string;
   themeId?: string;
+  /** Only recipes that certainly fit every listed diet (unknown does not count). */
+  dietIds?: readonly string[];
+  /**
+   * Per-portion limits. Recipes with too little nutrition data never pass a range:
+   * the app cannot vouch for them.
+   */
+  ranges?: Partial<Record<MacroFilterKey, { min?: number; max?: number }>>;
 };
 
 type Clock = () => number;
@@ -163,6 +175,7 @@ export function createRecipe(
       })
       .run();
     insertChildren(tx, id, input);
+    refreshRecipeFacts(tx, [id]);
   });
   return id;
 }
@@ -189,6 +202,7 @@ export function updateRecipe(
     tx.delete(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).run();
     tx.delete(recipeThemes).where(eq(recipeThemes.recipeId, id)).run();
     insertChildren(tx, id, input);
+    refreshRecipeFacts(tx, [id]);
   });
 }
 
@@ -366,6 +380,32 @@ function filterConditions(filter: RecipeFilter): SQL[] {
     conditions.push(sql`EXISTS (
       SELECT 1 FROM ${recipeThemes}
       WHERE ${recipeThemes.recipeId} = ${recipes.id} AND ${recipeThemes.themeId} = ${filter.themeId}
+    )`);
+  }
+  for (const dietId of filter.dietIds ?? []) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${recipeDiets}
+      WHERE ${recipeDiets.recipeId} = ${recipes.id}
+        AND ${recipeDiets.dietId} = ${dietId}
+        AND ${recipeDiets.status} = 'compliant'
+    )`);
+  }
+  const ranges = (
+    Object.entries(filter.ranges ?? {}) as [MacroFilterKey, { min?: number; max?: number }][]
+  ).filter(([, range]) => range.min !== undefined || range.max !== undefined);
+  if (ranges.length > 0) {
+    const limits = ranges.flatMap(([key, range]) => {
+      const value = sql`json_extract(${recipeNutrition.perPortion}, ${`$.${key}`})`;
+      return [
+        ...(range.min !== undefined ? [sql`${value} >= ${range.min}`] : []),
+        ...(range.max !== undefined ? [sql`${value} <= ${range.max}`] : []),
+      ];
+    });
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${recipeNutrition}
+      WHERE ${recipeNutrition.recipeId} = ${recipes.id}
+        AND ${recipeNutrition.completeness} >= ${MIN_COMPLETENESS}
+        AND ${sql.join(limits, sql` AND `)}
     )`);
   }
   return conditions;

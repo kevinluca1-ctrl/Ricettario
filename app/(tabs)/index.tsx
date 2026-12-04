@@ -21,17 +21,11 @@ import {
   pickRandomRecipeId,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
-import { listAllNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
+import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { localizedName } from '@/db/repositories/ingredients';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
-import {
-  EMPTY_FACT_FILTER,
-  hasFactFilter,
-  matchesFactFilter,
-  recipeFacts,
-  type FactFilter,
-} from '@/features/diets/recipeFacts';
+import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/diets/recipeFacts';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterMenu } from '@/features/recipes/components/FilterMenu';
@@ -39,7 +33,7 @@ import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
 import { useTerms } from '@/features/recipes/useTerms';
 import { spacing } from '@/theme';
 
-type Filters = Omit<RecipeFilter, 'search'>;
+type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
 export default function RecipeListScreen() {
   const { t } = useTranslation('recipes');
@@ -57,24 +51,20 @@ export default function RecipeListScreen() {
       .map((value) => ({ value, label: label(value) }))
       .sort((a, b) => a.label.localeCompare(b.label));
 
-  const filter = useMemo(() => ({ ...filters, search: deferredSearch }), [filters, deferredSearch]);
-  const matching = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
-
-  // Diet and nutrition filters are computed with the same engines as the recipe card.
+  // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
   const [editingRanges, setEditingRanges] = useState(false);
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
-  const allInputs = useDbQuery(listAllNutritionInputs);
-  const factFilterActive = hasFactFilter(factFilter);
-  const recipes = useMemo(() => {
-    if (!factFilterActive) return matching;
-    return matching.filter((recipe) => {
-      const data = allInputs.get(recipe.id);
-      return data
-        ? matchesFactFilter(recipeFacts(data.inputs, data.servings, dietRules), factFilter)
-        : false;
-    });
-  }, [matching, factFilterActive, factFilter, allInputs, dietRules]);
+  const filter = useMemo(
+    () => ({
+      ...filters,
+      search: deferredSearch,
+      dietIds: factFilter.dietIds,
+      ranges: factFilter.ranges,
+    }),
+    [filters, deferredSearch, factFilter],
+  );
+  const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
   const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
@@ -88,10 +78,8 @@ export default function RecipeListScreen() {
   const db = useDb();
   const [randomEmpty, setRandomEmpty] = useState(false);
   const openRandom = () => {
-    // Pick among what is visible, so diet and nutrition filters count too.
-    const id = factFilterActive
-      ? recipes[Math.floor(Math.random() * recipes.length)]?.id
-      : pickRandomRecipeId(db, filter);
+    // The same filter as the list, so diet and nutrition filters count too.
+    const id = pickRandomRecipeId(db, filter);
     if (id) router.push({ pathname: '/recipe/[id]', params: { id } });
     else setRandomEmpty(true);
   };

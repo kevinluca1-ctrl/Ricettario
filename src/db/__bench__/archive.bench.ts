@@ -8,12 +8,15 @@
 import { listIngredients } from '../repositories/ingredients';
 import { listPlaces, listThemes } from '../repositories/atlas';
 import { listAllNutritionInputs, listDietDefinitions } from '../repositories/nutrition';
+import { rebuildAllRecipeFacts } from '../repositories/derived';
 import {
   countRecipes,
   createRecipe,
   getRecipe,
   listRecipeFacets,
   listRecipes,
+  toRecipeInput,
+  updateRecipe,
 } from '../repositories/recipes';
 import { listTerms } from '../repositories/terms';
 import { runSeed } from '../seed';
@@ -76,19 +79,21 @@ it('measures what one write makes the app recompute', async () => {
       },
       5,
     ),
+    listDietFilter: time('listRecipes (diet + range filter, SQL)', () =>
+      listRecipes(db, { dietIds: ['vegetarian'], ranges: { kcal: { max: 900 } } }),
+    ),
     detail: time('getRecipe (one recipe)', () => getRecipe(db, ids[0]!)),
+    save: time(
+      'updateRecipe incl. stored facts',
+      () => updateRecipe(db, ids[0]!, toRecipeInput(getRecipe(db, ids[0]!)!)),
+      10,
+    ),
+    rebuild: time('rebuild all facts (backfill, restore)', () => rebuildAllRecipeFacts(db), 3),
   };
-  const perWrite =
-    results.listRecipes +
-    results.facets +
-    results.count +
-    results.terms +
-    results.places +
-    results.themes +
-    results.ingredients +
-    results.diets +
-    results.allInputs;
+  // Since 2.5.2 and 2.5.3: a recipe write re-runs only the list's own queries (list,
+  // facets, count); reference data is cached and nutrition is filtered in SQL.
+  const perRecipeWrite = results.listRecipes + results.facets + results.count;
   console.log(
-    `${'re-run after ANY write (list tab mounted)'.padEnd(46)} ${perWrite.toFixed(2).padStart(8)} ms`,
+    `${'list re-run after a recipe write'.padEnd(46)} ${perRecipeWrite.toFixed(2).padStart(8)} ms`,
   );
 });
