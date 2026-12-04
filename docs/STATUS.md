@@ -27,8 +27,8 @@ Last updated: 2026-12-04 (session 2)
     babel.config.js so tests run compiled code), FlashList for the recipe list, 512 px list
     thumbnails (`photos.thumb_uri`, migration 0006) made on import and backfilled in the
     background by `useThumbnailBackfill`.
-  - `seed/cheeses` (on 2.5.4): 109 cheese varieties in DE/EN/IT with aged sub-variants,
-    `SEED_VERSION` 9. Nutrition borrows the food code of the closest cheese already mapped
+  - `seed/cheeses` (on 2.5.4): 110 cheese varieties in DE/EN/IT with aged sub-variants,
+    `SEED_VERSION` 10 (Kashkaval added after the phone check). Nutrition borrows the food code of the closest cheese already mapped
     (`close`/`proxy` in `mapping.csv`), because the BLS/CIQUAL source files are not on
     this machine; Harzer has none. With the source files, exact codes for Brie, Camembert,
     Cheddar, Edam, Comté, Manchego, Halloumi and others would improve the numbers.
