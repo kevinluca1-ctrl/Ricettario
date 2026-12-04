@@ -114,6 +114,8 @@ export function snapshot(db: AppDb): BackupData {
   tables.photos = (tables.photos ?? []).map((row) => ({
     ...row,
     uriLocal: `${PHOTO_DIR}/${imageName(String(row.uriLocal))}`,
+    // Thumbnails are not in the ZIP; the app makes them again after a restore.
+    thumbUri: null,
   }));
   return { tables };
 }

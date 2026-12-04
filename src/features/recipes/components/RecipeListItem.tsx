@@ -31,7 +31,7 @@ export function RecipeListItem({ recipe, onPress }: Props) {
       <Surface style={styles.card} elevation={0} mode="flat">
         {recipe.coverUri ? (
           <CroppedImage
-            uri={resolvePhotoUri(recipe.coverUri)}
+            uri={resolvePhotoUri(recipe.coverThumbUri ?? recipe.coverUri)}
             size={{ width: recipe.coverWidth, height: recipe.coverHeight }}
             crop={
               recipe.coverCropX !== null &&

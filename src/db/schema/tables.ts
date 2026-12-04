@@ -246,6 +246,8 @@ export const photos = sqliteTable(
     ownerType: text('owner_type').$type<PhotoOwnerType>().notNull(),
     ownerId: text('owner_id').notNull(),
     uriLocal: text('uri_local').notNull(),
+    /** Small copy for lists ("photos/thumbs/<name>"); null until it is made. */
+    thumbUri: text('thumb_uri'),
     uriRemote: text('uri_remote'),
     width: integer('width'),
     height: integer('height'),

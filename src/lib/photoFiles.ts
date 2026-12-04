@@ -2,9 +2,16 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { newId } from './id';
-import { isAbsoluteUri, PHOTO_DIR, PHOTO_JPEG_QUALITY, photoResize } from './photoSize';
+import {
+  isAbsoluteUri,
+  PHOTO_DIR,
+  PHOTO_JPEG_QUALITY,
+  photoResize,
+  THUMB_MAX_EDGE,
+  thumbPathFor,
+} from './photoSize';
 
-export type StoredPhoto = { path: string; width: number; height: number };
+export type StoredPhoto = { path: string; thumbPath: string | null; width: number; height: number };
 
 /** Full URI for a stored photo path, for <Image source>. */
 export function resolvePhotoUri(stored: string): string {
@@ -29,7 +36,33 @@ export async function importPhoto(
   directory.create({ idempotent: true, intermediates: true });
   const name = `${newId()}.jpg`;
   await new File(saved.uri).move(new File(directory, name));
-  return { path: `${PHOTO_DIR}/${name}`, width: saved.width, height: saved.height };
+  const path = `${PHOTO_DIR}/${name}`;
+  const thumbPath = await createThumbnail(path, { width: saved.width, height: saved.height }).catch(
+    () => null,
+  );
+  return { path, thumbPath, width: saved.width, height: saved.height };
+}
+
+/**
+ * Writes the small list copy of a stored photo next to it and returns its path.
+ * Lists decode this instead of the full photo.
+ */
+export async function createThumbnail(
+  stored: string,
+  size: { width: number | null; height: number | null },
+): Promise<string> {
+  const context = ImageManipulator.manipulate(resolvePhotoUri(stored));
+  const resize =
+    size.width && size.height ? photoResize(size.width, size.height, THUMB_MAX_EDGE) : null;
+  context.resize(resize ?? { width: THUMB_MAX_EDGE });
+  const image = await context.renderAsync();
+  const saved = await image.saveAsync({ compress: PHOTO_JPEG_QUALITY, format: SaveFormat.JPEG });
+  const path = thumbPathFor(stored);
+  const target = new File(Paths.document, path);
+  target.parentDirectory.create({ idempotent: true, intermediates: true });
+  if (target.exists) target.delete();
+  await new File(saved.uri).move(target);
+  return path;
 }
 
 /** Duplicates a stored photo, e.g. for a recipe variant, so each recipe owns its files. */
@@ -41,9 +74,9 @@ export async function copyPhotoFile(stored: string): Promise<string> {
   return `${PHOTO_DIR}/${name}`;
 }
 
-/** Best effort: a missing file is not an error. */
+/** Deletes photos and their thumbnails. Best effort: a missing file is not an error. */
 export function deletePhotoFiles(paths: readonly string[]): void {
-  for (const path of paths) {
+  for (const path of paths.flatMap((p) => (isAbsoluteUri(p) ? [p] : [p, thumbPathFor(p)]))) {
     try {
       const file = new File(resolvePhotoUri(path));
       if (file.exists) file.delete();

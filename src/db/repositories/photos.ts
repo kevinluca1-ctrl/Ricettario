@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { newId } from '@/lib/id';
 import { photos, recipes } from '../schema/tables';
@@ -8,6 +8,8 @@ export type PhotoCrop = { x: number; y: number; w: number; h: number };
 
 export type NewPhoto = {
   path: string;
+  /** List thumbnail, when one was made already. */
+  thumbPath?: string | null;
   width: number | null;
   height: number | null;
   crop?: PhotoCrop | null;
@@ -78,6 +80,7 @@ export function addRecipePhotos(
           ownerType: 'recipe' as const,
           ownerId: recipeId,
           uriLocal: file.path,
+          thumbUri: file.thumbPath ?? null,
           width: file.width,
           height: file.height,
           ...cropColumns(file.crop),
@@ -143,4 +146,27 @@ export function reorderRecipePhotos(
         .run();
     });
   });
+}
+
+/** Photos that still need a list thumbnail, oldest first. */
+export function listPhotosWithoutThumbnail(
+  db: AppDb,
+  limit = 20,
+): { id: string; uriLocal: string; width: number | null; height: number | null }[] {
+  return db
+    .select({
+      id: photos.id,
+      uriLocal: photos.uriLocal,
+      width: photos.width,
+      height: photos.height,
+    })
+    .from(photos)
+    .where(isNull(photos.thumbUri))
+    .orderBy(asc(photos.createdAt))
+    .limit(limit)
+    .all();
+}
+
+export function setPhotoThumbnail(db: AppDb, photoId: string, thumbPath: string): void {
+  db.update(photos).set({ thumbUri: thumbPath }).where(eq(photos.id, photoId)).run();
 }

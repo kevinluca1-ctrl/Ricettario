@@ -74,6 +74,8 @@ export type RecipeSummary = Pick<
   | 'variantType'
 > & {
   coverUri: string | null;
+  /** Small copy of the cover for lists; null until it is made. */
+  coverThumbUri: string | null;
   coverWidth: number | null;
   coverHeight: number | null;
   coverCropX: number | null;
@@ -426,6 +428,7 @@ export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary
       parentRecipeId: recipes.parentRecipeId,
       variantType: recipes.variantType,
       coverUri: photos.uriLocal,
+      coverThumbUri: photos.thumbUri,
       coverWidth: photos.width,
       coverHeight: photos.height,
       coverCropX: photos.cropX,

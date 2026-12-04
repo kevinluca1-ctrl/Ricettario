@@ -1,0 +1,1 @@
+ALTER TABLE `photos` ADD `thumb_uri` text;

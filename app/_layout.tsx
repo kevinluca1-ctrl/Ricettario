@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
+import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { darkTheme, lightTheme } from '@/theme';
@@ -55,6 +56,7 @@ export default function RootLayout() {
 
 function AppStack() {
   const { t } = useTranslation('recipes');
+  useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
     <Stack
