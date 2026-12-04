@@ -1,9 +1,11 @@
 /**
  * @jest-environment node
  *
- * Rough timings for a realistic archive. Not part of `npm test` (timings vary);
- * run with `npm run bench`. Node with sql.js is slower than a phone with native
- * SQLite for queries, but faster for JS: use the numbers for relative cost.
+ * Timings for a realistic archive and the budgets of docs/ENGINEERING.md section 5.
+ * Not part of `npm test` (timings vary); run with `npm run bench`, CI runs it too.
+ * Node with sql.js is slower than a phone with native SQLite for queries, but faster
+ * for JS: use the numbers for relative cost. Budgets are set for a Mac; slower
+ * machines scale them with BENCH_BUDGET_FACTOR (CI uses 2).
  */
 import { listIngredients } from '../repositories/ingredients';
 import { listPlaces, listThemes } from '../repositories/atlas';
@@ -27,11 +29,24 @@ import { recipeFacts } from '@/features/diets/recipeFacts';
 const RECIPES = 300;
 const LINES = 12;
 
+/** Budgets in ms (docs/ENGINEERING.md section 5). */
+const BUDGET = { listQuery: 3, detail: 3, save: 10 } as const;
+const FACTOR = Number(process.env.BENCH_BUDGET_FACTOR ?? 1) || 1;
+
+/**
+ * Median of five batch averages after one warm-up call: timer resolution here is about
+ * 1 ms, so single calls are too coarse, and the median drops one slow batch.
+ */
 function time(label: string, fn: () => unknown, runs = 20): number {
   fn();
-  const start = performance.now();
-  for (let i = 0; i < runs; i += 1) fn();
-  const ms = (performance.now() - start) / runs;
+  const batches: number[] = [];
+  for (let b = 0; b < 5; b += 1) {
+    const start = performance.now();
+    for (let i = 0; i < runs; i += 1) fn();
+    batches.push((performance.now() - start) / runs);
+  }
+  batches.sort((a, b) => a - b);
+  const ms = batches[2] ?? 0;
   process.stdout.write(`${`${label.padEnd(46)} ${ms.toFixed(2).padStart(8)} ms`}\n`);
   return ms;
 }
@@ -62,6 +77,8 @@ it('measures what one write makes the app recompute', async () => {
     listRecipesSearch: time('listRecipes (search + place filter)', () =>
       listRecipes(db, { search: 'reci', placeId: 'it' }),
     ),
+    listSearch: time('listRecipes (search only)', () => listRecipes(db, { search: 'reci' })),
+    listPlace: time('listRecipes (place filter only)', () => listRecipes(db, { placeId: 'it' })),
     facets: time('listRecipeFacets', () => listRecipeFacets(db)),
     count: time('countRecipes', () => countRecipes(db)),
     terms: time('listTerms (all)', () => listTerms(db)),
@@ -96,4 +113,22 @@ it('measures what one write makes the app recompute', async () => {
   console.log(
     `${'list re-run after a recipe write'.padEnd(46)} ${perRecipeWrite.toFixed(2).padStart(8)} ms`,
   );
-});
+
+  // "Work on the list screen after an unrelated write: 0 ms" is checked by
+  // src/__tests__/db-query-invalidation.test.tsx, not timed here.
+  const checks: [label: string, ms: number, budget: number][] = [
+    ['listRecipes (no filter)', results.listRecipes, BUDGET.listQuery],
+    ['listRecipes (search + place filter)', results.listRecipesSearch, BUDGET.listQuery],
+    ['listRecipes (search only)', results.listSearch, BUDGET.listQuery],
+    ['listRecipes (place filter only)', results.listPlace, BUDGET.listQuery],
+    ['listRecipes (diet + range filter)', results.listDietFilter, BUDGET.listQuery],
+    ['getRecipe', results.detail, BUDGET.detail],
+    ['updateRecipe incl. stored facts', results.save, BUDGET.save],
+  ];
+  const over = checks
+    .filter(([, ms, budget]) => ms > budget * FACTOR)
+    .map(
+      ([label, ms, budget]) => `${label}: ${ms.toFixed(2)} ms > ${(budget * FACTOR).toFixed(1)} ms`,
+    );
+  expect(over).toEqual([]);
+}, 120_000);

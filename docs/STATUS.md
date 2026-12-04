@@ -47,7 +47,14 @@ Last updated: 2026-12-04 (session 2)
     `react-native-draggable-flatlist`, `patch-package`, `postinstall` and `patches/` are
     gone. Jest now loads the Reanimated, Worklets and Gesture Handler mocks
     (`jest.setup.ts`, with a no-op for a Reanimated 4.7 CSS handler call under jest-expo).
-- 391 tests pass; lint, typecheck, format and the Android export are clean.
+  - `foundation/2.5.7-safety-nets` (on 2.5.6): migration-upgrade test builds a database
+    at each of the 7 past migrations with user data (recipe, lines, step, photo, own
+    ingredient, own tag), upgrades, seeds and rebuilds facts, and checks the schema equals
+    a fresh one and nothing is lost. The bench asserts the budgets of ENGINEERING.md
+    section 5; CI runs it with `BENCH_BUDGET_FACTOR=2` and also builds the Android
+    bundle. The bench caught the place filter at 4.9 ms (budget 3): the recursive place
+    lookup ran once per recipe; now it is one uncorrelated subquery (1.55 ms).
+- 399 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -80,7 +87,7 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: 2.5.7 (migration-upgrade test, bench budgets in CI). Then 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: 2.5.8 (development build, Sentry, first Maestro flows). Then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes

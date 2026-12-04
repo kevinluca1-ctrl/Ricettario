@@ -28,13 +28,13 @@ What works well and stays:
 Measured with `npm run bench` (300 recipes x 12 ingredient lines, Node on a Mac; a mid-range
 phone is roughly 3 to 5 times slower):
 
-| Query                         | Mac               | Phone (est.) |
-| ----------------------------- | ----------------- | ------------ |
-| `listAllNutritionInputs`      | 22.6 ms           | 70 to 110 ms |
-| `recipeFacts` for all recipes | 25.8 ms           | 80 to 130 ms |
-| `listRecipes`                 | 1.4 ms            | 5 ms         |
-| search + place filter         | 5.4 ms            | 15 to 25 ms  |
-| terms, places, ingredients    | under 1.5 ms each | under 5 ms   |
+| Query                         | Mac                          | Phone (est.) |
+| ----------------------------- | ---------------------------- | ------------ |
+| `listAllNutritionInputs`      | 22.6 ms                      | 70 to 110 ms |
+| `recipeFacts` for all recipes | 25.8 ms                      | 80 to 130 ms |
+| `listRecipes`                 | 1.4 ms                       | 5 ms         |
+| search + place filter         | 5.4 ms (1.65 ms after 2.5.7) | 15 to 25 ms  |
+| terms, places, ingredients    | under 1.5 ms each            | under 5 ms   |
 
 1. **Global invalidation.** `useDbMutation` bumps one `dataVersion`; all 13 `useDbQuery` call
    sites re-run on any write, including those on screens that are hidden but mounted (tabs,
@@ -69,7 +69,7 @@ phone is roughly 3 to 5 times slower):
 3. No end-to-end tests. Gesture, keyboard and scrolling bugs (SwiftKey, nested lists, discard
    loop) were all found by hand on the phone.
 4. No migration-upgrade test: a fresh database is tested, an old one upgraded step by step is
-   not.
+   not. (Added in 2.5.7: `src/db/__tests__/migration-upgrade.test.ts`.)
 5. Work goes straight to the feature branch in large commits; no review step.
 
 ## 3. Principles from here on
@@ -157,6 +157,9 @@ and import) follows 2.5 and needs the development build for the share intent.
 ## 5. Performance budgets
 
 Measured by `npm run bench` on the 300-recipe archive (Mac, Node). CI fails above budget.
+Each timing is the median of five batch averages. CI runs the bench with
+`BENCH_BUDGET_FACTOR=2` because shared runners are slower than a Mac; the 0 ms row is
+checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
 
 | Operation                                               | Budget |
 | ------------------------------------------------------- | ------ |

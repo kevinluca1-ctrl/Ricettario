@@ -365,17 +365,18 @@ function filterConditions(filter: RecipeFilter): SQL[] {
   if (filter.cuisine) conditions.push(eq(recipes.cuisine, filter.cuisine));
   if (filter.course) conditions.push(eq(recipes.course, filter.course));
   if (filter.placeId) {
-    conditions.push(sql`EXISTS (
-      SELECT 1 FROM ${recipeOrigins}
-      WHERE ${recipeOrigins.recipeId} = ${recipes.id}
-        AND ${recipeOrigins.placeId} IN (
-          WITH RECURSIVE sub(id) AS (
-            SELECT ${filter.placeId}
-            UNION ALL
-            SELECT places.id FROM places JOIN sub ON places.parent_id = sub.id
-          )
-          SELECT id FROM sub
+    // Not correlated with the outer row, so SQLite walks the place tree once per query
+    // instead of once per recipe.
+    conditions.push(sql`${recipes.id} IN (
+      SELECT ${recipeOrigins.recipeId} FROM ${recipeOrigins}
+      WHERE ${recipeOrigins.placeId} IN (
+        WITH RECURSIVE sub(id) AS (
+          SELECT ${filter.placeId}
+          UNION ALL
+          SELECT places.id FROM places JOIN sub ON places.parent_id = sub.id
         )
+        SELECT id FROM sub
+      )
     )`);
   }
   if (filter.themeId) {
