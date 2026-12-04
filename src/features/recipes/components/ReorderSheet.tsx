@@ -113,16 +113,17 @@ export function ReorderSheet<T>({ title, items, keyOf, renderLabel, onDone, onCa
     dy.set(0);
   }, [order, active, dy]);
 
+  // Reads the latest order through the updater: gesture callbacks may hold an older closure.
   const move = (from: number, to: number) => {
     setLifted(-1);
-    const target = Math.max(0, Math.min(order.length - 1, to));
+    const target = Math.max(0, Math.min(items.length - 1, to));
     if (target === from) {
       active.set(-1);
       dy.set(0);
       return;
     }
     heights.set(moveItem(heights.get(), from, target));
-    setOrder(moveItem(order, from, target));
+    setOrder((current) => moveItem(current, from, target));
   };
 
   const setHeight = (index: number, height: number) => {
