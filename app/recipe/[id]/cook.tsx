@@ -27,6 +27,7 @@ import {
   tickTimer,
   type TimerState,
 } from '@/features/cooking/timer';
+import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -130,6 +131,7 @@ export default function CookingModeScreen() {
         >
           {step.text}
         </Text>
+        <StepPhotos key={step.id} photos={step.photos} />
         {step.temperatureC !== null ? (
           <Chip icon="thermometer" style={styles.chip} textStyle={styles.chipText}>
             {t('detail.temperature', { value: formatNumber(step.temperatureC, language) })}

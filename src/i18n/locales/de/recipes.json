@@ -76,7 +76,9 @@
     "tagsLess": "Weniger",
     "alternatives": "oder {{list}}",
     "equipment": "Ausstattung",
-    "equipmentOptional": "optional"
+    "equipmentOptional": "optional",
+    "stepPhotos_one": "{{count}} Foto",
+    "stepPhotos_other": "{{count}} Fotos"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -152,7 +154,12 @@
       "text": "Was ist zu tun",
       "temperature": "Temperatur (°C)",
       "minutes": "Zeit (Min.)",
-      "timer": "Für diesen Schritt einen Timer anbieten"
+      "timer": "Für diesen Schritt einen Timer anbieten",
+      "photos": "Fotos für den Kochmodus",
+      "photosHint": "Werden beim Kochen groß bei diesem Schritt gezeigt.",
+      "camera": "Kamera",
+      "gallery": "Galerie",
+      "removePhoto": "Foto {{index}} entfernen"
     },
     "ok": "OK",
     "cancel": "Abbrechen",
@@ -171,7 +178,9 @@
     "reorder": "Sortieren",
     "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",
     "equipmentOptional": "Optional",
-    "equipmentAlternatives": "Alternativen"
+    "equipmentAlternatives": "Alternativen",
+    "stepPhotoCount_one": "{{count}} Foto",
+    "stepPhotoCount_other": "{{count}} Fotos"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -274,7 +283,8 @@
       "save": "Speichern",
       "cancel": "Abbrechen",
       "adjust": "Ausschnitt anpassen"
-    }
+    },
+    "position": "{{current}} von {{total}}"
   },
   "variant": {
     "create": "Variante erstellen",

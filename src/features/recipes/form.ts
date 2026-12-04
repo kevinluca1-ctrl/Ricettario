@@ -276,3 +276,15 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
   if (Object.keys(errors).length > 0 || !result.success) return { ok: false, errors };
   return { ok: true, input: result.data };
 }
+
+/**
+ * Photo files stored while the form was open that the saved recipe does not use
+ * (all of them when nothing was saved). They are deleted when the form closes.
+ */
+export function unsavedPhotoFiles(
+  stored: readonly string[],
+  saved: Pick<RecipeInput, 'steps'> | null,
+): string[] {
+  const used = new Set(saved?.steps.flatMap((step) => step.photos.map((photo) => photo.path)));
+  return [...new Set(stored)].filter((path) => !used.has(path));
+}

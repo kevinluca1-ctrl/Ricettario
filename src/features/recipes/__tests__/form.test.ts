@@ -1,4 +1,4 @@
-import { fromFormValues, toFormValues, type RecipeFormValues } from '../form';
+import { fromFormValues, toFormValues, unsavedPhotoFiles, type RecipeFormValues } from '../form';
 import { recipeInputSchema, type RecipeInput } from '../schema';
 
 const recipe: RecipeInput = recipeInputSchema.parse({
@@ -103,5 +103,22 @@ describe('recipe form conversion', () => {
       ok: false,
       errors: { prepMin: 'validation.invalidNumber', cookMin: 'validation.wholeNumber' },
     });
+  });
+});
+
+describe('unsaved step photo files', () => {
+  const saved = valid(toFormValues(recipe, 'en'));
+
+  it('deletes everything stored when nothing was saved', () => {
+    expect(unsavedPhotoFiles(['photos/a.jpg', 'photos/a.jpg', 'photos/b.jpg'], null)).toEqual([
+      'photos/a.jpg',
+      'photos/b.jpg',
+    ]);
+  });
+
+  it('keeps files the saved recipe uses', () => {
+    expect(unsavedPhotoFiles(['photos/new.jpg', 'photos/dropped.jpg'], saved)).toEqual([
+      'photos/dropped.jpg',
+    ]);
   });
 });

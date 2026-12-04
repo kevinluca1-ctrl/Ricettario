@@ -76,7 +76,9 @@
     "tagsLess": "Show less",
     "alternatives": "or {{list}}",
     "equipment": "Equipment",
-    "equipmentOptional": "optional"
+    "equipmentOptional": "optional",
+    "stepPhotos_one": "{{count}} photo",
+    "stepPhotos_other": "{{count}} photos"
   },
   "form": {
     "newTitle": "New recipe",
@@ -152,7 +154,12 @@
       "text": "What to do",
       "temperature": "Temperature (°C)",
       "minutes": "Time (min)",
-      "timer": "Offer a timer for this step"
+      "timer": "Offer a timer for this step",
+      "photos": "Photos for cooking mode",
+      "photosHint": "Shown large with this step while cooking.",
+      "camera": "Camera",
+      "gallery": "Gallery",
+      "removePhoto": "Remove photo {{index}}"
     },
     "ok": "OK",
     "cancel": "Cancel",
@@ -171,7 +178,9 @@
     "reorder": "Reorder",
     "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",
     "equipmentOptional": "Optional",
-    "equipmentAlternatives": "Alternatives"
+    "equipmentAlternatives": "Alternatives",
+    "stepPhotoCount_one": "{{count}} photo",
+    "stepPhotoCount_other": "{{count}} photos"
   },
   "difficulty": {
     "easy": "Easy",
@@ -274,7 +283,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "adjust": "Adjust crop"
-    }
+    },
+    "position": "{{current}} of {{total}}"
   },
   "variant": {
     "create": "Create variant",

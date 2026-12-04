@@ -14,10 +14,12 @@ export function StepEditor({
   steps,
   onChange,
   error,
+  onPhotosStored,
 }: {
   steps: StepFormRow[];
   onChange: (steps: StepFormRow[]) => void;
   error: string | undefined;
+  onPhotosStored: (paths: string[]) => void;
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -40,6 +42,7 @@ export function StepEditor({
     const extras = [
       item.temperature ? t('detail.temperature', { value: item.temperature }) : null,
       item.minutes ? t('time.minutes', { minutes: item.minutes }) : null,
+      item.photos.length > 0 ? t('form.stepPhotoCount', { count: item.photos.length }) : null,
     ].filter(Boolean);
     return (
       <View style={styles.stepLabel}>
@@ -96,6 +99,7 @@ export function StepEditor({
         onDismiss={() => setEditing(null)}
         onSave={save}
         onRemove={editing?.index != null ? remove : undefined}
+        onPhotosStored={onPhotosStored}
       />
       {reordering ? (
         <ReorderSheet

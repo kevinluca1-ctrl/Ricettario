@@ -76,7 +76,9 @@
     "tagsLess": "Meno",
     "alternatives": "oppure {{list}}",
     "equipment": "Attrezzatura",
-    "equipmentOptional": "facoltativo"
+    "equipmentOptional": "facoltativo",
+    "stepPhotos_one": "{{count}} foto",
+    "stepPhotos_other": "{{count}} foto"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -152,7 +154,12 @@
       "text": "Cosa fare",
       "temperature": "Temperatura (°C)",
       "minutes": "Tempo (min)",
-      "timer": "Offri un timer per questo passaggio"
+      "timer": "Offri un timer per questo passaggio",
+      "photos": "Foto per la modalità cucina",
+      "photosHint": "Mostrate in grande con questo passaggio mentre cucini.",
+      "camera": "Fotocamera",
+      "gallery": "Galleria",
+      "removePhoto": "Rimuovi foto {{index}}"
     },
     "ok": "OK",
     "cancel": "Annulla",
@@ -171,7 +178,9 @@
     "reorder": "Riordina",
     "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",
     "equipmentOptional": "Facoltativo",
-    "equipmentAlternatives": "Alternative"
+    "equipmentAlternatives": "Alternative",
+    "stepPhotoCount_one": "{{count}} foto",
+    "stepPhotoCount_other": "{{count}} foto"
   },
   "difficulty": {
     "easy": "Facile",
@@ -274,7 +283,8 @@
       "save": "Salva",
       "cancel": "Annulla",
       "adjust": "Regola il ritaglio"
-    }
+    },
+    "position": "{{current}} di {{total}}"
   },
   "variant": {
     "create": "Crea variante",

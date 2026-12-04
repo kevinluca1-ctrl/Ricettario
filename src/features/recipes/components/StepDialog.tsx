@@ -8,12 +8,15 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { spacing } from '@/theme';
 import { parseOptionalNumber } from '../format';
 import { emptyStep, type StepFormRow } from '../form';
+import { StepPhotosField } from './form/StepPhotosField';
 
 type Props = {
   step: StepFormRow | null | undefined;
   onDismiss: () => void;
   onSave: (step: StepFormRow) => void;
   onRemove?: () => void;
+  /** Photo files stored while editing; deleted by the form if never saved. */
+  onPhotosStored: (paths: string[]) => void;
 };
 
 export function StepDialog({ step, ...rest }: Props) {
@@ -26,6 +29,7 @@ function StepDialogContent({
   onDismiss,
   onSave,
   onRemove,
+  onPhotosStored,
 }: Props & { step: StepFormRow | null }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -95,6 +99,11 @@ function StepDialogContent({
                 onValueChange={(timer) => setDraft((d) => ({ ...d, timer }))}
               />
             </View>
+            <StepPhotosField
+              photos={draft.photos}
+              onChange={(photos) => setDraft((d) => ({ ...d, photos }))}
+              onStored={onPhotosStored}
+            />
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

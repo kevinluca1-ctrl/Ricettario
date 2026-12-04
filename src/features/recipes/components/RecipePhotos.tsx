@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
@@ -25,6 +25,7 @@ import type { PhotoRow } from '@/db/repositories/recipes';
 import { COVER_ASPECT } from '@/features/photos/crop';
 import { CropEditor } from '@/features/photos/CropEditor';
 import { CroppedImage } from '@/features/photos/CroppedImage';
+import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
 import { ConfirmDialog } from '@/ui';
@@ -49,7 +50,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
   );
   const cropping = photos.find((photo) => photo.id === croppingId) ?? null;
   const [menuOpen, setMenuOpen] = useState(false);
-  const [viewing, setViewing] = useState<PhotoRow | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
 
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? null;
@@ -77,7 +78,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
     <View>
       {cover ? (
         <Pressable
-          onPress={() => setViewing(cover)}
+          onPress={() => setViewing(photos.indexOf(cover))}
           accessibilityLabel={t('photos.open', { index: 1 })}
         >
           <CroppedImage
@@ -111,7 +112,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
           {photos.map((photo, index) => (
             <Pressable
               key={photo.id}
-              onPress={() => setViewing(photo)}
+              onPress={() => setViewing(index)}
               accessibilityLabel={t('photos.open', { index: index + 1 })}
             >
               <Image
@@ -147,36 +148,23 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
         </View>
       ) : null}
 
-      <Modal
-        visible={viewing !== null}
-        onRequestClose={() => setViewing(null)}
-        animationType="fade"
-      >
-        <View style={styles.viewer}>
-          {viewing ? (
-            <Image
-              source={{ uri: resolvePhotoUri(viewing.uriLocal) }}
-              style={styles.full}
-              contentFit="contain"
-            />
-          ) : null}
-          <View style={styles.viewerBar}>
-            <IconButton
-              icon="close"
-              iconColor={palette.white}
-              onPress={() => setViewing(null)}
-              accessibilityLabel={t('photos.close')}
-            />
-            <View style={styles.viewerActions}>
-              {viewing && viewing.id !== coverPhotoId ? (
+      <PhotoViewer
+        photos={photos.map((photo) => ({ key: photo.id, uri: resolvePhotoUri(photo.uriLocal) }))}
+        index={viewing}
+        onClose={() => setViewing(null)}
+        renderActions={(index) => {
+          const shown = photos[index];
+          if (!shown) return null;
+          return (
+            <>
+              {shown.id !== coverPhotoId ? (
                 <Button
                   textColor={palette.white}
                   icon="image-check-outline"
                   onPress={() => {
-                    const id = viewing.id;
-                    mutate((db) => setCoverPhoto(db, recipeId, id));
+                    mutate((db) => setCoverPhoto(db, recipeId, shown.id));
                     setViewing(null);
-                    setCroppingId(id);
+                    setCroppingId(shown.id);
                   }}
                 >
                   {t('photos.setCover')}
@@ -189,7 +177,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
                 iconColor={palette.white}
                 accessibilityLabel={t('photos.crop.adjust')}
                 onPress={() => {
-                  setCroppingId(viewing?.id ?? null);
+                  setCroppingId(shown.id);
                   setViewing(null);
                 }}
                 testID="photo-adjust"
@@ -199,14 +187,14 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
                 iconColor={palette.white}
                 accessibilityLabel={t('photos.delete')}
                 onPress={() => {
-                  setConfirmDelete(viewing);
+                  setConfirmDelete(shown);
                   setViewing(null);
                 }}
               />
-            </View>
-          </View>
-        </View>
-      </Modal>
+            </>
+          );
+        }}
+      />
 
       {cropping && cropping.width && cropping.height ? (
         <CropEditor
@@ -263,18 +251,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   importing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
-  viewer: { flex: 1, backgroundColor: palette.black },
-  full: { flex: 1 },
-  viewerBar: {
-    position: 'absolute',
-    top: spacing.xl,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  viewerActions: { flexDirection: 'row', alignItems: 'center' },
   viewerLabel: { color: palette.white, paddingHorizontal: spacing.md },
 });
