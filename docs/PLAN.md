@@ -572,7 +572,7 @@ for the repository layer and the backup/restore round trip. Plan first, then imp
 ---
 
 ### Phase 2: Scaling, units, nutrition, diets, cooking mode
-- [ ] Done
+- [x] Done
 
 **Goal:** Exact, scalable quantities with macros and diet badges.
 **Tasks:**
@@ -623,6 +623,28 @@ Implement Phase 3. The AI API key must only live in Supabase Edge Function secre
 Define the Zod schema for DraftRecipe first and show it to me before writing the
 prompts. AI output is always a draft that the user confirms.
 ```
+
+---
+
+### Phase 2.5: Foundation
+- [ ] Done
+
+**Goal:** A fast, maintainable base before smart entry and import. Details and reasons in
+docs/ENGINEERING.md (sections 4 and 5).
+**Tasks:**
+- 2.5.1 PR workflow on `main`; move `babel-preset-expo` to `devDependencies`
+- 2.5.2 Table-scoped query invalidation, focus-aware queries, in-memory reference catalog
+- 2.5.3 Persist nutrition and diets on save (`recipe_nutrition`, `recipe_diets`), SQL list filters, backfill
+- 2.5.4 React Compiler, FlashList, 256 px thumbnails
+- 2.5.5 `src/ui` primitives, split RecipeForm and the detail screen, shrink the i18n lint allowlist
+- 2.5.6 Replace `react-native-draggable-flatlist`, drop `patch-package`
+- 2.5.7 Migration-upgrade test, bench budgets in CI
+- 2.5.8 Development build (EAS), Sentry, first Maestro flows
+
+**Acceptance:** `npm run bench` meets the budgets in docs/ENGINEERING.md section 5 and CI
+enforces them; a write on one screen does not re-run queries of unrelated tables or hidden
+screens; the list scrolls smoothly with 300 recipes on the phone; every Phase 2 feature still
+works on the phone; the development build is installed and reports crashes.
 
 ---
 
