@@ -23,17 +23,22 @@ Last updated: 2026-12-04 (session 2)
     diet status on every save; list diet and range filters and the random pick are SQL;
     `ensureRecipeFacts` backfills on start (keyed `derived_version` = engine.seed version);
     backups skip the derived tables and restore rebuilds them.
-- 357 tests pass; lint, typecheck, format and the Android export are clean.
+  - `foundation/2.5.4-rendering`: React Compiler on (app.json; also in Jest via
+    babel.config.js so tests run compiled code), FlashList for the recipe list, 512 px list
+    thumbnails (`photos.thumb_uri`, migration 0006) made on import and backfilled in the
+    background by `useThumbnailBackfill`.
+- 362 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
 ## Waiting for the user
 
-1. Push all branches: `git push -u origin main foundation/2.5.1-workflow foundation/2.5.2-scoped-queries foundation/2.5.3-derived-facts --follow-tags`,
-   set `main` as the default branch on GitHub, open PRs in order (2.5.1 into `main`, then
-   each next branch into `main` after the previous one is merged).
-2. Phone check of 2.5.2 and 2.5.3 together (data refresh and diet/nutrition filters).
+1. Branches up to 2.5.3 are pushed. Push 2.5.4:
+   `git push -u origin foundation/2.5.4-rendering`. Set `main` as the default branch on
+   GitHub and open PRs in order.
+2. Phone check of 2.5.2 to 2.5.4 together. Restart Metro with `npx expo start -c` first
+   (Babel config and dependencies changed).
 
 ## Notes for later steps
 
@@ -42,12 +47,15 @@ Last updated: 2026-12-04 (session 2)
 - User diet overrides (`user_override`) have no UI yet. Refresh keeps them, but a restore
   drops them because derived tables are not backed up. Back them up separately when an
   override UI arrives.
+- Hand-written `useMemo`/`useCallback` stay for now; remove them where the compiler covers
+  it once the compiled build is confirmed on the phone (part of 2.5.5).
+- FlashList is only on the recipe list; the atlas has no long lists yet.
 - When ingredients, ingredient nutrition or diet definitions become editable in the app,
   call `rebuildAllRecipeFacts` (or refresh the affected recipes) in the same transaction.
 
 ## Next after that
 
-Next step: 2.5.4 (React Compiler, FlashList, thumbnails). Then 2.5.5 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: 2.5.5 (`src/ui` primitives, split RecipeForm and the detail screen, shrink the i18n lint allowlist). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
