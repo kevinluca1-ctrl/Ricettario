@@ -19,9 +19,17 @@ Full plan: docs/PLAN.md. Work only on the phase I name.
 - Run lint + tests before saying a task is done.
 - Do not use the em dash character in UI copy or docs.
 
+## Engineering
+
+- How we build and the performance budgets: docs/ENGINEERING.md.
+- Recurring tasks have project skills in .claude/skills: verify, db-change, ui-text, phone-check.
+- Text fields use StableTextInput; never Paper TextInput directly.
+- Every bug found on the phone gets a regression test before the fix is committed.
+
 ## Commands
 
 - npm run dev / npm run android / npm run web
 - npm test
 - npm run lint
 - npm run typecheck
+- npm run bench (data-layer timings, 300 recipes)

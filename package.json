@@ -71,7 +71,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "bench": "jest --testMatch '**/__bench__/**/*.bench.ts' --verbose=false"
   },
   "private": true,
   "jest": {
