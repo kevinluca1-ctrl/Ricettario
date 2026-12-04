@@ -405,6 +405,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['stilton', 'Stilton', 'Stilton', 'Stilton', 'g'],
     ['halloumi', 'Halloumi', 'Halloumi', 'Halloumi', 'g'],
     ['white_brine_cheese', 'Hirtenkäse', 'White brine cheese', 'Formaggio bianco in salamoia', 'g'],
+    ['kashkaval', 'Kaschkawal', 'Kashkaval', 'Kashkaval', 'g'],
     ['paneer', 'Paneer', 'Paneer', 'Paneer', 'g'],
     ['hard_cheese', 'Hartkäse', 'Hard cheese', 'Formaggio a pasta dura', 'g'],
     ['semi_hard_cheese', 'Schnittkäse', 'Semi-hard cheese', 'Formaggio a pasta semidura', 'g'],

@@ -137,6 +137,8 @@ const OVERRIDES: Record<string, PropertyRule> = {
   bergkaese: AGED_CHEESE,
   gouda: AGED_CHEESE,
   provolone: AGED_CHEESE,
+  // Balkan yellow cheese, aged for months like Caciocavallo.
+  kashkaval: AGED_CHEESE,
   parmigiano_24: { ...AGED_CHEESE, density: 0.4 },
   parmigiano_36: { ...AGED_CHEESE, density: 0.4 },
   grana_padano_riserva: { ...AGED_CHEESE, density: 0.4 },

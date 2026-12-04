@@ -2999,6 +2999,21 @@
   "sourceName": "Grünkohl roh",
   "quality": "exact"
  },
+ "kashkaval": {
+  "kcal": 398.0,
+  "proteinG": 26.08,
+  "fatG": 31.98,
+  "satFatG": 21.109,
+  "carbsG": 0.0,
+  "sugarG": 0.0,
+  "fiberG": null,
+  "saltG": 2.075,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "M313600",
+  "sourceName": "Provolone mind. 45 % Fett i. Tr.",
+  "quality": "proxy"
+ },
  "kefalotyri": {
   "kcal": 383.0,
   "proteinG": 19.16,

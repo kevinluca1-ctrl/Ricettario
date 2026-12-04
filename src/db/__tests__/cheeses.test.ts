@@ -30,7 +30,14 @@ describe('cheese varieties', () => {
   });
 
   it('treat long-aged hard cheeses as practically lactose-free', () => {
-    for (const id of ['parmigiano_36', 'gouda_old', 'manchego_curado', 'comte', 'gruyere']) {
+    for (const id of [
+      'parmigiano_36',
+      'gouda_old',
+      'manchego_curado',
+      'comte',
+      'gruyere',
+      'kashkaval',
+    ]) {
       expect(get(id).dietFlags).toEqual(expect.arrayContaining(['animal_origin', 'dairy']));
       expect(get(id).dietFlags).not.toContain('lactose');
       expect(get(id).allergens).toContain('milk');
