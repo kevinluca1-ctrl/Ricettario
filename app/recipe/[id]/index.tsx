@@ -1,18 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Chip,
-  Dialog,
-  Divider,
-  IconButton,
-  List,
-  Menu,
-  Portal,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Chip, Divider, IconButton, List, Menu, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -31,6 +20,7 @@ import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
+import { ConfirmDialog, Section } from '@/ui';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -146,8 +136,7 @@ export default function RecipeDetailScreen() {
         <RecipeHeader recipe={recipe} />
 
         <Divider />
-        <View style={styles.section}>
-          <Text variant="titleLarge">{t('detail.ingredients')}</Text>
+        <Section title={t('detail.ingredients')}>
           {detail.ingredients.length > 0 ? (
             <>
               <ServingsStepper
@@ -169,32 +158,29 @@ export default function RecipeDetailScreen() {
           ) : (
             <Text variant="bodyMedium">{t('detail.noIngredients')}</Text>
           )}
-        </View>
+        </Section>
 
         {recipe.appliances.length > 0 ? (
           <>
             <Divider />
-            <View style={styles.section}>
-              <Text variant="titleLarge">{t('detail.equipment')}</Text>
+            <Section title={t('detail.equipment')}>
               <EquipmentList items={recipe.appliances} />
-            </View>
+            </Section>
           </>
         ) : null}
 
         <Divider />
-        <View style={styles.section}>
-          <Text variant="titleLarge">{t('nutrition.title')}</Text>
+        <Section title={t('nutrition.title')}>
           <NutritionPanel
             inputs={nutritionInputs}
             baseServings={recipe.servingsBase}
             servings={servings}
           />
           <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
-        </View>
+        </Section>
 
         <Divider />
-        <View style={styles.section}>
-          <Text variant="titleLarge">{t('detail.steps')}</Text>
+        <Section title={t('detail.steps')}>
           {detail.steps.length > 0 ? (
             <Button
               mode="contained"
@@ -216,15 +202,14 @@ export default function RecipeDetailScreen() {
           ) : (
             <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
           )}
-        </View>
+        </Section>
 
         {recipe.notes ? (
           <>
             <Divider />
-            <View style={styles.section}>
-              <Text variant="titleLarge">{t('detail.notes')}</Text>
+            <Section title={t('detail.notes')}>
               <Text variant="bodyLarge">{recipe.notes}</Text>
-            </View>
+            </Section>
           </>
         ) : null}
 
@@ -330,25 +315,26 @@ export default function RecipeDetailScreen() {
         />
       ) : null}
 
-      <Portal>
-        <Dialog visible={confirmDelete} onDismiss={() => setConfirmDelete(false)}>
-          <Dialog.Title>{t('detail.deleteTitle')}</Dialog.Title>
-          <Dialog.Content style={styles.dialogContent}>
+      <ConfirmDialog
+        visible={confirmDelete}
+        title={t('detail.deleteTitle')}
+        body={
+          <>
             <Text variant="bodyMedium">{t('detail.deleteBody', { title: recipe.title })}</Text>
             {detail.variants.length > 0 ? (
               <Text variant="bodyMedium">
                 {t('detail.deleteVariantsNote', { count: detail.variants.length })}
               </Text>
             ) : null}
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setConfirmDelete(false)}>{t('detail.cancel')}</Button>
-            <Button onPress={onDelete} textColor={theme.colors.error} testID="confirm-delete">
-              {t('detail.delete')}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+          </>
+        }
+        cancelLabel={t('detail.cancel')}
+        confirmLabel={t('detail.delete')}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={onDelete}
+        destructive
+        confirmTestID="confirm-delete"
+      />
     </>
   );
 }
@@ -357,9 +343,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
-  section: { padding: spacing.md, gap: spacing.sm },
   cookButton: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  dialogContent: { gap: spacing.sm },
   accordionChips: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
 });

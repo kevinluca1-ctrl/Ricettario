@@ -8,7 +8,8 @@ import { localizedName } from '@/db/repositories/ingredients';
 import type { DietStatus } from '@/db/schema/types';
 import { formatNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import {
   classifyDiets,
   recipeAllergens,
@@ -30,6 +31,7 @@ const STATUS_ICONS: Record<DietStatus, string> = {
 export function DietSummary({ inputs, rules, servings }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
+  const pillIcon = usePillIconColor();
   const { language } = useLanguage();
   const [open, setOpen] = useState(false);
 
@@ -69,15 +71,11 @@ export function DietSummary({ inputs, rules, servings }: Props) {
       >
         {fits.length > 0 ? (
           fits.map((r) => (
-            <View
+            <Pill
               key={r.dietId}
-              style={[styles.pill, { backgroundColor: theme.colors.secondaryContainer }]}
-            >
-              <Icon source="check" size={14} color={theme.colors.onSecondaryContainer} />
-              <Text style={[styles.pillText, { color: theme.colors.onSecondaryContainer }]}>
-                {name(r.dietId)}
-              </Text>
-            </View>
+              label={name(r.dietId)}
+              icon={<Icon source="check" size={PILL_ICON_SIZE} color={pillIcon} />}
+            />
           ))
         ) : (
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -152,16 +150,7 @@ export function DietSummary({ inputs, rules, servings }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  pills: { flexDirection: 'row', gap: 6, paddingVertical: 2 },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.lg,
-  },
-  pillText: { fontSize: 13, lineHeight: 18, letterSpacing: 0, fontWeight: '500' },
+  pills: { flexDirection: 'row', gap: PILL_GAP, paddingVertical: 2 },
   why: { alignSelf: 'flex-start' },
   dialog: { maxHeight: '85%' },
   scrollArea: { paddingHorizontal: 0 },

@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import {
-  ActivityIndicator,
-  Button,
-  Dialog,
-  List,
-  Portal,
-  Snackbar,
-  Text,
-} from 'react-native-paper';
+import { ActivityIndicator, Button, List, Portal, Snackbar, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { BackupError, type OpenedBackup } from '@/db/backup/backup';
@@ -16,6 +8,7 @@ import { useDb, useDbRefresh } from '@/db/DatabaseProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 import { spacing } from '@/theme';
+import { ConfirmDialog } from '@/ui';
 import { exportBackup, pickBackup, restoreBackup } from './backupFiles';
 
 type Busy = 'exporting' | 'restoring' | null;
@@ -123,26 +116,24 @@ export function BackupSection() {
         ) : null}
       </View>
 
+      <ConfirmDialog
+        visible={pending !== null}
+        title={t('settings.backup.confirmTitle')}
+        body={
+          pending
+            ? t('settings.backup.confirmBody', {
+                date: formatDate(pending.manifest.createdAt),
+                ...pending.manifest.counts,
+              })
+            : ''
+        }
+        cancelLabel={t('settings.backup.cancel')}
+        confirmLabel={t('settings.backup.confirm')}
+        onCancel={() => setPending(null)}
+        onConfirm={onConfirmRestore}
+        confirmTestID="backup-confirm-restore"
+      />
       <Portal>
-        <Dialog visible={pending !== null} onDismiss={() => setPending(null)}>
-          <Dialog.Title>{t('settings.backup.confirmTitle')}</Dialog.Title>
-          <Dialog.Content>
-            {pending ? (
-              <Text variant="bodyMedium">
-                {t('settings.backup.confirmBody', {
-                  date: formatDate(pending.manifest.createdAt),
-                  ...pending.manifest.counts,
-                })}
-              </Text>
-            ) : null}
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setPending(null)}>{t('settings.backup.cancel')}</Button>
-            <Button onPress={onConfirmRestore} testID="backup-confirm-restore">
-              {t('settings.backup.confirm')}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
         <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={5000}>
           {message ?? ''}
         </Snackbar>

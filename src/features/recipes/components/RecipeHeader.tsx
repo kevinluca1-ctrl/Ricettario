@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeRow } from '@/db/repositories/recipes';
 import type { TermRow } from '@/db/repositories/terms';
 import { radius, spacing } from '@/theme';
+import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import { formatNumber } from '../format';
 import { termIcon, type TermIcon } from '../termIcons';
 import { useRecipeFormat } from '../useRecipeFormat';
@@ -70,6 +71,7 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
   const totalMin = parts.reduce((sum, [, minutes]) => sum + minutes, 0);
 
   const muted = theme.colors.onSurfaceVariant;
+  const pillIcon = usePillIconColor();
 
   return (
     <View style={styles.header}>
@@ -146,31 +148,23 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
       {tags.length > 0 ? (
         <View style={styles.tags}>
           {visibleTags.map((id) => (
-            <View
+            <Pill
               key={id}
-              style={[styles.pill, { backgroundColor: theme.colors.secondaryContainer }]}
-            >
-              <TermGlyph
-                icon={termIcon(termFor(id))}
-                size={14}
-                color={theme.colors.onSecondaryContainer}
-              />
-              <Text style={[styles.pillText, { color: theme.colors.onSecondaryContainer }]}>
-                {label(id)}
-              </Text>
-            </View>
+              label={label(id)}
+              icon={
+                <TermGlyph icon={termIcon(termFor(id))} size={PILL_ICON_SIZE} color={pillIcon} />
+              }
+            />
           ))}
           {hiddenCount > 1 ? (
-            <Pressable
+            <Pill
+              variant="outline"
+              label={
+                showAllTags ? t('detail.tagsLess') : t('detail.tagsMore', { count: hiddenCount })
+              }
               onPress={() => setShowAllTags((value) => !value)}
-              style={[styles.pill, styles.morePill, { borderColor: theme.colors.outline }]}
-              accessibilityRole="button"
               testID="toggle-tags"
-            >
-              <Text style={[styles.pillText, { color: muted }]}>
-                {showAllTags ? t('detail.tagsLess') : t('detail.tagsMore', { count: hiddenCount })}
-              </Text>
-            </Pressable>
+            />
           ) : null}
         </View>
       ) : null}
@@ -222,17 +216,5 @@ const styles = StyleSheet.create({
   fact: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: spacing.xs },
   factWide: { flex: 1.6 },
   caption: { textAlign: 'center' },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.lg,
-  },
-  // Plain text style: Android clips the last letter and descenders of text with
-  // letter spacing inside small containers ("Quic", "Budget" cut at the bottom).
-  pillText: { fontSize: 13, lineHeight: 18, letterSpacing: 0, fontWeight: '500' },
-  morePill: { borderWidth: StyleSheet.hairlineWidth, backgroundColor: 'transparent' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: PILL_GAP },
 });

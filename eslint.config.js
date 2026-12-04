@@ -29,7 +29,8 @@ module.exports = defineConfig([
           // Props, call arguments and object keys that never reach the screen as text.
           'jsx-attributes': {
             exclude: [
-              'testID',
+              // testID, confirmTestID and other test ids.
+              '\\w*[tT]estID',
               'name',
               'icon',
               'leadingIcon',

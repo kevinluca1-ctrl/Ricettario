@@ -4,7 +4,6 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
-  Dialog,
   Icon,
   IconButton,
   Menu,
@@ -28,6 +27,7 @@ import { CropEditor } from '@/features/photos/CropEditor';
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
+import { ConfirmDialog } from '@/ui';
 import { usePhotoImport } from '../usePhotoImport';
 
 type Props = { recipeId: string; photos: PhotoRow[]; coverPhotoId: string | null };
@@ -222,28 +222,23 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
         />
       ) : null}
 
+      <ConfirmDialog
+        visible={confirmDelete !== null}
+        title={t('photos.deleteTitle')}
+        body={t('photos.deleteBody')}
+        cancelLabel={t('photos.cancel')}
+        confirmLabel={t('photos.delete')}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={() => {
+          const photo = confirmDelete;
+          setConfirmDelete(null);
+          if (!photo) return;
+          const path = mutate((db) => deleteRecipePhoto(db, photo.id));
+          if (path) deletePhotoFiles([path]);
+        }}
+        destructive
+      />
       <Portal>
-        <Dialog visible={confirmDelete !== null} onDismiss={() => setConfirmDelete(null)}>
-          <Dialog.Title>{t('photos.deleteTitle')}</Dialog.Title>
-          <Dialog.Content>
-            <Text variant="bodyMedium">{t('photos.deleteBody')}</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setConfirmDelete(null)}>{t('photos.cancel')}</Button>
-            <Button
-              textColor={theme.colors.error}
-              onPress={() => {
-                const photo = confirmDelete;
-                setConfirmDelete(null);
-                if (!photo) return;
-                const path = mutate((db) => deleteRecipePhoto(db, photo.id));
-                if (path) deletePhotoFiles([path]);
-              }}
-            >
-              {t('photos.delete')}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
         <Snackbar visible={error !== null} onDismiss={clearError} duration={5000}>
           {error ? t(`photos.${error}`) : ''}
         </Snackbar>

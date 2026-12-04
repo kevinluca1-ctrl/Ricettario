@@ -2,16 +2,7 @@ import { Stack, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, type Path } from 'react-hook-form';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Chip,
-  Dialog,
-  HelperText,
-  Portal,
-  Surface,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Chip, HelperText, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -19,6 +10,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
 import { radius, spacing } from '@/theme';
+import { ConfirmDialog } from '@/ui';
 import { ingredientLineParts, parseQuantity } from '../format';
 import {
   fromFormValues,
@@ -299,27 +291,20 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
       </ScrollView>
 
-      <Portal>
-        <Dialog visible={pendingLeave !== null} onDismiss={() => setPendingLeave(null)}>
-          <Dialog.Title>{t('form.discardTitle')}</Dialog.Title>
-          <Dialog.Content>
-            <Text variant="bodyMedium">{t('form.discardBody')}</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setPendingLeave(null)}>{t('form.keepEditing')}</Button>
-            <Button
-              textColor={theme.colors.error}
-              onPress={() => {
-                setDiscarding(pendingLeave);
-                setPendingLeave(null);
-              }}
-              testID="discard-changes"
-            >
-              {t('form.discard')}
-            </Button>
-          </Dialog.Actions>
-        </Dialog>
-      </Portal>
+      <ConfirmDialog
+        visible={pendingLeave !== null}
+        title={t('form.discardTitle')}
+        body={t('form.discardBody')}
+        cancelLabel={t('form.keepEditing')}
+        confirmLabel={t('form.discard')}
+        onCancel={() => setPendingLeave(null)}
+        onConfirm={() => {
+          setDiscarding(pendingLeave);
+          setPendingLeave(null);
+        }}
+        destructive
+        confirmTestID="discard-changes"
+      />
     </>
   );
 }
