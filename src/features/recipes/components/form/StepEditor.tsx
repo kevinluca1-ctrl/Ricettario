@@ -1,0 +1,119 @@
+// Step list of the recipe form. A plain list: it scrolls with the form;
+// reordering happens in ReorderSheet.
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import type { StepFormRow } from '../../form';
+import { ReorderSheet } from '../ReorderSheet';
+import { StepDialog } from '../StepDialog';
+import { FormSectionHeader, formStyles } from './FormSection';
+
+export function StepEditor({
+  steps,
+  onChange,
+  error,
+}: {
+  steps: StepFormRow[];
+  onChange: (steps: StepFormRow[]) => void;
+  error: string | undefined;
+}) {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const [editing, setEditing] = useState<{ index: number | null; step: StepFormRow | null } | null>(
+    null,
+  );
+  const [reordering, setReordering] = useState(false);
+
+  const save = (step: StepFormRow) => {
+    if (!editing || editing.index === null) onChange([...steps, step]);
+    else onChange(steps.map((current, i) => (i === editing.index ? step : current)));
+    setEditing(null);
+  };
+  const remove = () => {
+    if (editing && editing.index !== null) onChange(steps.filter((_, i) => i !== editing.index));
+    setEditing(null);
+  };
+
+  const stepLabel = (item: StepFormRow, index: number) => {
+    const extras = [
+      item.temperature ? t('detail.temperature', { value: item.temperature }) : null,
+      item.minutes ? t('time.minutes', { minutes: item.minutes }) : null,
+    ].filter(Boolean);
+    return (
+      <View style={styles.stepLabel}>
+        <Text variant="bodyLarge" numberOfLines={3}>
+          <Text style={formStyles.bold}>{`${index + 1}. `}</Text>
+          {item.text}
+        </Text>
+        {extras.length > 0 ? (
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {extras.join(' · ')}
+          </Text>
+        ) : null}
+      </View>
+    );
+  };
+
+  return (
+    <View style={formStyles.gapSm}>
+      <FormSectionHeader
+        title={t('form.sections.steps')}
+        canReorder={steps.length > 1}
+        onReorder={() => setReordering(true)}
+        testID="reorder-steps"
+      />
+      {steps.length === 0 ? (
+        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+          {t('form.emptySteps')}
+        </Text>
+      ) : (
+        steps.map((item, index) => (
+          <Pressable
+            key={item.key}
+            onPress={() => setEditing({ index, step: item })}
+            style={[formStyles.listRow, { backgroundColor: theme.colors.surface }]}
+            testID={`step-row-${index}`}
+          >
+            {stepLabel(item, index)}
+          </Pressable>
+        ))
+      )}
+      {error ? <HelperText type="error">{error}</HelperText> : null}
+      <View style={formStyles.chips}>
+        <Button
+          mode="outlined"
+          icon="plus"
+          testID="add-step"
+          onPress={() => setEditing({ index: null, step: null })}
+        >
+          {t('form.addStep')}
+        </Button>
+      </View>
+      <StepDialog
+        step={editing ? editing.step : undefined}
+        onDismiss={() => setEditing(null)}
+        onSave={save}
+        onRemove={editing?.index != null ? remove : undefined}
+      />
+      {reordering ? (
+        <ReorderSheet
+          title={t('form.sections.steps')}
+          items={steps}
+          keyOf={(step) => step.key}
+          renderLabel={(step, index) => stepLabel(step, index)}
+          onCancel={() => setReordering(false)}
+          onDone={(next) => {
+            onChange(next);
+            setReordering(false);
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stepLabel: { gap: 2 },
+});

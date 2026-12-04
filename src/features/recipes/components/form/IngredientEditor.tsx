@@ -1,0 +1,166 @@
+// Ingredient list of the recipe form. A plain list: it scrolls with the form;
+// reordering happens in ReorderSheet.
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import { ingredientLineParts, parseQuantity } from '../../format';
+import type { GroupFormItem, IngredientFormItem, IngredientFormRow } from '../../form';
+import { useRecipeFormat } from '../../useRecipeFormat';
+import { GroupDialog } from '../GroupDialog';
+import { IngredientDialog } from '../IngredientDialog';
+import { ReorderSheet } from '../ReorderSheet';
+import { FormSectionHeader, formStyles } from './FormSection';
+
+type IngredientEditing =
+  | { kind: 'ingredient'; index: number | null; item: IngredientFormItem | null }
+  | { kind: 'group'; index: number | null; item: GroupFormItem | null }
+  | null;
+
+function useIngredientLabel() {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const { language, unitLabel } = useRecipeFormat();
+  return function renderIngredientLabel(item: IngredientFormRow) {
+    if (item.kind === 'group') {
+      return (
+        <Text variant="titleSmall" style={{ color: theme.colors.secondary }}>
+          {t('form.group', { label: item.label })}
+        </Text>
+      );
+    }
+    const quantity = parseQuantity(item.quantity);
+    const parts = ingredientLineParts(
+      {
+        rawText: item.rawText,
+        quantity: quantity.ok ? quantity.value : null,
+        unit: item.unit,
+        preparation: item.preparation || null,
+        optional: item.optional,
+        alternatives: item.alternatives,
+      },
+      {
+        language,
+        unitLabel,
+        optionalLabel: t('detail.optional'),
+        alternativesLabel: (list) => t('detail.alternatives', { list }),
+      },
+    );
+    return (
+      <Text variant="bodyLarge" numberOfLines={2}>
+        {parts.amount ? <Text style={formStyles.bold}>{`${parts.amount} `}</Text> : null}
+        {parts.name}
+        {parts.notes.length > 0 ? (
+          <Text
+            style={{ color: theme.colors.onSurfaceVariant }}
+          >{`, ${parts.notes.join(', ')}`}</Text>
+        ) : null}
+      </Text>
+    );
+  };
+}
+
+export function IngredientEditor({
+  rows,
+  onChange,
+  error,
+}: {
+  rows: IngredientFormRow[];
+  onChange: (rows: IngredientFormRow[]) => void;
+  error: string | undefined;
+}) {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const label = useIngredientLabel();
+  const [editing, setEditing] = useState<IngredientEditing>(null);
+  const [reordering, setReordering] = useState(false);
+
+  const saveRow = (row: IngredientFormRow) => {
+    if (editing?.index === null || editing === null) onChange([...rows, row]);
+    else onChange(rows.map((current, i) => (i === editing.index ? row : current)));
+    setEditing(null);
+  };
+  const removeRow = () => {
+    if (editing && editing.index !== null) onChange(rows.filter((_, i) => i !== editing.index));
+    setEditing(null);
+  };
+
+  return (
+    <View style={formStyles.gapSm}>
+      <FormSectionHeader
+        title={t('form.sections.ingredients')}
+        canReorder={rows.length > 1}
+        onReorder={() => setReordering(true)}
+        testID="reorder-ingredients"
+      />
+      {rows.length === 0 ? (
+        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+          {t('form.emptyIngredients')}
+        </Text>
+      ) : (
+        rows.map((item, index) => (
+          <Pressable
+            key={item.key}
+            onPress={() =>
+              setEditing(
+                item.kind === 'group'
+                  ? { kind: 'group', index, item }
+                  : { kind: 'ingredient', index, item },
+              )
+            }
+            style={[formStyles.listRow, { backgroundColor: theme.colors.surface }]}
+            testID={`ingredient-row-${index}`}
+          >
+            {label(item)}
+          </Pressable>
+        ))
+      )}
+      {error ? <HelperText type="error">{error}</HelperText> : null}
+      <View style={formStyles.chips}>
+        <Button
+          mode="outlined"
+          icon="plus"
+          testID="add-ingredient"
+          onPress={() => setEditing({ kind: 'ingredient', index: null, item: null })}
+        >
+          {t('form.addIngredient')}
+        </Button>
+        <Button
+          mode="outlined"
+          icon="format-list-group"
+          testID="add-group"
+          onPress={() => setEditing({ kind: 'group', index: null, item: null })}
+        >
+          {t('form.addGroup')}
+        </Button>
+      </View>
+
+      <IngredientDialog
+        item={editing?.kind === 'ingredient' ? editing.item : undefined}
+        onDismiss={() => setEditing(null)}
+        onSave={saveRow}
+        onRemove={editing?.index != null ? removeRow : undefined}
+      />
+      <GroupDialog
+        group={editing?.kind === 'group' ? editing.item : undefined}
+        onDismiss={() => setEditing(null)}
+        onSave={saveRow}
+        onRemove={editing?.index != null ? removeRow : undefined}
+      />
+      {reordering ? (
+        <ReorderSheet
+          title={t('form.sections.ingredients')}
+          items={rows}
+          keyOf={(row) => row.key}
+          renderLabel={(row) => label(row)}
+          onCancel={() => setReordering(false)}
+          onDone={(next) => {
+            onChange(next);
+            setReordering(false);
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
