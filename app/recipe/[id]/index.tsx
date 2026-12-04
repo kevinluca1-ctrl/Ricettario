@@ -15,7 +15,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
@@ -40,7 +40,7 @@ export default function RecipeDetailScreen() {
   const { placePath, themeName } = useAtlas();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
-  const dietRules = useDbQuery(listDietDefinitions);
+  const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);

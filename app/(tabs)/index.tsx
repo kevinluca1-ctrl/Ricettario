@@ -13,7 +13,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   countRecipes,
   listRecipeFacets,
@@ -63,7 +63,7 @@ export default function RecipeListScreen() {
   // Diet and nutrition filters are computed with the same engines as the recipe card.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
   const [editingRanges, setEditingRanges] = useState(false);
-  const dietRules = useDbQuery(listDietDefinitions);
+  const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const allInputs = useDbQuery(listAllNutritionInputs);
   const factFilterActive = hasFactFilter(factFilter);
   const recipes = useMemo(() => {

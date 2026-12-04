@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { localizedName } from '@/db/repositories/ingredients';
 import { indexPlaces, listPlaces, listThemes, placePathLabel } from '@/db/repositories/atlas';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -8,8 +8,8 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 /** Places and themes with labels in the UI language. */
 export function useAtlas() {
   const { language } = useLanguage();
-  const placeRows = useDbQuery(listPlaces);
-  const themes = useDbQuery(listThemes);
+  const placeRows = useCatalogQuery('places', listPlaces);
+  const themes = useCatalogQuery('themes', listThemes);
   const places = useMemo(() => indexPlaces(placeRows, language), [placeRows, language]);
   const themesById = useMemo(() => new Map(themes.map((theme) => [theme.id, theme])), [themes]);
 

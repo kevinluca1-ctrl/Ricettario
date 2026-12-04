@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
 import { spacing } from '@/theme';
 import { parseQuantity } from '../format';
@@ -66,7 +66,7 @@ function IngredientDialogContent({
   const [submitted, setSubmitted] = useState(false);
   const [altText, setAltText] = useState('');
 
-  const allIngredients = useDbQuery(listIngredients);
+  const allIngredients = useCatalogQuery('ingredients', listIngredients);
   const suggestions = useMemo(
     () => (showSuggestions ? matchIngredients(allIngredients, draft.rawText, language, 6) : []),
     [allIngredients, draft.rawText, language, showSuggestions],

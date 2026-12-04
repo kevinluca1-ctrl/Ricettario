@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/sql-js';
 import { migrate } from 'drizzle-orm/sql-js/migrator';
 import initSqlJs from 'sql.js';
 
+import { createChangeTracker, registerTracker } from '../changes';
 import * as schema from '../schema/tables';
 import type { AppDb } from '../types';
 
@@ -15,7 +16,9 @@ export async function createTestDb(): Promise<AppDb> {
   const SQL = await initSqlJs();
   const sqlite = new SQL.Database();
   sqlite.run('PRAGMA foreign_keys = ON;');
-  const db = drizzle(sqlite, { schema });
+  const tracker = createChangeTracker();
+  const db = drizzle(sqlite, { schema, logger: tracker.logger });
   migrate(db, { migrationsFolder: path.join(__dirname, '../migrations') });
+  registerTracker(db, tracker);
   return db;
 }
