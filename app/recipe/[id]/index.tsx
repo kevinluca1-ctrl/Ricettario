@@ -1,19 +1,19 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Divider, IconButton, List, Menu, Text, useTheme } from 'react-native-paper';
+import { Button, Divider, IconButton, Menu, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
-import { useAtlas } from '@/features/atlas/useAtlas';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
+import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
@@ -26,8 +26,6 @@ export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { t: tAtlas } = useTranslation('atlas');
-  const { placePath, themeName } = useAtlas();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
@@ -51,16 +49,6 @@ export default function RecipeDetailScreen() {
 
   const { recipe } = detail;
   const servings = chosenServings ?? recipe.servingsBase;
-  const primaryOrigin = detail.origins.find((origin) => origin.role === 'primary');
-  const popularIn = detail.origins.filter((origin) => origin.role === 'popular_in');
-  const hasMore = !!(
-    recipe.dishLocalName ||
-    recipe.sourceAttribution ||
-    detail.origins.length > 0 ||
-    detail.themeIds.length > 0 ||
-    detail.parent ||
-    detail.variants.length > 0
-  );
 
   const onDelete = () => {
     setConfirmDelete(false);
@@ -213,85 +201,7 @@ export default function RecipeDetailScreen() {
           </>
         ) : null}
 
-        {hasMore ? (
-          <List.Accordion
-            title={t('detail.more')}
-            left={(props) => <List.Icon {...props} icon="book-open-page-variant-outline" />}
-          >
-            {detail.parent ? (
-              <List.Item
-                title={detail.parent.title}
-                description={
-                  recipe.variantSummary
-                    ? `${t('detail.variantOf')} · ${recipe.variantSummary}`
-                    : t('detail.variantOf')
-                }
-                descriptionNumberOfLines={3}
-                left={(props) => <List.Icon {...props} icon="source-branch" />}
-                right={(props) => <List.Icon {...props} icon="chevron-right" />}
-                onPress={() =>
-                  detail.parent &&
-                  router.push({ pathname: '/recipe/[id]', params: { id: detail.parent.id } })
-                }
-                testID="open-parent"
-              />
-            ) : null}
-            {detail.variants.map((variant) => (
-              <List.Item
-                key={variant.id}
-                title={variant.title}
-                description={t('detail.variants')}
-                left={(props) => <List.Icon {...props} icon="source-fork" />}
-                right={(props) => <List.Icon {...props} icon="chevron-right" />}
-                onPress={() =>
-                  router.push({ pathname: '/recipe/[id]', params: { id: variant.id } })
-                }
-              />
-            ))}
-            {primaryOrigin ? (
-              <List.Item
-                title={placePath(primaryOrigin.placeId)}
-                description={tAtlas('detail.origin')}
-                titleNumberOfLines={3}
-                left={(props) => <List.Icon {...props} icon="map-marker-outline" />}
-              />
-            ) : null}
-            {popularIn.length > 0 ? (
-              <List.Item
-                title={popularIn.map((origin) => placePath(origin.placeId)).join('\n')}
-                description={tAtlas('detail.popularIn')}
-                titleNumberOfLines={8}
-                left={(props) => <List.Icon {...props} icon="map-marker-multiple-outline" />}
-              />
-            ) : null}
-            {recipe.dishLocalName ? (
-              <List.Item
-                title={recipe.dishLocalName}
-                description={t('detail.localName')}
-                left={(props) => <List.Icon {...props} icon="translate" />}
-              />
-            ) : null}
-            {detail.themeIds.length > 0 ? (
-              <View style={styles.accordionChips}>
-                <Text variant="labelLarge">{tAtlas('detail.themes')}</Text>
-                <View style={styles.chips}>
-                  {detail.themeIds.map((id) => (
-                    <Chip key={id} compact mode="outlined">
-                      {themeName(id)}
-                    </Chip>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-            {recipe.sourceAttribution ? (
-              <List.Item
-                title={recipe.sourceAttribution}
-                description={t('detail.source')}
-                left={(props) => <List.Icon {...props} icon="book-outline" />}
-              />
-            ) : null}
-          </List.Accordion>
-        ) : null}
+        <RecipeMoreInfo detail={detail} />
       </ScrollView>
 
       {variantOpen ? (
@@ -344,6 +254,4 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
   cookButton: { alignSelf: 'flex-start' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  accordionChips: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
 });
