@@ -70,7 +70,7 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: 2.5.6 (replace `react-native-draggable-flatlist`, drop `patch-package`). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: 2.5.6 (replace `react-native-draggable-flatlist`, drop `patch-package`). Then 2.5.7 and 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
