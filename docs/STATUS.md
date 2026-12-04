@@ -24,7 +24,7 @@ Last updated: 2026-12-04 (session 2)
     `ensureRecipeFacts` backfills on start (keyed `derived_version` = engine.seed version);
     backups skip the derived tables and restore rebuilds them.
 - 357 tests pass; lint, typecheck, format and the Android export are clean.
-- Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~45 ms with the
+- Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
