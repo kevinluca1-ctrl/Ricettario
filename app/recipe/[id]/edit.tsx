@@ -10,6 +10,7 @@ import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
 
 export default function EditRecipeScreen() {
@@ -26,7 +27,8 @@ export default function EditRecipeScreen() {
 
   const onSubmit = useCallback(
     (input: RecipeInput) => {
-      mutate((tx) => updateRecipe(tx, id, input));
+      const { removedPhotoUris } = mutate((tx) => updateRecipe(tx, id, input));
+      deletePhotoFiles(removedPhotoUris);
       router.back();
     },
     [mutate, id],

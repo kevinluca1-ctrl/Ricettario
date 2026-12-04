@@ -13,7 +13,22 @@ const recipe: RecipeInput = recipeInputSchema.parse({
     { rawText: 'Butter', quantity: 50, unit: 'g', groupLabel: 'Béchamel', optional: true },
   ],
   steps: [
-    { text: 'Make the ragù.', durationSec: 5400, timer: true },
+    {
+      id: 'step-1',
+      text: 'Make the ragù.',
+      durationSec: 5400,
+      timer: true,
+      photos: [
+        {
+          id: 'p1',
+          path: 'photos/ragu.jpg',
+          thumbPath: 'photos/thumbs/ragu.jpg',
+          width: 4,
+          height: 3,
+        },
+        { path: 'photos/new.jpg', width: 3, height: 4 },
+      ],
+    },
     { text: 'Bake.', temperatureC: 180, durationSec: 2700 },
   ],
   origins: [{ placeId: 'it-emr' }],

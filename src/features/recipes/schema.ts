@@ -38,7 +38,18 @@ export const recipeIngredientInputSchema = z.object({
     .default([]),
 });
 
+/** A photo of a preparation step. `id` is set for photos that are already saved. */
+export const stepPhotoInputSchema = z.object({
+  id: z.string().min(1).optional(),
+  path: z.string().min(1),
+  thumbPath: z.string().min(1).nullable().default(null),
+  width: z.number().int().positive().nullable().default(null),
+  height: z.number().int().positive().nullable().default(null),
+});
+
 export const recipeStepInputSchema = z.object({
+  /** Saved step id, so its photos stay attached when the recipe is edited. */
+  id: z.string().min(1).optional(),
   text: z.string().trim().min(1, 'validation.required'),
   temperatureC: z
     .number()
@@ -48,6 +59,7 @@ export const recipeStepInputSchema = z.object({
     .default(null),
   durationSec: optionalNonNegativeInt,
   timer: z.boolean().default(false),
+  photos: z.array(stepPhotoInputSchema).default([]),
 });
 
 export const recipeOriginInputSchema = z.object({
@@ -102,3 +114,4 @@ export type RecipeInputDraft = z.input<typeof recipeInputSchema>;
 export type RecipeInput = z.output<typeof recipeInputSchema>;
 export type RecipeIngredientInput = z.output<typeof recipeIngredientInputSchema>;
 export type RecipeStepInput = z.output<typeof recipeStepInputSchema>;
+export type StepPhotoInput = z.output<typeof stepPhotoInputSchema>;
