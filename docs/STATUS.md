@@ -27,18 +27,26 @@ Last updated: 2026-12-04 (session 2)
     babel.config.js so tests run compiled code), FlashList for the recipe list, 512 px list
     thumbnails (`photos.thumb_uri`, migration 0006) made on import and backfilled in the
     background by `useThumbnailBackfill`.
-- 362 tests pass; lint, typecheck, format and the Android export are clean.
+  - `seed/cheeses` (on 2.5.4): 109 cheese varieties in DE/EN/IT with aged sub-variants,
+    `SEED_VERSION` 9. Nutrition borrows the food code of the closest cheese already mapped
+    (`close`/`proxy` in `mapping.csv`), because the BLS/CIQUAL source files are not on
+    this machine; Harzer has none. With the source files, exact codes for Brie, Camembert,
+    Cheddar, Edam, Comté, Manchego, Halloumi and others would improve the numbers.
+  - `foundation/2.5.5-ui-primitives` (on `seed/cheeses`): `src/ui` with `Pill`, `Section`,
+    `ConfirmDialog` (used by recipe header, diet summary, detail screen, four confirm
+    dialogs); RecipeForm split into `components/form/` (632 to 285 lines) with
+    `useLeaveGuard`; `RecipeMoreInfo` out of the detail screen (365 to 257 lines).
+- 371 tests pass; lint, typecheck, format and the Android export are clean.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
 ## Waiting for the user
 
-1. Branches up to 2.5.3 are pushed. Push 2.5.4:
-   `git push -u origin foundation/2.5.4-rendering`. Set `main` as the default branch on
-   GitHub and open PRs in order.
-2. Phone check of 2.5.2 to 2.5.4 together. Restart Metro with `npx expo start -c` first
-   (Babel config and dependencies changed).
+1. Phone check of 2.5.2 to 2.5.4 passed (2026-12-04).
+2. Push: `git push -u origin foundation/2.5.4-rendering seed/cheeses foundation/2.5.5-ui-primitives`.
+   Set `main` as the default branch on GitHub and open PRs in order.
+3. Phone check of the cheeses and 2.5.5 (pills, confirm dialogs, edit form, detail screen).
 
 ## Notes for later steps
 
@@ -55,7 +63,7 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: 2.5.5 (`src/ui` primitives, split RecipeForm and the detail screen, shrink the i18n lint allowlist). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
+Next step: rest of 2.5.5 (shrink the i18n lint allowlist by moving icon names and other non-visible literals to constants; remove hand-written memoisation the compiler covers). Then 2.5.6 to 2.5.8, then Phase 3b (offline dish dictionary, smart entry, import), which needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
