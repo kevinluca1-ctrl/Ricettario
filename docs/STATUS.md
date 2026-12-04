@@ -62,9 +62,9 @@ Last updated: 2026-12-04 (session 2)
    phone-check: ingredient search, tag picker search and groups, theme picker, place
    search, cooking mode steps, diet and nutrition panels.
 
-5. Push `feature/step-photos` and phone-check step photos: add from camera and gallery in
-   the step dialog, edit and reorder steps (photos stay), cooking mode strip and full view,
-   chip on the recipe card, variant copy, delete recipe.
+5. Phone check of step photos passed (2026-12-04): camera and gallery in the step dialog,
+   reorder keeps photos, cooking mode strip and full view, chip on the recipe card, discard,
+   variant copy, recipe photo viewer. Push `feature/step-photos`.
 
 ## Notes for later steps
 
