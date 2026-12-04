@@ -345,3 +345,112 @@ myrtle_liqueur,CIQUAL 2020,1003,proxy,liqueur
 espresso,BLS 4.0,N411100,exact,
 apple_juice,BLS 4.0,F110600,exact,
 orange_juice,BLS 4.0,F603600,exact,
+parmigiano_24,BLS 4.0,M306400,close,Parmesan; longer ageing
+parmigiano_36,BLS 4.0,M306400,close,"Parmesan; longer ageing, a little drier"
+grana_padano_riserva,CIQUAL 2020,12123,close,Grana Padano; aged over 20 months
+trentingrana,CIQUAL 2020,12123,close,Grana Padano
+sbrinz,BLS 4.0,M306400,proxy,Parmesan; Swiss extra-hard cheese
+grated_cheese,BLS 4.0,M304600,proxy,Emmental; typical mix of Emmental and Gouda
+pecorino_toscano_fresco,BLS 4.0,M410700,close,"semi-hard sheep cheese; young, softer"
+pecorino_toscano_stagionato,BLS 4.0,M410700,close,semi-hard sheep cheese
+pecorino_sardo_dolce,BLS 4.0,M410700,close,semi-hard sheep cheese; young
+pecorino_sardo_maturo,BLS 4.0,M410700,close,semi-hard sheep cheese
+pecorino_siciliano,BLS 4.0,M410700,proxy,semi-hard sheep cheese; harder and saltier
+canestrato_pugliese,BLS 4.0,M410700,proxy,semi-hard sheep cheese; harder
+formaggio_di_fossa,BLS 4.0,M410700,proxy,semi-hard sheep cheese; pit-aged
+kefalotyri,BLS 4.0,M410700,proxy,semi-hard sheep cheese; Greek hard cheese
+aged_goat_cheese,BLS 4.0,M410700,proxy,semi-hard sheep cheese; aged goat cheese is similar
+casizolu,BLS 4.0,M313600,proxy,Provolone; Sardinian pasta filata from cow's milk
+fresa,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter; Sardinian cow's milk cheese
+ricotta_mustia,BLS 4.0,M012200,proxy,"Feta; Sardinian smoked, salted and dried ricotta"
+ricotta_salata,BLS 4.0,M012200,proxy,"Feta; pressed, salted ricotta"
+ricotta_affumicata,BLS 4.0,M741600,proxy,ricotta; smoked and drier
+ricotta_buffalo,BLS 4.0,M741600,close,ricotta
+stracciatella,CIQUAL 2020,19590,proxy,cow mozzarella; real stracciatella has more cream
+fior_di_latte,BLS 4.0,M032100,close,cow mozzarella
+bocconcini,BLS 4.0,M032100,close,cow mozzarella
+mozzarella_low_moisture,BLS 4.0,M032100,proxy,"cow mozzarella; drier, so a little more fat and protein"
+mozzarella_smoked,BLS 4.0,M032100,close,cow mozzarella
+provola,BLS 4.0,M313600,close,Provolone
+provola_smoked,BLS 4.0,M313600,close,Provolone
+scamorza_smoked,BLS 4.0,M313600,close,Provolone
+caprino,BLS 4.0,M7A1600,close,fresh goat cheese
+robiola,BLS 4.0,M710700,proxy,cream cheese 50 % fat in dry matter
+stracchino,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter
+squacquerone,BLS 4.0,M710700,proxy,cream cheese 50 % fat in dry matter
+quartirolo,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter
+provolone_dolce,BLS 4.0,M313600,close,Provolone
+provolone_piccante,BLS 4.0,M313600,close,Provolone; longer ageing
+caciocavallo,BLS 4.0,M313600,close,Provolone
+caciocavallo_stagionato,BLS 4.0,M313600,close,Provolone; longer ageing
+ragusano,BLS 4.0,M313600,proxy,Provolone; Sicilian aged pasta filata
+asiago_fresco,BLS 4.0,M406700,proxy,Fontina; young Asiago Pressato is softer
+asiago_stagionato,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+montasio_fresco,BLS 4.0,M406700,proxy,Fontina
+montasio_mezzano,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+montasio_stagionato,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+piave,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+bitto,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+valtellina_casera,BLS 4.0,M406700,proxy,Fontina
+castelmagno,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+toma,BLS 4.0,M406700,proxy,Fontina
+gorgonzola_dolce,BLS 4.0,M5B1600,close,Gorgonzola
+gorgonzola_piccante,BLS 4.0,M5B1600,close,"Gorgonzola; longer ageing, firmer"
+gouda_young,BLS 4.0,M402600,close,Gouda
+gouda_medium,BLS 4.0,M402600,close,Gouda
+gouda_old,BLS 4.0,M402600,close,"Gouda; longer ageing, a little drier"
+edam,BLS 4.0,M402600,proxy,Gouda; Edam is usually lower in fat
+maasdamer,BLS 4.0,M304600,proxy,Emmental
+tilsiter,BLS 4.0,M402600,proxy,Gouda
+butterkaese,BLS 4.0,M402600,proxy,"Gouda; young, mild semi-soft cheese"
+allgaeuer_emmentaler,BLS 4.0,M304600,close,Emmental
+allgaeuer_bergkaese,BLS 4.0,M302700,close,mountain cheese
+bergkaese_aged,BLS 4.0,M302700,close,mountain cheese; longer ageing
+appenzeller,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+gruyere,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+gruyere_reserve,BLS 4.0,M302700,proxy,mountain cheese; longer ageing
+tete_de_moine,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+raclette_cheese,BLS 4.0,M406700,proxy,Fontina
+limburger,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter; washed rind
+romadur,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter; washed rind
+harzer,,,none,"sour milk cheese, almost fat-free: no similar food in the data"
+cottage_cheese,BLS 4.0,M713300,proxy,quark 20 % fat in dry matter
+brie,BLS 4.0,M600700,close,soft cheese 50 % fat in dry matter
+brie_de_meaux,BLS 4.0,M600700,close,soft cheese 50 % fat in dry matter
+camembert,BLS 4.0,M600700,close,soft cheese 50 % fat in dry matter
+reblochon,BLS 4.0,M600700,close,soft cheese 50 % fat in dry matter
+munster,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter; washed rind
+mont_d_or,BLS 4.0,M600700,proxy,soft cheese 50 % fat in dry matter
+comte,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+comte_24,BLS 4.0,M302700,proxy,mountain cheese; longer ageing
+beaufort,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+cantal,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+morbier,BLS 4.0,M406700,proxy,Fontina
+tomme_de_savoie,BLS 4.0,M406700,proxy,Fontina; usually lower in fat
+mimolette,BLS 4.0,M402600,proxy,Gouda
+mimolette_aged,BLS 4.0,M402600,proxy,"Gouda; longer ageing, drier"
+ossau_iraty,BLS 4.0,M410700,close,semi-hard sheep cheese
+roquefort,BLS 4.0,M5B1600,proxy,Gorgonzola; sheep's milk blue cheese
+bleu_d_auvergne,BLS 4.0,M5B1600,close,Gorgonzola
+goat_cheese_log,BLS 4.0,M7A1600,proxy,fresh goat cheese; ripened log is firmer
+crottin,BLS 4.0,M7A1600,proxy,fresh goat cheese; aged crottin is drier
+manchego,BLS 4.0,M410700,close,semi-hard sheep cheese
+manchego_semicurado,BLS 4.0,M410700,close,semi-hard sheep cheese
+manchego_curado,BLS 4.0,M410700,close,semi-hard sheep cheese
+manchego_viejo,BLS 4.0,M410700,proxy,"semi-hard sheep cheese; aged over a year, harder"
+idiazabal,BLS 4.0,M410700,close,semi-hard sheep cheese
+mahon,BLS 4.0,M402600,proxy,Gouda
+cabrales,BLS 4.0,M5B1600,proxy,Gorgonzola
+cheddar_mild,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter; Cheddar is similar
+cheddar,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter; Cheddar is similar
+cheddar_mature,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter; Cheddar is similar
+cheddar_extra_mature,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter; Cheddar is similar
+red_leicester,BLS 4.0,M302700,proxy,mountain cheese 50 % fat in dry matter
+stilton,BLS 4.0,M5B1600,proxy,Gorgonzola
+halloumi,BLS 4.0,M012200,proxy,Feta; halloumi is a little richer
+white_brine_cheese,BLS 4.0,M012200,close,Feta
+paneer,BLS 4.0,M032100,proxy,cow mozzarella
+hard_cheese,BLS 4.0,M302700,close,mountain cheese 50 % fat in dry matter
+semi_hard_cheese,BLS 4.0,M402600,close,Gouda
+soft_cheese,BLS 4.0,M600700,exact,
+blue_cheese,BLS 4.0,M5B1600,close,Gorgonzola
