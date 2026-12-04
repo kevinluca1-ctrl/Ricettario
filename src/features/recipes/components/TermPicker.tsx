@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, Dialog, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -90,10 +90,7 @@ function TermPickerDialog({
   const { terms, language, label } = useTerms();
   const [query, setQuery] = useState('');
 
-  const results = useMemo(
-    () => searchTerms(terms, kind, query, language),
-    [terms, kind, query, language],
-  );
+  const results = searchTerms(terms, kind, query, language);
   const exact = query.trim() ? findTermByName(terms, kind, query) : undefined;
 
   const toggle = (id: string) => {
@@ -117,24 +114,22 @@ function TermPickerDialog({
   };
 
   // Without a search, tags and equipment are shown in their groups; custom entries come last.
-  const sections = useMemo(() => {
-    if ((kind !== 'tag' && kind !== 'appliance') || query.trim()) {
-      return [{ key: 'all', title: null, items: results }];
-    }
-    const groups: readonly string[] = kind === 'tag' ? TAG_GROUPS : APPLIANCE_GROUPS;
-    return [...groups, 'custom']
-      .map((group) => ({
-        key: group,
-        title:
-          kind === 'tag'
-            ? t(`tagGroups.${group}` as 'tagGroups.effort')
-            : t(`applianceGroups.${group}` as 'applianceGroups.heat'),
-        items: results.filter((term: TermRow) =>
-          group === 'custom' ? !term.isSeeded : term.group === group,
-        ),
-      }))
-      .filter((section) => section.items.length > 0);
-  }, [kind, query, results, t]);
+  const grouped = (kind === 'tag' || kind === 'appliance') && !query.trim();
+  const groups: readonly string[] = kind === 'tag' ? TAG_GROUPS : APPLIANCE_GROUPS;
+  const sections = grouped
+    ? [...groups, 'custom']
+        .map((group) => ({
+          key: group,
+          title:
+            kind === 'tag'
+              ? t(`tagGroups.${group}` as 'tagGroups.effort')
+              : t(`applianceGroups.${group}` as 'applianceGroups.heat'),
+          items: results.filter((term: TermRow) =>
+            group === 'custom' ? !term.isSeeded : term.group === group,
+          ),
+        }))
+        .filter((section) => section.items.length > 0)
+    : [{ key: 'all', title: null, items: results }];
 
   return (
     <Portal>

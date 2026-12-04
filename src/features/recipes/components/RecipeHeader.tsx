@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -48,16 +48,8 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
   const classification = [recipe.cuisine, recipe.course].filter((id): id is string => !!id);
 
   // Library order (effort, occasion, technique, character, main ingredient), custom tags last.
-  const tags = useMemo(
-    () =>
-      [...recipe.tags].sort((a, b) => {
-        const ta = byId.get(a);
-        const tb = byId.get(b);
-        const rank = (term: TermRow | undefined) => (term?.isSeeded ? term.sortOrder : 10_000);
-        return rank(ta) - rank(tb);
-      }),
-    [recipe.tags, byId],
-  );
+  const rank = (term: TermRow | undefined) => (term?.isSeeded ? term.sortOrder : 10_000);
+  const tags = [...recipe.tags].sort((a, b) => rank(byId.get(a)) - rank(byId.get(b)));
   const hiddenCount = Math.max(0, tags.length - VISIBLE_TAGS);
   const visibleTags = showAllTags || hiddenCount <= 1 ? tags : tags.slice(0, VISIBLE_TAGS);
 

@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Vibration, View } from 'react-native';
 import {
   Button,
@@ -84,7 +84,7 @@ export default function CookingModeScreen() {
     return () => clearInterval(interval);
   }, [anyRunning]);
 
-  const steps = useMemo(() => detail?.steps ?? [], [detail]);
+  const steps = detail?.steps ?? [];
   if (!detail || steps.length === 0) {
     return (
       <View style={styles.center}>

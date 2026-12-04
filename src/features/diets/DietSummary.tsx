@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, Icon, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -35,8 +35,8 @@ export function DietSummary({ inputs, rules, servings }: Props) {
   const { language } = useLanguage();
   const [open, setOpen] = useState(false);
 
-  const results = useMemo(() => classifyDiets(rules, inputs, servings), [rules, inputs, servings]);
-  const allergens = useMemo(() => recipeAllergens(inputs), [inputs]);
+  const results = classifyDiets(rules, inputs, servings);
+  const allergens = recipeAllergens(inputs);
   const name = (id: string) => {
     const rule = rules.find((r) => r.id === id);
     return rule ? localizedName(rule.names, language) : id;

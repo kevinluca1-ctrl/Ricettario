@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
@@ -67,19 +67,14 @@ function IngredientDialogContent({
   const [altText, setAltText] = useState('');
 
   const allIngredients = useCatalogQuery('ingredients', listIngredients);
-  const suggestions = useMemo(
-    () => (showSuggestions ? matchIngredients(allIngredients, draft.rawText, language, 6) : []),
-    [allIngredients, draft.rawText, language, showSuggestions],
-  );
+  const suggestions = showSuggestions
+    ? matchIngredients(allIngredients, draft.rawText, language, 6)
+    : [];
 
-  const altSuggestions = useMemo(
-    () =>
-      matchIngredients(allIngredients, altText, language, 5).filter(
-        (candidate) =>
-          candidate.id !== draft.ingredientId &&
-          !draft.alternatives.some((alt) => alt.ingredientId === candidate.id),
-      ),
-    [allIngredients, altText, language, draft.ingredientId, draft.alternatives],
+  const altSuggestions = matchIngredients(allIngredients, altText, language, 5).filter(
+    (candidate) =>
+      candidate.id !== draft.ingredientId &&
+      !draft.alternatives.some((alt) => alt.ingredientId === candidate.id),
   );
   const addAlternative = (rawText: string, ingredientId: string | null) => {
     const clean = rawText.trim();
@@ -99,10 +94,8 @@ function IngredientDialogContent({
   const quantity = parseQuantity(draft.quantity);
   const nameError = submitted && draft.rawText.trim() === '';
   const quantityError = !quantity.ok;
-  const update = useCallback(
-    (patch: Partial<IngredientFormItem>) => setDraft((current) => ({ ...current, ...patch })),
-    [],
-  );
+  const update = (patch: Partial<IngredientFormItem>) =>
+    setDraft((current) => ({ ...current, ...patch }));
 
   const save = () => {
     setSubmitted(true);

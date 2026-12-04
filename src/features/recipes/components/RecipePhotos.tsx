@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
@@ -42,7 +42,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
   const mutate = useDbMutation();
   // Photo to crop: set right after adding photos or choosing a new cover.
   const [croppingId, setCroppingId] = useState<string | null>(null);
-  const onAdded = useCallback((ids: string[]) => setCroppingId(ids[0] ?? null), []);
+  const onAdded = (ids: string[]) => setCroppingId(ids[0] ?? null);
   const { fromCamera, fromGallery, importing, error, clearError } = usePhotoImport(
     recipeId,
     onAdded,

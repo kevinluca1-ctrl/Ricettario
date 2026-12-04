@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, Dialog, List, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -153,14 +153,10 @@ function ThemePickerDialog({
 }) {
   const { t } = useTranslation('atlas');
   const { themes, language } = useAtlas();
-  const sections = useMemo(
-    () =>
-      THEME_TYPES.map((type) => ({
-        type,
-        items: themes.filter((theme) => theme.type === type),
-      })).filter((section) => section.items.length > 0),
-    [themes],
-  );
+  const sections = THEME_TYPES.map((type) => ({
+    type,
+    items: themes.filter((theme) => theme.type === type),
+  })).filter((section) => section.items.length > 0);
   const toggle = (id: string) =>
     onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
 

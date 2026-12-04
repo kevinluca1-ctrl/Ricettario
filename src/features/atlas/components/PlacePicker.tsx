@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Chip, Dialog, IconButton, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +37,7 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
   const currentPlace = current ? places.byId.get(current) : undefined;
   const breadcrumb = current ? placePath(places, current) : [];
   const children = places.children.get(current) ?? [];
-  const results = useMemo(() => searchPlaces(places, query, language), [places, query, language]);
+  const results = searchPlaces(places, query, language);
   const searching = query.trim().length >= 2;
 
   const select = (id: string) => {

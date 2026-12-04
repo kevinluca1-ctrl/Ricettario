@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, SegmentedButtons, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +32,7 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
   const [expanded, setExpanded] = useState(false);
   const { showWwPoints } = usePreferences();
 
-  const result = useMemo(() => computeNutrition(inputs, baseServings), [inputs, baseServings]);
+  const result = computeNutrition(inputs, baseServings);
   if (result.withData === 0) {
     return (
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
