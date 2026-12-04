@@ -26,46 +26,21 @@ module.exports = defineConfig([
         'error',
         {
           mode: 'jsx-only',
-          // Props, call arguments and object keys that never reach the screen as text.
+          // Only props that carry text the user reads are checked: label, title,
+          // placeholder, accessibilityLabel, confirmLabel... Other props (icon, mode,
+          // testID, style values) are never text, so they need no allowlist.
           'jsx-attributes': {
-            exclude: [
-              // testID, confirmTestID and other test ids.
-              '\\w*[tT]estID',
-              'name',
-              'icon',
-              'leadingIcon',
-              'kind',
-              'source',
-              'value',
-              'mode',
-              'variant',
-              'type',
-              'style',
-              'key',
-              'href',
-              'contentFit',
-              'keyboardType',
-              'keyboardShouldPersistTaps',
-              'submitBehavior',
-              'autoCapitalize',
-              'textContentType',
-              'density',
-              'size',
-              'animationType',
-              'accessibilityRole',
-              'status',
+            include: [
+              '\\w*([lL]abel|[tT]itle|[pP]laceholder|[hH]int|[dD]escription|[cC]aption|[bB]ody|[mM]essage|[tT]ext|[hH]eading)',
             ],
           },
+          // Calls inside JSX whose string arguments are keys, not text.
           callees: {
             exclude: [
               't',
               'tAtlas',
               'setPicking',
               'setPreference',
-              'require',
-              'includes',
-              'startsWith',
-              'endsWith',
               'router\\.(push|replace|navigate)',
               'tabIcon',
               'setFilter',
