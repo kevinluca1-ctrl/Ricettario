@@ -65,10 +65,13 @@ export function IngredientEditor({
   rows,
   onChange,
   error,
+  servings,
 }: {
   rows: IngredientFormRow[];
   onChange: (rows: IngredientFormRow[]) => void;
   error: string | undefined;
+  /** Current servings of the recipe, or null while the field is empty or invalid. */
+  servings: number | null;
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -141,6 +144,7 @@ export function IngredientEditor({
         onDismiss={() => setEditing(null)}
         onSave={saveRow}
         onRemove={editing?.index != null ? removeRow : undefined}
+        servings={servings}
       />
       <GroupDialog
         group={editing?.kind === 'group' ? editing.item : undefined}

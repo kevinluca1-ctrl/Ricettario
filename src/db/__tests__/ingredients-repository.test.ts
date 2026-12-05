@@ -1,6 +1,8 @@
 /** @jest-environment node */
+import { createRecipe } from '../repositories/recipes';
 import {
   listIngredients,
+  listIngredientUsage,
   localizedName,
   matchIngredients,
   normalizeForSearch,
@@ -45,5 +47,39 @@ describe('ingredient matching', () => {
 
   it('falls back to English for a missing translation', () => {
     expect(localizedName({ en: 'egg' }, 'it')).toBe('egg');
+  });
+});
+
+describe('ingredient usage', () => {
+  it('lists the lines of one ingredient with the servings of their recipe', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    createRecipe(db, {
+      title: 'Sugo',
+      servingsBase: 4,
+      ingredients: [
+        { rawText: 'Zwiebel', ingredientId: 'onion', quantity: 1, preparation: 'fein gehackt' },
+        { rawText: 'Tomaten', ingredientId: 'tomato', quantity: 800, unit: 'g' },
+      ],
+    });
+    createRecipe(db, {
+      title: 'Soffritto',
+      servingsBase: 2,
+      ingredients: [{ rawText: 'Zwiebel', ingredientId: 'onion', quantity: 2, unit: 'pc' }],
+    });
+    createRecipe(db, {
+      title: 'Free text',
+      ingredients: [{ rawText: 'Zwiebel', quantity: 3 }],
+    });
+
+    const onion = listIngredientUsage(db, 'onion');
+    expect(onion).toHaveLength(2);
+    expect(onion).toEqual(
+      expect.arrayContaining([
+        { quantity: 1, unit: null, preparation: 'fein gehackt', servings: 4 },
+        { quantity: 2, unit: 'pc', preparation: null, servings: 2 },
+      ]),
+    );
+    expect(listIngredientUsage(db, 'garlic')).toEqual([]);
   });
 });

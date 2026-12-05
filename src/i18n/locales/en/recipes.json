@@ -444,6 +444,11 @@
     "count_one": "{{count}} field filled in as a suggestion.",
     "count_other": "{{count}} fields filled in as suggestions.",
     "acceptAll": "Keep all",
-    "removeAll": "Remove"
+    "removeAll": "Remove",
+    "usage": {
+      "title": "Usually in your recipes",
+      "amount_one": "{{amount}} for {{count}} serving",
+      "amount_other": "{{amount}} for {{count}} servings"
+    }
   }
 }

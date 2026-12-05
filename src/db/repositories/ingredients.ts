@@ -1,7 +1,8 @@
-import { asc } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 
+import type { UsageLine } from '@/features/suggestions/ingredientUsage';
 import type { Language } from '@/i18n/languages';
-import { ingredients } from '../schema/tables';
+import { ingredients, recipeIngredients, recipes } from '../schema/tables';
 import type { I18nText } from '../schema/types';
 import type { AppDb } from '../types';
 
@@ -9,6 +10,25 @@ export type IngredientRow = typeof ingredients.$inferSelect;
 
 export function listIngredients(db: AppDb): IngredientRow[] {
   return db.select().from(ingredients).orderBy(asc(ingredients.id)).all();
+}
+
+/**
+ * Every line of the user's recipes that uses this canonical ingredient, with the
+ * servings of its recipe: the input for typical amounts and preparations (F57).
+ */
+export function listIngredientUsage(db: AppDb, ingredientId: string): UsageLine[] {
+  return db
+    .select({
+      quantity: recipeIngredients.quantity,
+      unit: recipeIngredients.unit,
+      preparation: recipeIngredients.preparation,
+      servings: recipes.servingsBase,
+    })
+    .from(recipeIngredients)
+    .innerJoin(recipes, eq(recipes.id, recipeIngredients.recipeId))
+    .where(eq(recipeIngredients.ingredientId, ingredientId))
+    .orderBy(asc(recipes.createdAt), asc(recipeIngredients.orderIndex))
+    .all();
 }
 
 /** Name in the wanted language, falling back to English, then any name we have. */

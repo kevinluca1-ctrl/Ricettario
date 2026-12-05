@@ -444,6 +444,11 @@
     "count_one": "{{count}} Feld als Vorschlag ausgefüllt.",
     "count_other": "{{count}} Felder als Vorschlag ausgefüllt.",
     "acceptAll": "Alle übernehmen",
-    "removeAll": "Entfernen"
+    "removeAll": "Entfernen",
+    "usage": {
+      "title": "Meist in deinen Rezepten",
+      "amount_one": "{{amount}} für {{count}} Portion",
+      "amount_other": "{{amount}} für {{count}} Portionen"
+    }
   }
 }

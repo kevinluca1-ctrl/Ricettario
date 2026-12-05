@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-04 (session 2)
+Last updated: 2026-12-05 (session 3)
 
 ## Where we are
 
@@ -79,7 +79,19 @@ Last updated: 2026-12-04 (session 2)
     keeps only that field; a bar offers "Keep all" and "Remove". Typed values are never
     overwritten. `useFormSuggestions` uses react-hook-form `subscribe` (not `watch`) so
     the React Compiler still compiles RecipeForm. Maestro flow `title-suggestions.yaml`.
-- 438 tests pass; lint, typecheck, format and the Android export are clean.
+  - `smart-entry/3b.3-ingredient-rows` (on 3b.2), F57: when an ingredient row is linked
+    to a canonical ingredient, the dialog shows "Usually in your recipes" with the
+    median amount per serving from the user's own lines (most used unit), scaled to the
+    form's servings and rounded like the portion scaler, plus up to three usual
+    preparations. Chips fill a field only on tap, and only while that field is empty.
+    Pure functions in `src/features/suggestions/ingredientUsage.ts`; query
+    `listIngredientUsage`. The dish dictionary has no amounts, so only the archive
+    feeds this.
+- 453 tests pass; lint, typecheck, format and the Android export are clean.
+- Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
+  the first development APK was built and installed on the phone (2026-12-04). The dev
+  build is a separate app (`app.ricettario`) with its own storage: the user's recipes
+  and photos are still in Expo Go and move over with a backup export and restore.
 - Bench (Mac, 300 recipes): list with diet + range filter 0.95 ms (was ~25 ms with the
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
@@ -117,11 +129,21 @@ Last updated: 2026-12-04 (session 2)
 
 ## Next after that
 
-Next step: phone check of the title suggestions. Then smart ingredient rows (typical
-amounts, F57) and the online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
+Next step: phone check in the development build (reorder sheet, title suggestions,
+ingredient usage hints), after moving the archive over from Expo Go with a backup.
+Pending small update: `npx expo install --check` wants expo 58.1.1, expo-router
+58.0.34, expo-file-system 58.0.16 and @expo/metro-runtime 58.0.18; do it on its own
+branch together with a new development build (expo-file-system has native code).
+Then the online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
+
+- Paper `Portal` content renders at the PaperProvider, outside `DatabaseProvider`:
+  database hooks must run in the component that renders the `<Portal>`, never inside
+  it (see `useIngredientUsage` in IngredientDialog).
+- Start Metro for the development build with `npx expo start --dev-client`; `--go`
+  for Expo Go. Run only one Metro at a time (both use port 8081).
 
 - Run Metro with `npx expo start -c` in a terminal tab; the user scans the QR code with Expo
   Go on Android.

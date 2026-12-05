@@ -444,6 +444,11 @@
     "count_one": "{{count}} campo compilato come suggerimento.",
     "count_other": "{{count}} campi compilati come suggerimenti.",
     "acceptAll": "Conferma tutti",
-    "removeAll": "Rimuovi"
+    "removeAll": "Rimuovi",
+    "usage": {
+      "title": "Di solito nelle tue ricette",
+      "amount_one": "{{amount}} per {{count}} porzione",
+      "amount_other": "{{amount}} per {{count}} porzioni"
+    }
   }
 }

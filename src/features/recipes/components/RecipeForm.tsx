@@ -16,6 +16,7 @@ import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggest
 import { useFormSuggestions } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
 import { ConfirmDialog } from '@/ui';
+import { parseQuantity } from '../format';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
 import type { RecipeInput } from '../schema';
 import { EquipmentEditor } from './Equipment';
@@ -59,6 +60,9 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
   } = form;
   const suggestions = useFormSuggestions(form);
   const title = useWatch({ control, name: 'title' });
+  const servingsText = useWatch({ control, name: 'servings' });
+  const servingsValue = parseQuantity(servingsText);
+  const servings = servingsValue.ok && servingsValue.value ? servingsValue.value : null;
   // Known dishes show while the title is being typed, until one is picked or the user
   // moves on to another field.
   const [titleTyped, setTitleTyped] = useState(false);
@@ -300,6 +304,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
               rows={field.value}
               onChange={field.onChange}
               error={fieldError('ingredients')}
+              servings={servings}
             />
           )}
         />

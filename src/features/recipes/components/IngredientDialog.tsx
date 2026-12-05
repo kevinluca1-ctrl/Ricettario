@@ -20,10 +20,14 @@ import { StableTextInput } from '@/components/StableTextInput';
 
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
+import {
+  IngredientUsageHints,
+  useIngredientUsage,
+} from '@/features/suggestions/components/IngredientUsageHints';
 import { spacing } from '@/theme';
-import { parseQuantity } from '../format';
+import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
-import { UNIT_GROUPS, type UnitGroup } from '../units';
+import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
 import { useRecipeFormat } from '../useRecipeFormat';
 
 /** "To taste" is set through the unit, so it is not offered here. */
@@ -35,9 +39,11 @@ type Props = {
   onDismiss: () => void;
   onSave: (item: IngredientFormItem) => void;
   onRemove?: () => void;
+  /** Servings of the recipe, to suggest a usual amount for linked ingredients. */
+  servings?: number | null;
 };
 
-export function IngredientDialog({ item, onDismiss, onSave, onRemove }: Props) {
+export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings }: Props) {
   if (item === undefined) return null;
   // Remount per row so the fields start from that row's values.
   return (
@@ -47,6 +53,7 @@ export function IngredientDialog({ item, onDismiss, onSave, onRemove }: Props) {
       onDismiss={onDismiss}
       onSave={onSave}
       onRemove={onRemove}
+      servings={servings}
     />
   );
 }
@@ -56,6 +63,7 @@ function IngredientDialogContent({
   onDismiss,
   onSave,
   onRemove,
+  servings = null,
 }: Props & { item: IngredientFormItem | null }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -67,6 +75,8 @@ function IngredientDialogContent({
   const [altText, setAltText] = useState('');
 
   const allIngredients = useCatalogQuery('ingredients', listIngredients);
+  // Read here, not in the hints: Portal content is rendered outside DatabaseProvider.
+  const usage = useIngredientUsage(draft.ingredientId);
   const suggestions = showSuggestions
     ? matchIngredients(allIngredients, draft.rawText, language, 6)
     : [];
@@ -165,6 +175,21 @@ function IngredientDialogContent({
                 ? t('form.ingredientDialog.linked')
                 : t('form.ingredientDialog.notLinked')}
             </Text>
+            {draft.ingredientId && !showSuggestions ? (
+              <IngredientUsageHints
+                usage={usage}
+                servings={servings}
+                offerAmount={draft.quantity.trim() === ''}
+                offerPreparation={draft.preparation.trim() === ''}
+                onAmount={(amount) =>
+                  update({
+                    quantity: numberToInput(amount.quantity, language),
+                    unit: amount.unit && isUnitCode(amount.unit) ? amount.unit : null,
+                  })
+                }
+                onPreparation={(preparation) => update({ preparation })}
+              />
+            ) : null}
 
             <View style={styles.row}>
               <StableTextInput
