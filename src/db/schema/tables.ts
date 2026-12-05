@@ -24,6 +24,7 @@ import type {
   OriginRole,
   OriginStatus,
   PhotoOwnerType,
+  PhotoSource,
   PlaceLevel,
   RecipeAppliance,
   ScalingRule,
@@ -286,6 +287,14 @@ export const photos = sqliteTable(
     cropW: real('crop_w'),
     cropH: real('crop_h'),
     orderIndex: integer('order_index').notNull().default(0),
+    /** Attribution for photos that are not the user's own (docs/SOURCES.md). */
+    source: text('source').$type<PhotoSource>().notNull().default('own'),
+    /** License short name as the source states it, e.g. "CC BY-SA 4.0". */
+    license: text('license'),
+    licenseUrl: text('license_url'),
+    author: text('author'),
+    /** Page the photo was taken from (Commons file page, recipe web page). */
+    sourceUrl: text('source_url'),
     createdAt: timestamp('created_at').notNull(),
   },
   (t) => [index('photos_owner_idx').on(t.ownerType, t.ownerId)],

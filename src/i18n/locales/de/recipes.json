@@ -278,6 +278,14 @@
       "save": "Speichern",
       "cancel": "Abbrechen",
       "adjust": "Ausschnitt anpassen"
+    },
+    "credit": {
+      "line": "Foto: {{credit}} ({{source}})",
+      "source": {
+        "wikimedia": "Wikimedia Commons",
+        "import": "Aus einem importierten Rezept",
+        "ai_illustration": "KI-Illustration, kein echtes Foto"
+      }
     }
   },
   "variant": {

@@ -58,6 +58,18 @@ async function fillArchive(db: AppDb) {
   addRecipePhotos(db, parent, [
     { path: 'photos/cover.jpg', width: 1600, height: 1200 },
     { path: 'photos/step.jpg', width: 1200, height: 1600 },
+    {
+      path: 'photos/commons.jpg',
+      width: 800,
+      height: 600,
+      attribution: {
+        source: 'wikimedia',
+        license: 'CC BY 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+        author: 'Jane Doe',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
+      },
+    },
   ]);
   const variant = createVariant(
     db,
@@ -102,7 +114,7 @@ describe('backup and restore', () => {
       format: BACKUP_FORMAT,
       schemaVersion: SCHEMA_VERSION,
       createdAt: 42,
-      counts: { recipes: 2, photos: 4 },
+      counts: { recipes: 2, photos: 5 },
     });
     expect(new TextDecoder().decode(opened.images.get('cover.jpg'))).toBe('jpeg:cover.jpg');
 

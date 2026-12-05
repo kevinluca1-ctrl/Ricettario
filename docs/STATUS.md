@@ -92,7 +92,14 @@ Last updated: 2026-12-05 (session 3)
     hidden while searching), and a new recipe starts with the servings most own recipes
     have. Pure functions in `src/features/suggestions/archiveHabits.ts`; query
     `listHabitRows` (originals only, newest first).
-- 463 tests pass; lint, typecheck, format and the Android export are clean.
+  - `smart-entry/3b.5-photo-attribution` (on `chore/expo-58.1.1`): photos get `source`
+    (own, wikimedia, import, ai_illustration; default own), `license`, `license_url`,
+    `author`, `source_url` (migration 0008). `addRecipePhotos` takes an optional
+    attribution; backups carry it. The photo viewer shows "Photo: author, license
+    (source)" for photos that are not the user's own and opens the source page on tap;
+    Commons HTML is stripped (`src/features/photos/credit.ts`). No UI creates such
+    photos yet: Commons suggestions and imports will.
+- 468 tests pass; lint, typecheck, format and the Android export are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes

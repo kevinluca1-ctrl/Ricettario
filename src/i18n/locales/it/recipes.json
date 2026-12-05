@@ -278,6 +278,14 @@
       "save": "Salva",
       "cancel": "Annulla",
       "adjust": "Regola il ritaglio"
+    },
+    "credit": {
+      "line": "Foto: {{credit}} ({{source}})",
+      "source": {
+        "wikimedia": "Wikimedia Commons",
+        "import": "Da una ricetta importata",
+        "ai_illustration": "Illustrazione IA, non una foto reale"
+      }
     }
   },
   "variant": {

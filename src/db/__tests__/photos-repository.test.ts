@@ -88,4 +88,35 @@ describe('photos repository', () => {
     setPhotoCrop(db, a ?? '', null);
     expect(photoCrop(getRecipe(db, recipeId)!.photos[0]!)).toBeNull();
   });
+
+  it('stores attribution for photos that are not the own, and marks own ones', () => {
+    const [own, commons] = [
+      ...addRecipePhotos(db, recipeId, [file('own')]),
+      ...addRecipePhotos(db, recipeId, [
+        {
+          ...file('commons'),
+          attribution: {
+            source: 'wikimedia',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+            author: 'Jane Doe',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
+          },
+        },
+      ]),
+    ];
+    const rows = getRecipe(db, recipeId)?.photos ?? [];
+    expect(rows.find((row) => row.id === own)).toMatchObject({
+      source: 'own',
+      license: null,
+      author: null,
+      sourceUrl: null,
+    });
+    expect(rows.find((row) => row.id === commons)).toMatchObject({
+      source: 'wikimedia',
+      license: 'CC BY-SA 4.0',
+      author: 'Jane Doe',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
+    });
+  });
 });

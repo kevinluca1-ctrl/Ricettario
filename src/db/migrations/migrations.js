@@ -9,6 +9,7 @@ import m0004 from './0004_equipment_and_nutrition_flag.sql';
 import m0005 from './0005_ingredient_is_liquid.sql';
 import m0006 from './0006_photo_thumbnails.sql';
 import m0007 from './0007_dish_dictionary.sql';
+import m0008 from './0008_photo_attribution.sql';
 
   export default {
     journal,
@@ -20,7 +21,8 @@ m0003,
 m0004,
 m0005,
 m0006,
-m0007
+m0007,
+m0008
     }
   }
   

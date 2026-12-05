@@ -19,6 +19,13 @@ export type ScalingRule = (typeof SCALING_RULES)[number];
 export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan'] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 
+/**
+ * Where a photo comes from: taken or picked by the user, a free-licensed Wikimedia
+ * Commons file, an image from an imported recipe, or a labelled AI illustration.
+ */
+export const PHOTO_SOURCES = ['own', 'wikimedia', 'import', 'ai_illustration'] as const;
+export type PhotoSource = (typeof PHOTO_SOURCES)[number];
+
 export const PLACE_LEVELS = ['country', 'region', 'province_area', 'city_town'] as const;
 export type PlaceLevel = (typeof PLACE_LEVELS)[number];
 

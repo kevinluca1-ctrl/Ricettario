@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { newId } from '@/lib/id';
 import { photos, recipes } from '../schema/tables';
+import type { PhotoSource } from '../schema/types';
 import type { AppDb } from '../types';
 
 export type PhotoCrop = { x: number; y: number; w: number; h: number };
@@ -13,6 +14,17 @@ export type NewPhoto = {
   width: number | null;
   height: number | null;
   crop?: PhotoCrop | null;
+  /** Leave out for the user's own photos. */
+  attribution?: PhotoAttribution;
+};
+
+/** Credit for a photo that is not the user's own (docs/SOURCES.md). */
+export type PhotoAttribution = {
+  source: Exclude<PhotoSource, 'own'>;
+  license: string | null;
+  licenseUrl: string | null;
+  author: string | null;
+  sourceUrl: string | null;
 };
 
 function cropColumns(crop: PhotoCrop | null | undefined) {
@@ -84,6 +96,7 @@ export function addRecipePhotos(
           width: file.width,
           height: file.height,
           ...cropColumns(file.crop),
+          ...(file.attribution ?? { source: 'own' as const }),
           orderIndex: start + index,
           createdAt,
         })),

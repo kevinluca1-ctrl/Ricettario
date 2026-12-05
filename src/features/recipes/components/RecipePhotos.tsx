@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
@@ -22,6 +22,7 @@ import {
   setPhotoCrop,
 } from '@/db/repositories/photos';
 import type { PhotoRow } from '@/db/repositories/recipes';
+import { photoCredit } from '@/features/photos/credit';
 import { COVER_ASPECT } from '@/features/photos/crop';
 import { CropEditor } from '@/features/photos/CropEditor';
 import { CroppedImage } from '@/features/photos/CroppedImage';
@@ -160,6 +161,7 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
               contentFit="contain"
             />
           ) : null}
+          {viewing ? <PhotoCreditLine photo={viewing} /> : null}
           <View style={styles.viewerBar}>
             <IconButton
               icon="close"
@@ -247,6 +249,31 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
   );
 }
 
+/** Author, license and source of a photo that is not the user's own; opens the source. */
+function PhotoCreditLine({ photo }: { photo: PhotoRow }) {
+  const { t } = useTranslation('recipes');
+  const credit = photoCredit(photo);
+  if (!credit) return null;
+  const source = t(`photos.credit.source.${credit.source}`);
+  const text = credit.credit ? t('photos.credit.line', { credit: credit.credit, source }) : source;
+  const url = photo.sourceUrl;
+  return (
+    <Pressable
+      style={styles.credit}
+      disabled={!url}
+      onPress={() => {
+        if (url) void Linking.openURL(url);
+      }}
+      accessibilityRole={url ? 'link' : undefined}
+      testID="photo-credit"
+    >
+      <Text variant="bodySmall" style={styles.creditText}>
+        {text}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   placeholder: {
     height: 140,
@@ -277,4 +304,6 @@ const styles = StyleSheet.create({
   },
   viewerActions: { flexDirection: 'row', alignItems: 'center' },
   viewerLabel: { color: palette.white, paddingHorizontal: spacing.md },
+  credit: { position: 'absolute', bottom: spacing.xl, left: spacing.md, right: spacing.md },
+  creditText: { color: palette.white, textAlign: 'center' },
 });
