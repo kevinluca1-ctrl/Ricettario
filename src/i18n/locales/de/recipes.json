@@ -168,7 +168,9 @@
       "addCustom": "„{{name}}“ als eigenen Eintrag hinzufügen",
       "noMatch": "Nichts in der Bibliothek passt.",
       "done": "Fertig",
-      "custom": "Eigener Eintrag"
+      "custom": "Eigener Eintrag",
+      "usual": "Deine üblichen",
+      "all": "Alle"
     },
     "reorder": "Sortieren",
     "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",

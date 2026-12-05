@@ -1,4 +1,6 @@
-import { asc, isNull } from 'drizzle-orm';
+import { asc, desc, isNull } from 'drizzle-orm';
+
+import type { HabitRow } from '@/features/suggestions/archiveHabits';
 
 import { dishes, recipes } from '../schema/tables';
 import type { AppDb } from '../types';
@@ -38,5 +40,20 @@ export function listArchiveDishes(db: AppDb): ArchiveDish[] {
     .from(recipes)
     .where(isNull(recipes.parentRecipeId))
     .orderBy(asc(recipes.title))
+    .all();
+}
+
+/** Cuisine, course, tags and servings of own recipes (not variants), newest first (F58). */
+export function listHabitRows(db: AppDb): HabitRow[] {
+  return db
+    .select({
+      cuisine: recipes.cuisine,
+      course: recipes.course,
+      tags: recipes.tags,
+      servings: recipes.servingsBase,
+    })
+    .from(recipes)
+    .where(isNull(recipes.parentRecipeId))
+    .orderBy(desc(recipes.updatedAt))
     .all();
 }

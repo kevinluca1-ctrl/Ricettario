@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
-import { useDbMutation } from '@/db/DatabaseProvider';
+import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
+import { listHabitRows } from '@/db/repositories/dishes';
 import {
   findOrCreateTerm,
   findTermByName,
@@ -13,6 +14,7 @@ import {
   type TermRow,
 } from '@/db/repositories/terms';
 import { APPLIANCE_GROUPS, TAG_GROUPS, type TermKind } from '@/db/schema/types';
+import { usualTerms, type HabitField } from '@/features/suggestions/archiveHabits';
 import { spacing } from '@/theme';
 import { useTerms } from '../useTerms';
 
@@ -91,6 +93,14 @@ function TermPickerDialog({
   const [query, setQuery] = useState('');
 
   const results = searchTerms(terms, kind, query, language);
+  const habits = useDbQuery(listHabitRows);
+  const habitField = HABIT_FIELDS[kind];
+  const usual = habitField
+    ? usualTerms(habits, habitField).flatMap((id) => {
+        const term = results.find((candidate) => candidate.id === id);
+        return term ? [term] : [];
+      })
+    : [];
   const exact = query.trim() ? findTermByName(terms, kind, query) : undefined;
 
   const toggle = (id: string) => {
@@ -116,7 +126,7 @@ function TermPickerDialog({
   // Without a search, tags and equipment are shown in their groups; custom entries come last.
   const grouped = (kind === 'tag' || kind === 'appliance') && !query.trim();
   const groups: readonly string[] = kind === 'tag' ? TAG_GROUPS : APPLIANCE_GROUPS;
-  const sections = grouped
+  const librarySections = grouped
     ? [...groups, 'custom']
         .map((group) => ({
           key: group,
@@ -129,7 +139,12 @@ function TermPickerDialog({
           ),
         }))
         .filter((section) => section.items.length > 0)
-    : [{ key: 'all', title: null, items: results }];
+    : [{ key: 'all', title: usual.length > 0 ? t('form.picker.all') : null, items: results }];
+  // Without a search, the user's usual terms come first (F58).
+  const showUsual = !query.trim() && usual.length > 0;
+  const sections = showUsual
+    ? [{ key: 'usual', title: t('form.picker.usual'), items: usual }, ...librarySections]
+    : librarySections;
 
   return (
     <Portal>
@@ -182,7 +197,7 @@ function TermPickerDialog({
                         />
                       )}
                       onPress={() => toggle(term.id)}
-                      testID={`term-${term.id}`}
+                      testID={section.key === 'usual' ? `term-usual-${term.id}` : `term-${term.id}`}
                     />
                   );
                 })}
@@ -213,6 +228,13 @@ function TermPickerDialog({
     </Portal>
   );
 }
+
+/** Term kinds the archive habits cover; equipment lives in its own table. */
+const HABIT_FIELDS: Partial<Record<TermKind, HabitField>> = {
+  cuisine: 'cuisine',
+  course: 'course',
+  tag: 'tags',
+};
 
 const PICKER_ICONS = {
   multiple: { on: 'checkbox-marked', off: 'checkbox-blank-outline' },

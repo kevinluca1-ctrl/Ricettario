@@ -168,7 +168,9 @@
       "addCustom": "Add \"{{name}}\" as custom",
       "noMatch": "Nothing in the library matches.",
       "done": "Done",
-      "custom": "Custom"
+      "custom": "Custom",
+      "usual": "Your usual",
+      "all": "All"
     },
     "reorder": "Reorder",
     "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",

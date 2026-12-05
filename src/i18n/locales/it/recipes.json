@@ -168,7 +168,9 @@
       "addCustom": "Aggiungi «{{name}}» come voce personale",
       "noMatch": "Nessuna voce della libreria corrisponde.",
       "done": "Fatto",
-      "custom": "Voce personale"
+      "custom": "Voce personale",
+      "usual": "I tuoi soliti",
+      "all": "Tutti"
     },
     "reorder": "Riordina",
     "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",

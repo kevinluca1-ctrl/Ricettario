@@ -2,6 +2,8 @@
 import { eq } from 'drizzle-orm';
 
 import { restoreSnapshot, snapshot } from '../backup/backup';
+import { listHabitRows } from '../repositories/dishes';
+import { createRecipe } from '../repositories/recipes';
 import { appMeta, dishes } from '../schema/tables';
 import { runSeed } from '../seed';
 import { DISH_SEED } from '../seed/dishes';
@@ -108,5 +110,27 @@ describe('dishes table', () => {
     expect(target.select().from(dishes).where(eq(dishes.id, 'own_sugo')).get()?.placeId).toBe(
       'it.sardegna.gallura',
     );
+  });
+});
+
+describe('habit rows', () => {
+  it('reads cuisine, course, tags and servings of own recipes, not variants', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    createRecipe(db, {
+      title: 'Sugo',
+      cuisine: 'cuisine.italian',
+      course: 'course.main',
+      tags: ['tag.quick'],
+      servingsBase: 2,
+    });
+    createRecipe(db, { title: 'Plain' });
+    expect(listHabitRows(db)).toEqual(
+      expect.arrayContaining([
+        { cuisine: 'cuisine.italian', course: 'course.main', tags: ['tag.quick'], servings: 2 },
+        { cuisine: null, course: null, tags: [], servings: 4 },
+      ]),
+    );
+    expect(listHabitRows(db)).toHaveLength(2);
   });
 });
