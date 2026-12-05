@@ -136,9 +136,11 @@ Last updated: 2026-12-05 (session 3)
 
 Next step: phone check in the development build (reorder sheet, title suggestions,
 ingredient usage hints), after moving the archive over from Expo Go with a backup.
-Pending small update: `npx expo install --check` wants expo 58.1.1, expo-router
-58.0.34, expo-file-system 58.0.16 and @expo/metro-runtime 58.0.18; do it on its own
-branch together with a new development build (expo-file-system has native code).
+Expo patch updates (expo 58.1.1, expo-router 58.0.34 and their expo-file-system and
+metro-runtime patches) are on `chore/expo-58.1.1` (on 3b.4). expo-file-system has native
+code, so build a new development APK once that branch is used. The expo-router
+"invalid package.json" warning in Metro stays after the update; it is in expo-router's
+own exports map and harmless.
 Then the online levels after the user has answered the decisions in docs/SOURCES.md
 (sources, licenses, what is sent). Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
