@@ -139,7 +139,8 @@ ingredient usage hints), after moving the archive over from Expo Go with a backu
 Pending small update: `npx expo install --check` wants expo 58.1.1, expo-router
 58.0.34, expo-file-system 58.0.16 and @expo/metro-runtime 58.0.18; do it on its own
 branch together with a new development build (expo-file-system has native code).
-Then the online levels after the user has reviewed sources and licenses. Import (Phase 3) needs the
+Then the online levels after the user has answered the decisions in docs/SOURCES.md
+(sources, licenses, what is sent). Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
 
 ## Working notes
