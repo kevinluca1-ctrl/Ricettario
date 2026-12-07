@@ -53,11 +53,15 @@ export async function exportBackup(
   return { recipes: data.tables.recipes?.length ?? 0, photos: images.size, missing: missing.size };
 }
 
-/** Lets the user pick a backup file and checks it. Null if the picker was cancelled. */
+/**
+ * Lets the user pick a backup file and checks it. Null if the picker was cancelled.
+ * Reads the picked document itself: the picker's copy lands in a cache folder that
+ * Expo Go does not let the project read.
+ */
 export async function pickBackup(): Promise<OpenedBackup | null> {
   const result = await DocumentPicker.getDocumentAsync({
     type: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
-    copyToCacheDirectory: true,
+    copyToCacheDirectory: false,
     multiple: false,
   });
   if (result.canceled || !result.assets[0]) return null;

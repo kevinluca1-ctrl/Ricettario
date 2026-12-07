@@ -107,7 +107,7 @@ Last updated: 2026-12-05 (session 3)
     view, remove; unsaved files are deleted when the form closes. Cooking mode shows a
     200 px strip, tap for the full photo; the recipe card shows a chip with the count.
     Shared `PhotoViewer` (now with the credit line as footer) and `usePhotoPicker`.
-- 480 tests pass; lint, typecheck, format and the Android export are clean.
+- 482 tests pass; lint, typecheck, format and the Android export are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
