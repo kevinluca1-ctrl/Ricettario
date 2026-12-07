@@ -91,7 +91,7 @@ describe('wikidata suggestions', () => {
 
   it('fill title, local name, cuisine and origin from one country', () => {
     expect(wikidataSuggestion(culurgiones!, 'de', countries)).toEqual({
-      title: 'culurgiones',
+      title: 'Culurgiones',
       dishLocalName: '',
       cuisine: 'cuisine.italian',
       origins: [{ placeId: 'it', role: 'primary' }],
@@ -113,7 +113,7 @@ describe('wikidata suggestions', () => {
       image: null,
     };
     expect(wikidataSuggestion(carbonara, 'en', countries)).toEqual({
-      title: 'carbonara',
+      title: 'Carbonara',
       dishLocalName: '',
       cuisine: '',
       origins: [],
@@ -128,7 +128,7 @@ describe('wikidata suggestions', () => {
       countryIsos: ['IT'],
       image: null,
     };
-    expect(wikidataSuggestion(dish, 'de', countries).dishLocalName).toBe('porchetta');
+    expect(wikidataSuggestion(dish, 'de', countries).dishLocalName).toBe('Porchetta');
   });
 
   it('only maps to cuisines that exist in the term library', () => {

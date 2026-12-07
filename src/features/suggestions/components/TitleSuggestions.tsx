@@ -33,7 +33,7 @@ const ONLINE_LIMIT = 3;
 
 type Props = {
   title: string;
-  /** `wikidataId` is set only for a dish picked from Wikidata. */
+  /** `wikidataId`: the dish's Wikidata item, from Wikidata or from an own recipe. */
   onPick: (
     title: string,
     values: Partial<SuggestibleValues>,
@@ -80,7 +80,10 @@ export function TitleSuggestions({ title, onPick }: Props) {
   const pick = (id: string, source: CandidateSource) => {
     if (source === 'archive') {
       const recipe = archive.find((row) => row.id === id);
-      if (recipe) onPick(recipe.title, archiveSuggestion(recipe), 'archive');
+      // Carries the dish's Wikidata item along, e.g. for photo suggestions.
+      if (recipe) {
+        onPick(recipe.title, archiveSuggestion(recipe), 'archive', recipe.wikidataId ?? undefined);
+      }
       return;
     }
     if (source === 'wikidata') {

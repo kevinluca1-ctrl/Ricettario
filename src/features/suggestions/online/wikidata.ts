@@ -158,9 +158,14 @@ export function parseDetails(json: unknown, searchOrder: readonly string[]): Wik
     .sort((a, b) => rank(a.id) - rank(b.id));
 }
 
-/** Name in the UI language, else English, Italian, German. */
+/** Wikidata writes common nouns in lower case ("pavlova"); a recipe title starts capitalised. */
+function capitalized(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
+
+/** Name in the UI language, else English, Italian, German; first letter capitalised. */
 export function wikidataLabel(dish: WikidataDish, language: Language): string {
-  return dish.names[language] ?? dish.names.en ?? dish.names.it ?? dish.names.de ?? '';
+  return capitalized(dish.names[language] ?? dish.names.en ?? dish.names.it ?? dish.names.de ?? '');
 }
 
 export function wikidataCandidates(
@@ -218,7 +223,8 @@ export function wikidataSuggestion(
   const place = iso ? countries.find((country) => country.isoCode === iso) : undefined;
   const cuisine = iso ? CUISINE_BY_ISO[iso] : undefined;
   const localLanguage = iso ? LOCAL_LANGUAGE_BY_ISO[iso] : undefined;
-  const localName = localLanguage ? dish.names[localLanguage] : undefined;
+  const local = localLanguage ? dish.names[localLanguage] : undefined;
+  const localName = local ? capitalized(local) : undefined;
   return {
     title,
     dishLocalName: localName && localName !== title ? localName : '',

@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { PaperProvider } from 'react-native-paper';
 
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
+import { createRecipe } from '@/db/repositories/recipes';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -43,14 +44,14 @@ const fetchMock = jest.fn(async (url: string) => ({
   json: async () => (url.startsWith('https://www.wikidata.org/') ? SEARCH : DETAILS),
 }));
 
-async function openForm(db: AppDb) {
+async function openForm(db: AppDb, onSubmit = jest.fn()) {
   await initI18n('en');
   await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={db}>
-            <RecipeForm initialValues={toFormValues(null, 'en')} onSubmit={jest.fn()} />
+            <RecipeForm initialValues={toFormValues(null, 'en')} onSubmit={onSubmit} />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>
@@ -118,5 +119,46 @@ describe('Wikidata suggestions in the recipe form', () => {
     await type('field-title', 'creme brulee');
     expect(screen.getByTestId('title-suggestion-creme_brulee')).toBeTruthy();
     expect(screen.queryByTestId('online-notice')).toBeNull();
+  });
+
+  // Phone bug: Wikidata names are lower case ("pavlova"), and the title kept that.
+  it('starts the title with a capital letter', async () => {
+    const lower = {
+      results: {
+        bindings: [
+          {
+            item: { value: 'http://www.wikidata.org/entity/Q3750312' },
+            iso: { value: 'IT' },
+            labels: { value: 'it|fregolotta\ten|fregolotta' },
+          },
+        ],
+      },
+    };
+    fetchMock.mockImplementation(async (url: string) => ({
+      ok: true,
+      json: async () => (url.startsWith('https://www.wikidata.org/') ? SEARCH : lower),
+    }));
+    await AsyncStorage.setItem(SETTING_KEYS.onlineNoticeSeen, 'true');
+    await openForm(db);
+    await type('field-title', 'fregolott');
+    await waitFor(() => expect(screen.getByTestId('title-suggestion-Q3750312')).toBeTruthy(), {
+      timeout: 3000,
+    });
+    expect(screen.getByText('Fregolotta')).toBeTruthy();
+    await press('title-suggestion-Q3750312');
+    expect(screen.getByTestId('field-title').props.value).toBe('Fregolotta');
+  });
+
+  // Phone bug: the photo suggestion worked only once. A second recipe of the same dish
+  // was picked from the own recipes, which did not pass on the Wikidata item.
+  it('keeps the Wikidata item when the dish is picked from the own recipes', async () => {
+    createRecipe(db, { title: 'Fregolotta', wikidataId: 'Q3750312' });
+    const onSubmit = jest.fn();
+    await openForm(db, onSubmit);
+    await type('field-title', 'fregolot');
+    const own = screen.getAllByTestId(/^title-suggestion-/)[0];
+    await act(async () => fireEvent.press(own!));
+    await press('save-recipe');
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ wikidataId: 'Q3750312' }));
   });
 });

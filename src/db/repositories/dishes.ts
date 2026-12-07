@@ -22,6 +22,8 @@ export type ArchiveDish = {
   difficulty: DishRow['difficulty'];
   prepMin: number | null;
   cookMin: number | null;
+  /** Wikidata item, when the recipe was picked from Wikidata. */
+  wikidataId: string | null;
 };
 
 /** Own recipes that are not variants: their titles are the user's own spellings (F58). */
@@ -36,6 +38,7 @@ export function listArchiveDishes(db: AppDb): ArchiveDish[] {
       difficulty: recipes.difficulty,
       prepMin: recipes.prepMin,
       cookMin: recipes.cookMin,
+      wikidataId: recipes.wikidataId,
     })
     .from(recipes)
     .where(isNull(recipes.parentRecipeId))
