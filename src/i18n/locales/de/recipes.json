@@ -296,7 +296,14 @@
         "ai_illustration": "KI-Illustration, kein echtes Foto"
       }
     },
-    "position": "{{current}} von {{total}}"
+    "position": "{{current}} von {{total}}",
+    "suggested": {
+      "title": "Vorgeschlagenes Foto",
+      "body": "Von Wikimedia Commons. Es wird nur hinzugefügt, wenn du es auswählst.",
+      "use": "Als Titelbild verwenden",
+      "dismiss": "Ausblenden",
+      "failed": "Das Foto konnte nicht geladen werden. Bitte versuche es erneut."
+    }
   },
   "variant": {
     "create": "Variante erstellen",

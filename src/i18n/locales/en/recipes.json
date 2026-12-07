@@ -296,7 +296,14 @@
         "ai_illustration": "AI illustration, not a real photo"
       }
     },
-    "position": "{{current}} of {{total}}"
+    "position": "{{current}} of {{total}}",
+    "suggested": {
+      "title": "Suggested photo",
+      "body": "From Wikimedia Commons. It is only added if you choose it.",
+      "use": "Use as cover",
+      "dismiss": "Dismiss",
+      "failed": "The photo could not be downloaded. Please try again."
+    }
   },
   "variant": {
     "create": "Create variant",

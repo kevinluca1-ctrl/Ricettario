@@ -296,7 +296,14 @@
         "ai_illustration": "Illustrazione IA, non una foto reale"
       }
     },
-    "position": "{{current}} di {{total}}"
+    "position": "{{current}} di {{total}}",
+    "suggested": {
+      "title": "Foto suggerita",
+      "body": "Da Wikimedia Commons. Viene aggiunta solo se la scegli.",
+      "use": "Usa come copertina",
+      "dismiss": "Nascondi",
+      "failed": "Non è stato possibile scaricare la foto. Riprova."
+    }
   },
   "variant": {
     "create": "Crea variante",

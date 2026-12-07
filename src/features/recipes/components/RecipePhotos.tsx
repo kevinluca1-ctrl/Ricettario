@@ -26,19 +26,27 @@ import { photoCredit } from '@/features/photos/credit';
 import { COVER_ASPECT } from '@/features/photos/crop';
 import { CropEditor } from '@/features/photos/CropEditor';
 import { CroppedImage } from '@/features/photos/CroppedImage';
+import { SuggestedPhotoCard } from '@/features/suggestions/components/SuggestedPhotoCard';
+import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSuggestion';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
 import { ConfirmDialog } from '@/ui';
 import { usePhotoImport } from '../usePhotoImport';
 
-type Props = { recipeId: string; photos: PhotoRow[]; coverPhotoId: string | null };
+type Props = {
+  recipeId: string;
+  photos: PhotoRow[];
+  coverPhotoId: string | null;
+  /** Wikidata item of the dish: a recipe without photos may get a Commons suggestion. */
+  wikidataId?: string | null;
+};
 
 /**
  * Cover image plus a strip of all photos. Photos are saved right away, so this
  * works the same for new and existing recipes.
  */
-export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
+export function RecipePhotos({ recipeId, photos, coverPhotoId, wikidataId = null }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const mutate = useDbMutation();
@@ -50,6 +58,11 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
     onAdded,
   );
   const cropping = photos.find((photo) => photo.id === croppingId) ?? null;
+  const suggestion = useCommonsSuggestion({
+    id: recipeId,
+    wikidataId,
+    hasPhotos: photos.length > 0,
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [viewing, setViewing] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
@@ -77,6 +90,15 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId }: Props) {
 
   return (
     <View>
+      {suggestion.photo ? (
+        <SuggestedPhotoCard
+          photo={suggestion.photo}
+          busy={suggestion.busy}
+          failed={suggestion.failed}
+          onUse={() => void suggestion.accept(setCroppingId)}
+          onDismiss={suggestion.dismiss}
+        />
+      ) : null}
       {cover ? (
         <Pressable
           onPress={() => setViewing(photos.indexOf(cover))}

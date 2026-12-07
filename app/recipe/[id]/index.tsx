@@ -119,6 +119,7 @@ export default function RecipeDetailScreen() {
           recipeId={recipe.id}
           photos={detail.photos}
           coverPhotoId={recipe.coverPhotoId}
+          wikidataId={recipe.wikidataId}
         />
 
         <RecipeHeader recipe={recipe} />
