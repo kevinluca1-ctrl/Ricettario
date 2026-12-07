@@ -14,6 +14,7 @@ import { addRecipePhotos } from '@/db/repositories/photos';
 import { createRecipe, listRecipes } from '@/db/repositories/recipes';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
+import * as photoFilesRevision from '@/features/photos/photoFilesRevision';
 import { pickBackup, restoreBackup } from '../backupFiles';
 
 const mockRead = jest.fn<Promise<Uint8Array>, [string]>();
@@ -116,9 +117,12 @@ describe('restoreBackup', () => {
       await createBackupZip(snapshot(db), new Map([['caprese.jpg', jpeg]]), { appVersion: '1' }),
     );
 
+    const changed = jest.spyOn(photoFilesRevision, 'photoFilesChanged');
     await restoreBackup(db, backup);
 
     expect(mockFiles.get('file:///doc/photos/caprese.jpg')).toEqual(jpeg);
+    // Open screens (the recipe list) load their images again.
+    expect(changed).toHaveBeenCalled();
     expect(listRecipes(db).map((row) => row.title)).toEqual(['Caprese']);
   });
 

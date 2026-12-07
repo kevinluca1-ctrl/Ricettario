@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { addRecipePhotos } from '@/db/repositories/photos';
@@ -8,6 +8,7 @@ import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { thumbPathFor } from '@/lib/photoSize';
+import { photoFilesChanged } from '../photoFilesRevision';
 import { useThumbnailBackfill } from '../useThumbnailBackfill';
 
 jest.mock('@/lib/photoFiles', () => ({ createThumbnail: jest.fn() }));
@@ -75,5 +76,29 @@ describe('thumbnail backfill', () => {
       </StaticDatabaseProvider>,
     );
     await waitFor(() => expect(listRecipes(db)[0]?.coverThumbUri).toBe('photos/thumbs/a.jpg'));
+  });
+
+  // Phone bug: the files were missing when the app started, so making thumbnails failed.
+  // A restore brought the files back, but the failed photos were not tried again and the
+  // list kept showing empty covers until the app was restarted.
+  it('tries failed photos again once the photo files have changed', async () => {
+    const db = await setup();
+    let restored = false;
+    const make = jest.fn<Promise<string>, [string]>(async (stored) => {
+      if (stored.includes('broken') && !restored) throw new Error('missing file');
+      return thumbPathFor(stored);
+    });
+    await render(
+      <StaticDatabaseProvider db={db}>
+        <Backfill make={make} />
+      </StaticDatabaseProvider>,
+    );
+    await waitFor(() => expect(thumbs(db)['photos/a.jpg']).toBe('photos/thumbs/a.jpg'));
+    expect(thumbs(db)['photos/broken.jpg']).toBeNull();
+
+    restored = true;
+    await act(async () => photoFilesChanged());
+
+    await waitFor(() => expect(thumbs(db)['photos/broken.jpg']).toBe('photos/thumbs/broken.jpg'));
   });
 });

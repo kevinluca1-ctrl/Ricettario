@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { usePhotoFilesRevision } from './photoFilesRevision';
 import { centredCrop, COVER_ASPECT, cropLayout, fitCrop, isValidCrop, type Crop } from './crop';
 
 type Props = {
@@ -20,12 +21,19 @@ type Props = {
  */
 export function CroppedImage({ uri, size, crop, aspect, style }: Props) {
   const [boxWidth, setBoxWidth] = useState(0);
+  // A new key loads the image again when its file may have changed under the same path.
+  const filesRevision = usePhotoFilesRevision();
   const { width, height } = size;
 
   if (!width || !height) {
     return (
       <View style={[{ aspectRatio: aspect }, styles.clip, style]}>
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image
+          key={filesRevision}
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
       </View>
     );
   }
@@ -43,6 +51,7 @@ export function CroppedImage({ uri, size, crop, aspect, style }: Props) {
     >
       {layout ? (
         <Image
+          key={filesRevision}
           source={{ uri }}
           contentFit="fill"
           style={{

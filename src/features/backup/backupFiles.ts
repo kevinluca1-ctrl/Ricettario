@@ -15,6 +15,7 @@ import {
   type OpenedBackup,
 } from '@/db/backup/backup';
 import type { AppDb } from '@/db/types';
+import { photoFilesChanged } from '@/features/photos/photoFilesRevision';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { PHOTO_DIR } from '@/lib/photoSize';
 
@@ -96,4 +97,6 @@ export async function restoreBackup(db: AppDb, backup: OpenedBackup): Promise<vo
     deletePhotoFiles(written);
     throw error;
   }
+  // Open screens may still show the files as missing: let them load again.
+  photoFilesChanged();
 }

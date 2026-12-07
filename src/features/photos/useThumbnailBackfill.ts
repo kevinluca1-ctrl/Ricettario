@@ -4,6 +4,7 @@ import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { listPhotosWithoutThumbnail, setPhotoThumbnail } from '@/db/repositories/photos';
 import type { AppDb } from '@/db/types';
 import { createThumbnail } from '@/lib/photoFiles';
+import { usePhotoFilesRevision } from './photoFilesRevision';
 
 type MakeThumbnail = (
   stored: string,
@@ -22,15 +23,18 @@ function pendingPhotos(db: AppDb) {
  * Makes list thumbnails for photos that have none: photos from before thumbnails
  * existed, variant copies and restored backups. Works in small batches in the
  * background and writes each batch in one go, so the list refreshes once per batch.
- * A photo that cannot be read is skipped for the rest of the session.
+ * A photo that cannot be read is skipped until the photo files change (a restore).
  */
 export function useThumbnailBackfill(make: MakeThumbnail = createThumbnail): void {
   const pending = useDbQuery(pendingPhotos);
   const mutate = useDbMutation();
+  const filesRevision = usePhotoFilesRevision();
+  // Keyed by files revision: after a restore every photo gets another try.
   const failed = useRef(new Set<string>());
 
   useEffect(() => {
-    const todo = pending.filter((photo) => !failed.current.has(photo.id)).slice(0, BATCH);
+    const key = (id: string) => `${filesRevision}:${id}`;
+    const todo = pending.filter((photo) => !failed.current.has(key(photo.id))).slice(0, BATCH);
     if (todo.length === 0) return;
     let cancelled = false;
     (async () => {
@@ -40,7 +44,7 @@ export function useThumbnailBackfill(make: MakeThumbnail = createThumbnail): voi
         try {
           made.push({ id: photo.id, path: await make(photo.uriLocal, photo) });
         } catch {
-          failed.current.add(photo.id);
+          failed.current.add(key(photo.id));
         }
       }
       if (cancelled || made.length === 0) return;
@@ -53,5 +57,5 @@ export function useThumbnailBackfill(make: MakeThumbnail = createThumbnail): voi
     return () => {
       cancelled = true;
     };
-  }, [pending, mutate, make]);
+  }, [pending, mutate, make, filesRevision]);
 }
