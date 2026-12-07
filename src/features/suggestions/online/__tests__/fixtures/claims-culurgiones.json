@@ -1,0 +1,17 @@
+{
+  "claims": {
+    "P18": [
+      {
+        "mainsnak": {
+          "snaktype": "value",
+          "property": "P18",
+          "datavalue": {
+            "value": "Culurgione.jpg",
+            "type": "string"
+          }
+        },
+        "rank": "normal"
+      }
+    ]
+  }
+}

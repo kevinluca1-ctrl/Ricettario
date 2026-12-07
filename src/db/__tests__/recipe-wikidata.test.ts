@@ -16,7 +16,7 @@ describe('recipe Wikidata id', () => {
     expect(detail?.recipe.wikidataId).toBe('Q3699362');
     expect(detail && toRecipeInput(detail).wikidataId).toBe('Q3699362');
 
-    const variant = createVariant(db, id, { variantType: 'personal', title: 'Mine' });
+    const variant = createVariant(db, id, { variantType: 'personal', title: 'Mine', variantSummary: 'mine' });
     expect(getRecipe(db, variant)?.recipe.wikidataId).toBe('Q3699362');
 
     const fresh = await createTestDb();
