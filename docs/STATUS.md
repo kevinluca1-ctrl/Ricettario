@@ -121,7 +121,19 @@ Last updated: 2026-12-07 (session 4)
     one-time notice in the title suggestions is answered ("Allow" or "Not now", which
     turns it off). Pure code in `src/features/suggestions/online/wikidata.ts`, tested on
     live answers saved as fixtures.
-- 508 tests pass; lint, typecheck, format, the Android export and the bench are clean.
+  - `smart-entry/3b.7-commons-photos` (on 3b.6, 2026-12-07), level 4 of 6.10 (F54):
+    recipes keep the Wikidata item of their dish (`recipes.wikidata_id`, migration 0010,
+    set on a Wikidata pick; form, variants and backups carry it). A recipe with an item
+    and no photo shows "Suggested photo" above the empty photo area: image (loaded from
+    upload.wikimedia.org with the User-Agent), "Photo: author, license (Wikimedia
+    Commons)", "Use as cover" and "Dismiss". Use downloads about 1600 px, stores it like
+    a gallery photo with its attribution and opens the crop editor; Dismiss is kept per
+    recipe in device storage. Only public domain, CC0, CC BY, CC BY-SA without
+    restrictions, JPEG, PNG or WebP. Answers (also "no photo") cached as
+    `commons:<item>`. Commons reports the asked width but may serve the original or a
+    standard size, so only the shape is taken from it. Dictionary dishes have no
+    Wikidata ids yet, so they get no photo suggestions.
+- 526 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -153,6 +165,9 @@ Last updated: 2026-12-07 (session 4)
    variant copy, recipe photo viewer. Push `feature/step-photos`.
 
 7. Phone check of 3b.6 Wikidata suggestions passed (2026-12-07).
+8. Phone check of 3b.7 Commons photos: pick a Wikidata dish (for example "pavlova"), save,
+   open the recipe: suggested photo with credit, "Use as cover" adds it and opens the
+   crop editor, the credit shows in the viewer; "Dismiss" on another recipe stays gone.
 
 ## Notes for later steps
 

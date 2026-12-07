@@ -736,6 +736,7 @@ Function at a time.
 - DOCX export with the same theme tokens
 - Export in any of the 3 UI languages
 - Optional blocks in every export: macros per portion, diet badges, origin line, "also known as"
+- Photo credit in every export for photos that are not the user's own (author, license, source; `photoCredit` in `src/features/photos/credit.ts`), as decided in docs/SOURCES.md (Q2)
 
 **Acceptance:** Same recipe exports to all 3 formats; PDF includes cover photo and looks good on print preview.
 

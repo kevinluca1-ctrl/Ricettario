@@ -44,6 +44,11 @@ Not legal advice.
   against a live response before coding. Source: https://www.mediawiki.org/wiki/API:Imageinfo
 - **Shown to the user:** author and license under the photo in the viewer, and in PDF,
   DOCX and WhatsApp exports. Photos are offered, never added automatically.
+- **Built (3b.7, 2026-12-07):** fields confirmed on live answers: `LicenseShortName`,
+  `LicenseUrl`, `Artist` (may be HTML), `AttributionRequired`, `Restrictions`. Offered
+  only for public domain, CC0, CC BY and CC BY-SA without restrictions, as JPEG, PNG or
+  WebP. The image file comes from the recipe's Wikidata item (`wbgetclaims`, P18). The
+  preview loads the image from upload.wikimedia.org with the same User-Agent.
 
 ## 5. TheMealDB ("start from a known recipe", F56)
 
