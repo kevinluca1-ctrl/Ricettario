@@ -107,7 +107,21 @@ Last updated: 2026-12-07 (session 4)
     view, remove; unsaved files are deleted when the form closes. Cooking mode shows a
     200 px strip, tap for the full photo; the recipe card shows a chip with the count.
     Shared `PhotoViewer` (now with the credit line as footer) and `usePhotoPicker`.
-- 485 tests pass; lint, typecheck, format and the Android export are clean.
+  - `smart-entry/3b.6-wikidata` (on 3b.5, 2026-12-07), level 3 of 6.10: when the own
+    recipes and the dictionary have no good fit (no name starting with the typed text),
+    the title field looks the name up on Wikidata after a 700 ms pause, from 3 letters.
+    Two requests: `wbsearchentities` (top 7 hits) and one SPARQL query that keeps only
+    food (instance or subclass of Q2095 within 5 subclass steps; unbounded took 8 to 17 s,
+    bounded about 2 s) and reads names, aliases, country ISO and image file. Up to three
+    results, marked "From Wikidata"; picking fills title, local name, cuisine and origin
+    as suggestions (country and cuisine only when Wikidata names one country). User-Agent
+    names the GitHub repository (Q1). Answers are cached 90 days in `online_lookups`
+    (migration 0009, not backed up); errors and time-outs (5 s) are silent and not cached.
+    Settings has "Online suggestions" (on by default, D12); nothing is sent until the
+    one-time notice in the title suggestions is answered ("Allow" or "Not now", which
+    turns it off). Pure code in `src/features/suggestions/online/wikidata.ts`, tested on
+    live answers saved as fixtures.
+- 508 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -137,6 +151,10 @@ Last updated: 2026-12-07 (session 4)
 6. Phone check of step photos passed (2026-12-04): camera and gallery in the step dialog,
    reorder keeps photos, cooking mode strip and full view, chip on the recipe card, discard,
    variant copy, recipe photo viewer. Push `feature/step-photos`.
+
+7. Phone check of 3b.6 Wikidata suggestions in the development build: type a dish that is
+   not in the dictionary (for example "fregolotta"), answer the notice, pick the Wikidata
+   result; check the Settings switch and that offline typing stays quiet.
 
 ## Notes for later steps
 
