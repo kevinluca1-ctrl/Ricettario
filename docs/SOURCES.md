@@ -52,6 +52,16 @@ Not legal advice.
   on the page). Source: https://www.themealdb.com/api.php
 - **Not answered there:** whether recipes and images may be stored in a personal archive.
   The site's terms page (`/terms_of_use.php`) has not been read yet.
+- **Terms page (read 2026-12-07, dated 2025-07-01):** content returned by the official API
+  may be copied and modified; the website itself may not be scraped; copyright notices
+  stay. Storing results locally is not forbidden, and no retention limit is stated.
+  Paid use asks to name TheMealDB as the data source and link back where appropriate.
+  The supporter key is a one-off lifetime payment via PayPal (price not on the pages,
+  refunds within 14 days); publishing on an app store needs it. Images: mostly user-made
+  artwork; a per-image Creative Commons flag (`strCreativeCommons`) says whether it is CC.
+  Loading vs. storing images is not addressed. https://www.themealdb.com/terms_of_use.php
+- **For the app:** recipes keep "TheMealDB" plus the meal URL as source; images are saved
+  only with their license flag, otherwise the recipe is imported without the photo.
 - **What is sent:** a search word or a meal id. Nothing about the user.
 - **Use in the app:** only as a draft that goes through the Phase 3 review screen, never
   as silent prefill; source URL kept with the recipe.
