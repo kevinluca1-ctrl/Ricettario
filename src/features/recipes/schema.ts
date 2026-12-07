@@ -11,6 +11,20 @@ const optionalText = z
   .nullable()
   .default(null);
 
+/** A Wikidata item id such as "Q3699362"; empty means none. */
+const optionalWikidataId = z
+  .string()
+  .trim()
+  .transform((value) => (value === '' ? null : value))
+  .pipe(
+    z
+      .string()
+      .regex(/^Q\d+$/)
+      .nullable(),
+  )
+  .nullable()
+  .default(null);
+
 const optionalNonNegativeInt = z
   .number()
   .int('validation.wholeNumber')
@@ -86,6 +100,7 @@ export const recipeInputSchema = z
     notes: optionalText,
     sourceAttribution: optionalText,
     dishLocalName: optionalText,
+    wikidataId: optionalWikidataId,
     ingredients: z.array(recipeIngredientInputSchema).default([]),
     steps: z.array(recipeStepInputSchema).default([]),
     origins: z.array(recipeOriginInputSchema).default([]),

@@ -71,6 +71,13 @@
       "when": 1796662144451,
       "tag": "0009_online_lookups",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796663262151,
+      "tag": "0010_recipe_wikidata_id",
+      "breakpoints": true
     }
   ]
 }

@@ -170,9 +170,10 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         {titleTyped ? (
           <TitleSuggestions
             title={title}
-            onPick={(picked, values, source) => {
+            onPick={(picked, values, source, wikidataId) => {
               setTitleTyped(false);
               form.setValue('title', picked, { shouldDirty: true });
+              form.setValue('wikidataId', wikidataId ?? '', { shouldDirty: true });
               const { title: _title, ...rest } = values;
               suggestions.apply(rest, source);
             }}

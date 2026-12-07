@@ -65,6 +65,8 @@ export type RecipeFormValues = {
   notes: string;
   sourceAttribution: string;
   dishLocalName: string;
+  /** Set when the dish was picked from Wikidata; not shown in the form. */
+  wikidataId: string;
   ingredients: IngredientFormRow[];
   steps: StepFormRow[];
   origins: RecipeInput['origins'];
@@ -115,6 +117,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       notes: '',
       sourceAttribution: '',
       dishLocalName: '',
+      wikidataId: '',
       ingredients: [],
       steps: [],
       origins: [],
@@ -161,6 +164,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     notes: input.notes ?? '',
     sourceAttribution: input.sourceAttribution ?? '',
     dishLocalName: input.dishLocalName ?? '',
+    wikidataId: input.wikidataId ?? '',
     ingredients,
     steps: input.steps.map((step) => ({
       key: newId(),
@@ -251,6 +255,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     notes: values.notes,
     sourceAttribution: values.sourceAttribution,
     dishLocalName: values.dishLocalName,
+    wikidataId: values.wikidataId,
     ingredients,
     steps,
     origins: values.origins,

@@ -315,6 +315,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
     notes: recipe.notes,
     sourceAttribution: recipe.sourceAttribution,
     dishLocalName: recipe.dishLocalName,
+    wikidataId: recipe.wikidataId,
     appliances: recipe.appliances,
     ingredients: detail.ingredients.map((row) => ({
       ingredientId: row.ingredientId,

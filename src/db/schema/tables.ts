@@ -208,6 +208,8 @@ export const recipes = sqliteTable(
     }),
     variantSummary: text('variant_summary'),
     dishLocalName: text('dish_local_name'),
+    /** Wikidata item of the dish ("Q..."), when it was picked from Wikidata. */
+    wikidataId: text('wikidata_id'),
     dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, {
       onDelete: 'set null',
     }),

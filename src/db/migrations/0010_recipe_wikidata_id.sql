@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `wikidata_id` text;

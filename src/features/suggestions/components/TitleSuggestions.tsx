@@ -33,7 +33,13 @@ const ONLINE_LIMIT = 3;
 
 type Props = {
   title: string;
-  onPick: (title: string, values: Partial<SuggestibleValues>, source: CandidateSource) => void;
+  /** `wikidataId` is set only for a dish picked from Wikidata. */
+  onPick: (
+    title: string,
+    values: Partial<SuggestibleValues>,
+    source: CandidateSource,
+    wikidataId?: string,
+  ) => void;
 };
 
 /**
@@ -81,7 +87,7 @@ export function TitleSuggestions({ title, onPick }: Props) {
       const dish = found.find((row) => row.id === id);
       if (!dish) return;
       const values = wikidataSuggestion(dish, language, places);
-      onPick(values.title ?? title, values, 'wikidata');
+      onPick(values.title ?? title, values, 'wikidata', dish.id);
       return;
     }
     const dish = dishes.find((row) => row.id === id);
