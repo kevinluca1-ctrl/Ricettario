@@ -78,15 +78,14 @@ export async function restoreBackup(db: AppDb, backup: OpenedBackup): Promise<vo
   const directory = new Directory(Paths.document, PHOTO_DIR);
   directory.create({ idempotent: true, intermediates: true });
 
-  const before = new Set(photoFilesToBackup(db).map(({ name }) => name));
   const written: string[] = [];
   try {
     for (const [name, bytes] of backup.images) {
       const safe = backupImageName(name);
-      // Same file name already in use: photos are named by UUID, so it is the same picture.
-      if (before.has(safe)) continue;
       const file = new File(directory, safe);
-      if (file.exists) file.delete();
+      // Photos are named by UUID: a file with this name is the same picture. Check the
+      // file itself, not the database: a row can outlive its file (Expo Go storage moves).
+      if (file.exists) continue;
       file.create();
       await file.write(bytes);
       written.push(`${PHOTO_DIR}/${safe}`);

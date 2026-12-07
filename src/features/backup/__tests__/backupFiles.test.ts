@@ -2,20 +2,55 @@
 import * as DocumentPicker from 'expo-document-picker';
 import JSZip from 'jszip';
 
-import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, SCHEMA_VERSION } from '@/db/backup/backup';
-import { pickBackup } from '../backupFiles';
+import {
+  BACKUP_FORMAT,
+  BACKUP_FORMAT_VERSION,
+  createBackupZip,
+  openBackupZip,
+  SCHEMA_VERSION,
+  snapshot,
+} from '@/db/backup/backup';
+import { addRecipePhotos } from '@/db/repositories/photos';
+import { createRecipe, listRecipes } from '@/db/repositories/recipes';
+import { runSeed } from '@/db/seed';
+import { createTestDb } from '@/db/testing/testDb';
+import { pickBackup, restoreBackup } from '../backupFiles';
 
 const mockRead = jest.fn<Promise<Uint8Array>, [string]>();
+/** The phone's file storage: uri -> bytes. */
+const mockFiles = new Map<string, Uint8Array>();
 
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
 jest.mock('expo-constants', () => ({ expoConfig: { version: '1.0.0' } }));
 jest.mock('expo-image-manipulator', () => ({}));
-jest.mock('expo-file-system', () => ({
-  Paths: { document: 'file:///doc/', cache: 'file:///cache/' },
-  Directory: jest.fn(),
-  File: jest.fn().mockImplementation((uri: string) => ({ bytes: () => mockRead(uri) })),
-}));
+jest.mock('expo-file-system', () => {
+  type MockPart = string | { uri: string };
+  const join = (parts: MockPart[]) =>
+    parts.map((part) => (typeof part === 'string' ? part : part.uri).replace(/\/+$/, '')).join('/');
+  return {
+    Paths: { document: 'file:///doc', cache: 'file:///cache' },
+    Directory: jest.fn().mockImplementation((...parts: MockPart[]) => ({
+      uri: join(parts),
+      create: jest.fn(),
+    })),
+    File: jest.fn().mockImplementation((...parts: MockPart[]) => {
+      const uri = join(parts);
+      return {
+        uri,
+        get exists() {
+          return mockFiles.has(uri);
+        },
+        bytes: () => mockRead(uri),
+        create: () => mockFiles.set(uri, new Uint8Array()),
+        delete: () => mockFiles.delete(uri),
+        write: async (bytes: Uint8Array) => {
+          mockFiles.set(uri, bytes);
+        },
+      };
+    }),
+  };
+});
 
 async function backupZip(): Promise<Uint8Array> {
   const zip = new JSZip();
@@ -62,5 +97,48 @@ describe('pickBackup', () => {
       assets: null,
     } as DocumentPicker.DocumentPickerResult);
     await expect(pickBackup()).resolves.toBeNull();
+  });
+});
+
+describe('restoreBackup', () => {
+  beforeEach(() => mockFiles.clear());
+
+  // Phone bug: the photo rows were still in the database but their files were gone
+  // (Expo Go had moved the app to another storage folder). The restore skipped every
+  // photo whose name was already in use, so it reported 7 photos and wrote none.
+  it('writes a photo file that is listed in the database but missing on the phone', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const recipe = createRecipe(db, { title: 'Caprese' });
+    addRecipePhotos(db, recipe, [{ path: 'photos/caprese.jpg', width: 4, height: 3 }]);
+    const jpeg = new TextEncoder().encode('jpeg:caprese');
+    const backup = await openBackupZip(
+      await createBackupZip(snapshot(db), new Map([['caprese.jpg', jpeg]]), { appVersion: '1' }),
+    );
+
+    await restoreBackup(db, backup);
+
+    expect(mockFiles.get('file:///doc/photos/caprese.jpg')).toEqual(jpeg);
+    expect(listRecipes(db).map((row) => row.title)).toEqual(['Caprese']);
+  });
+
+  it('keeps a photo file that is already on the phone', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const recipe = createRecipe(db, { title: 'Caprese' });
+    addRecipePhotos(db, recipe, [{ path: 'photos/caprese.jpg', width: 4, height: 3 }]);
+    const onPhone = new TextEncoder().encode('jpeg:on-phone');
+    mockFiles.set('file:///doc/photos/caprese.jpg', onPhone);
+    const backup = await openBackupZip(
+      await createBackupZip(
+        snapshot(db),
+        new Map([['caprese.jpg', new TextEncoder().encode('jpeg:in-backup')]]),
+        { appVersion: '1' },
+      ),
+    );
+
+    await restoreBackup(db, backup);
+
+    expect(mockFiles.get('file:///doc/photos/caprese.jpg')).toBe(onPhone);
   });
 });
