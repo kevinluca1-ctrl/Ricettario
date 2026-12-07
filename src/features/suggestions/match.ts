@@ -2,7 +2,7 @@
 // Pure: the caller passes the candidates from the own archive and the dish dictionary.
 
 /** Where a candidate comes from, in the order of the source ladder. */
-export type CandidateSource = 'archive' | 'dictionary';
+export type CandidateSource = 'archive' | 'dictionary' | 'wikidata';
 
 export type Candidate = {
   id: string;
@@ -15,7 +15,7 @@ export type Candidate = {
 
 export type Match = Candidate & { score: number };
 
-const SOURCE_ORDER: Record<CandidateSource, number> = { archive: 0, dictionary: 1 };
+const SOURCE_ORDER: Record<CandidateSource, number> = { archive: 0, dictionary: 1, wikidata: 2 };
 
 /**
  * Lower case, no accents, German umlauts and ß folded the way people type them

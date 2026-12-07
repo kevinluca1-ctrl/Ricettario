@@ -1,0 +1,71 @@
+{
+  "head": {
+    "vars": ["item", "iso", "image", "labels", "aliases"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1419824"
+        },
+        "iso": {
+          "type": "literal",
+          "value": "NZ"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Pavlova%20dessert.JPG"
+        },
+        "labels": {
+          "type": "literal",
+          "value": "en|pavlova\tde|Pavlova\tit|Pavlova"
+        },
+        "aliases": {
+          "type": "literal",
+          "value": "en|pavlova cake\tde|Pawlova"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3699362"
+        },
+        "iso": {
+          "type": "literal",
+          "value": "IT"
+        },
+        "image": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Culurgione.jpg"
+        },
+        "labels": {
+          "type": "literal",
+          "value": "en|culurgiones\tit|culurgiones"
+        },
+        "aliases": {
+          "type": "literal",
+          "value": "it|Curlujonis\tit|Culurjonis"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q140654801"
+        },
+        "iso": {
+          "type": "literal",
+          "value": "IT"
+        },
+        "labels": {
+          "type": "literal",
+          "value": "de|Culurgiones PAT\ten|Culurgiones PAT\tit|Culurgiones PAT"
+        },
+        "aliases": {
+          "type": "literal",
+          "value": "it|Culurzones de patata\tit|Culingionis\tit|cazzau\ten|Culurzones de patata\ten|Culingionis\ten|cazzau\tde|Culurzones de patata\tde|Culingionis\tde|cazzau"
+        }
+      }
+    ]
+  }
+}

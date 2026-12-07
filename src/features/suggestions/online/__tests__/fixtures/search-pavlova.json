@@ -1,0 +1,39 @@
+{
+  "search": [
+    {
+      "id": "Q1419824",
+      "label": "pavlova",
+      "description": "dessert"
+    },
+    {
+      "id": "Q20388448",
+      "label": "Pavlova",
+      "description": "genus of algae"
+    },
+    {
+      "id": "Q45349460",
+      "label": "Pavlova",
+      "description": "street in Radonice, Czech Republic"
+    },
+    {
+      "id": "Q45320160",
+      "label": "Pavlova",
+      "description": "street in Pardubice, Czech Republic"
+    },
+    {
+      "id": "Q113044247",
+      "label": "Pavlová",
+      "description": "family name"
+    },
+    {
+      "id": "Q53533634",
+      "label": "Pavlova",
+      "description": "female family name (Павлова)"
+    },
+    {
+      "id": "Q36925958",
+      "label": "Pavlova",
+      "description": "family name"
+    }
+  ]
+}
