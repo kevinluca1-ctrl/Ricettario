@@ -7,12 +7,12 @@ Not legal advice.
 
 ## Summary
 
-| Level | Source                        | License of what we keep                              | What leaves the phone                | Key or account   | Open point                   |
-| ----- | ----------------------------- | ---------------------------------------------------- | ------------------------------------ | ---------------- | ---------------------------- |
-| 3     | Wikidata                      | Data CC0 1.0 (public domain)                         | The typed dish name, nothing else    | None             | User-Agent contact (Q1), D12 |
-| 4     | Wikimedia Commons             | Per file: mostly CC BY, CC BY-SA, some public domain | File names found on Wikidata         | None             | Attribution display (Q2)     |
-| 5     | TheMealDB                     | No stated terms for data or images on the API page   | A search word or a meal id           | Test key "1"     | D13, terms page (Q3)         |
-| 6     | AI via Supabase Edge Function | Our own drafts                                       | Dish name and the fields still empty | Server side only | Phase 3 backend first        |
+| Level | Source                        | License of what we keep                              | What leaves the phone                | Key or account   | Open point                  |
+| ----- | ----------------------------- | ---------------------------------------------------- | ------------------------------------ | ---------------- | --------------------------- |
+| 3     | Wikidata                      | Data CC0 1.0 (public domain)                         | The typed dish name, nothing else    | None             | Decided 2026-12-07          |
+| 4     | Wikimedia Commons             | Per file: mostly CC BY, CC BY-SA, some public domain | File names found on Wikidata         | None             | Decided 2026-12-07          |
+| 5     | TheMealDB                     | No stated terms for data or images on the API page   | A search word or a meal id           | Test key "1"     | Supporter (D13), terms (Q3) |
+| 6     | AI via Supabase Edge Function | Our own drafts                                       | Dish name and the fields still empty | Server side only | Phase 3 backend first       |
 
 ## 3. Wikidata
 
@@ -62,20 +62,20 @@ Runs only through the Phase 3 Supabase Edge Function (no API key in the app), re
 draft validated with Zod, shown with confidence badges. Sends the dish name and which
 fields are still empty. Waits for the Phase 3 backend; nothing to decide here now.
 
-## Decisions needed before building
+## Decisions (answered 2026-12-07)
 
-1. **D12, Wikidata and Commons on by default?** The plan proposes: on, with a one-time
-   notice and a switch in Settings. Only the typed dish name leaves the phone.
-2. **Q1, contact in the User-Agent:** Wikimedia asks for a way to reach the operator.
-   Options: the GitHub repository URL, or an email address you choose. Without one the
-   requests are refused.
-3. **Q2, attribution display:** author and license as a small line under suggested photos
-   in the viewer and exports. Agree?
-4. **D13 and Q3, TheMealDB:** the test key covers development only. Options: (a) keep it
-   to development builds, (b) become a supporter before daily use, (c) skip TheMealDB.
-   Read their terms page before (b).
-5. **D14, AI step illustrations:** the plan's default is no.
+1. **D12:** Wikidata and Commons are on by default, with a one-time notice and a switch
+   in Settings. Only the typed dish name leaves the phone.
+2. **Q1:** the User-Agent names the GitHub repository as contact:
+   `Ricettario/<version> (https://github.com/kevinluca1-ctrl/Ricettario)`. No email.
+3. **Q2:** suggested photos show author and license as a small line under the photo in
+   the viewer and in PDF, DOCX and WhatsApp exports.
+4. **D13 and Q3:** become a TheMealDB supporter before daily use (option b). Their terms
+   page is read first; the test key "1" is used only while building.
+5. **D14:** AI step illustrations are allowed, always labelled as drawn
+   (`source = ai_illustration`) and never shown as real photos. They come through the
+   Phase 3 backend, so they wait for it.
 
-Once these are answered, the build order is: photo attribution fields (offline schema
-change), then Wikidata lookup behind the switch, then Commons photo suggestions, then
-TheMealDB if chosen.
+Build order: Wikidata lookup behind the switch, then Commons photo suggestions, then
+TheMealDB, then AI fallback and illustrations once the Phase 3 backend exists. Photo
+attribution fields are done (3b.5).

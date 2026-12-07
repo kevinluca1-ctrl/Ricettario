@@ -834,9 +834,9 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D9 | Primary nutrition database | Phase 2 | **Decided 2026-11-30: European sources.** Primary: German BLS 4.0 (Max Rubner-Institut, Dec 2025, 7,140 foods, CC BY 4.0, attribution required). Gaps: French CIQUAL (ANSES, Etalab open licence). Italian CREA only after its license is confirmed. Switch to EFSA's open EU food composition database (EU FCDB) once published. WHO/FAO publish standards (INFOODS), not a general database. Open Food Facts stays for barcodes (Phase 5). The mapping table records source and version per ingredient |
 | D10 | Default thresholds for keto, low carb, low sugar, high protein (per portion) | Phase 2 | Sensible defaults shipped, editable in settings |
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
-| D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | On, with a one-time notice and a switch in settings |
-| D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | Development only until the app is used daily; then decide |
-| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | No |
+| D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |
+| D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | **Decided 2026-12-07:** become a supporter before daily use, after reading their terms page |
+| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend |
 
 ---
 
