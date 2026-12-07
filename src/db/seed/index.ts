@@ -24,7 +24,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 11;
+export const SEED_VERSION = 12;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -152,6 +152,7 @@ export function runSeed(db: AppDb): boolean {
             prepMin: sql`excluded.prep_min`,
             cookMin: sql`excluded.cook_min`,
             keyIngredientIds: sql`excluded.key_ingredient_ids`,
+            wikidataId: sql`excluded.wikidata_id`,
             isSeeded: true,
           },
         })

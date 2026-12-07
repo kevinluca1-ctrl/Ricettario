@@ -3,6 +3,7 @@
 // difficulty and times, key ingredients. Ids are stable slugs: never rename one.
 // Times are typical values for a home cook and always shown as suggestions.
 import type { Difficulty } from '../schema/types';
+import { DISH_WIKIDATA } from './dishWikidata';
 
 export type DishSeed = {
   id: string;
@@ -15,6 +16,8 @@ export type DishSeed = {
   prepMin: number | null;
   cookMin: number | null;
   keyIngredientIds: string[];
+  /** Wikidata item of the dish, for photo suggestions; null when Wikidata has none. */
+  wikidataId: string | null;
 };
 
 type Options = {
@@ -41,6 +44,7 @@ function dish(id: string, de: string, en: string, it: string, o: Options = {}): 
     prepMin: o.prep ?? null,
     cookMin: o.cook ?? null,
     keyIngredientIds: o.key ?? [],
+    wikidataId: DISH_WIKIDATA[id] ?? null,
   };
 }
 

@@ -96,7 +96,7 @@ export function TitleSuggestions({ title, onPick }: Props) {
     const dish = dishes.find((row) => row.id === id);
     if (!dish) return;
     const values = dishSuggestion(dish, language);
-    onPick(values.title ?? title, values, 'dictionary');
+    onPick(values.title ?? title, values, 'dictionary', dish.wikidataId ?? undefined);
   };
 
   const description = (source: CandidateSource) => {

@@ -161,4 +161,15 @@ describe('Wikidata suggestions in the recipe form', () => {
     await press('save-recipe');
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ wikidataId: 'Q3750312' }));
   });
+
+  // Phone bug: only pavlova got a photo suggestion. Dictionary dishes had no Wikidata
+  // item, so recipes made from them could not be offered a photo.
+  it('passes on the Wikidata item of a dictionary dish', async () => {
+    const onSubmit = jest.fn();
+    await openForm(db, onSubmit);
+    await type('field-title', 'creme brulee');
+    await press('title-suggestion-creme_brulee');
+    await press('save-recipe');
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ wikidataId: 'Q312839' }));
+  });
 });
