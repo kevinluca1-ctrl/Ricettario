@@ -17,7 +17,7 @@ import { spacing } from '@/theme';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { preference, setPreference: setLanguagePreference } = useLanguage();
-  const { showWwPoints, unitSystem, setPreference } = usePreferences();
+  const { showWwPoints, unitSystem, onlineSuggestions, setPreference } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
 
   return (
@@ -84,6 +84,25 @@ export default function SettingsScreen() {
               value={showWwPoints}
               onValueChange={(value) => setPreference('showWwPoints', value)}
               testID="toggle-ww-points"
+            />
+          )}
+        />
+      </List.Section>
+      <List.Section>
+        <List.Subheader>{t('settings.online.title')}</List.Subheader>
+        <List.Item
+          title={t('settings.online.suggestions')}
+          description={t('settings.online.suggestionsDescription')}
+          descriptionNumberOfLines={6}
+          left={(props) => <List.Icon {...props} icon="web" />}
+          right={() => (
+            <Switch
+              value={onlineSuggestions}
+              onValueChange={(value) => {
+                setPreference('onlineSuggestions', value);
+                setPreference('onlineNoticeSeen', true);
+              }}
+              testID="toggle-online-suggestions"
             />
           )}
         />

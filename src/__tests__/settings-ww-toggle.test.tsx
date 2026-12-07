@@ -31,3 +31,26 @@ it('remembers the WW points switch', async () => {
   });
   expect(await AsyncStorage.getItem(SETTING_KEYS.showWwPoints)).toBe('true');
 });
+
+it('turns online suggestions off and counts that as the notice answered', async () => {
+  await AsyncStorage.clear();
+  await initI18n('en');
+  await render(
+    <LanguageProvider initialPreference="en" initialLanguage="en">
+      <PreferencesProvider>
+        <PaperProvider theme={lightTheme}>
+          <StaticDatabaseProvider db={await createTestDb()}>
+            <SettingsScreen />
+          </StaticDatabaseProvider>
+        </PaperProvider>
+      </PreferencesProvider>
+    </LanguageProvider>,
+  );
+  // D12: on by default.
+  expect(screen.getByTestId('toggle-online-suggestions').props.value).toBe(true);
+  await act(async () => {
+    fireEvent(screen.getByTestId('toggle-online-suggestions'), 'valueChange', false);
+  });
+  expect(await AsyncStorage.getItem(SETTING_KEYS.onlineSuggestions)).toBe('false');
+  expect(await AsyncStorage.getItem(SETTING_KEYS.onlineNoticeSeen)).toBe('true');
+});

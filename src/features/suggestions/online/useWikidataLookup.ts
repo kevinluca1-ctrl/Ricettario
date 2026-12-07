@@ -37,14 +37,12 @@ export function useWikidataLookup(
   const name = title.trim();
   const key = lookupKey(name, language);
   const active = enabled && normalizeName(name).length >= MIN_LETTERS;
+  // A primary key read: cheap enough on every render, and no request when it hits.
+  const saved = active ? savedWikidata(db, name, language) : null;
+  const hasSaved = saved !== null;
 
   useEffect(() => {
-    if (!active) return;
-    const saved = savedWikidata(db, name, language);
-    if (saved) {
-      setResult({ key, dishes: saved });
-      return;
-    }
+    if (!active || hasSaved) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       searchWikidata(name, language, { fetch, signal: controller.signal })
@@ -61,7 +59,8 @@ export function useWikidataLookup(
       clearTimeout(timer);
       controller.abort();
     };
-  }, [active, db, name, language, key, delayMs, fetch]);
+  }, [active, hasSaved, db, name, language, key, delayMs, fetch]);
 
-  return active && result?.key === key ? result.dishes : [];
+  if (!active) return [];
+  return saved ?? (result?.key === key ? result.dishes : []);
 }

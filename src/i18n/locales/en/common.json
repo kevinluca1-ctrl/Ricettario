@@ -48,6 +48,11 @@
       "units": "Units",
       "metric": "Metric (g, ml)",
       "imperial": "Imperial (oz, lb, fl oz, cups)"
+    },
+    "online": {
+      "title": "Online",
+      "suggestions": "Online suggestions",
+      "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else."
     }
   },
   "language": {

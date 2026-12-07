@@ -48,6 +48,11 @@
       "units": "Unità di misura",
       "metric": "Metrico (g, ml)",
       "imperial": "Imperiale (oz, lb, fl oz, cup)"
+    },
+    "online": {
+      "title": "Online",
+      "suggestions": "Suggerimenti online",
+      "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro."
     }
   },
   "language": {

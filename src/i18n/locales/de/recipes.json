@@ -469,6 +469,13 @@
       "title": "Meist in deinen Rezepten",
       "amount_one": "{{amount}} für {{count}} Portion",
       "amount_other": "{{amount}} für {{count}} Portionen"
-    }
+    },
+    "online": {
+      "title": "Vorschläge von Wikidata",
+      "body": "Um Gerichte vorzuschlagen, die weder in deinen Rezepten noch im Gerichte-Lexikon stehen, kann Ricettario den eingegebenen Namen auf Wikidata suchen. Gesendet wird nur der Name. Du kannst das jederzeit in den Einstellungen ändern.",
+      "allow": "Erlauben",
+      "notNow": "Jetzt nicht"
+    },
+    "fromWikidata": "Von Wikidata"
   }
 }

@@ -48,6 +48,11 @@
       "units": "Maßeinheiten",
       "metric": "Metrisch (g, ml)",
       "imperial": "Imperial (oz, lb, fl oz, Cups)"
+    },
+    "online": {
+      "title": "Online",
+      "suggestions": "Online-Vorschläge",
+      "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts."
     }
   },
   "language": {

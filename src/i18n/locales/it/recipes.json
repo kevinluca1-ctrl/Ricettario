@@ -469,6 +469,13 @@
       "title": "Di solito nelle tue ricette",
       "amount_one": "{{amount}} per {{count}} porzione",
       "amount_other": "{{amount}} per {{count}} porzioni"
-    }
+    },
+    "online": {
+      "title": "Suggerimenti da Wikidata",
+      "body": "Per suggerire piatti che non sono nelle tue ricette né nel dizionario dei piatti, Ricettario può cercare su Wikidata il nome che scrivi. Viene inviato solo il nome. Puoi cambiarlo quando vuoi nelle Impostazioni.",
+      "allow": "Consenti",
+      "notNow": "Non ora"
+    },
+    "fromWikidata": "Da Wikidata"
   }
 }

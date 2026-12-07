@@ -469,6 +469,13 @@
       "title": "Usually in your recipes",
       "amount_one": "{{amount}} for {{count}} serving",
       "amount_other": "{{amount}} for {{count}} servings"
-    }
+    },
+    "online": {
+      "title": "Suggestions from Wikidata",
+      "body": "To suggest dishes that are not in your recipes or the dish dictionary, Ricettario can look up the name you type on Wikidata. Only the name is sent. You can change this any time in Settings.",
+      "allow": "Allow",
+      "notNow": "Not now"
+    },
+    "fromWikidata": "From Wikidata"
   }
 }

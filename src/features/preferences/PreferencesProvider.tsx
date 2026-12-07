@@ -17,9 +17,18 @@ export type Preferences = {
   showWwPoints: boolean;
   /** How amounts are shown. Recipes are always stored in metric. */
   unitSystem: UnitSystem;
+  /** Look typed dish names up on Wikidata (D12: on by default). */
+  onlineSuggestions: boolean;
+  /** The one-time notice about online suggestions was answered. Nothing is sent before. */
+  onlineNoticeSeen: boolean;
 };
 
-const DEFAULTS: Preferences = { showWwPoints: false, unitSystem: 'metric' };
+const DEFAULTS: Preferences = {
+  showWwPoints: false,
+  unitSystem: 'metric',
+  onlineSuggestions: true,
+  onlineNoticeSeen: false,
+};
 
 type ContextValue = Preferences & {
   setPreference: <K extends keyof Preferences>(key: K, value: Preferences[K]) => void;
@@ -30,7 +39,11 @@ const PreferencesContext = createContext<ContextValue | null>(null);
 const STORAGE: Record<keyof Preferences, string> = {
   showWwPoints: SETTING_KEYS.showWwPoints,
   unitSystem: SETTING_KEYS.unitSystem,
+  onlineSuggestions: SETTING_KEYS.onlineSuggestions,
+  onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
 };
+
+const BOOLEAN_KEYS = ['showWwPoints', 'onlineSuggestions', 'onlineNoticeSeen'] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -38,16 +51,19 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([readSetting(STORAGE.showWwPoints), readSetting(STORAGE.unitSystem)]).then(
-      ([ww, units]) => {
-        if (!active) return;
-        setPrefs((p) => ({
-          ...p,
-          ...(ww !== null ? { showWwPoints: ww === 'true' } : {}),
-          ...(units === 'imperial' || units === 'metric' ? { unitSystem: units } : {}),
-        }));
-      },
-    );
+    void Promise.all([
+      readSetting(STORAGE.unitSystem),
+      ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
+    ]).then(([units, ...flags]) => {
+      if (!active) return;
+      const stored: Partial<Preferences> = {};
+      BOOLEAN_KEYS.forEach((key, index) => {
+        const value = flags[index];
+        if (value !== null && value !== undefined) stored[key] = value === 'true';
+      });
+      if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
+      setPrefs((p) => ({ ...p, ...stored }));
+    });
     return () => {
       active = false;
     };
