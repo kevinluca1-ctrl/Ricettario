@@ -419,3 +419,13 @@ export const appMeta = sqliteTable('app_meta', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+/**
+ * Answers of online lookups (Wikidata), kept so a dish name is looked up once.
+ * A cache: not backed up, safe to clear.
+ */
+export const onlineLookups = sqliteTable('online_lookups', {
+  key: text('key').primaryKey(),
+  payload: text('payload').notNull(),
+  fetchedAt: timestamp('fetched_at').notNull(),
+});
