@@ -152,9 +152,7 @@ Last updated: 2026-12-07 (session 4)
    reorder keeps photos, cooking mode strip and full view, chip on the recipe card, discard,
    variant copy, recipe photo viewer. Push `feature/step-photos`.
 
-7. Phone check of 3b.6 Wikidata suggestions in the development build: type a dish that is
-   not in the dictionary (for example "fregolotta"), answer the notice, pick the Wikidata
-   result; check the Settings switch and that offline typing stays quiet.
+7. Phone check of 3b.6 Wikidata suggestions passed (2026-12-07).
 
 ## Notes for later steps
 
