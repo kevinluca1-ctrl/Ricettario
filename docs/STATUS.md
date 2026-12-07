@@ -145,6 +145,13 @@ Last updated: 2026-12-07 (session 4)
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
+- Phase 3 started 2026-12-07: `phase3/3.1-draft-schema` (on 3b.7) defines the DraftRecipe
+  contract in `src/features/import/draft.ts` (zod and relative imports only, so the Edge
+  Function can share it): confidence High/Medium/Low per field, raw ingredient line kept,
+  free-text cuisine/course/tags mapped by the app, suggested origin and themes,
+  uncertainties that drive the questionnaire, source and reader recorded. Approved by the
+  user on 2026-12-07; D2 decided: optional login.
+
 ## Waiting for the user
 
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed

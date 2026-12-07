@@ -825,7 +825,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | # | Question | Needed by | Default if undecided |
 |---|---|---|---|
 | D1 | Personal use only, or Play Store release? | Phase 10 | Personal (sideload APK) |
-| D2 | Account login required, or fully local without account? | Phase 3 | Optional login, local works without |
+| D2 | Account login required, or fully local without account? | Phase 3 | **Decided 2026-12-07:** optional login; everything local works without an account, only the online importers (AI, TheMealDB) need sign-in |
 | D3 | Which UI kit (Tamagui vs. Paper)? | Phase 0 | React Native Paper (simpler) |
 | D4 | Which stores to preseed in the pick list | Phase 8 | Main DE and IT chains (F50); everything else added by you |
 | D5 | Recipe content source for Discover (API vs. AI-only)? | Phase 9 | AI-only + own archive |
