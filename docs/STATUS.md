@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-05 (session 3)
+Last updated: 2026-12-07 (session 4)
 
 ## Where we are
 
@@ -184,7 +184,7 @@ development build from step 2.5.8 for the share intent.
   Restore reads the picked file itself (Expo Go cannot read the picker's cache copy),
   writes every photo file that is missing on the phone even when its row exists, and
   tells open screens that photo files changed, so the list loads the covers again.
-  Restored on the phone 2026-12-07: 3 recipes, 7 photos. List covers fix not yet checked there.
+  Confirmed on the phone 2026-12-07: 3 recipes and 7 photos restored, list covers show.
 
 - Run Metro with `npx expo start -c` in a terminal tab; the user scans the QR code with Expo
   Go on Android.
