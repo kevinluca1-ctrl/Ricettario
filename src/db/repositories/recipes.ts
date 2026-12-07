@@ -33,6 +33,12 @@ import {
 import type { VariantType } from '../schema/types';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
+import {
+  getStepsWithPhotos,
+  replaceSteps,
+  toStepPhotoInput,
+  type RecipeStepWithPhotos,
+} from './steps';
 
 export type RecipeRow = typeof recipes.$inferSelect;
 export type RecipeIngredientRow = typeof recipeIngredients.$inferSelect;
@@ -51,7 +57,8 @@ export type RecipeIngredientView = RecipeIngredientRow & {
 export type RecipeDetail = {
   recipe: RecipeRow;
   ingredients: RecipeIngredientView[];
-  steps: RecipeStepRow[];
+  /** Steps in order, each with its photos. */
+  steps: RecipeStepWithPhotos[];
   origins: RecipeOriginRow[];
   themeIds: string[];
   photos: PhotoRow[];
@@ -104,8 +111,11 @@ export type RecipeFilter = {
 
 type Clock = () => number;
 
-/** Write the child rows of a recipe (ingredients, steps, origins, themes). */
-function insertChildren(db: AppDb, recipeId: string, input: RecipeInput) {
+/**
+ * Write the child rows of a recipe (ingredients, steps with photos, origins, themes).
+ * Returns step photo files that are no longer used.
+ */
+function insertChildren(db: AppDb, recipeId: string, input: RecipeInput, now: number): string[] {
   if (input.ingredients.length > 0) {
     db.insert(recipeIngredients)
       .values(
@@ -118,18 +128,7 @@ function insertChildren(db: AppDb, recipeId: string, input: RecipeInput) {
       )
       .run();
   }
-  if (input.steps.length > 0) {
-    db.insert(recipeSteps)
-      .values(
-        input.steps.map((step, index) => ({
-          id: newId(),
-          recipeId,
-          ...step,
-          orderIndex: index,
-        })),
-      )
-      .run();
-  }
+  const unusedPhotoUris = replaceSteps(db, recipeId, input.steps, now);
   if (input.origins.length > 0) {
     db.insert(recipeOrigins)
       .values(input.origins.map((origin) => ({ recipeId, ...origin, confirmed: true })))
@@ -140,6 +139,7 @@ function insertChildren(db: AppDb, recipeId: string, input: RecipeInput) {
       .values(input.themeIds.map((themeId) => ({ recipeId, themeId })))
       .run();
   }
+  return unusedPhotoUris;
 }
 
 function recipeColumns(input: RecipeInput) {
@@ -176,22 +176,28 @@ export function createRecipe(
         updatedAt: now,
       })
       .run();
-    insertChildren(tx, id, input);
+    // A new recipe has no steps yet, so saved step ids and photo ids in the input
+    // (e.g. copied from a parent) are not reused.
+    insertChildren(tx, id, input, now);
     refreshRecipeFacts(tx, [id]);
   });
   return id;
 }
 
-/** Replaces all fields and child rows. Photos are managed separately. */
+/**
+ * Replaces all fields and child rows. Steps keep their ids and step photos travel with
+ * the input; recipe photos are managed separately. Returns the photo files no longer
+ * used, for the caller to delete once the transaction is committed.
+ */
 export function updateRecipe(
   db: AppDb,
   id: string,
   draft: RecipeInputDraft,
   options: { now?: Clock } = {},
-): void {
+): { removedPhotoUris: string[] } {
   const input = recipeInputSchema.parse(draft);
   const now = (options.now ?? Date.now)();
-  db.transaction((tx) => {
+  return db.transaction((tx) => {
     const updated = tx
       .update(recipes)
       .set({ ...recipeColumns(input), updatedAt: now, version: sql`${recipes.version} + 1` })
@@ -200,11 +206,11 @@ export function updateRecipe(
       .all();
     if (updated.length === 0) throw new Error(`Recipe not found: ${id}`);
     tx.delete(recipeIngredients).where(eq(recipeIngredients.recipeId, id)).run();
-    tx.delete(recipeSteps).where(eq(recipeSteps.recipeId, id)).run();
     tx.delete(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).run();
     tx.delete(recipeThemes).where(eq(recipeThemes.recipeId, id)).run();
-    insertChildren(tx, id, input);
+    const removedPhotoUris = insertChildren(tx, id, input, now);
     refreshRecipeFacts(tx, [id]);
+    return { removedPhotoUris };
   });
 }
 
@@ -267,12 +273,7 @@ export function getRecipe(db: AppDb, id: string): RecipeDetail | null {
       .where(eq(recipeIngredients.recipeId, id))
       .orderBy(asc(recipeIngredients.orderIndex))
       .all(),
-    steps: db
-      .select()
-      .from(recipeSteps)
-      .where(eq(recipeSteps.recipeId, id))
-      .orderBy(asc(recipeSteps.orderIndex))
-      .all(),
+    steps: getStepsWithPhotos(db, id),
     origins: db.select().from(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).all(),
     themeIds: db
       .select({ themeId: recipeThemes.themeId })
@@ -328,10 +329,12 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
       includeInNutrition: row.includeInNutrition,
     })),
     steps: detail.steps.map((row) => ({
+      id: row.id,
       text: row.text,
       temperatureC: row.temperatureC,
       durationSec: row.durationSec,
       timer: row.timer,
+      photos: row.photos.map(toStepPhotoInput),
     })),
     origins: detail.origins.map((row) => ({ placeId: row.placeId, role: row.role })),
     themeIds: detail.themeIds,

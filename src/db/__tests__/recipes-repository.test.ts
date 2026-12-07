@@ -16,6 +16,7 @@ import {
 } from '../repositories/recipes';
 import { photos, recipeIngredients, recipes, recipeSteps } from '../schema/tables';
 import { runSeed } from '../seed';
+import { withoutStepIds } from '../testing/recipeInput';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
 
@@ -92,7 +93,9 @@ describe('recipes repository', () => {
     if (!detail) throw new Error('missing');
     const copyId = createRecipe(db, toRecipeInput(detail), { now });
     const copy = getRecipe(db, copyId);
-    expect(copy && toRecipeInput(copy)).toEqual(toRecipeInput(detail));
+    expect(withoutStepIds(copy && toRecipeInput(copy))).toEqual(
+      withoutStepIds(toRecipeInput(detail)),
+    );
   });
 
   it('rejects invalid input', () => {

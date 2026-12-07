@@ -10,6 +10,7 @@ import {
 } from '../repositories/recipes';
 import { createVariant } from '../repositories/variants';
 import { runSeed } from '../seed';
+import { withoutStepIds } from '../testing/recipeInput';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
 
@@ -67,8 +68,8 @@ describe('recipe variants', () => {
       createdAt: 2,
     });
     const copy = variant && toRecipeInput(variant);
-    expect(copy).toEqual({
-      ...(before && toRecipeInput(before)),
+    expect(withoutStepIds(copy)).toEqual({
+      ...withoutStepIds(before && toRecipeInput(before)),
       title: 'Culurgiones di Barbagia',
     });
     expect(variant?.parent).toEqual({ id: parentId, title: 'Culurgiones' });

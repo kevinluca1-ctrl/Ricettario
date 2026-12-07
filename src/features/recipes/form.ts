@@ -7,7 +7,12 @@ import type {
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
-import { recipeInputSchema, type RecipeInput, type RecipeInputDraft } from './schema';
+import {
+  recipeInputSchema,
+  type RecipeInput,
+  type RecipeInputDraft,
+  type StepPhotoInput,
+} from './schema';
 import type { UnitCode } from './units';
 
 /**
@@ -35,10 +40,14 @@ export type IngredientFormRow = IngredientFormItem | GroupFormItem;
 
 export type StepFormRow = {
   key: string;
+  /** Saved step id; keeps the step's photos attached when the recipe is saved again. */
+  id?: string;
   text: string;
   temperature: string;
   minutes: string;
   timer: boolean;
+  /** Photos meant for cooking mode. Files are stored as soon as they are picked. */
+  photos: StepPhotoInput[];
 };
 
 export type RecipeFormValues = {
@@ -85,7 +94,7 @@ export function emptyIngredient(): IngredientFormItem {
 }
 
 export function emptyStep(): StepFormRow {
-  return { key: newId(), text: '', temperature: '', minutes: '', timer: false };
+  return { key: newId(), text: '', temperature: '', minutes: '', timer: false, photos: [] };
 }
 
 export function toFormValues(input: RecipeInput | null, language: Language): RecipeFormValues {
@@ -155,11 +164,13 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     ingredients,
     steps: input.steps.map((step) => ({
       key: newId(),
+      ...(step.id ? { id: step.id } : {}),
       text: step.text,
       temperature: num(step.temperatureC),
       minutes:
         step.durationSec === null ? '' : num(Math.round((step.durationSec / 60) * 100) / 100),
       timer: step.timer,
+      photos: step.photos,
     })),
     origins: input.origins,
     themeIds: input.themeIds,
@@ -215,10 +226,12 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     const minutes = parseOptionalNumber(step.minutes);
     if (!temperature.ok || !minutes.ok) errors.steps = 'validation.invalidNumber';
     return {
+      ...(step.id ? { id: step.id } : {}),
       text: step.text,
       temperatureC: temperature.ok ? temperature.value : null,
       durationSec: minutes.ok && minutes.value !== null ? Math.round(minutes.value * 60) : null,
       timer: step.timer,
+      photos: step.photos,
     };
   });
 
@@ -262,4 +275,16 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
   }
   if (Object.keys(errors).length > 0 || !result.success) return { ok: false, errors };
   return { ok: true, input: result.data };
+}
+
+/**
+ * Photo files stored while the form was open that the saved recipe does not use
+ * (all of them when nothing was saved). They are deleted when the form closes.
+ */
+export function unsavedPhotoFiles(
+  stored: readonly string[],
+  saved: Pick<RecipeInput, 'steps'> | null,
+): string[] {
+  const used = new Set(saved?.steps.flatMap((step) => step.photos.map((photo) => photo.path)));
+  return [...new Set(stored)].filter((path) => !used.has(path));
 }

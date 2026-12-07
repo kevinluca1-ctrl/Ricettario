@@ -12,11 +12,16 @@ export type VariantOptions = {
   variantSummary: string | null;
   /** Copies of the parent's photo files, in the parent's photo order. */
   photos?: readonly NewPhoto[];
+  /**
+   * Copies of the parent's step photo files, per step in the parent's step order.
+   * Steps without copies get no photos: a variant never shares files with its parent.
+   */
+  stepPhotos?: readonly (readonly NewPhoto[])[];
 };
 
 /**
  * Creates a new recipe linked to its parent, copying everything the parent has
- * (ingredients, steps, origins, themes, photos). The parent is never modified.
+ * (ingredients, steps, origins, themes, photos and step photos). The parent is never modified.
  */
 export function createVariant(
   db: AppDb,
@@ -29,9 +34,18 @@ export function createVariant(
     if (!parent) throw new Error(`Recipe not found: ${parentId}`);
 
     const input = toRecipeInput(parent);
+    const steps = input.steps.map((step, index) => ({
+      ...step,
+      photos: (options.stepPhotos?.[index] ?? []).map((photo) => ({
+        path: photo.path,
+        thumbPath: photo.thumbPath ?? null,
+        width: photo.width,
+        height: photo.height,
+      })),
+    }));
     const id = createRecipe(
       tx,
-      { ...input, title: options.title },
+      { ...input, title: options.title, steps },
       {
         now,
         parentRecipeId: parentId,

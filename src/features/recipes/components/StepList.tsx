@@ -1,16 +1,21 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Chip, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import type { RecipeStepRow } from '@/db/repositories/recipes';
+import type { RecipeStepWithPhotos } from '@/db/repositories/steps';
+import { PhotoViewer } from '@/features/photos/PhotoViewer';
+import { resolvePhotoUri } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
 import { formatNumber } from '../format';
 import { useRecipeFormat } from '../useRecipeFormat';
 
-export function StepList({ steps }: { steps: RecipeStepRow[] }) {
+/** Steps on the recipe card. Step photos stay one tap away (a chip opens them). */
+export function StepList({ steps }: { steps: RecipeStepWithPhotos[] }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
+  const [viewing, setViewing] = useState<RecipeStepWithPhotos | null>(null);
 
   return (
     <View style={styles.list}>
@@ -23,7 +28,7 @@ export function StepList({ steps }: { steps: RecipeStepRow[] }) {
           </View>
           <View style={styles.body}>
             <Text variant="bodyLarge">{step.text}</Text>
-            {step.temperatureC !== null || step.durationSec !== null ? (
+            {step.temperatureC !== null || step.durationSec !== null || step.photos.length > 0 ? (
               <View style={styles.chips}>
                 {step.temperatureC !== null ? (
                   <Chip compact icon="thermometer">
@@ -35,11 +40,29 @@ export function StepList({ steps }: { steps: RecipeStepRow[] }) {
                     {formatMinutes(step.durationSec / 60)}
                   </Chip>
                 ) : null}
+                {step.photos.length > 0 ? (
+                  <Chip
+                    compact
+                    icon="camera-outline"
+                    onPress={() => setViewing(step)}
+                    testID={`step-photos-${index}`}
+                  >
+                    {t('detail.stepPhotos', { count: step.photos.length })}
+                  </Chip>
+                ) : null}
               </View>
             ) : null}
           </View>
         </View>
       ))}
+      <PhotoViewer
+        photos={(viewing?.photos ?? []).map((photo) => ({
+          key: photo.id,
+          uri: resolvePhotoUri(photo.uriLocal),
+        }))}
+        index={viewing ? 0 : null}
+        onClose={() => setViewing(null)}
+      />
     </View>
   );
 }

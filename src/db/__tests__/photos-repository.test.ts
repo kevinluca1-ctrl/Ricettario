@@ -2,6 +2,7 @@
 import { createRecipe, deleteRecipe, getRecipe, listRecipes } from '../repositories/recipes';
 import {
   addRecipePhotos,
+  photoAttribution,
   photoCrop,
   setPhotoCrop,
   deleteRecipePhoto,
@@ -118,5 +119,17 @@ describe('photos repository', () => {
       author: 'Jane Doe',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
     });
+
+    // A copy (for a variant) keeps the credit; an own photo has none to carry.
+    const copied = rows.find((row) => row.id === commons);
+    const ownRow = rows.find((row) => row.id === own);
+    expect(copied && photoAttribution(copied)).toEqual({
+      source: 'wikimedia',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      author: 'Jane Doe',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
+    });
+    expect(ownRow && photoAttribution(ownRow)).toBeUndefined();
   });
 });

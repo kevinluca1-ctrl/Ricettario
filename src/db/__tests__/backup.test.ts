@@ -45,7 +45,12 @@ async function fillArchive(db: AppDb) {
         { rawText: 'Miele di corbezzolo', unit: 'to_taste', ingredientId: 'corbezzolo_honey' },
       ],
       steps: [
-        { text: 'Make the dough.', durationSec: 1800, timer: true },
+        {
+          text: 'Make the dough.',
+          durationSec: 1800,
+          timer: true,
+          photos: [{ path: 'photos/dough.jpg', width: 1200, height: 900 }],
+        },
         { text: 'Fry.', temperatureC: 175 },
       ],
       origins: [
@@ -83,6 +88,7 @@ async function fillArchive(db: AppDb) {
         { path: 'photos/cover2.jpg', width: 1600, height: 1200 },
         { path: 'photos/step2.jpg', width: 1200, height: 1600 },
       ],
+      stepPhotos: [[{ path: 'photos/dough2.jpg', width: 1200, height: 900 }], []],
     },
     () => 200,
   );
@@ -115,7 +121,7 @@ describe('backup and restore', () => {
       format: BACKUP_FORMAT,
       schemaVersion: SCHEMA_VERSION,
       createdAt: 42,
-      counts: { recipes: 2, photos: 5 },
+      counts: { recipes: 2, photos: 7 },
     });
     expect(new TextDecoder().decode(opened.images.get('cover.jpg'))).toBe('jpeg:cover.jpg');
 
@@ -124,6 +130,10 @@ describe('backup and restore', () => {
     expect(snapshot(fresh)).toEqual(snapshot(source));
     expect(getRecipe(fresh, parent)).toEqual(getRecipe(source, parent));
     expect(getRecipe(fresh, variant)?.parent?.id).toBe(parent);
+    expect(getRecipe(fresh, parent)?.steps[0]?.photos.map((p) => p.uriLocal)).toEqual([
+      'photos/dough.jpg',
+    ]);
+    expect(new TextDecoder().decode(opened.images.get('dough2.jpg'))).toBe('jpeg:dough2.jpg');
     expect(listRecipes(fresh, { placeId: 'it.sardegna', themeId: 'carnival' })).toHaveLength(2);
     expect(listTerms(fresh, 'tag').filter((term) => !term.isSeeded)).toHaveLength(1);
   });
@@ -233,12 +243,12 @@ describe('backup and restore', () => {
 
     const data = withoutPhotos(before, new Set([coverName]));
     expect(data.tables.photos?.map((row) => row.uriLocal)).not.toContain(`photos/${coverName}`);
-    expect(data.tables.photos).toHaveLength(4);
+    expect(data.tables.photos).toHaveLength(6);
     const parentRow = data.tables.recipes?.find((row) => row.id === parent);
     expect(parentRow?.coverPhotoId).toBeNull();
 
     const opened = await openBackupZip(await createBackupZip(data, images, { appVersion: '1' }));
-    expect(opened.manifest.counts.photos).toBe(4);
+    expect(opened.manifest.counts.photos).toBe(6);
     const fresh = await createTestDb();
     runSeed(fresh);
     restoreSnapshot(fresh, opened.data);

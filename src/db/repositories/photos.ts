@@ -27,6 +27,19 @@ export type PhotoAttribution = {
   sourceUrl: string | null;
 };
 
+/** The credit of a saved photo, to carry along when it is copied (e.g. to a variant). */
+export function photoAttribution(row: {
+  source: PhotoSource;
+  license: string | null;
+  licenseUrl: string | null;
+  author: string | null;
+  sourceUrl: string | null;
+}): PhotoAttribution | undefined {
+  if (row.source === 'own') return undefined;
+  const { source, license, licenseUrl, author, sourceUrl } = row;
+  return { source, license, licenseUrl, author, sourceUrl };
+}
+
 function cropColumns(crop: PhotoCrop | null | undefined) {
   return {
     cropX: crop?.x ?? null,

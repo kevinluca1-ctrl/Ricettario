@@ -99,7 +99,15 @@ Last updated: 2026-12-05 (session 3)
     (source)" for photos that are not the user's own and opens the source page on tap;
     Commons HTML is stripped (`src/features/photos/credit.ts`). No UI creates such
     photos yet: Commons suggestions and imports will.
-- 470 tests pass; lint, typecheck, format and the Android export are clean.
+  - `feature/step-photos` (on 2.5.5), merged into `smart-entry/3b.5-photo-attribution`
+    on 2026-12-07: photos per preparation step for cooking mode. No migration
+    (`photos.owner_type = 'step'` existed); steps keep their ids across edits
+    (`src/db/repositories/steps.ts`), step input carries its photos, `updateRecipe`
+    returns files to delete, variants copy step photo files. Step dialog: camera/gallery,
+    view, remove; unsaved files are deleted when the form closes. Cooking mode shows a
+    200 px strip, tap for the full photo; the recipe card shows a chip with the count.
+    Shared `PhotoViewer` (now with the credit line as footer) and `usePhotoPicker`.
+- 480 tests pass; lint, typecheck, format and the Android export are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -126,7 +134,15 @@ Last updated: 2026-12-05 (session 3)
    put its DSN in `.env` as `EXPO_PUBLIC_SENTRY_DSN=...`. Install Maestro and run
    `maestro test .maestro` against a `preview` build.
 
+6. Phone check of step photos passed (2026-12-04): camera and gallery in the step dialog,
+   reorder keeps photos, cooking mode strip and full view, chip on the recipe card, discard,
+   variant copy, recipe photo viewer. Push `feature/step-photos`.
+
 ## Notes for later steps
+
+- Step photos have no crop. Orphan files are only possible if the app is killed while
+  the form is open with newly picked step photos; a sweep of unreferenced files in
+  `photos/` could clean that up later.
 
 - `recipe_diets.reasons` stores reason kinds only; the detail screen computes full reasons
   live for the chosen servings.

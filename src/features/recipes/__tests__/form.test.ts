@@ -1,4 +1,4 @@
-import { fromFormValues, toFormValues, type RecipeFormValues } from '../form';
+import { fromFormValues, toFormValues, unsavedPhotoFiles, type RecipeFormValues } from '../form';
 import { recipeInputSchema, type RecipeInput } from '../schema';
 
 const recipe: RecipeInput = recipeInputSchema.parse({
@@ -13,7 +13,22 @@ const recipe: RecipeInput = recipeInputSchema.parse({
     { rawText: 'Butter', quantity: 50, unit: 'g', groupLabel: 'Béchamel', optional: true },
   ],
   steps: [
-    { text: 'Make the ragù.', durationSec: 5400, timer: true },
+    {
+      id: 'step-1',
+      text: 'Make the ragù.',
+      durationSec: 5400,
+      timer: true,
+      photos: [
+        {
+          id: 'p1',
+          path: 'photos/ragu.jpg',
+          thumbPath: 'photos/thumbs/ragu.jpg',
+          width: 4,
+          height: 3,
+        },
+        { path: 'photos/new.jpg', width: 3, height: 4 },
+      ],
+    },
     { text: 'Bake.', temperatureC: 180, durationSec: 2700 },
   ],
   origins: [{ placeId: 'it-emr' }],
@@ -88,5 +103,22 @@ describe('recipe form conversion', () => {
       ok: false,
       errors: { prepMin: 'validation.invalidNumber', cookMin: 'validation.wholeNumber' },
     });
+  });
+});
+
+describe('unsaved step photo files', () => {
+  const saved = valid(toFormValues(recipe, 'en'));
+
+  it('deletes everything stored when nothing was saved', () => {
+    expect(unsavedPhotoFiles(['photos/a.jpg', 'photos/a.jpg', 'photos/b.jpg'], null)).toEqual([
+      'photos/a.jpg',
+      'photos/b.jpg',
+    ]);
+  });
+
+  it('keeps files the saved recipe uses', () => {
+    expect(unsavedPhotoFiles(['photos/new.jpg', 'photos/dropped.jpg'], saved)).toEqual([
+      'photos/dropped.jpg',
+    ]);
   });
 });

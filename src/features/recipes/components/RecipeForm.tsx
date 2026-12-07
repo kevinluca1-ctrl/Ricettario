@@ -24,6 +24,7 @@ import { FormSectionTitle, formStyles } from './form/FormSection';
 import { IngredientEditor } from './form/IngredientEditor';
 import { StepEditor } from './form/StepEditor';
 import { useLeaveGuard } from './form/useLeaveGuard';
+import { useStepPhotoCleanup } from './form/useStepPhotoCleanup';
 import { TermField } from './TermPicker';
 
 type Props = {
@@ -87,6 +88,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
   );
 
   const leave = useLeaveGuard(isDirty && !saved);
+  const onPhotosStored = useStepPhotoCleanup(saved);
 
   useEffect(() => {
     if (saved) onSubmit(saved);
@@ -320,7 +322,12 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
           control={control}
           name="steps"
           render={({ field }) => (
-            <StepEditor steps={field.value} onChange={field.onChange} error={fieldError('steps')} />
+            <StepEditor
+              steps={field.value}
+              onChange={field.onChange}
+              error={fieldError('steps')}
+              onPhotosStored={onPhotosStored}
+            />
           )}
         />
 
