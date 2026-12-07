@@ -136,7 +136,7 @@ Last updated: 2026-12-07 (session 4)
     12); picking a dictionary dish or an own recipe passes it on. Missing: most
     Sardinian specialties, trofie al pesto, tagliatelle al ragù, mushroom risotto,
     orecchiette. Wikidata names are capitalised. Recipes saved before keep no item.
-- 531 tests pass; lint, typecheck, format, the Android export and the bench are clean.
+- 588 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -151,6 +151,23 @@ Last updated: 2026-12-07 (session 4)
   free-text cuisine/course/tags mapped by the app, suggested origin and themes,
   uncertainties that drive the questionnaire, source and reader recorded. Approved by the
   user on 2026-12-07; D2 decided: optional login.
+- 3.2 website import (branch `phase3/3.2-url-import`, on 3.1), no AI and no UI yet:
+  - `ingredientLine.ts`: amount, unit and name from DE/IT/EN lines, leading or trailing
+    amounts, fractions, ranges (kept for a question), "q.b."/"nach Geschmack", optional,
+    Chefkoch plural markers. Pure, shared with the Edge Function.
+  - `jsonLd.ts`: finds schema.org Recipe in the page (arrays, `@graph`, `@id` references),
+    reads times, servings or a yield note, sections, ingredient groups ("Für den Teig:"),
+    step minutes and °C when a step names exactly one, author, site and photo. Nutrition
+    from sites is ignored (the app computes its own). GialloZafferano's photo numbers in
+    steps are removed for that site only.
+  - `urlImport.ts`: loads the page (15 s, contact header as for Wikidata) and names each
+    failure: blocked, not found, offline, not a page, no recipe.
+  - Draft got one optional field, `imageUrl` (the page's photo, for the cover suggestion).
+  - Tested on saved pages from Chefkoch, GialloZafferano, BBC Good Food, EAT SMARTER and
+    Misya (only the JSON-LD kept, long texts cut because the repository is public).
+    Lecker.de has no JSON-LD, Allrecipes, Serious Eats, Sally's and Benedetta refuse
+    automatic readers: those go to the AI reader (3.5) or to pasting the text.
+  - Next: 3.3 maps the draft to the app's terms, ingredients, units and places.
 
 ## Waiting for the user
 
