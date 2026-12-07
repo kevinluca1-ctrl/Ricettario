@@ -14,7 +14,10 @@ import { exportBackup, pickBackup, restoreBackup } from './backupFiles';
 type Busy = 'exporting' | 'restoring' | null;
 
 function errorKey(error: unknown) {
-  return error instanceof BackupError ? error.reason : 'unknown';
+  if (error instanceof BackupError) return error.reason;
+  // Unexpected: keep the cause in the log (Metro, Sentry), the user sees a short message.
+  console.error('Backup failed', error);
+  return 'unknown';
 }
 
 export function BackupSection() {
