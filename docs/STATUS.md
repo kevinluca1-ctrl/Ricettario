@@ -168,9 +168,7 @@ Last updated: 2026-12-07 (session 4)
    variant copy, recipe photo viewer. Push `feature/step-photos`.
 
 7. Phone check of 3b.6 Wikidata suggestions passed (2026-12-07).
-8. Phone check of 3b.7 Commons photos: pick a Wikidata dish (for example "pavlova"), save,
-   open the recipe: suggested photo with credit, "Use as cover" adds it and opens the
-   crop editor, the credit shows in the viewer; "Dismiss" on another recipe stays gone.
+8. Phone check of 3b.7 Commons photos passed (2026-12-07), including dictionary dishes.
 
 ## Notes for later steps
 
