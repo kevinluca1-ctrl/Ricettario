@@ -17,6 +17,8 @@
       "export": "Sicherung erstellen",
       "exporting": "Sicherung wird erstellt …",
       "exported": "Sicherung erstellt: {{recipes}} Rezepte, {{photos}} Fotos.",
+      "missingLeftOut_one": "{{count}} Foto fehlte auf dem Handy und ist nicht enthalten.",
+      "missingLeftOut_other": "{{count}} Fotos fehlten auf dem Handy und sind nicht enthalten.",
       "restore": "Aus Sicherung wiederherstellen",
       "restoring": "Wird wiederhergestellt …",
       "confirmTitle": "Archiv ersetzen?",

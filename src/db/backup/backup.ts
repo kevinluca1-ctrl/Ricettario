@@ -121,6 +121,28 @@ export function snapshot(db: AppDb): BackupData {
   return { tables };
 }
 
+/**
+ * Leaves out photos whose file is gone from the phone (names as in the ZIP), so one
+ * lost file does not block the backup of everything else. A recipe whose cover was
+ * such a photo keeps no cover.
+ */
+export function withoutPhotos(data: BackupData, missing: ReadonlySet<string>): BackupData {
+  if (missing.size === 0) return data;
+  const photos = data.tables.photos ?? [];
+  const dropped = new Set(
+    photos.filter((row) => missing.has(imageName(String(row.uriLocal)))).map((row) => row.id),
+  );
+  return {
+    tables: {
+      ...data.tables,
+      photos: photos.filter((row) => !dropped.has(row.id)),
+      recipes: (data.tables.recipes ?? []).map((row) =>
+        dropped.has(row.coverPhotoId) ? { ...row, coverPhotoId: null } : row,
+      ),
+    },
+  };
+}
+
 /** Photo files the backup needs: stored path in the app -> name in the ZIP. */
 export function photoFilesToBackup(db: AppDb): { stored: string; name: string }[] {
   return db

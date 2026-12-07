@@ -5,13 +5,13 @@ import * as Sharing from 'expo-sharing';
 
 import {
   backupImageName,
-  BackupError,
   createBackupZip,
   openBackupZip,
   orphanedPhotos,
   photoFilesToBackup,
   restoreSnapshot,
   snapshot,
+  withoutPhotos,
   type OpenedBackup,
 } from '@/db/backup/backup';
 import type { AppDb } from '@/db/types';
@@ -30,23 +30,27 @@ function backupFileName(now: Date): string {
 
 /**
  * Writes a backup ZIP to the cache folder and opens the share sheet, so it can
- * be saved to Files, Google Drive, sent by mail, etc.
+ * be saved to Files, Google Drive, sent by mail, etc. Photos whose file is gone
+ * from the phone are left out and counted in `missing`.
  */
-export async function exportBackup(db: AppDb): Promise<{ recipes: number; photos: number }> {
-  const data = snapshot(db);
+export async function exportBackup(
+  db: AppDb,
+): Promise<{ recipes: number; photos: number; missing: number }> {
   const images = new Map<string, Uint8Array>();
+  const missing = new Set<string>();
   for (const { stored, name } of photoFilesToBackup(db)) {
     const file = new File(resolvePhotoUri(stored));
-    if (!file.exists) throw new BackupError('missingImage', `Photo file missing: ${stored}`);
-    images.set(name, await file.bytes());
+    if (file.exists) images.set(name, await file.bytes());
+    else missing.add(name);
   }
+  const data = withoutPhotos(snapshot(db), missing);
   const zip = await createBackupZip(data, images, { appVersion: appVersion() });
   const target = new File(Paths.cache, backupFileName(new Date()));
   if (target.exists) target.delete();
   target.create();
   await target.write(zip);
   await Sharing.shareAsync(target.uri, { mimeType: 'application/zip', UTI: 'public.zip-archive' });
-  return { recipes: data.tables.recipes?.length ?? 0, photos: images.size };
+  return { recipes: data.tables.recipes?.length ?? 0, photos: images.size, missing: missing.size };
 }
 
 /** Lets the user pick a backup file and checks it. Null if the picker was cancelled. */

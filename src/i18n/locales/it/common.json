@@ -17,6 +17,8 @@
       "export": "Crea backup",
       "exporting": "Creazione del backup…",
       "exported": "Backup creato: {{recipes}} ricette, {{photos}} foto.",
+      "missingLeftOut_one": "{{count}} foto mancava sul telefono e non è inclusa.",
+      "missingLeftOut_other": "{{count}} foto mancavano sul telefono e non sono incluse.",
       "restore": "Ripristina da backup",
       "restoring": "Ripristino in corso…",
       "confirmTitle": "Sostituire l'archivio?",

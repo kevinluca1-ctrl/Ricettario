@@ -45,7 +45,12 @@ export function BackupSection() {
       const now = Date.now();
       setLastBackupAt(now);
       await writeSetting(SETTING_KEYS.lastBackupAt, String(now));
-      setMessage(t('settings.backup.exported', counts));
+      const created = t('settings.backup.exported', counts);
+      setMessage(
+        counts.missing > 0
+          ? `${created} ${t('settings.backup.missingLeftOut', { count: counts.missing })}`
+          : created,
+      );
     } catch (error) {
       setMessage(t(`settings.backup.errors.${errorKey(error)}`));
     } finally {

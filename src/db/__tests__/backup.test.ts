@@ -11,6 +11,7 @@ import {
   restoreSnapshot,
   snapshot,
   SCHEMA_VERSION,
+  withoutPhotos,
 } from '../backup/backup';
 import { addRecipePhotos } from '../repositories/photos';
 import { createRecipe, getRecipe, listRecipes } from '../repositories/recipes';
@@ -215,6 +216,39 @@ describe('backup and restore', () => {
     images.delete('step.jpg');
     const zipBytes = await createBackupZip(snapshot(source), images, { appVersion: '1' });
     await expect(openBackupZip(zipBytes)).rejects.toMatchObject({ reason: 'missingImage' });
+  });
+
+  // Phone bug: one photo row pointed to a file that was gone, and the export stopped.
+  it('leaves out photos whose file is gone, so the rest can still be backed up', async () => {
+    const { parent } = await fillArchive(source);
+    const coverName = 'cover.jpg';
+    const images = imagesFor(source);
+    images.delete(coverName);
+
+    const before = snapshot(source);
+    const coverRow = before.tables.photos?.find((row) => row.uriLocal === `photos/${coverName}`);
+    expect(before.tables.recipes?.find((row) => row.id === parent)?.coverPhotoId).toBe(
+      coverRow?.id,
+    );
+
+    const data = withoutPhotos(before, new Set([coverName]));
+    expect(data.tables.photos?.map((row) => row.uriLocal)).not.toContain(`photos/${coverName}`);
+    expect(data.tables.photos).toHaveLength(4);
+    const parentRow = data.tables.recipes?.find((row) => row.id === parent);
+    expect(parentRow?.coverPhotoId).toBeNull();
+
+    const opened = await openBackupZip(await createBackupZip(data, images, { appVersion: '1' }));
+    expect(opened.manifest.counts.photos).toBe(4);
+    const fresh = await createTestDb();
+    runSeed(fresh);
+    restoreSnapshot(fresh, opened.data);
+    expect(listRecipes(fresh)).toHaveLength(2);
+  });
+
+  it('keeps the data unchanged when no photo is missing', async () => {
+    await fillArchive(source);
+    const data = snapshot(source);
+    expect(withoutPhotos(data, new Set())).toEqual(data);
   });
 
   it('normalises legacy absolute photo paths', async () => {

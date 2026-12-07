@@ -17,6 +17,8 @@
       "export": "Create backup",
       "exporting": "Creating backup…",
       "exported": "Backup created: {{recipes}} recipes, {{photos}} photos.",
+      "missingLeftOut_one": "{{count}} photo was missing on the phone and is not included.",
+      "missingLeftOut_other": "{{count}} photos were missing on the phone and are not included.",
       "restore": "Restore from backup",
       "restoring": "Restoring…",
       "confirmTitle": "Replace your archive?",
