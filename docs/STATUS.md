@@ -107,7 +107,7 @@ Last updated: 2026-12-05 (session 3)
     view, remove; unsaved files are deleted when the form closes. Cooking mode shows a
     200 px strip, tap for the full photo; the recipe card shows a chip with the count.
     Shared `PhotoViewer` (now with the credit line as footer) and `usePhotoPicker`.
-- 482 tests pass; lint, typecheck, format and the Android export are clean.
+- 485 tests pass; lint, typecheck, format and the Android export are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -181,6 +181,10 @@ development build from step 2.5.8 for the share intent.
   Removing `extra.eas.projectId` for one Metro start (not `--offline`, which reuses a
   cached signed key) reopened the old folder; a backup moved everything over. Keep real
   data in the development build. Backup export now leaves out photos whose file is gone.
+  Restore reads the picked file itself (Expo Go cannot read the picker's cache copy),
+  writes every photo file that is missing on the phone even when its row exists, and
+  tells open screens that photo files changed, so the list loads the covers again.
+  Restored on the phone 2026-12-07: 3 recipes, 7 photos, list covers back.
 
 - Run Metro with `npx expo start -c` in a terminal tab; the user scans the QR code with Expo
   Go on Android.
