@@ -133,7 +133,7 @@ Last updated: 2026-12-07 (session 4)
     `commons:<item>`. Commons reports the asked width but may serve the original or a
     standard size, so only the shape is taken from it. Dictionary dishes have no
     Wikidata ids yet, so they get no photo suggestions.
-- 526 tests pass; lint, typecheck, format, the Android export and the bench are clean.
+- 528 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
