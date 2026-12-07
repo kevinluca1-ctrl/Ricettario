@@ -111,6 +111,8 @@ export const draftRecipeSchema = z
     ingredients: z.array(draftIngredientSchema).max(200).default([]),
     steps: z.array(draftStepSchema).max(100).default([]),
     notes: optionalText,
+    /** Main photo of a web recipe; offered as cover with the source credit, never saved silently. */
+    imageUrl: z.string().url().nullable().default(null),
     /** Name of the dish in its home language when it differs from the title (F31). */
     localDishName: optionalText,
     /** Suggested origin (F31): a place name and its ISO country code, always confirmed. */
