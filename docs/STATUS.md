@@ -136,7 +136,7 @@ Last updated: 2026-12-07 (session 4)
     12); picking a dictionary dish or an own recipe passes it on. Missing: most
     Sardinian specialties, trofie al pesto, tagliatelle al ragù, mushroom risotto,
     orecchiette. Wikidata names are capitalised. Recipes saved before keep no item.
-- 588 tests pass; lint, typecheck, format, the Android export and the bench are clean.
+- 597 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -167,7 +167,19 @@ Last updated: 2026-12-07 (session 4)
     Misya (only the JSON-LD kept, long texts cut because the repository is public).
     Lecker.de has no JSON-LD, Allrecipes, Serious Eats, Sally's and Benedetta refuse
     automatic readers: those go to the AI reader (3.5) or to pasting the text.
-  - Next: 3.3 maps the draft to the app's terms, ingredients, units and places.
+- 3.3 draft mapping (branch `phase3/3.3-draft-mapping`, on 3.2), pure, no UI yet:
+  - `mapDraft.ts` turns a draft into form values plus questions. Ingredients: whole name,
+    then singular guesses (Eier, Tuorli, Äpfel), descriptive words dropped (große, fresh,
+    DOP), parts of the line, compounds (Knoblauchzehen, Weizenmehl). Only an exact match
+    is filled in; anything else is a question with up to 4 candidates.
+  - Cuisine and course from site words ("Primi piatti", "Backen", "Italienische", "Dinner,
+    Main course"), tags only when the app has the same tag. Unknown words stay hints;
+    no terms are created. Origin and themes are questions, not prefilled.
+  - Seed version 13: other names for 19 ingredients (Parmesan, Vanillinzucker,
+    Schlagsahne, Pfeffer, caffè, ...), also used by the normal ingredient search.
+  - On the five saved pages 33 of 41 ingredient lines match exactly; the other 8 are
+    questions with the right ingredient among the candidates (except "Fett für das Blech").
+  - Next: 3.4 questionnaire, review screen and the link entry.
 
 ## Waiting for the user
 
