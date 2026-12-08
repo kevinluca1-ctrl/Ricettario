@@ -1,0 +1,494 @@
+// Phase 3.3: fits a draft into the app (docs/PLAN.md 6.1). Free text from the reader
+// becomes the app's own ids: ingredients (so nutrition and diet badges work), cuisine,
+// course and tag terms, themes and places. Pure: the caller passes the catalog. What
+// cannot be placed with certainty becomes a question; nothing is decided silently.
+import type { I18nText, PlaceLevel, TermKind } from '@/db/schema/types';
+import type { RecipeInputDraft } from '@/features/recipes/schema';
+import { normalizeName } from '@/features/suggestions/match';
+
+import type { DraftRecipe, Uncertainty } from './draft';
+
+export type CatalogIngredient = {
+  id: string;
+  names: I18nText;
+  synonyms: Partial<Record<string, string[]>>;
+};
+export type CatalogTerm = { id: string; kind: TermKind; names: I18nText; isHidden?: boolean };
+export type CatalogPlace = {
+  id: string;
+  parentId: string | null;
+  level: PlaceLevel;
+  names: I18nText;
+  isoCode: string | null;
+};
+export type CatalogTheme = { id: string; names: I18nText };
+
+export type Catalog = {
+  ingredients: readonly CatalogIngredient[];
+  terms: readonly CatalogTerm[];
+  places: readonly CatalogPlace[];
+  themes: readonly CatalogTheme[];
+};
+
+/** How an ingredient line was placed. */
+export type IngredientMatch = {
+  index: number;
+  /** The id put into the recipe; only set for a sure match. */
+  ingredientId: string | null;
+  /** exact: a name of the ingredient; partial: part of the line or a compound; none. */
+  kind: 'exact' | 'partial' | 'none';
+  /** Ingredients to offer, best first (the sure one included). */
+  candidates: string[];
+};
+
+/** What the review asks; built from the mapping and the reader's own uncertainties. */
+export type ImportQuestion =
+  | { kind: 'reader'; uncertainty: Uncertainty }
+  | { kind: 'ingredient'; index: number; name: string; candidates: string[] }
+  | { kind: 'servings' }
+  | { kind: 'origin'; placeName: string; placeId: string | null }
+  | { kind: 'themes'; themeIds: string[] };
+
+export type MappedDraft = {
+  /** Values for the normal recipe form; the user still confirms and saves. */
+  recipe: RecipeInputDraft;
+  ingredients: IngredientMatch[];
+  questions: ImportQuestion[];
+  /** Words from the source the app has no term for, shown as hints next to the fields. */
+  unplaced: { cuisine: string | null; course: string | null; tags: string[] };
+};
+
+// ---------- Ingredients ----------
+
+/** Words that describe size, freshness or cut, not the ingredient (normalized forms). */
+const DESCRIPTIVE = new Set(
+  [
+    'gross grosse grosser grosses klein kleine kleiner mittelgross mittelgrosse frisch frische',
+    'frischer frisches fein feine gehackt gerieben getrocknet weich kalt warm bio unbehandelt',
+    'large medium small big fresh freshly ground chopped finely plump dried ripe whole',
+    'grande grandi piccolo piccola piccoli piccole medio media medie medi fresco fresca',
+    'freschi fresche maturo matura tritato tritata secco secca intero intera',
+    'dop igp doc docg stg unsalted ungesalzen',
+    'di d del della dei delle of the a an und and e ed oder or',
+  ]
+    .join(' ')
+    .split(' '),
+);
+
+/** Singular guesses: German, Italian and English plural endings. */
+function wordForms(word: string): string[] {
+  const forms = new Set([word]);
+  // Two letters at least: "eier" -> "ei".
+  const add = (form: string) => {
+    if (form.length >= 2) forms.add(form);
+  };
+  for (const ending of ['en', 'n', 'er', 'e', 's', 'es']) {
+    if (word.endsWith(ending)) add(word.slice(0, -ending.length));
+  }
+  if (word.endsWith('ies')) add(`${word.slice(0, -3)}y`);
+  const stem = word.slice(0, -1);
+  if (word.endsWith('i')) {
+    add(`${stem}o`);
+    add(`${stem}e`);
+  }
+  if (word.endsWith('e')) add(`${stem}a`);
+  if (word.endsWith('a')) add(`${stem}o`);
+  return [...forms];
+}
+
+type IngredientIndex = {
+  /** Whole names: "pecorino romano" -> pecorino_romano. */
+  names: Map<string, string[]>;
+  /** Words of short names: "pecorino" -> every pecorino, shortest name first. */
+  words: Map<string, string[]>;
+};
+
+function push(map: Map<string, string[]>, key: string, id: string) {
+  const ids = map.get(key) ?? [];
+  if (!ids.includes(id)) ids.push(id);
+  map.set(key, ids);
+}
+
+export function indexIngredients(all: readonly CatalogIngredient[]): IngredientIndex {
+  const index: IngredientIndex = { names: new Map(), words: new Map() };
+  const add = (name: string | undefined, id: string) => {
+    if (!name) return;
+    const key = normalizeName(name);
+    if (!key) return;
+    push(index.names, key, id);
+    const words = key.split(' ');
+    if (words.length > 1 && words.length <= 3) {
+      for (const word of words) if (word.length >= 4) push(index.words, word, id);
+    }
+  };
+  for (const ingredient of all) {
+    for (const name of Object.values(ingredient.names)) add(name, ingredient.id);
+    for (const list of Object.values(ingredient.synonyms)) {
+      for (const synonym of list ?? []) add(synonym, ingredient.id);
+    }
+  }
+  return index;
+}
+
+/** Every way to write the words with singular guesses, at most a few dozen. */
+function phraseForms(words: readonly string[]): string[] {
+  let phrases: string[] = [''];
+  for (const word of words) {
+    const next: string[] = [];
+    for (const phrase of phrases) {
+      for (const form of wordForms(word)) next.push(phrase ? `${phrase} ${form}` : form);
+    }
+    phrases = next.slice(0, 64);
+  }
+  return phrases;
+}
+
+/** Ids of the first phrase form the index knows. */
+function lookup(index: IngredientIndex, words: readonly string[]): string[] {
+  for (const phrase of phraseForms(words)) {
+    const ids = index.names.get(phrase);
+    if (ids) return ids;
+  }
+  return [];
+}
+
+/** "weizenmehl" ends with "mehl", "knoblauchzehen" starts with "knoblauch". */
+function compoundParts(index: IngredientIndex, word: string): string[] {
+  if (word.length < 7) return [];
+  for (let cut = 3; cut <= word.length - 4; cut++) {
+    const tail = lookup(index, [word.slice(cut)]);
+    if (tail.length) return tail;
+  }
+  for (let cut = word.length - 3; cut >= 4; cut--) {
+    const head = index.names.get(word.slice(0, cut));
+    if (head) return head;
+  }
+  return [];
+}
+
+export function matchIngredientName(
+  index: IngredientIndex,
+  name: string,
+): Omit<IngredientMatch, 'index'> {
+  const all = normalizeName(name).split(' ').filter(Boolean);
+  const words = all.filter((word) => !DESCRIPTIVE.has(word));
+  if (words.length === 0) return { ingredientId: null, kind: 'none', candidates: [] };
+
+  const exact = lookup(index, words.length <= 4 ? words : words.slice(0, 4));
+  if (exact.length === 1 && exact[0])
+    return { ingredientId: exact[0], kind: 'exact', candidates: exact };
+  if (exact.length > 1)
+    return { ingredientId: null, kind: 'partial', candidates: exact.slice(0, 4) };
+
+  // Longest run of words first: "pecorino romano dop" finds "pecorino romano".
+  const found: string[] = [];
+  for (let size = Math.min(words.length - 1, 3); size >= 1 && found.length === 0; size--) {
+    for (let start = 0; start + size <= words.length; start++) {
+      for (const id of lookup(index, words.slice(start, start + size))) {
+        if (!found.includes(id)) found.push(id);
+      }
+    }
+  }
+  if (found.length === 0) {
+    for (const word of words) {
+      for (const id of compoundParts(index, word)) if (!found.includes(id)) found.push(id);
+    }
+  }
+  if (found.length === 0) {
+    // "pecorino cheese": a word of a longer name, every such ingredient is offered.
+    for (const word of words) {
+      for (const form of wordForms(word)) {
+        for (const id of index.words.get(form) ?? []) if (!found.includes(id)) found.push(id);
+      }
+    }
+    // "Mehl": the compounds that end in it ("Weizenmehl Type 405", "Roggenmehl").
+    for (const word of words.filter((item) => item.length >= 4)) {
+      for (const [name, ids] of index.names) {
+        const first = name.split(' ')[0] ?? '';
+        if (first.length > word.length && first.endsWith(word)) {
+          for (const id of ids) if (!found.includes(id)) found.push(id);
+        }
+      }
+    }
+  }
+  return found.length
+    ? { ingredientId: null, kind: 'partial', candidates: found.slice(0, 4) }
+    : { ingredientId: null, kind: 'none', candidates: [] };
+}
+
+// ---------- Terms ----------
+
+/** Site words for courses that are no term name ("Primi piatti", "Backen", "Main dish"). */
+const COURSE_WORDS: Readonly<Record<string, string>> = {
+  'primi piatti': 'first_course',
+  primi: 'first_course',
+  'secondi piatti': 'main_course',
+  secondi: 'main_course',
+  secondo: 'main_course',
+  antipasti: 'starter',
+  contorni: 'side_dish',
+  dolci: 'dessert',
+  dolce: 'dessert',
+  dessert: 'dessert',
+  nachspeise: 'dessert',
+  nachtisch: 'dessert',
+  desserts: 'dessert',
+  hauptspeise: 'main_course',
+  hauptgericht: 'main_course',
+  'main course': 'main_course',
+  'main dish': 'main_course',
+  mains: 'main_course',
+  appetizer: 'starter',
+  appetizers: 'starter',
+  starters: 'starter',
+  vorspeise: 'starter',
+  vorspeisen: 'starter',
+  suppe: 'soup',
+  suppen: 'soup',
+  soups: 'soup',
+  zuppe: 'soup',
+  minestre: 'soup',
+  salate: 'salad',
+  salads: 'salad',
+  insalate: 'salad',
+  beilage: 'side_dish',
+  beilagen: 'side_dish',
+  sides: 'side_dish',
+  'side dish': 'side_dish',
+  backen: 'cake_pastry',
+  kuchen: 'cake_pastry',
+  torten: 'cake_pastry',
+  torte: 'cake_pastry',
+  cakes: 'cake_pastry',
+  cake: 'cake_pastry',
+  baking: 'cake_pastry',
+  platzchen: 'cookies',
+  kekse: 'cookies',
+  biscotti: 'cookies',
+  cookies: 'cookies',
+  brot: 'bread',
+  brotchen: 'bread',
+  pane: 'bread',
+  bread: 'bread',
+  fruhstuck: 'breakfast',
+  colazione: 'breakfast',
+  breakfast: 'breakfast',
+  snacks: 'snack',
+  fingerfood: 'snack',
+  aperitivo: 'snack',
+  sossen: 'sauce',
+  sosse: 'sauce',
+  saucen: 'sauce',
+  sauces: 'sauce',
+  salse: 'sauce',
+  sughi: 'sauce',
+  getranke: 'drink',
+  drinks: 'drink',
+  bevande: 'drink',
+  cocktail: 'drink',
+};
+
+/** Same word with another ending: "italienische" / "italienisch", "italiana" / "italian". */
+function sameStem(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.length >= 5 && long.startsWith(short) && long.length - short.length <= 2;
+}
+
+function termNames(term: CatalogTerm): string[] {
+  return Object.values(term.names)
+    .filter((name): name is string => !!name)
+    .map(normalizeName);
+}
+
+/** First part of the source text ("Dinner, Main course") that names a term of this kind. */
+function matchTerm(
+  terms: readonly CatalogTerm[],
+  kind: 'cuisine' | 'course',
+  text: string | null,
+): string | null {
+  if (!text) return null;
+  const ofKind = terms.filter((term) => term.kind === kind && !term.isHidden);
+  for (const part of text.split(/\s*[,;/|]\s*/)) {
+    const key = normalizeName(part);
+    if (!key) continue;
+    const alias = kind === 'course' ? COURSE_WORDS[key] : undefined;
+    if (alias) {
+      const term = ofKind.find((item) => item.id === `course.${alias}`);
+      if (term) return term.id;
+    }
+    const words = key.split(' ');
+    for (const term of ofKind) {
+      const names = termNames(term);
+      if (names.some((name) => sameStem(name, key))) return term.id;
+      // "Cucina tipica italiana": a cuisine named by one of its words.
+      if (kind === 'cuisine' && names.some((name) => words.some((word) => sameStem(name, word)))) {
+        return term.id;
+      }
+    }
+  }
+  return null;
+}
+
+/** Tags only when the app has the same tag; site keywords are mostly search words. */
+function matchTags(terms: readonly CatalogTerm[], tags: readonly string[]) {
+  const ids: string[] = [];
+  const unplaced: string[] = [];
+  const known = terms.filter((term) => term.kind === 'tag' && !term.isHidden);
+  for (const tag of tags) {
+    const key = normalizeName(tag);
+    const term = known.find((item) => termNames(item).some((name) => sameStem(name, key)));
+    if (term && !ids.includes(term.id)) ids.push(term.id);
+    else if (!term) unplaced.push(tag);
+  }
+  return { ids, unplaced };
+}
+
+// ---------- Places and themes ----------
+
+function matchPlace(
+  places: readonly CatalogPlace[],
+  name: string,
+  iso: string | null,
+): string | null {
+  const key = normalizeName(name);
+  const country = iso
+    ? places.find((place) => place.level === 'country' && place.isoCode === iso)
+    : undefined;
+  const named = places.filter((place) =>
+    Object.values(place.names).some((value) => value && normalizeName(value) === key),
+  );
+  if (named.length && country) {
+    // Prefer the place in the named country: walk up to the root.
+    const byId = new Map(places.map((place) => [place.id, place]));
+    const inCountry = named.find((place) => {
+      let current: CatalogPlace | undefined = place;
+      for (let depth = 0; current && depth < 6; depth++) {
+        if (current.id === country.id) return true;
+        current = current.parentId ? byId.get(current.parentId) : undefined;
+      }
+      return false;
+    });
+    if (inCountry) return inCountry.id;
+  }
+  return named[0]?.id ?? country?.id ?? null;
+}
+
+function matchThemes(themes: readonly CatalogTheme[], names: readonly string[]): string[] {
+  const ids: string[] = [];
+  for (const name of names) {
+    const key = normalizeName(name);
+    const theme = themes.find((item) =>
+      Object.values(item.names).some((value) => value && sameStem(normalizeName(value), key)),
+    );
+    if (theme && !ids.includes(theme.id)) ids.push(theme.id);
+  }
+  return ids;
+}
+
+// ---------- The draft ----------
+
+/** "Chefkoch, Alea1972: https://..." */
+export function sourceAttribution(source: DraftRecipe['source']): string | null {
+  const who = [source.name, source.author].filter(Boolean);
+  const unique = who.filter((value, index) => who.indexOf(value) === index).join(', ');
+  if (unique && source.url) return `${unique}: ${source.url}`;
+  return unique || source.url || null;
+}
+
+/** The ingredient's name in the recipe; a unit the app has no code for stays in front. */
+function ingredientText(
+  row: DraftRecipe['ingredients'][number],
+  language: DraftRecipe['language'],
+) {
+  if (row.unit || !row.unitText) return row.name;
+  return language === 'it' ? `${row.unitText} di ${row.name}` : `${row.unitText} ${row.name}`;
+}
+
+export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
+  const index = indexIngredients(catalog.ingredients);
+  const questions: ImportQuestion[] = draft.uncertainties.map((uncertainty) => ({
+    kind: 'reader',
+    uncertainty,
+  }));
+
+  const ingredients = draft.ingredients.map((row, position) => ({
+    index: position,
+    ...matchIngredientName(index, row.name),
+  }));
+  for (const match of ingredients) {
+    if (match.kind === 'exact') continue;
+    const row = draft.ingredients[match.index];
+    if (row) {
+      questions.push({
+        kind: 'ingredient',
+        index: match.index,
+        name: row.name,
+        candidates: match.candidates,
+      });
+    }
+  }
+
+  if (draft.servings.value === null || draft.servings.confidence !== 'high') {
+    questions.push({ kind: 'servings' });
+  }
+  if (draft.origin) {
+    questions.push({
+      kind: 'origin',
+      placeName: draft.origin.placeName,
+      placeId: matchPlace(catalog.places, draft.origin.placeName, draft.origin.countryCode),
+    });
+  }
+  const themeIds = matchThemes(catalog.themes, draft.themes);
+  if (themeIds.length) questions.push({ kind: 'themes', themeIds });
+
+  const cuisine = matchTerm(catalog.terms, 'cuisine', draft.cuisine);
+  const course = matchTerm(catalog.terms, 'course', draft.course);
+  const tags = matchTags(catalog.terms, draft.tags);
+
+  const recipe: RecipeInputDraft = {
+    title: draft.title.value,
+    description: draft.description,
+    servingsBase: draft.servings.value ?? 4,
+    yieldNote: draft.yieldNote,
+    cuisine,
+    course,
+    tags: tags.ids,
+    difficulty: draft.difficulty,
+    prepMin: draft.prepMin,
+    cookMin: draft.cookMin,
+    restMin: draft.restMin,
+    notes: draft.notes,
+    sourceAttribution: sourceAttribution(draft.source),
+    dishLocalName: draft.localDishName,
+    ingredients: draft.ingredients.map((row, position) => ({
+      ingredientId: ingredients[position]?.ingredientId ?? null,
+      rawText: ingredientText(row, draft.language),
+      quantity: row.quantity,
+      unit: row.unit,
+      preparation: row.preparation,
+      groupLabel: row.groupLabel,
+      optional: row.optional,
+    })),
+    steps: draft.steps.map((step) => ({
+      text: step.text,
+      temperatureC: step.temperatureC,
+      durationSec: step.durationMin === null ? null : step.durationMin * 60,
+      timer: step.durationMin !== null,
+    })),
+    // Origins and themes are only suggestions: they are added when the user says yes.
+    origins: [],
+    themeIds: [],
+  };
+
+  return {
+    recipe,
+    ingredients,
+    questions,
+    unplaced: {
+      cuisine: cuisine ? null : draft.cuisine,
+      course: course ? null : draft.course,
+      tags: tags.unplaced,
+    },
+  };
+}

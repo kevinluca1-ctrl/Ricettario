@@ -84,7 +84,7 @@ describe('website import from JSON-LD', () => {
     expect(draft.language).toBe('en');
     expect(draft.servings).toEqual({ value: 4, confidence: 'high' });
     expect(draft.cuisine).toBe('Italian');
-    expect(draft.course).toBe('Dinner');
+    expect(draft.course).toBe('Dinner, Main course');
     expect(draft.ingredients[0]).toMatchObject({ quantity: 100, unit: 'g', name: 'pancetta' });
     expect(draft.steps[0]?.text).toBe('Put a large saucepan of water on to boil.');
     expect(draft.source).toMatchObject({

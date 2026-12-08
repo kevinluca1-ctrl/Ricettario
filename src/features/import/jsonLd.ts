@@ -405,8 +405,9 @@ export function jsonLdToDraft(html: string, { url, questions }: Options): JsonLd
     // Only a total: it counts as preparation, so the recipe still shows the right total time.
     prepMin: prep ?? (cook === null ? total : total !== null && total > cook ? total - cook : null),
     cookMin: cook,
-    cuisine: list(recipe.recipeCuisine)[0] ?? null,
-    course: list(recipe.recipeCategory)[0] ?? null,
+    // Every part, comma-separated: the app picks the first it knows ("Dinner, Main course").
+    cuisine: list(recipe.recipeCuisine).join(', ') || null,
+    course: list(recipe.recipeCategory).join(', ') || null,
     tags: [...new Set(list(recipe.keywords))]
       .filter((tag) => tag.length <= 40 && tag.toLocaleLowerCase() !== title?.toLocaleLowerCase())
       .slice(0, 20),
