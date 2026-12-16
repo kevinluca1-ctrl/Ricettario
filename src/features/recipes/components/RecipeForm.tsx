@@ -31,6 +31,10 @@ type Props = {
   initialValues: RecipeFormValues;
   /** Persist the recipe and navigate away. Called once, after the leave guard is off. */
   onSubmit: (input: RecipeInput) => void;
+  /** The values are not saved anywhere yet (an import): ask before leaving even if untouched. */
+  unsaved?: boolean;
+  /** Shown above the fields, e.g. the source of an import. */
+  header?: ReactNode;
 };
 
 /** Translated error text for an error key from the form conversion. */
@@ -42,7 +46,7 @@ function useErrorText() {
       : undefined;
 }
 
-export function RecipeForm({ initialValues, onSubmit }: Props) {
+export function RecipeForm({ initialValues, onSubmit, unsaved = false, header }: Props) {
   const { t } = useTranslation('recipes');
   const { t: tAtlas } = useTranslation('atlas');
   const theme = useTheme();
@@ -87,7 +91,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
     </SuggestedField>
   );
 
-  const leave = useLeaveGuard(isDirty && !saved);
+  const leave = useLeaveGuard((isDirty || unsaved) && !saved);
   const onPhotosStored = useStepPhotoCleanup(saved);
 
   useEffect(() => {
@@ -165,6 +169,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
           </Surface>
         ) : null}
 
+        {header}
         <Text variant="titleMedium">{t('form.sections.basics')}</Text>
         {textField('title', t('form.fields.title'))}
         {titleTyped ? (

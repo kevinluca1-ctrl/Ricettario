@@ -243,6 +243,15 @@ export default function RecipeListScreen() {
       </Snackbar>
 
       <FAB
+        icon="link-variant"
+        size="small"
+        variant="secondary"
+        style={styles.importFab}
+        accessibilityLabel={t('list.import')}
+        testID="import-recipe"
+        onPress={() => router.push('/recipe/import')}
+      />
+      <FAB
         icon="plus"
         style={styles.fab}
         accessibilityLabel={t('list.add')}
@@ -258,10 +267,12 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
   chips: { gap: spacing.sm, paddingBottom: spacing.xs },
   // FlashList positions rows itself, so the gap comes from a separator, not `gap`.
-  list: { padding: spacing.md, paddingBottom: 96 },
+  list: { padding: spacing.md, paddingBottom: 152 },
   separator: { height: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
+  // Centred above the 56 px add button.
+  importFab: { position: 'absolute', right: spacing.md + 8, bottom: spacing.md + 56 + spacing.md },
 });
 
 function RowGap() {

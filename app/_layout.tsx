@@ -72,6 +72,7 @@ function AppStack() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
+      <Stack.Screen name="recipe/import" options={{ title: t('import.title') }} />
       <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
       <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
       <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />

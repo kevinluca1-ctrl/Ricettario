@@ -30,7 +30,8 @@
       "sugarG_max": "Zuccheri al massimo (g)",
       "apply": "Applica",
       "clear": "Nessun limite"
-    }
+    },
+    "import": "Importa da un sito"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -484,5 +485,46 @@
       "notNow": "Non ora"
     },
     "fromWikidata": "Da Wikidata"
+  },
+  "import": {
+    "title": "Importa da un sito",
+    "link": {
+      "body": "Incolla il link di una ricetta. L'app legge la pagina e compila la ricetta, così puoi controllarla.",
+      "label": "Link della ricetta",
+      "read": "Leggi la ricetta",
+      "reading": "Lettura della pagina",
+      "typeInstead": "Scrivi la ricetta a mano"
+    },
+    "errors": {
+      "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
+      "offline": "La pagina non ha risposto. Controlla la connessione e riprova.",
+      "blocked": "Questo sito non permette alle app di leggere le sue pagine.",
+      "not_found": "A questo indirizzo non c'è nessuna pagina.",
+      "not_html": "Questo link porta a un file, non a una pagina web.",
+      "too_large": "Questa pagina è troppo grande per essere letta.",
+      "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta."
+    },
+    "questions": {
+      "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",
+      "intro_other": "{{count}} cose da controllare. Puoi anche saltarle e cambiarle dopo.",
+      "range": "Quale quantità per \"{{line}}\"?",
+      "ingredient": "Quale ingrediente è \"{{name}}\"?",
+      "asWritten": "Lascia così",
+      "servings": "Per quante porzioni?",
+      "otherNumber": "Altro numero",
+      "origin": "Il piatto viene da qui?",
+      "no": "No",
+      "themes": "Fa parte di una di queste occasioni?",
+      "continue": "Controlla la ricetta"
+    },
+    "review": {
+      "title": "Importata, non ancora salvata",
+      "body": "Controlla la ricetta, correggi quello che non va e tocca Salva.",
+      "cuisine": "Cucina sul sito: {{value}}",
+      "course": "Portata sul sito: {{value}}",
+      "show": "Mostra l'originale",
+      "hide": "Nascondi l'originale",
+      "openPage": "Apri il sito"
+    }
   }
 }

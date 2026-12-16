@@ -30,7 +30,8 @@
       "sugarG_max": "Sugar at most (g)",
       "apply": "Apply",
       "clear": "No limits"
-    }
+    },
+    "import": "Import from a website"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -484,5 +485,46 @@
       "notNow": "Not now"
     },
     "fromWikidata": "From Wikidata"
+  },
+  "import": {
+    "title": "Import from a website",
+    "link": {
+      "body": "Paste the link to a recipe. The app reads the page and fills in the recipe for you to check.",
+      "label": "Link to the recipe",
+      "read": "Read recipe",
+      "reading": "Reading the page",
+      "typeInstead": "Type the recipe in instead"
+    },
+    "errors": {
+      "invalid_url": "That is not a web address. It should start with https://",
+      "offline": "The page did not answer. Check your connection and try again.",
+      "blocked": "This website does not let apps read its pages.",
+      "not_found": "There is no page at this address.",
+      "not_html": "This link leads to a file, not a web page.",
+      "too_large": "This page is too large to read.",
+      "no_recipe": "No recipe data was found on this page."
+    },
+    "questions": {
+      "intro_one": "One thing to check. You can also skip it and change it later.",
+      "intro_other": "{{count}} things to check. You can also skip them and change them later.",
+      "range": "Which amount for \"{{line}}\"?",
+      "ingredient": "Which ingredient is \"{{name}}\"?",
+      "asWritten": "Keep as written",
+      "servings": "For how many servings?",
+      "otherNumber": "Other number",
+      "origin": "Is the dish from here?",
+      "no": "No",
+      "themes": "Does it belong to one of these occasions?",
+      "continue": "Check the recipe"
+    },
+    "review": {
+      "title": "Imported, not saved yet",
+      "body": "Check the recipe, change what is wrong and tap Save.",
+      "cuisine": "Cuisine on the website: {{value}}",
+      "course": "Course on the website: {{value}}",
+      "show": "Show the original",
+      "hide": "Hide the original",
+      "openPage": "Open website"
+    }
   }
 }

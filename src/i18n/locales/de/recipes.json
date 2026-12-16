@@ -30,7 +30,8 @@
       "sugarG_max": "Zucker höchstens (g)",
       "apply": "Anwenden",
       "clear": "Keine Grenzen"
-    }
+    },
+    "import": "Von einer Website importieren"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -484,5 +485,46 @@
       "notNow": "Jetzt nicht"
     },
     "fromWikidata": "Von Wikidata"
+  },
+  "import": {
+    "title": "Von einer Website importieren",
+    "link": {
+      "body": "Füge den Link zu einem Rezept ein. Die App liest die Seite und füllt das Rezept aus, damit du es prüfen kannst.",
+      "label": "Link zum Rezept",
+      "read": "Rezept lesen",
+      "reading": "Seite wird gelesen",
+      "typeInstead": "Rezept lieber selbst eintippen"
+    },
+    "errors": {
+      "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",
+      "offline": "Die Seite hat nicht geantwortet. Prüfe deine Verbindung und versuche es noch einmal.",
+      "blocked": "Diese Website lässt Apps ihre Seiten nicht lesen.",
+      "not_found": "Unter dieser Adresse gibt es keine Seite.",
+      "not_html": "Dieser Link führt zu einer Datei, nicht zu einer Webseite.",
+      "too_large": "Diese Seite ist zu groß zum Lesen.",
+      "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden."
+    },
+    "questions": {
+      "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",
+      "intro_other": "{{count}} Sachen zu prüfen. Du kannst sie auch überspringen und später ändern.",
+      "range": "Welche Menge bei „{{line}}“?",
+      "ingredient": "Welche Zutat ist „{{name}}“?",
+      "asWritten": "So lassen",
+      "servings": "Für wie viele Portionen?",
+      "otherNumber": "Andere Zahl",
+      "origin": "Kommt das Gericht von hier?",
+      "no": "Nein",
+      "themes": "Gehört es zu einem dieser Anlässe?",
+      "continue": "Rezept prüfen"
+    },
+    "review": {
+      "title": "Importiert, noch nicht gespeichert",
+      "body": "Prüfe das Rezept, ändere was nicht stimmt und tippe auf Speichern.",
+      "cuisine": "Küche auf der Website: {{value}}",
+      "course": "Gang auf der Website: {{value}}",
+      "show": "Original anzeigen",
+      "hide": "Original ausblenden",
+      "openPage": "Website öffnen"
+    }
   }
 }
