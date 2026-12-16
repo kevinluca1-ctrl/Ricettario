@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-07 (session 4)
+Last updated: 2026-12-16 (session 4)
 
 ## Where we are
 
@@ -136,7 +136,7 @@ Last updated: 2026-12-07 (session 4)
     12); picking a dictionary dish or an own recipe passes it on. Missing: most
     Sardinian specialties, trofie al pesto, tagliatelle al ragù, mushroom risotto,
     orecchiette. Wikidata names are capitalised. Recipes saved before keep no item.
-- 597 tests pass; lint, typecheck, format, the Android export and the bench are clean.
+- 605 tests pass; lint, typecheck, format, the Android export and the bench are clean.
 - Development build: EAS project `@kevinluca1/ricettario` is linked (commit 0b532d2) and
   the first development APK was built and installed on the phone (2026-12-04). The dev
   build is a separate app (`app.ricettario`) with its own storage: the user's recipes
@@ -179,7 +179,14 @@ Last updated: 2026-12-07 (session 4)
     Schlagsahne, Pfeffer, caffè, ...), also used by the normal ingredient search.
   - On the five saved pages 33 of 41 ingredient lines match exactly; the other 8 are
     questions with the right ingredient among the candidates (except "Fett für das Blech").
-  - Next: 3.4 questionnaire, review screen and the link entry.
+- 3.4 website import screens (branch `phase3/3.4-import-screens`, on 3.3), waiting for the
+  phone check:
+  - Small link button above the + on the list opens `app/recipe/import.tsx`: link, then
+    questions as chips (only those with something to decide, all skippable), then
+    `RecipeForm` as review screen with `ImportSourcePanel` on top (original lines on
+    demand, open website). Nothing is saved before Save; leaving the review asks first.
+  - Not in 3.4: sharing into the app (F60, needs a native module and a new development
+    build) and offering the website's photo as cover (`draft.imageUrl` is already read).
 
 ## Waiting for the user
 
