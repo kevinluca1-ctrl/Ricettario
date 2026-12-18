@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-16 (session 4)
+Last updated: 2026-12-18 (session 4)
 
 ## Where we are
 
@@ -190,6 +190,11 @@ Last updated: 2026-12-16 (session 4)
 
 ## Waiting for the user
 
+0. Phone check of 3.4 (website import) is open: the user was on a company network on
+   2026-12-16 and asked for nothing to be hosted locally. Metro needs the current Wi-Fi
+   address (`ipconfig getifaddr en0`); it changed that day. Steps are in the 3.4 entry.
+   Also open: create the Supabase project with `docs/SUPABASE.md` (about 20 minutes in the
+   browser), then send the project URL and the public key. That unblocks 3.5.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
 2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the
