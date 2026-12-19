@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getSupabase } from '@/features/account/supabaseClient';
 
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
+import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import type { ExtractFile } from './extract';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
@@ -15,6 +16,7 @@ export type AiError =
   | 'ai_unavailable'
   | 'ai_sign_in'
   | 'ai_not_a_recipe'
+  | 'ai_not_a_dish'
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
@@ -37,7 +39,8 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   if (status === 413) return 'ai_too_large';
   if (status === 422) {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
-    return body?.error === 'not_a_recipe' ? 'ai_not_a_recipe' : 'ai_invalid';
+    if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';
+    return body?.error === 'not_a_dish' ? 'ai_not_a_dish' : 'ai_invalid';
   }
   return 'ai_busy';
 }
@@ -100,6 +103,30 @@ export async function translateWithAi(
       return { ok: false, error: 'ai_invalid' };
     }
     return { ok: true, texts: parsed.data.texts };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}
+
+export type DishAiResult = { ok: true; dish: DishSuggestion } | { ok: false; error: AiError };
+
+const dishAnswerSchema = z.object({ dish: dishSuggestionSchema });
+
+/** Asks the AI about a dish the app does not know. Only the name is sent; never throws. */
+export async function suggestDishWithAi(
+  input: { name: string; uiLanguage: 'de' | 'en' | 'it' },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<DishAiResult> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'dish', ...input },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = dishAnswerSchema.safeParse(data);
+    return parsed.success
+      ? { ok: true, dish: parsed.data.dish }
+      : { ok: false, error: 'ai_invalid' };
   } catch {
     return { ok: false, error: 'ai_offline' };
   }

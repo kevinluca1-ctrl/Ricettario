@@ -302,7 +302,7 @@ function termNames(term: CatalogTerm): string[] {
 }
 
 /** First part of the source text ("Dinner, Main course") that names a term of this kind. */
-function matchTerm(
+export function matchTerm(
   terms: readonly CatalogTerm[],
   kind: 'cuisine' | 'course',
   text: string | null,
@@ -346,7 +346,7 @@ function matchTags(terms: readonly CatalogTerm[], tags: readonly string[]) {
 
 // ---------- Places and themes ----------
 
-function matchPlace(
+export function matchPlace(
   places: readonly CatalogPlace[],
   name: string,
   iso: string | null,
@@ -374,7 +374,7 @@ function matchPlace(
   return named[0]?.id ?? country?.id ?? null;
 }
 
-function matchThemes(themes: readonly CatalogTheme[], names: readonly string[]): string[] {
+export function matchThemes(themes: readonly CatalogTheme[], names: readonly string[]): string[] {
   const ids: string[] = [];
   for (const name of names) {
     const key = normalizeName(name);

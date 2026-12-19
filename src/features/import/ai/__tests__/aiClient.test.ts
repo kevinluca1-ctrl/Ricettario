@@ -1,6 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { aiErrorFrom, readFilesWithAi, readWithAi, translateWithAi } from '../aiClient';
+import {
+  aiErrorFrom,
+  readFilesWithAi,
+  readWithAi,
+  suggestDishWithAi,
+  translateWithAi,
+} from '../aiClient';
 
 const ENVELOPE = {
   draft: {
@@ -52,6 +58,7 @@ describe('AI client', () => {
     [status(422, { error: 'not_a_recipe' }), 'ai_not_a_recipe'],
     [status(422, { error: 'invalid' }), 'ai_invalid'],
     [status(413), 'ai_too_large'],
+    [status(422, { error: 'not_a_dish' }), 'ai_not_a_dish'],
     [status(502), 'ai_busy'],
     [{}, 'ai_offline'],
   ])('maps a failed call to a message', async (error, expected) => {
@@ -121,5 +128,38 @@ describe('AI client with files', () => {
     expect(
       await readFilesWithAi({ files, uiLanguage: 'en' }, client(new Error('x')).client),
     ).toEqual({ ok: false, error: 'ai_offline' });
+  });
+});
+
+describe('AI dish client', () => {
+  const request = { name: 'creme brulee', uiLanguage: 'en' as const };
+
+  it('sends only the name and language and returns a checked suggestion', async () => {
+    const { invoke, client: c } = client({
+      data: { dish: { cuisine: 'French', difficulty: 'medium' } },
+    });
+    const result = await suggestDishWithAi(request, c);
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { mode: 'dish', ...request },
+    });
+    expect(result.ok && result.dish.cuisine).toBe('French');
+  });
+
+  it('rejects a bad answer and maps failures', async () => {
+    const bad = client({ data: { dish: { difficulty: 'impossible' } } });
+    expect(await suggestDishWithAi(request, bad.client)).toEqual({
+      ok: false,
+      error: 'ai_invalid',
+    });
+    const notDish = client({ error: status(422, { error: 'not_a_dish' }) });
+    expect(await suggestDishWithAi(request, notDish.client)).toEqual({
+      ok: false,
+      error: 'ai_not_a_dish',
+    });
+    expect(await suggestDishWithAi(request, null)).toEqual({ ok: false, error: 'ai_unavailable' });
+    expect(await suggestDishWithAi(request, client(new Error('x')).client)).toEqual({
+      ok: false,
+      error: 'ai_offline',
+    });
   });
 });

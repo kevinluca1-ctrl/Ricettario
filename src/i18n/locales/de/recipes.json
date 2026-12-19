@@ -484,7 +484,12 @@
       "allow": "Erlauben",
       "notNow": "Jetzt nicht"
     },
-    "fromWikidata": "Von Wikidata"
+    "fromWikidata": "Von Wikidata",
+    "ai": {
+      "ask": "KI nach \"{{title}}\" fragen",
+      "hint": "Nur der Name wird gesendet. Die Antwort ist ein Vorschlag, den du entfernen kannst.",
+      "asking": "Die KI wird gefragt"
+    }
   },
   "import": {
     "title": "Von einer Website importieren",
@@ -514,7 +519,8 @@
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
-      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei."
+      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
+      "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",

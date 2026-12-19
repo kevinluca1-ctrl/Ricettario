@@ -1,14 +1,20 @@
 import { StyleSheet, View } from 'react-native';
-import { Button, List, Surface, Text } from 'react-native-paper';
+import { Button, HelperText, List, Surface, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useState } from 'react';
+
 import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
-import { listPlaces } from '@/db/repositories/atlas';
+import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listArchiveDishes, listDishes } from '@/db/repositories/dishes';
+import { useAccount } from '@/features/account/useAccount';
+import { suggestDishWithAi, type AiError } from '@/features/import/ai/aiClient';
+import { listTerms } from '@/db/repositories/terms';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
 
+import { aiDishSuggestion } from '../aiDish';
 import {
   archiveCandidates,
   archiveSuggestion,
@@ -37,7 +43,7 @@ type Props = {
   onPick: (
     title: string,
     values: Partial<SuggestibleValues>,
-    source: CandidateSource,
+    source: CandidateSource | 'ai',
     wikidataId?: string,
   ) => void;
 };
@@ -54,6 +60,13 @@ export function TitleSuggestions({ title, onPick }: Props) {
   const dishes = useCatalogQuery('dishes', listDishes);
   const places = useCatalogQuery('places', listPlaces);
   const archive = useDbQuery(listArchiveDishes);
+  const terms = useCatalogQuery('terms', listTerms);
+  const themes = useCatalogQuery('themes', listThemes);
+  const { email } = useAccount();
+  const [ai, setAi] = useState<{ busy: boolean; error: AiError | null }>({
+    busy: false,
+    error: null,
+  });
 
   const local = matchDishes(title, [
     ...archiveCandidates(archive),
@@ -75,7 +88,25 @@ export function TitleSuggestions({ title, onPick }: Props) {
   const showNotice = wantsOnline && !onlineNoticeSeen;
 
   const matches = [...local, ...online];
-  if (matches.length === 0 && !showNotice) return null;
+  // The AI is asked only by a tap, for a dish nothing else knows, and only the name is sent.
+  const canAskAi =
+    email !== null &&
+    normalizeName(title).length >= MIN_LETTERS &&
+    !matches.some((match) => match.score >= GOOD_FIT);
+  if (matches.length === 0 && !showNotice && !canAskAi) return null;
+
+  const askAi = async () => {
+    if (ai.busy) return;
+    setAi({ busy: true, error: null });
+    const result = await suggestDishWithAi({ name: title, uiLanguage: language });
+    if (!result.ok) {
+      setAi({ busy: false, error: result.error });
+      return;
+    }
+    setAi({ busy: false, error: null });
+    const values = aiDishSuggestion(result.dish, title, { terms, places, themes }, language);
+    onPick(values.title ?? title, values, 'ai');
+  };
 
   const pick = (id: string, source: CandidateSource) => {
     if (source === 'archive') {
@@ -127,6 +158,23 @@ export function TitleSuggestions({ title, onPick }: Props) {
           testID={`title-suggestion-${match.id}`}
         />
       ))}
+      {canAskAi ? (
+        <>
+          <List.Item
+            title={t('suggestions.ai.ask', { title: title.trim() })}
+            description={ai.busy ? t('suggestions.ai.asking') : t('suggestions.ai.hint')}
+            left={(props) => <List.Icon {...props} icon="creation-outline" />}
+            onPress={() => void askAi()}
+            disabled={ai.busy}
+            testID="title-suggestion-ai"
+          />
+          {ai.error ? (
+            <HelperText type="error" testID="title-suggestion-ai-error">
+              {t(`import.errors.${ai.error}`)}
+            </HelperText>
+          ) : null}
+        </>
+      ) : null}
       {showNotice ? (
         <View style={styles.notice} testID="online-notice">
           <Text variant="titleSmall">{t('suggestions.online.title')}</Text>

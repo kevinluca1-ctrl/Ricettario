@@ -484,7 +484,12 @@
       "allow": "Consenti",
       "notNow": "Non ora"
     },
-    "fromWikidata": "Da Wikidata"
+    "fromWikidata": "Da Wikidata",
+    "ai": {
+      "ask": "Chiedi all'IA di \"{{title}}\"",
+      "hint": "Viene inviato solo il nome. La risposta è un suggerimento che puoi rimuovere.",
+      "asking": "Domanda all'IA in corso"
+    }
   },
   "import": {
     "title": "Importa da un sito",
@@ -514,7 +519,8 @@
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
-      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo."
+      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
+      "ai_not_a_dish": "Non sembra il nome di un piatto."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",

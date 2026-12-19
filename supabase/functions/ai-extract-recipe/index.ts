@@ -14,6 +14,7 @@ import {
   type CallModel,
   type ModelFile,
 } from '../_shared/extract.ts';
+import { suggestDish } from '../_shared/dish.ts';
 import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
 import { translateTexts } from '../_shared/translate.ts';
 
@@ -66,6 +67,7 @@ Deno.serve(async (request) => {
   let body: {
     mode?: unknown;
     query?: unknown;
+    name?: unknown;
     id?: unknown;
     text?: unknown;
     files?: unknown;
@@ -78,6 +80,17 @@ Deno.serve(async (request) => {
     body = await request.json();
   } catch {
     return json({ error: 'bad_request' }, 400);
+  }
+  if (body.mode === 'dish') {
+    if (typeof body.name !== 'string' || body.name.trim().length < 2) {
+      return json({ error: 'bad_request' }, 400);
+    }
+    const language = body.uiLanguage === 'de' || body.uiLanguage === 'it' ? body.uiLanguage : 'en';
+    const result = await suggestDish({ name: body.name, uiLanguage: language }, callModel);
+    if (!result.ok) {
+      return json({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
+    }
+    return json({ dish: result.dish, promptVersion: result.promptVersion, model: result.model });
   }
   if (body.mode === 'themealdb') {
     const checked = checkMealRequest(body);
