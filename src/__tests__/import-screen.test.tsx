@@ -120,21 +120,21 @@ describe('website import screen', () => {
     ]);
   });
 
-  it('asks about an unclear ingredient and puts the answer into the recipe', async () => {
+  it('links "durchwachsener Speck" to bacon without asking, adjective in the preparation', async () => {
     serve(page('eatsmarter-carbonara.html'));
     await open(db);
     await paste('https://eatsmarter.de/rezepte/spaghetti-carbonara');
 
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    expect(screen.getByText('Which ingredient is "durchwachsener Speck"?')).toBeTruthy();
-    await press('answer-ingredient-1-bacon');
-    await press('import-continue');
-
-    expect(screen.getByTestId('import-unplaced-course')).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    expect(screen.queryByText('Which ingredient is "durchwachsener Speck"?')).toBeNull();
     await press('save-recipe');
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
     const [saved] = listRecipes(db, {});
-    expect(getRecipe(db, saved?.id ?? '')?.ingredients[1]?.ingredientId).toBe('bacon');
+    expect(getRecipe(db, saved?.id ?? '')?.ingredients[1]).toMatchObject({
+      ingredientId: 'bacon',
+      rawText: 'Speck',
+      preparation: 'durchwachsen',
+    });
   });
 
   it('shows the original lines on demand', async () => {

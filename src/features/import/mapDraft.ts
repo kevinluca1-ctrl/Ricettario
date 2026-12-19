@@ -7,6 +7,7 @@ import type { RecipeInputDraft } from '@/features/recipes/schema';
 import { normalizeName } from '@/features/suggestions/match';
 
 import type { DraftRecipe, Uncertainty } from './draft';
+import { chooseVariant } from './variantPreference';
 
 export type CatalogIngredient = {
   id: string;
@@ -39,6 +40,12 @@ export type IngredientMatch = {
   kind: 'exact' | 'partial' | 'none';
   /** Ingredients to offer, best first (the sure one included). */
   candidates: string[];
+  /** The words of the line that name the ingredient, as written ("Speck"). */
+  usedText?: string;
+  /** Other words of the line (adjectives, size, state): they go to the preparation. */
+  modifiers?: string[];
+  /** Other likely variants, kept as "or ..." on the line. */
+  alternatives?: string[];
 };
 
 /** What the review asks; built from the mapping and the reader's own uncertainties. */
@@ -70,9 +77,15 @@ const DESCRIPTIVE = new Set(
     'freschi fresche maturo matura tritato tritata secco secca intero intera',
     'dop igp doc docg stg unsalted ungesalzen',
     'di d del della dei delle of the a an und and e ed oder or',
+    'cheese kase formaggio',
   ]
     .join(' ')
     .split(' '),
+);
+
+/** Words that only join or name the kind of food: dropped, not worth a preparation note. */
+const LINK_WORDS = new Set(
+  'di d del della dei delle of the a an und and e ed oder or cheese kase formaggio'.split(' '),
 );
 
 /** Singular guesses: German, Italian and English plural endings. */
@@ -101,6 +114,10 @@ type IngredientIndex = {
   names: Map<string, string[]>;
   /** Words of short names: "pecorino" -> every pecorino, shortest name first. */
   words: Map<string, string[]>;
+  /** id -> language -> normalized names and synonyms in that language. */
+  perLanguage: Map<string, Map<string, Set<string>>>;
+  /** id -> normalized primary names (not synonyms), any language. */
+  primary: Map<string, Set<string>>;
 };
 
 function push(map: Map<string, string[]>, key: string, id: string) {
@@ -110,11 +127,20 @@ function push(map: Map<string, string[]>, key: string, id: string) {
 }
 
 export function indexIngredients(all: readonly CatalogIngredient[]): IngredientIndex {
-  const index: IngredientIndex = { names: new Map(), words: new Map() };
-  const add = (name: string | undefined, id: string) => {
+  const index: IngredientIndex = {
+    names: new Map(),
+    words: new Map(),
+    perLanguage: new Map(),
+    primary: new Map(),
+  };
+  const add = (name: string | undefined, id: string, language: string, isPrimary: boolean) => {
     if (!name) return;
     const key = normalizeName(name);
     if (!key) return;
+    const byLanguage = index.perLanguage.get(id) ?? new Map<string, Set<string>>();
+    byLanguage.set(language, (byLanguage.get(language) ?? new Set<string>()).add(key));
+    index.perLanguage.set(id, byLanguage);
+    if (isPrimary) index.primary.set(id, (index.primary.get(id) ?? new Set<string>()).add(key));
     push(index.names, key, id);
     const words = key.split(' ');
     if (words.length > 1 && words.length <= 3) {
@@ -122,9 +148,11 @@ export function indexIngredients(all: readonly CatalogIngredient[]): IngredientI
     }
   };
   for (const ingredient of all) {
-    for (const name of Object.values(ingredient.names)) add(name, ingredient.id);
-    for (const list of Object.values(ingredient.synonyms)) {
-      for (const synonym of list ?? []) add(synonym, ingredient.id);
+    for (const [language, name] of Object.entries(ingredient.names)) {
+      add(name, ingredient.id, language, true);
+    }
+    for (const [language, list] of Object.entries(ingredient.synonyms)) {
+      for (const synonym of list ?? []) add(synonym, ingredient.id, language, false);
     }
   }
   return index;
@@ -143,13 +171,27 @@ function phraseForms(words: readonly string[]): string[] {
   return phrases;
 }
 
-/** Ids of the first phrase form the index knows. */
-function lookup(index: IngredientIndex, words: readonly string[]): string[] {
+/** Ids of the first phrase form the index knows, with that phrase. */
+function lookupPhrase(
+  index: IngredientIndex,
+  words: readonly string[],
+): { ids: string[]; phrase: string } {
   for (const phrase of phraseForms(words)) {
     const ids = index.names.get(phrase);
-    if (ids) return ids;
+    if (ids) return { ids, phrase };
   }
-  return [];
+  return { ids: [], phrase: '' };
+}
+
+function lookup(index: IngredientIndex, words: readonly string[]): string[] {
+  return lookupPhrase(index, words).ids;
+}
+
+/** "Speck" is bacon in German and a South Tyrolean ham elsewhere: the recipe's language decides. */
+function narrow(index: IngredientIndex, ids: string[], phrase: string, language: string) {
+  if (ids.length < 2) return ids;
+  const own = ids.filter((id) => index.perLanguage.get(id)?.get(language)?.has(phrase));
+  return own.length > 0 ? own : ids;
 }
 
 /** "weizenmehl" ends with "mehl", "knoblauchzehen" starts with "knoblauch". */
@@ -166,53 +208,138 @@ function compoundParts(index: IngredientIndex, word: string): string[] {
   return [];
 }
 
+/** German adjectives lose their ending when they stand in the preparation: "durchwachsener" -> "durchwachsen". */
+function baseModifier(token: string): string {
+  const lower = token.length > 1 && token === token.toUpperCase() ? token : token.toLowerCase();
+  if (lower !== token || !/^\p{Ll}/u.test(token)) return lower;
+  for (const ending of ['er', 'es', 'em', 'e']) {
+    if (token.endsWith(ending) && token.length - ending.length >= 4) {
+      return token.slice(0, -ending.length);
+    }
+  }
+  return token;
+}
+
+type Token = { text: string; word: string };
+
+function tokensOf(name: string): Token[] {
+  return name
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map((text) => ({ text, word: normalizeName(text) }))
+    .filter((token) => token.word !== '');
+}
+
+/**
+ * Places an ingredient line. A line is placed when its name words contain exactly one
+ * library ingredient; the other words (adjectives, size, state) are returned as
+ * `modifiers` for the preparation. A family word ("Pecorino") is placed on the variant
+ * the dish points to (`dishText`), with the other likely variant as an alternative.
+ * Several unrelated candidates stay a question; no match leaves the line as written.
+ */
 export function matchIngredientName(
   index: IngredientIndex,
   name: string,
+  dishText = '',
+  language: string = 'en',
 ): Omit<IngredientMatch, 'index'> {
-  const all = normalizeName(name).split(' ').filter(Boolean);
-  const words = all.filter((word) => !DESCRIPTIVE.has(word));
+  const tokens = tokensOf(name);
+  const named = tokens.filter((token) => !DESCRIPTIVE.has(token.word));
+  const words = named.map((token) => token.word);
+  const describe = (used: readonly Token[]) => {
+    const usedSet = new Set(used);
+    return {
+      usedText: used.map((token) => token.text).join(' '),
+      modifiers: tokens
+        .filter((token) => !usedSet.has(token) && !LINK_WORDS.has(token.word))
+        .map((token) => baseModifier(token.text)),
+    };
+  };
   if (words.length === 0) return { ingredientId: null, kind: 'none', candidates: [] };
 
-  const exact = lookup(index, words.length <= 4 ? words : words.slice(0, 4));
-  if (exact.length === 1 && exact[0])
-    return { ingredientId: exact[0], kind: 'exact', candidates: exact };
+  const hit = lookupPhrase(index, words.length <= 4 ? words : words.slice(0, 4));
+  const exact = narrow(index, hit.ids, hit.phrase, language);
+  // A longer synonym ("Streaky bacon") swallows its adjective: place it by the plain name
+  // below when that gives the same ingredient, so the adjective reaches the preparation.
+  const synonymHit =
+    exact.length === 1 && words.length > 1 && !index.primary.get(exact[0] ?? '')?.has(hit.phrase)
+      ? exact[0]
+      : undefined;
+  if (exact.length === 1 && exact[0] && !synonymHit) {
+    return { ingredientId: exact[0], kind: 'exact', candidates: exact, ...describe(named) };
+  }
   if (exact.length > 1)
     return { ingredientId: null, kind: 'partial', candidates: exact.slice(0, 4) };
 
   // Longest run of words first: "pecorino romano dop" finds "pecorino romano".
   const found: string[] = [];
+  let run: Token[] = [];
   for (let size = Math.min(words.length - 1, 3); size >= 1 && found.length === 0; size--) {
     for (let start = 0; start + size <= words.length; start++) {
-      for (const id of lookup(index, words.slice(start, start + size))) {
+      const looked = lookupPhrase(index, words.slice(start, start + size));
+      const ids = narrow(index, looked.ids, looked.phrase, language);
+      for (const id of ids) {
         if (!found.includes(id)) found.push(id);
       }
+      if (ids.length > 0 && run.length === 0) run = named.slice(start, start + size);
     }
   }
-  if (found.length === 0) {
-    for (const word of words) {
-      for (const id of compoundParts(index, word)) if (!found.includes(id)) found.push(id);
-    }
+  if (synonymHit && !(found.length === 1 && found[0] === synonymHit)) {
+    return {
+      ingredientId: synonymHit,
+      kind: 'exact',
+      candidates: [synonymHit],
+      ...describe(named),
+    };
   }
-  if (found.length === 0) {
-    // "pecorino cheese": a word of a longer name, every such ingredient is offered.
-    for (const word of words) {
-      for (const form of wordForms(word)) {
-        for (const id of index.words.get(form) ?? []) if (!found.includes(id)) found.push(id);
+  if (found.length === 1 && found[0]) {
+    return { ingredientId: found[0], kind: 'exact', candidates: found, ...describe(run) };
+  }
+  if (found.length > 1) {
+    return { ingredientId: null, kind: 'partial', candidates: found.slice(0, 4) };
+  }
+
+  for (const word of words) {
+    for (const id of compoundParts(index, word)) if (!found.includes(id)) found.push(id);
+  }
+  if (found.length > 0)
+    return { ingredientId: null, kind: 'partial', candidates: found.slice(0, 4) };
+
+  // "pecorino cheese": a word of a longer name, every such ingredient is offered.
+  const family: string[] = [];
+  let familyToken: Token | null = null;
+  for (const token of named) {
+    for (const form of wordForms(token.word)) {
+      for (const id of index.words.get(form) ?? []) {
+        if (!family.includes(id)) family.push(id);
+        familyToken ??= token;
       }
     }
-    // "Mehl": the compounds that end in it ("Weizenmehl Type 405", "Roggenmehl").
-    for (const word of words.filter((item) => item.length >= 4)) {
-      for (const [name, ids] of index.names) {
-        const first = name.split(' ')[0] ?? '';
-        if (first.length > word.length && first.endsWith(word)) {
-          for (const id of ids) if (!found.includes(id)) found.push(id);
-        }
+  }
+  if (familyToken && named.length > 0) {
+    const choice = chooseVariant(familyToken.word, dishText, new Set(family.length ? family : []));
+    if (choice) {
+      return {
+        ingredientId: choice.id,
+        kind: 'exact',
+        candidates: [choice.id, ...choice.alternatives],
+        alternatives: choice.alternatives,
+        ...describe([familyToken]),
+      };
+    }
+  }
+  // "Mehl": the compounds that end in it ("Weizenmehl Type 405", "Roggenmehl").
+  for (const word of words.filter((item) => item.length >= 4)) {
+    for (const [key, ids] of index.names) {
+      const first = key.split(' ')[0] ?? '';
+      if (first.length > word.length && first.endsWith(word)) {
+        for (const id of ids) if (!family.includes(id)) family.push(id);
       }
     }
   }
-  return found.length
-    ? { ingredientId: null, kind: 'partial', candidates: found.slice(0, 4) }
+  const offered = [...new Set([...family])];
+  return offered.length
+    ? { ingredientId: null, kind: 'partial', candidates: offered.slice(0, 4) }
     : { ingredientId: null, kind: 'none', candidates: [] };
 }
 
@@ -405,6 +532,19 @@ function ingredientText(
   return language === 'it' ? `${row.unitText} di ${row.name}` : `${row.unitText} ${row.name}`;
 }
 
+/** The adjectives first, then what the source already had; no word twice. */
+function joinPreparation(modifiers: readonly string[], existing: string | null): string | null {
+  const parts = [...modifiers, ...(existing ? [existing] : [])];
+  const seen = new Set<string>();
+  const kept = parts.filter((part) => {
+    const key = part.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return kept.length ? kept.join(', ') : null;
+}
+
 export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
   const index = indexIngredients(catalog.ingredients);
   const questions: ImportQuestion[] = draft.uncertainties.map((uncertainty) => ({
@@ -412,10 +552,30 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     uncertainty,
   }));
 
+  // Words that say what dish and where from: they decide between variants ("Pecorino").
+  const dishText = normalizeName(
+    [
+      draft.title.value,
+      draft.localDishName,
+      draft.cuisine,
+      draft.origin?.placeName,
+      ...draft.tags,
+    ].join(' '),
+  );
   const ingredients = draft.ingredients.map((row, position) => ({
     index: position,
-    ...matchIngredientName(index, row.name),
+    ...matchIngredientName(
+      index,
+      row.name,
+      dishText,
+      draft.language === 'other' ? 'en' : draft.language,
+    ),
   }));
+  const catalogName = (id: string) => {
+    const names = catalog.ingredients.find((item) => item.id === id)?.names;
+    const language = draft.language === 'other' ? 'en' : draft.language;
+    return names?.[language] ?? names?.en ?? id;
+  };
   for (const match of ingredients) {
     if (match.kind === 'exact') continue;
     const row = draft.ingredients[match.index];
@@ -462,15 +622,28 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     notes: draft.notes,
     sourceAttribution: sourceAttribution(draft.source),
     dishLocalName: draft.localDishName,
-    ingredients: draft.ingredients.map((row, position) => ({
-      ingredientId: ingredients[position]?.ingredientId ?? null,
-      rawText: ingredientText(row, draft.language),
-      quantity: row.quantity,
-      unit: row.unit,
-      preparation: row.preparation,
-      groupLabel: row.groupLabel,
-      optional: row.optional,
-    })),
+    ingredients: draft.ingredients.map((row, position) => {
+      const match = ingredients[position];
+      const placed = match?.ingredientId != null && match.usedText;
+      return {
+        ingredientId: match?.ingredientId ?? null,
+        // A placed line keeps only the ingredient's own words; adjectives move to the preparation.
+        rawText: placed
+          ? ingredientText({ ...row, name: match.usedText ?? row.name }, draft.language)
+          : ingredientText(row, draft.language),
+        quantity: row.quantity,
+        unit: row.unit,
+        preparation: placed
+          ? joinPreparation(match.modifiers ?? [], row.preparation)
+          : row.preparation,
+        groupLabel: row.groupLabel,
+        optional: row.optional,
+        alternatives: (match?.alternatives ?? []).map((id) => ({
+          ingredientId: id,
+          rawText: catalogName(id),
+        })),
+      };
+    }),
     steps: draft.steps.map((step) => ({
       text: step.text,
       temperatureC: step.temperatureC,

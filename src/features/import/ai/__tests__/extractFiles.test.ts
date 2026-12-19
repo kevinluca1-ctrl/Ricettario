@@ -117,6 +117,6 @@ describe('reading scans and documents', () => {
       call,
     );
     expect(result.ok && result.draft.source.kind).toBe('docx');
-    expect(result.ok && result.promptVersion).toBe('extract-1');
+    expect(result.ok && result.promptVersion).toBe('extract-3');
   });
 });

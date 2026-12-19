@@ -9,9 +9,9 @@ import { parseDraft, type DraftRecipe, type DraftSource } from '../draft';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 
-export const PROMPT_VERSION = 'extract-1';
+export const PROMPT_VERSION = 'extract-3';
 /** Prompt for scans and documents (images, PDF), see `systemPrompt`. */
-export const FILES_PROMPT_VERSION = 'extract-2';
+export const FILES_PROMPT_VERSION = 'extract-4';
 export const MODEL = 'claude-sonnet-5-5';
 /** Longest text sent to the model; recipe pages are far shorter once markup is removed. */
 export const MAX_INPUT_CHARS = 40000;
@@ -113,7 +113,7 @@ JSON shape (omit nothing; use null where the text does not say):
   "cuisine": string|null, "course": string|null, "tags": string[],
   "ingredients": [{
     "rawText": string,                   // the line exactly as written
-    "name": string,                      // ingredient only, e.g. "Mehl Type 405"
+    "name": string,                      // the plain ingredient only, e.g. "Speck", "bacon", "Mehl Type 405"
     "quantity": number|null,             // lower value of a range
     "unit": ${UNIT_CODES.map((code) => `"${code}"`).join('|')}|null,
     "unitText": string|null,             // unit as written when it is not in the list
@@ -133,6 +133,7 @@ Rules:
 - confidence is "high" only when the text is clear; use "medium" or "low" for anything unclear, damaged or guessed.
 - Every unclear value gets an entry in "uncertainties". Write its "question" in ${LANGUAGE_NAMES[uiLanguage]}.
 - Keep the recipe's own language in titles, ingredients and steps. Do not translate.
+- Ingredient "name" is the plain food as a dictionary would list it. Adjectives, size, freshness, cut and state go to "preparation", in the recipe's language: "durchwachsener Speck" gives name "Speck" and preparation "durchwachsen"; "streaky bacon" gives name "bacon" and preparation "streaky"; "frische große Eier" gives name "Eier" and preparation "frisch, groß". Keep a variant that is a different product in the name ("Pecorino Romano", "Gemüsezwiebel").
 - "origin" and "themes" are only suggestions; use null and [] when the text does not mention them.
 - Never convert units or compute nutrition, prices or scaled amounts.${withFiles ? FILES_RULES : ''}`;
 }

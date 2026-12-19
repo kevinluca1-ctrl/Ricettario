@@ -300,6 +300,19 @@ Last updated: 2026-12-19 (session 5)
   email). Needs the email templates Magic Link and Confirm signup to contain
   `{{ .Token }}` (docs/SUPABASE.md step 4).
 
+- Ingredient matching (2026-12-19, user feedback on the carbonara import): a line is linked to
+  the closest library ingredient without asking when exactly one fits; the other words
+  (adjectives, size, freshness) go to the line's Preparation in the recipe's language
+  ("durchwachsener Speck" -> Speck + "durchwachsen", "streaky bacon" -> bacon + "streaky";
+  German adjective endings are trimmed). The recipe's language decides between names that
+  exist in several languages (German "Speck" is bacon). A family word with variants
+  ("Pecorino") gets the variant the dish points to (title, local name, cuisine, origin,
+  tags) with the other likely variant as an alternative line ("or Pecorino Sardo"); with no
+  hint, Romano or Sardo (`variantPreference.ts`, add families there). Several unrelated
+  candidates and compounds (Mehl) still ask; an unknown line stays free text, the library
+  is never extended. The AI prompt (extract-3, files extract-4) now puts adjectives in
+  `preparation`; needs a function redeploy.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

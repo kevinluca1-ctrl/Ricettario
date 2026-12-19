@@ -79,7 +79,7 @@ describe('AI reader', () => {
       url: 'https://example.com/pancakes',
       name: 'Example Kitchen',
     });
-    expect(result.promptVersion).toBe('extract-1');
+    expect(result.promptVersion).toBe('extract-3');
   });
 
   it('marks pasted text as source kind text', async () => {
@@ -127,5 +127,24 @@ describe('AI reader', () => {
   it('finds the JSON object in a fenced answer', () => {
     expect(jsonFromAnswer('x {"a": 1} y')).toEqual({ a: 1 });
     expect(jsonFromAnswer('none')).toBeUndefined();
+  });
+
+  it('tells the model to keep adjectives out of the ingredient name', async () => {
+    let system = '';
+    await extractRecipe(
+      {
+        text: 'Pancakes: 200 g durchwachsener Speck, Mehl, Eier, Milch. Alles braten.',
+        url: null,
+        uiLanguage: 'en',
+      },
+      async (prompt) => {
+        system = prompt;
+        return '{"notARecipe": true}';
+      },
+    );
+    expect(system).toContain(
+      '"durchwachsener Speck" gives name "Speck" and preparation "durchwachsen"',
+    );
+    expect(system).toContain('"streaky bacon" gives name "bacon" and preparation "streaky"');
   });
 });

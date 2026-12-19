@@ -75,10 +75,11 @@ describe('fitting a draft into the app', () => {
       themeIds: [],
     });
     expect(mapped.recipe.ingredients?.[0]).toMatchObject({
-      rawText: 'große Äpfel',
+      // "große" is an adjective: the line keeps the ingredient, the preparation the rest.
+      rawText: 'Äpfel',
       quantity: 3,
       unit: null,
-      preparation: 'ca. 700 g',
+      preparation: 'groß, ca. 700 g',
     });
     expect(mapped.recipe.steps?.[2]).toMatchObject({
       temperatureC: 200,
@@ -111,10 +112,17 @@ describe('fitting a draft into the app', () => {
     const bbc = mapDraft(fromPage('bbcgoodfood-carbonara.html', 'https://x.org'), catalog);
     expect(bbc.recipe.course).toBe('course.main_course');
     expect(bbc.recipe.cuisine).toBe('cuisine.italian');
-    const pecorino = bbc.questions.find(
-      (question) => question.kind === 'ingredient' && question.name === 'pecorino cheese',
-    );
-    expect(pecorino).toMatchObject({ candidates: expect.arrayContaining(['pecorino_romano']) });
+    // "pecorino cheese" in a carbonara: Romano, Sardo as the alternative, nothing to ask.
+    const pecorino = bbc.recipe.ingredients?.find((row) => /pecorino/i.test(row.rawText));
+    expect(pecorino).toMatchObject({
+      ingredientId: 'pecorino_romano',
+      alternatives: [{ ingredientId: 'pecorino_sardo' }],
+    });
+    expect(
+      bbc.questions.some(
+        (question) => question.kind === 'ingredient' && /pecorino/.test(question.name),
+      ),
+    ).toBe(false);
     expect(bbc.ingredients[2]).toMatchObject({ ingredientId: 'parmigiano', kind: 'exact' });
 
     const misya = mapDraft(fromPage('misya-tiramisu.html', 'https://x.org'), catalog);
@@ -244,5 +252,115 @@ describe('fitting a draft into the app', () => {
         license: null,
       }),
     ).toBe('Omas Heft');
+  });
+});
+
+describe('ingredient names: closest library ingredient, adjectives to the preparation', () => {
+  const line = (name: string, extra: Record<string, unknown> = {}) => ({
+    rawText: name,
+    name,
+    quantity: 100,
+    unit: 'g' as const,
+    ...extra,
+  });
+  const one = (name: string, input: Partial<DraftRecipeInput> = {}, extra = {}) => {
+    const mapped = mapDraft(draftOf({ ingredients: [line(name, extra)], ...input }), catalog);
+    return {
+      row: mapped.recipe.ingredients?.[0],
+      // Only a question with candidates is shown (questionsToAsk).
+      asked: mapped.questions.some(
+        (question) => question.kind === 'ingredient' && question.candidates.length > 0,
+      ),
+    };
+  };
+
+  it('links "durchwachsener Speck" to bacon and moves the adjective to the preparation', () => {
+    const { row, asked } = one('durchwachsener Speck');
+    expect(row).toMatchObject({
+      ingredientId: 'bacon',
+      rawText: 'Speck',
+      preparation: 'durchwachsen',
+    });
+    expect(asked).toBe(false);
+  });
+
+  it('does the same in English and keeps what the source already said', () => {
+    const { row } = one('streaky bacon', { language: 'en' }, { preparation: 'diced' });
+    expect(row).toMatchObject({
+      ingredientId: 'bacon',
+      rawText: 'bacon',
+      preparation: 'streaky, diced',
+    });
+  });
+
+  it('turns size and freshness words into preparation instead of dropping them', () => {
+    const { row } = one('frische große Eier');
+    expect(row).toMatchObject({ ingredientId: 'egg', preparation: 'frisch, groß' });
+  });
+
+  it('keeps an unplaced line as written and offers nothing invented', () => {
+    const { row, asked } = one('Drachenfrucht Püree');
+    expect(row).toMatchObject({
+      ingredientId: null,
+      rawText: 'Drachenfrucht Püree',
+      alternatives: [],
+    });
+    expect(asked).toBe(false);
+  });
+
+  it('still asks when several unrelated ingredients fit', () => {
+    const { asked, row } = one('Mehl');
+    expect(row?.ingredientId === null ? asked : true).toBe(true);
+  });
+
+  describe('Pecorino without a variant', () => {
+    const pecorino = (title: string, input: Partial<DraftRecipeInput> = {}) => {
+      const { row, asked } = one('Pecorino', { title: { value: title }, language: 'it', ...input });
+      return {
+        id: row?.ingredientId,
+        alternatives: row?.alternatives?.map((alt) => alt.ingredientId),
+        asked,
+      };
+    };
+
+    it('takes Romano for a Roman dish, with Sardo as the alternative', () => {
+      expect(pecorino('Cacio e pepe')).toEqual({
+        id: 'pecorino_romano',
+        alternatives: ['pecorino_sardo'],
+        asked: false,
+      });
+      expect(pecorino('Pasta', { origin: { placeName: 'Roma', countryCode: 'IT' } }).id).toBe(
+        'pecorino_romano',
+      );
+    });
+
+    it('takes Sardo for a Sardinian dish, with Romano as the alternative', () => {
+      expect(pecorino('Culurgiones')).toEqual({
+        id: 'pecorino_sardo',
+        alternatives: ['pecorino_romano'],
+        asked: false,
+      });
+    });
+
+    it('offers Romano or Sardo when nothing points anywhere', () => {
+      expect(pecorino('Pasta mit Käse')).toEqual({
+        id: 'pecorino_romano',
+        alternatives: ['pecorino_sardo'],
+        asked: false,
+      });
+    });
+
+    it('lets the alternative show in the line with its name in the recipe language', () => {
+      const { row } = one('Pecorino', { title: { value: 'Cacio e pepe' }, language: 'it' });
+      expect(row?.alternatives).toEqual([
+        { ingredientId: 'pecorino_sardo', rawText: 'Pecorino Sardo' },
+      ]);
+    });
+
+    it('keeps an explicit variant', () => {
+      expect(pecorino('Cacio e pepe').id).toBe('pecorino_romano');
+      const { row } = one('Pecorino Sardo', { title: { value: 'Cacio e pepe' }, language: 'it' });
+      expect(row).toMatchObject({ ingredientId: 'pecorino_sardo', alternatives: [] });
+    });
   });
 });
