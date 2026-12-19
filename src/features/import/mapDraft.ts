@@ -448,7 +448,8 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
 
   const recipe: RecipeInputDraft = {
     title: draft.title.value,
-    description: draft.description,
+    // Websites write the description as advertising; it stays under "Show the original".
+    description: draft.source.kind === 'url' ? null : draft.description,
     servingsBase: draft.servings.value ?? 4,
     yieldNote: draft.yieldNote,
     cuisine,

@@ -209,6 +209,22 @@ describe('fitting a draft into the app', () => {
     });
   });
 
+  it('does not prefill the short description from a website (it is advertising copy)', () => {
+    const web = mapDraft(
+      draftOf({
+        description: 'Schnelles Abendessen gefällig? Jetzt probieren!',
+        source: { kind: 'url' },
+      }),
+      catalog,
+    );
+    expect(web.recipe.description).toBeNull();
+    const ai = mapDraft(
+      draftOf({ description: 'A creamy pasta.', source: { kind: 'text' } }),
+      catalog,
+    );
+    expect(ai.recipe.description).toBe('A creamy pasta.');
+  });
+
   it('writes the source credit', () => {
     expect(
       sourceAttribution({

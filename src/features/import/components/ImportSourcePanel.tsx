@@ -39,6 +39,14 @@ export function ImportSourcePanel({ draft, unplaced }: Props) {
       ) : null}
       {open ? (
         <View style={styles.original} testID="import-original">
+          {draft.description ? (
+            <>
+              <Text variant="labelLarge">{t('form.fields.description')}</Text>
+              <Text variant="bodySmall" selectable>
+                {draft.description}
+              </Text>
+            </>
+          ) : null}
           {draft.ingredients.length > 0 ? (
             <Text variant="labelLarge">{t('form.sections.ingredients')}</Text>
           ) : null}
