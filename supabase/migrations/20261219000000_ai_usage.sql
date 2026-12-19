@@ -12,6 +12,9 @@ create index if not exists ai_usage_user_time on public.ai_usage (user_id, creat
 
 alter table public.ai_usage enable row level security;
 
+-- Newer projects do not grant API roles access by default. Policies alone are not enough.
+grant select, insert on public.ai_usage to authenticated;
+
 -- A user sees and adds only their own rows; nobody can change or delete them.
 create policy "own usage is readable" on public.ai_usage
   for select to authenticated using (user_id = auth.uid());

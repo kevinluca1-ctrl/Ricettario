@@ -57,7 +57,10 @@ in the table `ai_usage` (user id, kind of call, weight, time: no recipe text or 
    `supabase/migrations/20261219000000_ai_usage.sql` and run it. (Or with the command
    line: `npx supabase db push --linked`, which asks for the database password.)
 2. Then deploy the function. If the table is missing, the function answers 503 and no AI
-   call is made, so nothing can be spent unchecked.
+   call is made, so nothing can be spent unchecked. The file also grants `select, insert` to
+   `authenticated`; without that grant the function answers 503 "permission denied for table
+   ai_usage" and the app says the AI reader is busy. If the table was made earlier without the
+   grant, run only: `grant select, insert on public.ai_usage to authenticated;`
 3. Your Anthropic monthly spending limit stays the last safety net.
 
 ### 3. The AI key (Anthropic)
