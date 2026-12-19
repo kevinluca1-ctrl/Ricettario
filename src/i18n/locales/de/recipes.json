@@ -537,7 +537,16 @@
       "hide": "Original ausblenden",
       "openPage": "Website öffnen",
       "coverTitle": "Foto der Website als Titelbild verwenden",
-      "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist."
+      "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist.",
+      "translate": "Mit KI ins {{language}} übersetzen",
+      "translating": "Wird übersetzt",
+      "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
+      "translated": "Von der KI übersetzt. Prüfe den Wortlaut vor dem Speichern.",
+      "languageNames": {
+        "de": "Deutsche",
+        "en": "Englische",
+        "it": "Italienische"
+      }
     }
   }
 }

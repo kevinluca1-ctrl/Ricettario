@@ -15,11 +15,12 @@ import {
   questionsToAsk,
   type ImportAnswers,
 } from '@/features/import/applyAnswers';
-import { readWithAi, type AiError } from '@/features/import/ai/aiClient';
+import { readWithAi, translateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { coverCandidate } from '@/features/import/coverPhoto';
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
+import { translatableTexts } from '@/features/import/translateValues';
 import { ImportSourcePanel } from '@/features/import/components/ImportSourcePanel';
 import type { DraftRecipe } from '@/features/import/draft';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
@@ -48,6 +49,12 @@ export default function ImportRecipeScreen() {
   const mutate = useDbMutation();
   const { email } = useAccount();
   const [useCover, setUseCover] = useState(false);
+  const [translation, setTranslation] = useState<{
+    status: 'idle' | 'busy' | 'done';
+    error: AiError | null;
+  }>({ status: 'idle', error: null });
+  /** Changes when the review values are replaced, so the form starts again from them. */
+  const [formVersion, setFormVersion] = useState(0);
   const [stage, setStage] = useState<Stage>({
     step: 'link',
     loading: false,
@@ -87,7 +94,24 @@ export default function ImportRecipeScreen() {
     proceed(result.envelope.draft);
   };
 
+  const translateReview = async () => {
+    if (stage.step !== 'review') return;
+    const { texts, apply } = translatableTexts(stage.values);
+    if (texts.length === 0) return;
+    setTranslation({ status: 'busy', error: null });
+    const result = await translateWithAi({ texts, to: language });
+    if (!result.ok) {
+      setTranslation({ status: 'idle', error: result.error });
+      return;
+    }
+    setStage({ ...stage, values: apply(result.texts) });
+    setFormVersion((version) => version + 1);
+    setTranslation({ status: 'done', error: null });
+  };
+
   const proceed = (draft: DraftRecipe) => {
+    setTranslation({ status: 'idle', error: null });
+    setUseCover(false);
     const catalog: Catalog = {
       ingredients: listIngredients(db),
       terms: listTerms(db),
@@ -103,7 +127,9 @@ export default function ImportRecipeScreen() {
     }
   };
 
-  const draftLanguage = stage.step === 'review' ? stage.draft.language : 'other';
+  // Once translated, the text is in the app's language, whatever the page was written in.
+  const draftLanguage =
+    stage.step === 'review' && translation.status !== 'done' ? stage.draft.language : 'other';
   const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
@@ -156,6 +182,7 @@ export default function ImportRecipeScreen() {
   }
   return (
     <RecipeForm
+      key={formVersion}
       initialValues={stage.values}
       onSubmit={onSubmit}
       unsaved
@@ -166,6 +193,16 @@ export default function ImportRecipeScreen() {
           cover={cover}
           useCover={useCover}
           onUseCoverChange={setUseCover}
+          translate={
+            stage.draft.language === language
+              ? null
+              : {
+                  language,
+                  status: translation.status,
+                  error: translation.error,
+                  onTranslate: () => void translateReview(),
+                }
+          }
         />
       }
     />

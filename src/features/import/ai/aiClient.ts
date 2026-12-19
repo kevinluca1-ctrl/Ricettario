@@ -1,6 +1,7 @@
 // The phone's side of the AI reader: sends text to the Edge Function and checks the answer.
 // The function needs a signed-in user; the key for the model lives only in its secrets.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 
 import { getSupabase } from '@/features/account/supabaseClient';
 
@@ -49,6 +50,34 @@ export async function readWithAi(
     const parsed = draftEnvelopeSchema.safeParse(data);
     if (!parsed.success) return { ok: false, error: 'ai_invalid' };
     return { ok: true, envelope: parsed.data };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}
+
+export type TranslateAiResult = { ok: true; texts: string[] } | { ok: false; error: AiError };
+
+const translationSchema = z.object({ texts: z.array(z.string()) });
+
+/**
+ * Translates recipe texts with the AI. The function checks that every number is unchanged;
+ * here only the count is checked again. Never throws; the result is a draft for the user.
+ */
+export async function translateWithAi(
+  input: { texts: string[]; to: 'de' | 'en' | 'it' },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<TranslateAiResult> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'translate', ...input },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = translationSchema.safeParse(data);
+    if (!parsed.success || parsed.data.texts.length !== input.texts.length) {
+      return { ok: false, error: 'ai_invalid' };
+    }
+    return { ok: true, texts: parsed.data.texts };
   } catch {
     return { ok: false, error: 'ai_offline' };
   }

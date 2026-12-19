@@ -10,6 +10,7 @@ const FILES = [
   'src/features/recipes/units.ts',
   'src/features/import/draft.ts',
   'src/features/import/ai/extract.ts',
+  'src/features/import/ai/translate.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');
 

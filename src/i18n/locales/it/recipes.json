@@ -537,7 +537,16 @@
       "hide": "Nascondi l'originale",
       "openPage": "Apri il sito",
       "coverTitle": "Usa la foto del sito come copertina",
-      "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo."
+      "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo.",
+      "translate": "Traduci in {{language}} con l'IA",
+      "translating": "Traduzione in corso",
+      "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
+      "translated": "Tradotto dall'IA. Controlla le parole prima di salvare.",
+      "languageNames": {
+        "de": "tedesco",
+        "en": "inglese",
+        "it": "italiano"
+      }
     }
   }
 }

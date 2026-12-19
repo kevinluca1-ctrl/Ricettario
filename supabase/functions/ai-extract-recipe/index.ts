@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { extractRecipe, MAX_OUTPUT_TOKENS, MODEL, type CallModel } from '../_shared/extract.ts';
+import { translateTexts } from '../_shared/translate.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -52,11 +53,34 @@ Deno.serve(async (request) => {
   const { data, error } = token ? await supabase.auth.getUser(token) : { data: null, error: true };
   if (error || !data?.user) return json({ error: 'sign_in_required' }, 401);
 
-  let body: { text?: unknown; url?: unknown; uiLanguage?: unknown };
+  let body: {
+    mode?: unknown;
+    text?: unknown;
+    texts?: unknown;
+    to?: unknown;
+    url?: unknown;
+    uiLanguage?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
     return json({ error: 'bad_request' }, 400);
+  }
+  if (body.mode === 'translate') {
+    const texts = body.texts;
+    if (!Array.isArray(texts) || texts.some((item) => typeof item !== 'string')) {
+      return json({ error: 'bad_request' }, 400);
+    }
+    const to = body.to === 'de' || body.to === 'it' ? body.to : 'en';
+    const translated = await translateTexts({ texts: texts as string[], to }, callModel);
+    if (!translated.ok) {
+      return json({ error: translated.reason }, translated.reason === 'model_error' ? 502 : 422);
+    }
+    return json({
+      texts: translated.texts,
+      promptVersion: translated.promptVersion,
+      model: translated.model,
+    });
   }
   if (typeof body.text !== 'string' || body.text.trim().length < 20) {
     return json({ error: 'bad_request' }, 400);

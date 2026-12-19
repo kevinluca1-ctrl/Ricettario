@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-19 (session 4)
+Last updated: 2026-12-19 (session 5)
 
 ## Where we are
 
@@ -203,15 +203,34 @@ Last updated: 2026-12-19 (session 4)
     is sent) and for pasted recipe text; signed-out users are sent to Settings. The draft
     goes through the same questions and review as a website import.
   - Not yet: photo, PDF and DOCX input (3.6), TheMealDB.
+- Phone check of 3.4 on 2026-12-19 (EAT SMARTER carbonara): import works; three findings,
+  fixed on `phase3/3.5-supabase-guide` (not yet re-checked on the phone):
+  - The website's `description` is advertising copy: `mapDraft` no longer prefills the short
+    description for `source.kind === 'url'`; the text is shown under "Show the original".
+  - Cover photo: `coverPhoto.ts` offers the page photo (credit: author or site, photo source
+    `import`); the review panel has a switch, off by default; on Save the photo is downloaded
+    (`coverPhotoClient.ts`) and added only when the switch is on. A failed download saves the
+    recipe without it. Step photos (`steps[].imageUrl`) are still not offered.
+  - Translation: the function has a second mode, `{mode: 'translate', texts, to}`
+    (`ai/translate.ts`, shared like extract). The model gets only words (title, description,
+    notes, ingredient names, preparations, group labels, steps; `translateValues.ts`). Every
+    number of a text must come back unchanged (decimal comma and point read alike), else one
+    retry, else an error: the AI never changes an amount, time or temperature. The button
+    "Translate to ... with AI" shows when the recipe language differs from the app language
+    and replaces the form values (translate before editing); result is a draft to check.
+    Needs the function redeployed (`ai-extract-recipe`, same command as before). The saved
+    recipe's original language becomes the app language after a translation.
+  - `supabase/.temp` is now git-ignored.
 
 ## Waiting for the user
 
 0. Phone check of 3.4 (website import) is open: the user was on a company network on
    2026-12-16 and asked for nothing to be hosted locally. Metro needs the current Wi-Fi
    address (`ipconfig getifaddr en0`); it changed that day. Steps are in the 3.4 entry.
-   Also open for 3.5: log in to the Supabase CLI once (`npx supabase login`), then the
-   function is deployed with `npx supabase functions deploy ai-extract-recipe
---project-ref gegrgygijnmmddwztaxu`; check that `ANTHROPIC_API_KEY` is set as a secret.
+   The function `ai-extract-recipe` is deployed (version 1, 2026-12-19). The translate mode
+   needs a redeploy: `npx supabase functions deploy ai-extract-recipe
+--remote=gegrgygijnmmddwztaxu --use-api` (run by the user). The 3.5 phone checks (email
+   login, Read with AI) and the re-check of the three 3.4 fixes are open.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
 2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the

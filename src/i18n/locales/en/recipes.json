@@ -537,7 +537,16 @@
       "hide": "Hide the original",
       "openPage": "Open website",
       "coverTitle": "Use the website photo as cover",
-      "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on."
+      "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on.",
+      "translate": "Translate to {{language}} with AI",
+      "translating": "Translating",
+      "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
+      "translated": "Translated by AI. Check the wording before you save.",
+      "languageNames": {
+        "de": "German",
+        "en": "English",
+        "it": "Italian"
+      }
     }
   }
 }

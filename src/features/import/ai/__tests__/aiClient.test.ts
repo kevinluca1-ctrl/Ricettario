@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { aiErrorFrom, readWithAi } from '../aiClient';
+import { aiErrorFrom, readWithAi, translateWithAi } from '../aiClient';
 
 const ENVELOPE = {
   draft: {
@@ -62,5 +62,35 @@ describe('AI client', () => {
   it('survives a thrown network error', async () => {
     const { client: c } = client(new Error('offline'));
     expect(await readWithAi(input, c)).toEqual({ ok: false, error: 'ai_offline' });
+  });
+});
+
+describe('AI translation client', () => {
+  const request = { texts: ['Eier', 'Backen.'], to: 'en' as const };
+
+  it('sends the texts in translate mode and returns the translation', async () => {
+    const { invoke, client: c } = client({ data: { texts: ['Eggs', 'Bake.'] } });
+    expect(await translateWithAi(request, c)).toEqual({ ok: true, texts: ['Eggs', 'Bake.'] });
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { mode: 'translate', ...request },
+    });
+  });
+
+  it('rejects an answer with the wrong number of texts', async () => {
+    const { client: c } = client({ data: { texts: ['Eggs'] } });
+    expect(await translateWithAi(request, c)).toEqual({ ok: false, error: 'ai_invalid' });
+  });
+
+  it('maps no project, sign-in and network failures', async () => {
+    expect(await translateWithAi(request, null)).toEqual({ ok: false, error: 'ai_unavailable' });
+    const signedOut = client({ error: status(401) });
+    expect(await translateWithAi(request, signedOut.client)).toEqual({
+      ok: false,
+      error: 'ai_sign_in',
+    });
+    expect(await translateWithAi(request, client(new Error('x')).client)).toEqual({
+      ok: false,
+      error: 'ai_offline',
+    });
   });
 });

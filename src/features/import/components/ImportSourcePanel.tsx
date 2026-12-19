@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Image, Linking, StyleSheet, View } from 'react-native';
-import { Button, Surface, Switch, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Surface, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { radius, spacing } from '@/theme';
 
+import type { AiError } from '../ai/aiClient';
 import type { CoverCandidate } from '../coverPhoto';
 import type { DraftRecipe } from '../draft';
 import type { MappedDraft } from '../mapDraft';
@@ -16,6 +17,13 @@ type Props = {
   cover?: CoverCandidate | null;
   useCover?: boolean;
   onUseCoverChange?: (value: boolean) => void;
+  /** Offered when the recipe is not in the app's language; the AI translates the form. */
+  translate?: {
+    language: 'de' | 'en' | 'it';
+    status: 'idle' | 'busy' | 'done';
+    error: AiError | null;
+    onTranslate: () => void;
+  } | null;
 };
 
 /**
@@ -28,6 +36,7 @@ export function ImportSourcePanel({
   cover = null,
   useCover = false,
   onUseCoverChange,
+  translate = null,
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -50,6 +59,40 @@ export function ImportSourcePanel({
         <Text variant="bodySmall" testID="import-unplaced-course">
           {t('import.review.course', { value: unplaced.course })}
         </Text>
+      ) : null}
+      {translate ? (
+        <View style={styles.translate} testID="import-translate">
+          {translate.status === 'done' ? (
+            <Text variant="bodySmall" testID="import-translated">
+              {t('import.review.translated')}
+            </Text>
+          ) : (
+            <>
+              <Button
+                mode="outlined"
+                icon="translate"
+                loading={translate.status === 'busy'}
+                disabled={translate.status === 'busy'}
+                onPress={translate.onTranslate}
+                testID="import-translate-button"
+              >
+                {translate.status === 'busy'
+                  ? t('import.review.translating')
+                  : t('import.review.translate', {
+                      language: t(`import.review.languageNames.${translate.language}`),
+                    })}
+              </Button>
+              <Text variant="bodySmall" style={muted}>
+                {t('import.review.translateNote')}
+              </Text>
+              {translate.error ? (
+                <HelperText type="error" testID="import-translate-error">
+                  {t(`import.errors.${translate.error}`)}
+                </HelperText>
+              ) : null}
+            </>
+          )}
+        </View>
       ) : null}
       {cover ? (
         <View style={styles.cover} testID="import-cover">
@@ -117,6 +160,7 @@ export function ImportSourcePanel({
 const styles = StyleSheet.create({
   panel: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.md },
   original: { gap: spacing.xs },
+  translate: { gap: spacing.xs },
   cover: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   coverImage: { width: 64, height: 64, borderRadius: radius.sm },
   coverText: { flex: 1, gap: spacing.xs },
