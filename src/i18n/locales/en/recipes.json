@@ -641,5 +641,26 @@
       "fatG": "Fat (g)",
       "sugarG": "Sugars (g)"
     }
+  },
+  "family": {
+    "menu": "Dish family",
+    "title": "Dish family",
+    "body": "A dish family groups dishes that belong together, like börek and burek, with their local names and where they come from. The AI can suggest a family; you review it before anything is saved.",
+    "none": "This recipe is not in a dish family yet.",
+    "run": "Find the family with AI",
+    "working": "Thinking...",
+    "draftNote": "AI suggestion. Check it before saving.",
+    "save": "Save family",
+    "discard": "Discard",
+    "back": "Back",
+    "joinTitle": "Join a family you already have",
+    "alsoKnownAs": "Also known as",
+    "open": "Open dish family",
+    "originTitle": "Origin",
+    "origin": {
+      "agreed": "agreed",
+      "disputed": "disputed, several places claim it",
+      "unknown": "unknown"
+    }
   }
 }

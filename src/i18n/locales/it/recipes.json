@@ -641,5 +641,26 @@
       "fatG": "Grassi (g)",
       "sugarG": "Zuccheri (g)"
     }
+  },
+  "family": {
+    "menu": "Famiglia di piatti",
+    "title": "Famiglia di piatti",
+    "body": "Una famiglia di piatti raggruppa piatti affini, come börek e burek, con i loro nomi locali e la loro origine. L'IA può suggerire una famiglia; la controlli prima che venga salvato qualcosa.",
+    "none": "Questa ricetta non fa ancora parte di una famiglia di piatti.",
+    "run": "Trova la famiglia con l'IA",
+    "working": "Sto pensando...",
+    "draftNote": "Suggerimento dell'IA. Controllalo prima di salvare.",
+    "save": "Salva la famiglia",
+    "discard": "Scarta",
+    "back": "Indietro",
+    "joinTitle": "Unisciti a una famiglia esistente",
+    "alsoKnownAs": "Noto anche come",
+    "open": "Apri la famiglia di piatti",
+    "originTitle": "Origine",
+    "origin": {
+      "agreed": "concorde",
+      "disputed": "contesa, più luoghi la rivendicano",
+      "unknown": "sconosciuta"
+    }
   }
 }

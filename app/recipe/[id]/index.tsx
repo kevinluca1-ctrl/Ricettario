@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { getRecipeFamily } from '@/db/repositories/families';
+import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
@@ -28,6 +30,7 @@ export default function RecipeDetailScreen() {
   const theme = useTheme();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -119,6 +122,15 @@ export default function RecipeDetailScreen() {
                   testID="menu-diet-variant"
                 />
                 <Menu.Item
+                  leadingIcon="family-tree"
+                  title={t('family.menu')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/recipe/[id]/family', params: { id: recipe.id } });
+                  }}
+                  testID="menu-family"
+                />
+                <Menu.Item
                   leadingIcon="delete-outline"
                   title={t('detail.delete')}
                   onPress={() => {
@@ -142,6 +154,7 @@ export default function RecipeDetailScreen() {
         />
 
         <RecipeHeader recipe={recipe} />
+        <AlsoKnownAs recipe={recipe} family={family} />
 
         <Divider />
         <Section title={t('detail.ingredients')}>

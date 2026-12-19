@@ -9,6 +9,7 @@ import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
+import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
 import type { ExtractFile } from './extract';
 
@@ -219,4 +220,22 @@ export async function proposeVariantWithAi(
 ): Promise<CallResult<VariantProposal>> {
   const result = await callMode({ mode: 'variant', ...input }, variantAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.proposal } : result;
+}
+
+const familyAnswerSchema = z.object({ family: familySuggestionSchema });
+
+/** Asks the AI which dish family a recipe belongs to. Only dish facts are sent. */
+export async function suggestFamilyWithAi(
+  input: {
+    title: string;
+    localDishName: string | null;
+    cuisine: string | null;
+    ingredients: string[];
+    knownFamilies: string[];
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<FamilySuggestion>> {
+  const result = await callMode({ mode: 'family', ...input }, familyAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.family } : result;
 }

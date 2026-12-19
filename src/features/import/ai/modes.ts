@@ -3,6 +3,7 @@
 // Shared with the function (zod and relative imports only).
 import type { CallModel } from './extract';
 import { enrichRecipe, enrichRequestSchema } from './enrich';
+import { familyRequestSchema, suggestFamily } from './family';
 import { proposeVariant, variantRequestSchema } from './variant';
 import { optimizeMethod, optimizeRequestSchema } from './optimize';
 
@@ -10,7 +11,7 @@ export type ModeAnswer = { status: number; body: unknown };
 
 const bad: ModeAnswer = { status: 400, body: { error: 'bad_request' } };
 
-function failed(reason: 'invalid' | 'model_error'): ModeAnswer {
+function failed(reason: 'invalid' | 'model_error' | 'not_a_dish'): ModeAnswer {
   return { status: reason === 'model_error' ? 502 : 422, body: { error: reason } };
 }
 
@@ -51,6 +52,16 @@ export async function handleMode(
     return {
       status: 200,
       body: { proposal: result.proposal, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'family') {
+    const request = familyRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await suggestFamily(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { family: result.family, promptVersion: result.promptVersion, model: result.model },
     };
   }
   return null;

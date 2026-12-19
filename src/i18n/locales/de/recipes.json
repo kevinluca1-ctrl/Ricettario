@@ -641,5 +641,26 @@
       "fatG": "Fett (g)",
       "sugarG": "Zucker (g)"
     }
+  },
+  "family": {
+    "menu": "Gerichtefamilie",
+    "title": "Gerichtefamilie",
+    "body": "Eine Gerichtefamilie fasst zusammengehörige Gerichte zusammen, etwa Börek und Burek, mit ihren lokalen Namen und ihrer Herkunft. Die KI kann eine Familie vorschlagen; du prüfst sie, bevor etwas gespeichert wird.",
+    "none": "Dieses Rezept gehört noch zu keiner Gerichtefamilie.",
+    "run": "Familie mit KI finden",
+    "working": "Denke nach...",
+    "draftNote": "KI-Vorschlag. Vor dem Speichern prüfen.",
+    "save": "Familie speichern",
+    "discard": "Verwerfen",
+    "back": "Zurück",
+    "joinTitle": "Einer vorhandenen Familie beitreten",
+    "alsoKnownAs": "Auch bekannt als",
+    "open": "Gerichtefamilie öffnen",
+    "originTitle": "Herkunft",
+    "origin": {
+      "agreed": "unstrittig",
+      "disputed": "umstritten, mehrere Orte beanspruchen es",
+      "unknown": "unbekannt"
+    }
   }
 }
