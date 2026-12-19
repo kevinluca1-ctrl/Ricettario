@@ -38,7 +38,12 @@ keeps working without an account (decision D2: login is optional).
    proves the address). The app asks for the link with `shouldCreateUser: true`, so no user
    has to be created by hand. The protection against misuse is the spending limit below,
    not a list of allowed people.
-4. Optional later: the built-in Supabase mailer only sends a few emails an hour. For more
+4. Authentication, Emails, Templates, **Magic Link** (and **Confirm signup**, which a first
+   sign-in of a new address uses): add the code to the text, for example
+   `Your code: {{ .Token }}`, next to the link. The app lets the user type that code
+   (Settings, Account), because some mail apps and browsers do not hand the link over to
+   the app. Both ways sign in the same account.
+5. Optional later: the built-in Supabase mailer only sends a few emails an hour. For more
    users, add your own SMTP service under Authentication, Emails, SMTP settings.
 
 ### Spending limit per user (run once, before deploying the function)

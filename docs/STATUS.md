@@ -294,6 +294,12 @@ Last updated: 2026-12-19 (session 5)
   photos had been lost with the development build's storage and came back from the backup of
   2026-12-07 (3 recipes, 7 photos); later recipes are not in it.
 
+- Sign-in by emailed code (2026-12-19): tapping the email link did nothing on the phone
+  (the app link is swallowed by the mail app or browser, cause not proven). Settings,
+  Account now also takes the code from the email (`verifyLoginCode`, `verifyOtp` type
+  email). Needs the email templates Magic Link and Confirm signup to contain
+  `{{ .Token }}` (docs/SUPABASE.md step 4).
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

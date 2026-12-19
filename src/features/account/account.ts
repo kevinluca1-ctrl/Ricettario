@@ -37,6 +37,30 @@ export async function sendLoginLink(
   }
 }
 
+/**
+ * Signs in with the code from the same email (the template carries `{{ .Token }}`). This
+ * needs no link to open the app, so a mail app or browser that swallows the app link cannot
+ * block the login. True when the code was right.
+ */
+export async function verifyLoginCode(
+  email: string,
+  code: string,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<boolean> {
+  const token = code.replace(/\s/g, '');
+  if (!client || !isEmail(email) || !/^\d{6,10}$/.test(token)) return false;
+  try {
+    const { data, error } = await client.auth.verifyOtp({
+      email: email.trim(),
+      token,
+      type: 'email',
+    });
+    return !error && data.session !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** The part of the callback address the app needs: the code to swap for a session. */
 export function loginCode(params: { code?: string | string[]; error?: string | string[] }) {
   const code = Array.isArray(params.code) ? params.code[0] : params.code;

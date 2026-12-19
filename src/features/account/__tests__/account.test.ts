@@ -1,6 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { completeLogin, isEmail, loginCode, sendLoginLink, signOut } from '../account';
+import {
+  completeLogin,
+  isEmail,
+  loginCode,
+  sendLoginLink,
+  signOut,
+  verifyLoginCode,
+} from '../account';
 
 function client(auth: Record<string, jest.Mock>) {
   return { auth } as unknown as SupabaseClient;
@@ -66,5 +73,37 @@ describe('account', () => {
       throw new Error('offline');
     });
     await expect(signOut(client({ signOut: out }))).resolves.toBeUndefined();
+  });
+
+  it('signs in with the emailed code, and refuses codes of the wrong shape before asking', async () => {
+    const verifyOtp = jest.fn(async () => ({ data: { session: {} }, error: null }));
+    expect(await verifyLoginCode(' me@example.com ', '123 456', client({ verifyOtp }))).toBe(true);
+    expect(verifyOtp).toHaveBeenCalledWith({
+      email: 'me@example.com',
+      token: '123456',
+      type: 'email',
+    });
+    verifyOtp.mockClear();
+    expect(await verifyLoginCode('me@example.com', '12ab', client({ verifyOtp }))).toBe(false);
+    expect(await verifyLoginCode('nope', '123456', client({ verifyOtp }))).toBe(false);
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it('reports a wrong code, an answer without a session and a lost connection as false', async () => {
+    const wrong = client({
+      verifyOtp: jest.fn(async () => ({ data: {}, error: { status: 403 } })),
+    });
+    expect(await verifyLoginCode('a@b.co', '123456', wrong)).toBe(false);
+    const noSession = client({
+      verifyOtp: jest.fn(async () => ({ data: { session: null }, error: null })),
+    });
+    expect(await verifyLoginCode('a@b.co', '123456', noSession)).toBe(false);
+    const offline = client({
+      verifyOtp: jest.fn(async () => {
+        throw new Error('network');
+      }),
+    });
+    expect(await verifyLoginCode('a@b.co', '123456', offline)).toBe(false);
+    expect(await verifyLoginCode('a@b.co', '123456', null)).toBe(false);
   });
 });

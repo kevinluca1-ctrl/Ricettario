@@ -59,7 +59,7 @@
       "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
       "email": "Email address",
       "send": "Send sign-in link",
-      "sent": "Link sent. Open it on this phone.",
+      "sent": "Link sent. Open it on this phone, or type the code from the email below.",
       "signedIn": "Signed in as {{email}}",
       "signOut": "Sign out",
       "linkFailed": "The link did not work. It may have expired. Ask for a new one.",
@@ -69,7 +69,10 @@
         "invalid_email": "Enter a valid email address.",
         "rate_limited": "Too many requests. Try again in a few minutes.",
         "offline": "No connection. Try again later."
-      }
+      },
+      "code": "Code from the email",
+      "codeWrong": "The code is wrong or has expired. Ask for a new one.",
+      "verify": "Sign in with the code"
     },
     "photos": {
       "title": "Photos",

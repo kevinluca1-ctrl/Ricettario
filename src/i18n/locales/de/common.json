@@ -59,7 +59,7 @@
       "description": "Nur nötig, um Rezepte mit KI zu lesen und für TheMealDB. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort. Eine neue Adresse bekommt automatisch ein Konto.",
       "email": "E-Mail-Adresse",
       "send": "Anmeldelink senden",
-      "sent": "Link gesendet. Öffne ihn auf diesem Handy.",
+      "sent": "Link gesendet. Öffne ihn auf diesem Handy oder gib unten den Code aus der E-Mail ein.",
       "signedIn": "Angemeldet als {{email}}",
       "signOut": "Abmelden",
       "linkFailed": "Der Link hat nicht funktioniert. Vielleicht ist er abgelaufen. Fordere einen neuen an.",
@@ -69,7 +69,10 @@
         "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
         "rate_limited": "Zu viele Anfragen. Versuche es in ein paar Minuten erneut.",
         "offline": "Keine Verbindung. Versuche es später erneut."
-      }
+      },
+      "code": "Code aus der E-Mail",
+      "codeWrong": "Der Code ist falsch oder abgelaufen. Fordere einen neuen an.",
+      "verify": "Mit dem Code anmelden"
     },
     "photos": {
       "title": "Fotos",

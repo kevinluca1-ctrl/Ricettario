@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StableTextInput } from '@/components/StableTextInput';
 import { spacing } from '@/theme';
 
-import { sendLoginLink, signOut, type LoginError } from './account';
+import { sendLoginLink, signOut, verifyLoginCode, type LoginError } from './account';
 import { useAccount } from './useAccount';
 
 /** Settings block: optional sign-in for the features that need an account. */
@@ -18,6 +18,8 @@ export function AccountSection() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
+  const [code, setCode] = useState('');
+  const [codeWrong, setCodeWrong] = useState(false);
 
   if (!configured || !ready) return null;
 
@@ -28,6 +30,15 @@ export function AccountSection() {
     setBusy(false);
     if (result.ok) setSent(true);
     else setError(result.error);
+  };
+
+  const onVerify = async () => {
+    setBusy(true);
+    setCodeWrong(false);
+    const ok = await verifyLoginCode(email, code);
+    setBusy(false);
+    // On success the account hook sees the new session and the signed-in view takes over.
+    if (!ok) setCodeWrong(true);
   };
 
   return (
@@ -69,6 +80,35 @@ export function AccountSection() {
               <HelperText type="info" testID="account-sent">
                 {t('settings.account.sent')}
               </HelperText>
+            ) : null}
+            {sent ? (
+              <>
+                <StableTextInput
+                  mode="outlined"
+                  label={t('settings.account.code')}
+                  value={code}
+                  onChangeText={setCode}
+                  keyboardType="number-pad"
+                  autoCorrect={false}
+                  error={codeWrong}
+                  disabled={busy}
+                  testID="account-code-input"
+                />
+                {codeWrong ? (
+                  <HelperText type="error" testID="account-code-error">
+                    {t('settings.account.codeWrong')}
+                  </HelperText>
+                ) : null}
+                <Button
+                  mode="contained-tonal"
+                  icon="key-outline"
+                  disabled={busy || code.replace(/\s/g, '').length < 6}
+                  onPress={() => void onVerify()}
+                  testID="verify-login-code"
+                >
+                  {t('settings.account.verify')}
+                </Button>
+              </>
             ) : null}
             <Button
               mode="contained"
