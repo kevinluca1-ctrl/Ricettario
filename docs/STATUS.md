@@ -313,6 +313,16 @@ Last updated: 2026-12-19 (session 5)
   is never extended. The AI prompt (extract-3, files extract-4) now puts adjectives in
   `preparation`; needs a function redeploy.
 
+- Share into the app, F60 (2026-12-19, branch `phase4/ai-enrichment`): `expo-share-intent` 9
+  (Expo 58) with Android filters for text, PDF, Word and images (several images at once);
+  iOS is switched off (`disableIOS`) until an iOS build exists. `ShareIntentBridge`
+  (root layout) turns what arrives into a `SharedItem` (`shared.ts`, pure and tested) and
+  opens the import screen: a link is read at once, shared text waits for the AI button, a
+  PDF or Word file and photos fill the files section. Nothing goes to the AI before the
+  user taps. Needs a NEW development APK (native module and intent filters):
+  `eas build --profile development --platform android`, install, then share a link from
+  the browser and a PDF from Files. Expo Go ignores the bridge.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

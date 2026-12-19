@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
+import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -63,21 +64,24 @@ function AppStack() {
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.surface },
-        headerTintColor: theme.colors.onSurface,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
-      <Stack.Screen name="recipe/import" options={{ title: t('import.title') }} />
-      <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
-      <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
-      <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
-      <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
-    </Stack>
+    <>
+      <ShareIntentBridge />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: theme.colors.surface },
+          headerTintColor: theme.colors.onSurface,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
+        <Stack.Screen name="recipe/import" options={{ title: t('import.title') }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
+        <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
+        <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
+      </Stack>
+    </>
   );
 }
 

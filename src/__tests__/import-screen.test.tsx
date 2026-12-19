@@ -10,6 +10,7 @@ import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { draftEnvelopeSchema } from '@/features/import/draft';
+import { setPendingShare } from '@/features/import/shared';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -135,6 +136,23 @@ describe('website import screen', () => {
       rawText: 'Speck',
       preparation: 'durchwachsen',
     });
+  });
+
+  // F60: a link shared from the browser or WhatsApp opens the import screen already reading it.
+  it('reads a link that was shared into the app', async () => {
+    serve(page('eatsmarter-carbonara.html'));
+    setPendingShare({ kind: 'link', url: 'https://eatsmarter.de/rezepte/spaghetti-carbonara' });
+    await open(db);
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    expect(global.fetch).toHaveBeenCalled();
+  });
+
+  it('shows shared text for the AI reader without sending it on its own', async () => {
+    mockEmail = 'me@example.com';
+    setPendingShare({ kind: 'text', text: 'Pancakes: 200 g Mehl, 2 Eier, Milch. Alles braten.' });
+    await open(db);
+    await waitFor(() => expect(screen.getByTestId('import-read-ai')).toBeTruthy());
+    expect(mockReadWithAi).not.toHaveBeenCalled();
   });
 
   it('shows the original lines on demand', async () => {

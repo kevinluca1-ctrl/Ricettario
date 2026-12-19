@@ -48,7 +48,9 @@ import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { deletePhotoFiles, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+import { documentFromFile } from '@/features/import/filePrep';
+import { onPendingShare, takePendingShare, type SharedItem } from '@/features/import/shared';
 
 const NO_SCANS: StoredPhoto[] = [];
 
@@ -244,6 +246,41 @@ export default function ImportRecipeScreen() {
       setStage({ step: 'review', draft, mapped, values: toFormValues(input, language) });
     }
   };
+
+  /** Something another app shared into Ricettario (F60). Nothing is sent to the AI until the user taps. */
+  const handleShared = async (item: SharedItem) => {
+    if (item.kind === 'link') {
+      await read(item.url);
+    } else if (item.kind === 'text') {
+      setStage({ step: 'link', loading: false, error: null, pageText: item.text });
+    } else if (item.kind === 'document') {
+      const picked = await documentFromFile(item.path, item.name, item.mimeType);
+      setFileProblem('error' in picked ? picked.error : null);
+      if (!('error' in picked)) setDocument(picked);
+    } else {
+      try {
+        const stored = await Promise.all(item.paths.map((path) => importPhoto(path)));
+        const room = MAX_FILES - pagesRef.current.length;
+        deletePhotoFiles(stored.slice(room).map((page) => page.path));
+        setFileProblem(null);
+        setPages([...pagesRef.current, ...stored.slice(0, room)]);
+      } catch {
+        setFileProblem('unreadable');
+      }
+    }
+  };
+  const sharedHandler = useRef(handleShared);
+  useEffect(() => {
+    sharedHandler.current = handleShared;
+  });
+  useEffect(() => {
+    const take = () => {
+      const item = takePendingShare();
+      if (item) void sharedHandler.current(item);
+    };
+    take();
+    return onPendingShare(take);
+  }, []);
 
   // Once translated, the text is in the app's language, whatever the page was written in.
   const draftLanguage =

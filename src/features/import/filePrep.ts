@@ -29,6 +29,25 @@ export async function scanToFile(path: string): Promise<ExtractFile> {
   return { kind: 'image', mediaType: 'image/jpeg', data };
 }
 
+/** Reads a PDF or Word file the app was given (picked or shared) for the AI reader. */
+export async function documentFromFile(
+  uri: string,
+  name: string,
+  mimeType?: string | null,
+  size?: number,
+): Promise<PickedDocument | { error: DocumentError }> {
+  const kind = documentKind(name, mimeType);
+  if (!kind) return { error: 'unsupported' };
+  if (size !== undefined && !fitsSizeLimit(size)) return { error: 'too_large' };
+  try {
+    const data = await new File(uri).base64();
+    if (data.length > MAX_FILE_CHARS) return { error: 'too_large' };
+    return { name, file: { kind, data } };
+  } catch {
+    return { error: 'unreadable' };
+  }
+}
+
 /** Lets the user pick a PDF or Word file; null when they cancel. */
 export async function pickDocument(): Promise<PickedDocument | { error: DocumentError } | null> {
   const result = await DocumentPicker.getDocumentAsync({
@@ -38,14 +57,5 @@ export async function pickDocument(): Promise<PickedDocument | { error: Document
   });
   const asset = result.canceled ? null : result.assets[0];
   if (!asset) return null;
-  const kind = documentKind(asset.name, asset.mimeType);
-  if (!kind) return { error: 'unsupported' };
-  if (asset.size !== undefined && !fitsSizeLimit(asset.size)) return { error: 'too_large' };
-  try {
-    const data = await new File(asset.uri).base64();
-    if (data.length > MAX_FILE_CHARS) return { error: 'too_large' };
-    return { name: asset.name, file: { kind, data } };
-  } catch {
-    return { error: 'unreadable' };
-  }
+  return documentFromFile(asset.uri, asset.name, asset.mimeType, asset.size);
 }

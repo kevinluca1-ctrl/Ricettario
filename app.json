@@ -32,6 +32,19 @@
       "expo-sqlite",
       "expo-image",
       "expo-sharing",
+      [
+        "expo-share-intent",
+        {
+          "disableIOS": true,
+          "androidIntentFilters": [
+            "text/*",
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "image/*"
+          ],
+          "androidMultiIntentFilters": ["image/*"]
+        }
+      ],
       "@sentry/react-native"
     ],
     "scheme": "ricettario",

@@ -50,3 +50,5 @@ Bugs found get a regression test before the fix.
   are unmerged.
 
 Extra check (step photos): import a recipe whose page shows photos per step (not every site does). The panel shows "Also use the step photos (N)", off. Turn it on and Save: the photos appear on the steps in cooking mode, with the site as credit. Edit a step text before saving: that step gets no photo.
+
+Extra check (F60 share into the app, needs the new development APK): from the browser share a recipe link to Ricettario, it opens the import screen and reads the page. Share a PDF from Files and photos from the gallery (several at once): they appear in "Or read photos or a file" and nothing is sent until you tap "Read with AI".
