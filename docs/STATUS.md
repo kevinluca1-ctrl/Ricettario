@@ -296,14 +296,13 @@ Last updated: 2026-12-19 (session 5)
 
 ## Waiting for the user
 
-0. Phone check of 3.4 (website import) is open: the user was on a company network on
-   2026-12-16 and asked for nothing to be hosted locally. Metro needs the current Wi-Fi
-   address (`ipconfig getifaddr en0`); it changed that day. Steps are in the 3.4 entry.
-   The function `ai-extract-recipe` is deployed (version 1, 2026-12-19). The translate mode
-   needs a redeploy: `npx supabase functions deploy ai-extract-recipe
---remote=gegrgygijnmmddwztaxu --use-api` (run by the user). The 3.5 phone checks (email
-   login, Read with AI), the re-check of the three 3.4 fixes and the 3.6 checks (scans,
-   PDF, Word) are open; the redeploy is needed for translate and for 3.6.
+0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:
+   check 1 (carbonara import, empty description, cover photo switch and save), check 3
+   (Allrecipes message), email sign-in link opens the app, backup restore. Open: sign-in
+   completion (blocked by the built-in mailer's hourly email limit, wait about an hour and
+   send one link), translate (check 2), the AI checks 4 to 9, checks 10 and 11, the extra
+   step photo check, and the two handwritten family recipes. The function is deployed
+   (version 4) and the `ai_usage` table exists.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
 2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the
