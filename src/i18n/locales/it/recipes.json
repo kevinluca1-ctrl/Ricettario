@@ -547,7 +547,9 @@
         "de": "tedesco",
         "en": "inglese",
         "it": "italiano"
-      }
+      },
+      "scansHint": "Tocca una pagina per confrontarla con la bozza. Controlla le parole poco chiare sull'originale.",
+      "keepScans": "Conserva le scansioni con la ricetta"
     },
     "files": {
       "title": "Oppure leggi foto o un file",
@@ -560,7 +562,8 @@
         "unsupported": "Si possono leggere solo file PDF e Word (.docx).",
         "too_large": "Questo file è troppo grande. Scegline uno più piccolo.",
         "unreadable": "Impossibile aprire il file."
-      }
+      },
+      "openPage": "Apri pagina {{index}}"
     }
   }
 }

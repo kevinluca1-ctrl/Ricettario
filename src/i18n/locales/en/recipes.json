@@ -547,7 +547,9 @@
         "de": "German",
         "en": "English",
         "it": "Italian"
-      }
+      },
+      "scansHint": "Tap a page to compare it with the draft. Check unclear words against the original.",
+      "keepScans": "Keep the scans with the recipe"
     },
     "files": {
       "title": "Or read photos or a file",
@@ -560,7 +562,8 @@
         "unsupported": "Only PDF and Word (.docx) files can be read.",
         "too_large": "This file is too large. Choose a smaller one.",
         "unreadable": "The file could not be opened."
-      }
+      },
+      "openPage": "Open page {{index}}"
     }
   }
 }

@@ -547,7 +547,9 @@
         "de": "Deutsche",
         "en": "Englische",
         "it": "Italienische"
-      }
+      },
+      "scansHint": "Tippe auf eine Seite, um sie mit dem Entwurf zu vergleichen. Prüfe unklare Wörter am Original.",
+      "keepScans": "Scans beim Rezept behalten"
     },
     "files": {
       "title": "Oder Fotos oder eine Datei lesen",
@@ -560,7 +562,8 @@
         "unsupported": "Nur PDF- und Word-Dateien (.docx) können gelesen werden.",
         "too_large": "Diese Datei ist zu groß. Wähle eine kleinere.",
         "unreadable": "Die Datei konnte nicht geöffnet werden."
-      }
+      },
+      "openPage": "Seite {{index}} öffnen"
     }
   }
 }

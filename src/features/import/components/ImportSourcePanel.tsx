@@ -1,8 +1,10 @@
+import { Image as PageImage } from 'expo-image';
 import { useState } from 'react';
-import { Image, Linking, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Surface, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
 
 import type { AiError } from '../ai/aiClient';
@@ -17,6 +19,11 @@ type Props = {
   cover?: CoverCandidate | null;
   useCover?: boolean;
   onUseCoverChange?: (value: boolean) => void;
+  /** Scans the draft was read from; `onOpenScan` shows one in full next to the draft. */
+  scans?: readonly StoredPhoto[];
+  keepScans?: boolean;
+  onKeepScansChange?: (value: boolean) => void;
+  onOpenScan?: (index: number) => void;
   /** Offered when the recipe is not in the app's language; the AI translates the form. */
   translate?: {
     language: 'de' | 'en' | 'it';
@@ -36,6 +43,10 @@ export function ImportSourcePanel({
   cover = null,
   useCover = false,
   onUseCoverChange,
+  scans = [],
+  keepScans = true,
+  onKeepScansChange,
+  onOpenScan,
   translate = null,
 }: Props) {
   const { t } = useTranslation('recipes');
@@ -92,6 +103,41 @@ export function ImportSourcePanel({
               ) : null}
             </>
           )}
+        </View>
+      ) : null}
+      {scans.length > 0 ? (
+        <View style={styles.scans} testID="import-scans">
+          <ScrollView horizontal contentContainerStyle={styles.scanStrip}>
+            {scans.map((scan, index) => (
+              <Pressable
+                key={scan.path}
+                onPress={() => onOpenScan?.(index)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t('import.files.openPage', { index: index + 1 })}
+                testID={`import-scan-${index}`}
+              >
+                <PageImage
+                  source={{ uri: resolvePhotoUri(scan.thumbPath ?? scan.path) }}
+                  style={styles.scanThumb}
+                  contentFit="cover"
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+          <Text variant="bodySmall" style={muted}>
+            {t('import.review.scansHint')}
+          </Text>
+          <View style={styles.cover}>
+            <Text variant="labelLarge" style={styles.coverText}>
+              {t('import.review.keepScans')}
+            </Text>
+            <Switch
+              value={keepScans}
+              onValueChange={onKeepScansChange}
+              accessibilityLabel={t('import.review.keepScans')}
+              testID="import-keep-scans"
+            />
+          </View>
         </View>
       ) : null}
       {cover ? (
@@ -161,6 +207,9 @@ const styles = StyleSheet.create({
   panel: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.md },
   original: { gap: spacing.xs },
   translate: { gap: spacing.xs },
+  scans: { gap: spacing.sm },
+  scanStrip: { gap: spacing.sm },
+  scanThumb: { width: 84, height: 112, borderRadius: radius.sm },
   cover: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   coverImage: { width: 64, height: 64, borderRadius: radius.sm },
   coverText: { flex: 1, gap: spacing.xs },

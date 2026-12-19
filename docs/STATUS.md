@@ -222,6 +222,26 @@ Last updated: 2026-12-19 (session 5)
     recipe's original language becomes the app language after a translation.
   - `supabase/.temp` is now git-ignored.
 
+- 3.6 scans and documents (branch `phase3/3.6-scans-documents`, on 3.5), code done, not
+  deployed, not phone-checked:
+  - Function: the request may carry `files` (`checkFiles` in `ai/extract.ts`): up to 6 photos
+    of one recipe in page order, or exactly one PDF, or exactly one Word file; each file at
+    most 7 M base64 characters, all together 12 M (a 413 `ai_too_large` answer). Photos and
+    PDFs go to Claude as image and document blocks (prompt version `extract-2`: one recipe
+    over all pages, handwriting doubts become low confidence plus a question). A Word file
+    is turned into text in the function with `mammoth` (loaded late, because its zip library
+    needs a global `Buffer`; checked with Node on a small docx, not run under Deno here).
+    Source kinds `photo_text`, `pdf`, `docx` are set from the files, not by the model.
+  - App: the import screen has "Or read photos or a file" under the link: camera, gallery
+    (stored photos are 1600 px JPEGs, so they are sent as they are), PDF or Word picker.
+    Pages can be moved earlier or removed; documents and scans do not mix. Needs sign-in.
+  - Review: the scans show as a strip above the form, tap to open full size next to the
+    draft; the switch "Keep the scans with the recipe" is on by default and stores them as
+    photos with source `import` on Save (the first becomes the cover); off deletes the files.
+    Leaving without saving deletes them too.
+  - Not in 3.6: sharing into the app (F60), dish photos. Open: the acceptance test with the
+    family's handwriting (2 photos to be provided), and a redeploy of the function.
+
 ## Waiting for the user
 
 0. Phone check of 3.4 (website import) is open: the user was on a company network on
@@ -230,7 +250,8 @@ Last updated: 2026-12-19 (session 5)
    The function `ai-extract-recipe` is deployed (version 1, 2026-12-19). The translate mode
    needs a redeploy: `npx supabase functions deploy ai-extract-recipe
 --remote=gegrgygijnmmddwztaxu --use-api` (run by the user). The 3.5 phone checks (email
-   login, Read with AI) and the re-check of the three 3.4 fixes are open.
+   login, Read with AI), the re-check of the three 3.4 fixes and the 3.6 checks (scans,
+   PDF, Word) are open; the redeploy is needed for translate and for 3.6.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
 2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the

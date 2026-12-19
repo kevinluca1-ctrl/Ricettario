@@ -3,7 +3,7 @@ import { PaperProvider } from 'react-native-paper';
 
 import ImportRecipeScreen from '../../app/recipe/import';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
-import { listRecipes } from '@/db/repositories/recipes';
+import { getRecipe, listRecipes } from '@/db/repositories/recipes';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -184,5 +184,38 @@ describe('import from photos and files', () => {
     await press('import-read-files');
     await waitFor(() => expect(screen.getByTestId('import-error')).toBeTruthy());
     expect(screen.getByText('Page 1')).toBeTruthy();
+  });
+
+  it('shows the scans in the review and saves them with the recipe as imported photos', async () => {
+    await open(db);
+    await press('import-files-gallery');
+    await press('import-read-files');
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+    await press('import-continue');
+    expect(screen.getByTestId('import-scan-1')).toBeTruthy();
+    mockDelete.mockReset();
+    await press('save-recipe');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    const id = listRecipes(db)[0]?.id ?? '';
+    const photos = getRecipe(db, id)?.photos ?? [];
+    expect(photos.map((photo) => [photo.uriLocal, photo.source])).toEqual([
+      ['photos/a.jpg', 'import'],
+      ['photos/b.jpg', 'import'],
+    ]);
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it('drops the scans from storage when the user chooses not to keep them', async () => {
+    await open(db);
+    await press('import-files-gallery');
+    await press('import-read-files');
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+    await press('import-continue');
+    await act(async () => fireEvent(screen.getByTestId('import-keep-scans'), 'valueChange', false));
+    await press('save-recipe');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    const id = listRecipes(db)[0]?.id ?? '';
+    expect(getRecipe(db, id)?.photos).toHaveLength(0);
+    expect(mockDelete).toHaveBeenCalledWith(['photos/a.jpg', 'photos/b.jpg']);
   });
 });

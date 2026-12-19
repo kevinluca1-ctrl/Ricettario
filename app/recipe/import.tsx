@@ -6,6 +6,7 @@ import { useAccount } from '@/features/account/useAccount';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
+import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { addRecipePhotos } from '@/db/repositories/photos';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTerms } from '@/db/repositories/terms';
@@ -43,7 +44,9 @@ import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { deletePhotoFiles, type StoredPhoto } from '@/lib/photoFiles';
+import { deletePhotoFiles, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+
+const NO_SCANS: StoredPhoto[] = [];
 
 type Stage =
   | {
@@ -71,6 +74,10 @@ export default function ImportRecipeScreen() {
   const [pages, setPages] = useState<StoredPhoto[]>([]);
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
+  const [keepScans, setKeepScans] = useState(true);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  /** Set once the recipe is saved: the scans then belong to it or were dropped on purpose. */
+  const savedRef = useRef(false);
   const pagesRef = useRef<StoredPhoto[]>([]);
   useEffect(() => {
     pagesRef.current = pages;
@@ -78,7 +85,7 @@ export default function ImportRecipeScreen() {
   // Scans taken here live in app storage; leaving without saving removes them again.
   useEffect(
     () => () => {
-      deletePhotoFiles(pagesRef.current.map((page) => page.path));
+      if (!savedRef.current) deletePhotoFiles(pagesRef.current.map((page) => page.path));
     },
     [],
   );
@@ -209,10 +216,32 @@ export default function ImportRecipeScreen() {
   const draftLanguage =
     stage.step === 'review' && translation.status !== 'done' ? stage.draft.language : 'other';
   const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
+  const scans = stage.step === 'review' && !document ? pages : NO_SCANS;
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
       const id = mutate((tx) => createRecipe(tx, input, { languageOriginal }));
+      if (scans.length > 0) {
+        savedRef.current = true;
+        if (keepScans) {
+          const attribution = {
+            source: 'import' as const,
+            license: null,
+            licenseUrl: null,
+            author: null,
+            sourceUrl: null,
+          };
+          mutate((tx) =>
+            addRecipePhotos(
+              tx,
+              id,
+              scans.map((scan) => ({ ...scan, attribution })),
+            ),
+          );
+        } else {
+          deletePhotoFiles(scans.map((scan) => scan.path));
+        }
+      }
       if (cover && useCover) {
         try {
           const stored = await downloadCoverPhoto(cover.url, cover.attribution);
@@ -223,7 +252,7 @@ export default function ImportRecipeScreen() {
       }
       router.replace({ pathname: '/recipe/[id]', params: { id } });
     },
-    [mutate, language, draftLanguage, cover, useCover],
+    [mutate, language, draftLanguage, cover, useCover, scans, keepScans],
   );
 
   if (stage.step === 'link') {
@@ -277,30 +306,41 @@ export default function ImportRecipeScreen() {
     );
   }
   return (
-    <RecipeForm
-      key={formVersion}
-      initialValues={stage.values}
-      onSubmit={onSubmit}
-      unsaved
-      header={
-        <ImportSourcePanel
-          draft={stage.draft}
-          unplaced={stage.mapped.unplaced}
-          cover={cover}
-          useCover={useCover}
-          onUseCoverChange={setUseCover}
-          translate={
-            stage.draft.language === language
-              ? null
-              : {
-                  language,
-                  status: translation.status,
-                  error: translation.error,
-                  onTranslate: () => void translateReview(),
-                }
-          }
-        />
-      }
-    />
+    <>
+      <RecipeForm
+        key={formVersion}
+        initialValues={stage.values}
+        onSubmit={onSubmit}
+        unsaved
+        header={
+          <ImportSourcePanel
+            draft={stage.draft}
+            unplaced={stage.mapped.unplaced}
+            cover={cover}
+            useCover={useCover}
+            onUseCoverChange={setUseCover}
+            scans={scans}
+            keepScans={keepScans}
+            onKeepScansChange={setKeepScans}
+            onOpenScan={setViewerIndex}
+            translate={
+              stage.draft.language === language
+                ? null
+                : {
+                    language,
+                    status: translation.status,
+                    error: translation.error,
+                    onTranslate: () => void translateReview(),
+                  }
+            }
+          />
+        }
+      />
+      <PhotoViewer
+        photos={scans.map((scan) => ({ key: scan.path, uri: resolvePhotoUri(scan.path) }))}
+        index={viewerIndex}
+        onClose={() => setViewerIndex(null)}
+      />
+    </>
   );
 }
