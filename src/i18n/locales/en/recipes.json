@@ -564,6 +564,15 @@
         "unreadable": "The file could not be opened."
       },
       "openPage": "Open page {{index}}"
+    },
+    "meals": {
+      "title": "Or start from a known recipe",
+      "body": "Search TheMealDB, an open recipe collection (English names). The recipe opens as a draft that you check and change before saving.",
+      "label": "Dish name (English)",
+      "search": "Search",
+      "searching": "Searching",
+      "noResults": "No recipe found. Try the English name of the dish.",
+      "credit": "Recipes from TheMealDB (themealdb.com)"
     }
   }
 }

@@ -564,6 +564,15 @@
         "unreadable": "Impossibile aprire il file."
       },
       "openPage": "Apri pagina {{index}}"
+    },
+    "meals": {
+      "title": "Oppure parti da una ricetta nota",
+      "body": "Cerca in TheMealDB, una raccolta aperta di ricette (nomi in inglese). La ricetta si apre come bozza da controllare e modificare prima di salvare.",
+      "label": "Nome del piatto (inglese)",
+      "search": "Cerca",
+      "searching": "Ricerca in corso",
+      "noResults": "Nessuna ricetta trovata. Prova il nome inglese del piatto.",
+      "credit": "Ricette da TheMealDB (themealdb.com)"
     }
   }
 }

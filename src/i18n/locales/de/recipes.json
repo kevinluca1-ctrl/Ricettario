@@ -564,6 +564,15 @@
         "unreadable": "Die Datei konnte nicht geöffnet werden."
       },
       "openPage": "Seite {{index}} öffnen"
+    },
+    "meals": {
+      "title": "Oder von einem bekannten Rezept ausgehen",
+      "body": "Suche in TheMealDB, einer offenen Rezeptsammlung (englische Namen). Das Rezept öffnet sich als Entwurf, den du vor dem Speichern prüfst und änderst.",
+      "label": "Name des Gerichts (englisch)",
+      "search": "Suchen",
+      "searching": "Suche läuft",
+      "noResults": "Kein Rezept gefunden. Versuche den englischen Namen des Gerichts.",
+      "credit": "Rezepte von TheMealDB (themealdb.com)"
     }
   }
 }

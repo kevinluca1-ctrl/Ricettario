@@ -23,9 +23,11 @@ import {
   type AiError,
 } from '@/features/import/ai/aiClient';
 import { MAX_FILES } from '@/features/import/ai/extract';
+import { searchMeals } from '@/features/import/ai/mealDbClient';
 import { coverCandidate } from '@/features/import/coverPhoto';
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
+import { ImportMealSection } from '@/features/import/components/ImportMealSection';
 import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
 import { translatableTexts } from '@/features/import/translateValues';
@@ -37,6 +39,7 @@ import {
   type DocumentError,
   type PickedDocument,
 } from '@/features/import/filePrep';
+import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
@@ -74,6 +77,11 @@ export default function ImportRecipeScreen() {
   const [pages, setPages] = useState<StoredPhoto[]>([]);
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
+  const [meals, setMeals] = useState<Meal[] | null>(null);
+  const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
+    loading: false,
+    error: null,
+  });
   const [keepScans, setKeepScans] = useState(true);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   /** Set once the recipe is saved: the scans then belong to it or were dropped on purpose. */
@@ -134,6 +142,28 @@ export default function ImportRecipeScreen() {
       return;
     }
     proceed(result.envelope.draft);
+  };
+
+  const findMeals = async (query: string) => {
+    setMealState({ loading: true, error: null });
+    const result = await searchMeals(query);
+    if (!result.ok) {
+      setMeals(null);
+      setMealState({ loading: false, error: result.error });
+      return;
+    }
+    setMeals(result.meals);
+    setMealState({ loading: false, error: null });
+  };
+
+  const pickMeal = (id: string) => {
+    const draft = meals?.find((meal) => meal.idMeal === id);
+    const mapped = draft ? mealToDraft(draft) : null;
+    if (!mapped) {
+      setMealState({ loading: false, error: 'ai_invalid' });
+      return;
+    }
+    proceed(mapped);
   };
 
   const readFiles = async () => {
@@ -267,22 +297,33 @@ export default function ImportRecipeScreen() {
         onOpenSettings={() => router.push('/settings')}
         onTypeInstead={() => router.replace('/recipe/new')}
         footer={
-          <ImportFilesSection
-            pages={pages}
-            documentName={document?.name ?? null}
-            busy={picker.importing > 0}
-            loading={stage.loading}
-            signedIn={email !== null}
-            problem={fileProblem ?? picker.error}
-            onCamera={() => void picker.fromCamera()}
-            onGallery={() => void picker.fromGallery()}
-            onPickDocument={() => void choosePdfOrWord()}
-            onMovePage={movePage}
-            onRemovePage={removePage}
-            onClearDocument={() => setDocument(null)}
-            onRead={() => void readFiles()}
-            onOpenSettings={() => router.push('/settings')}
-          />
+          <>
+            <ImportMealSection
+              loading={mealState.loading}
+              signedIn={email !== null}
+              results={meals?.map(summaryOf) ?? null}
+              error={mealState.error}
+              onSearch={(query) => void findMeals(query)}
+              onPick={pickMeal}
+              onOpenSettings={() => router.push('/settings')}
+            />
+            <ImportFilesSection
+              pages={pages}
+              documentName={document?.name ?? null}
+              busy={picker.importing > 0}
+              loading={stage.loading}
+              signedIn={email !== null}
+              problem={fileProblem ?? picker.error}
+              onCamera={() => void picker.fromCamera()}
+              onGallery={() => void picker.fromGallery()}
+              onPickDocument={() => void choosePdfOrWord()}
+              onMovePage={movePage}
+              onRemovePage={removePage}
+              onClearDocument={() => setDocument(null)}
+              onRead={() => void readFiles()}
+              onOpenSettings={() => router.push('/settings')}
+            />
+          </>
         }
       />
     );
