@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   aiErrorFrom,
+  enrichWithAi,
   readFilesWithAi,
   readWithAi,
   suggestDishWithAi,
@@ -162,5 +163,44 @@ describe('AI dish client', () => {
       ok: false,
       error: 'ai_offline',
     });
+  });
+});
+
+describe('enrichWithAi', () => {
+  const body = {
+    title: 'Carbonara',
+    area: 'Italian',
+    category: 'Pasta',
+    tags: [],
+    ingredients: ['Spaghetti'],
+    instructions: 'Cook.',
+    uiLanguage: 'en' as const,
+    catalog: { themes: [], tags: [], cuisines: [], courses: [] },
+  };
+
+  it('sends the mode and checks the answer', async () => {
+    const { invoke, client: c } = client({
+      data: { enrichment: { themes: ['Roman cuisine'], tags: ['Pasta'], confidence: 'high' } },
+    });
+    const result = await enrichWithAi(body, c);
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { mode: 'enrich', ...body },
+    });
+    expect(result.ok && result.data.themes).toEqual(['Roman cuisine']);
+  });
+
+  it('maps a bad answer, the limit and being offline', async () => {
+    expect(
+      await enrichWithAi(body, client({ data: { enrichment: { difficulty: 'x' } } }).client),
+    ).toEqual({ ok: false, error: 'ai_invalid' });
+    expect(await enrichWithAi(body, client({ error: status(429) }).client)).toEqual({
+      ok: false,
+      error: 'ai_limit',
+    });
+    expect(await enrichWithAi(body, client(new Error('net')).client)).toEqual({
+      ok: false,
+      error: 'ai_offline',
+    });
+    expect(await enrichWithAi(body, null)).toEqual({ ok: false, error: 'ai_unavailable' });
   });
 });

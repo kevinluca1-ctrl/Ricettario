@@ -4,7 +4,17 @@
 // supabase/migrations) and refuses calls over the limit. Shared with the function like
 // extract.ts: pure, no network.
 
-export type UsageMode = 'read' | 'read_files' | 'translate' | 'dish' | 'themealdb';
+export type UsageMode =
+  | 'read'
+  | 'read_files'
+  | 'translate'
+  | 'dish'
+  | 'themealdb'
+  | 'enrich'
+  | 'recognize'
+  | 'optimize'
+  | 'variant'
+  | 'family';
 
 /** Relative cost of one call: a scan or PDF read costs the most, a dish lookup the least. */
 export const CALL_COST: Readonly<Record<UsageMode, number>> = {
@@ -13,7 +23,30 @@ export const CALL_COST: Readonly<Record<UsageMode, number>> = {
   translate: 3,
   dish: 1,
   themealdb: 1,
+  enrich: 3,
+  recognize: 6,
+  optimize: 6,
+  variant: 8,
+  family: 4,
 };
+
+const NAMED_MODES = [
+  'translate',
+  'dish',
+  'themealdb',
+  'enrich',
+  'recognize',
+  'optimize',
+  'variant',
+  'family',
+] as const;
+
+/** Which kind of call a request body is (the function counts it against the user's limit). */
+export function usageModeOf(body: { mode?: unknown; files?: unknown }): UsageMode {
+  const named = NAMED_MODES.find((mode) => mode === body.mode);
+  if (named) return named;
+  return body.files !== undefined ? 'read_files' : 'read';
+}
 
 /** Cost units per rolling hour and day: about 8 recipe reads an hour and 30 a day. */
 export const QUOTA_LIMITS = { hour: 40, day: 150 } as const;

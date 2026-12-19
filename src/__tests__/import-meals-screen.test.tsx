@@ -16,6 +16,7 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockEmail: string | null = null;
 const mockSearch = jest.fn();
+const mockEnrich = jest.fn();
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
 jest.mock('@/features/account/useAccount', () => ({
@@ -23,6 +24,9 @@ jest.mock('@/features/account/useAccount', () => ({
 }));
 jest.mock('@/features/import/ai/mealDbClient', () => ({
   searchMeals: (...args: unknown[]) => mockSearch(...args),
+}));
+jest.mock('@/features/import/ai/aiClient', () => ({
+  enrichWithAi: (...args: unknown[]) => mockEnrich(...args),
 }));
 jest.mock('expo-router', () => ({
   router: {
@@ -81,6 +85,8 @@ describe('start from a known recipe (TheMealDB)', () => {
     runSeed(db);
     mockReplace.mockReset();
     mockSearch.mockReset();
+    mockEnrich.mockReset();
+    mockEnrich.mockResolvedValue({ ok: false, error: 'ai_unavailable' });
     mockEmail = 'me@example.com';
     mockSearch.mockResolvedValue({ ok: true, meals: [MEAL] });
   });
@@ -105,6 +111,43 @@ describe('start from a known recipe (TheMealDB)', () => {
     expect(detail?.recipe.sourceAttribution).toBe(
       'TheMealDB: https://www.themealdb.com/meal/52000',
     );
+  });
+
+  it('lets the AI fill the empty fields and keeps what the database said', async () => {
+    mockEnrich.mockResolvedValue({
+      ok: true,
+      data: {
+        localDishName: null,
+        cuisine: 'Roman',
+        course: null,
+        tags: ['Quick'],
+        themes: ['Roman cuisine'],
+        difficulty: 'easy',
+        servings: null,
+        prepMin: 10,
+        cookMin: 15,
+        restMin: null,
+        origin: null,
+        confidence: 'high',
+      },
+    });
+    await open(db);
+    await search('carbonara');
+    await waitFor(() => expect(screen.getByTestId('import-meal-52000')).toBeTruthy());
+    await press('import-meal-52000');
+    expect(mockEnrich).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Sample Carbonara', area: 'Italian', category: 'Pasta' }),
+    );
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+  });
+
+  it('still imports the plain recipe when the AI step fails', async () => {
+    mockEnrich.mockResolvedValue({ ok: false, error: 'ai_limit' });
+    await open(db);
+    await search('carbonara');
+    await waitFor(() => expect(screen.getByTestId('import-meal-52000')).toBeTruthy());
+    await press('import-meal-52000');
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
   });
 
   it('says when nothing was found and shows reader errors', async () => {

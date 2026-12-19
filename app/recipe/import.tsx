@@ -11,6 +11,7 @@ import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
 import { getStepsWithPhotos } from '@/db/repositories/steps';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTerms } from '@/db/repositories/terms';
+import type { I18nText } from '@/db/schema/types';
 import {
   applyAnswers,
   emptyAnswers,
@@ -40,6 +41,8 @@ import {
   type DocumentError,
   type PickedDocument,
 } from '@/features/import/filePrep';
+import { enrichWithAi } from '@/features/import/ai/aiClient';
+import { mergeEnrichment } from '@/features/import/enrichMerge';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
@@ -160,14 +163,39 @@ export default function ImportRecipeScreen() {
     setMealState({ loading: false, error: null });
   };
 
-  const pickMeal = (id: string) => {
-    const draft = meals?.find((meal) => meal.idMeal === id);
-    const mapped = draft ? mealToDraft(draft) : null;
-    if (!mapped) {
+  const pickMeal = async (id: string) => {
+    const meal = meals?.find((item) => item.idMeal === id);
+    const mapped = meal ? mealToDraft(meal) : null;
+    if (!meal || !mapped) {
       setMealState({ loading: false, error: 'ai_invalid' });
       return;
     }
-    proceed(mapped);
+    // TheMealDB is the source; the AI only fills what it leaves empty (themes, history, times).
+    setMealState({ loading: true, error: null });
+    const names = (items: readonly { names: I18nText }[]) =>
+      items.map((item) => item.names[language] ?? item.names.en ?? '').filter(Boolean);
+    const terms = listTerms(db);
+    const result = await enrichWithAi({
+      title: mapped.title.value,
+      area: meal.strArea?.trim() || null,
+      category: meal.strCategory?.trim() || null,
+      tags: mapped.tags,
+      ingredients: mapped.ingredients.map((row) => row.name).slice(0, 80),
+      instructions: mapped.steps
+        .map((step) => step.text)
+        .join(' ')
+        .slice(0, 3000),
+      uiLanguage: language,
+      catalog: {
+        themes: names(listThemes(db)),
+        tags: names(terms.filter((term) => term.kind === 'tag')),
+        cuisines: names(terms.filter((term) => term.kind === 'cuisine')),
+        courses: names(terms.filter((term) => term.kind === 'course')),
+      },
+    });
+    setMealState({ loading: false, error: null });
+    // A failed enrichment never blocks the import: the plain database recipe goes on.
+    proceed(result.ok ? mergeEnrichment(mapped, result.data) : mapped);
   };
 
   const readFiles = async () => {
@@ -371,7 +399,7 @@ export default function ImportRecipeScreen() {
               results={meals?.map(summaryOf) ?? null}
               error={mealState.error}
               onSearch={(query) => void findMeals(query)}
-              onPick={pickMeal}
+              onPick={(id) => void pickMeal(id)}
               onOpenSettings={() => router.push('/settings')}
             />
             <ImportFilesSection

@@ -1,0 +1,36 @@
+// GENERATED from src/features/import/ai/modes.ts by scripts/sync-functions.mjs. Do not edit here.
+// The AI modes of the Edge Function after the recipe reader, one handler each. Pure apart
+// from the model call, so the function stays a thin switch and every mode is tested here.
+// Shared with the function (zod and relative imports only).
+import type { CallModel } from './extract.ts';
+import { enrichRecipe, enrichRequestSchema } from './enrich.ts';
+
+export type ModeAnswer = { status: number; body: unknown };
+
+const bad: ModeAnswer = { status: 400, body: { error: 'bad_request' } };
+
+function failed(reason: 'invalid' | 'model_error'): ModeAnswer {
+  return { status: reason === 'model_error' ? 502 : 422, body: { error: reason } };
+}
+
+/** Null when the body names no mode handled here. */
+export async function handleMode(
+  body: { mode?: unknown } & Record<string, unknown>,
+  callModel: CallModel,
+): Promise<ModeAnswer | null> {
+  if (body.mode === 'enrich') {
+    const request = enrichRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await enrichRecipe(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: {
+        enrichment: result.enrichment,
+        promptVersion: result.promptVersion,
+        model: result.model,
+      },
+    };
+  }
+  return null;
+}

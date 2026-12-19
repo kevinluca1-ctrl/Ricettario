@@ -7,6 +7,7 @@ import { getSupabase } from '@/features/account/supabaseClient';
 
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
+import { enrichmentSchema, type Enrichment } from './enrich';
 import type { ExtractFile } from './extract';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
@@ -133,4 +134,48 @@ export async function suggestDishWithAi(
   } catch {
     return { ok: false, error: 'ai_offline' };
   }
+}
+
+export type CallResult<T> = { ok: true; data: T } | { ok: false; error: AiError };
+
+/**
+ * One call to a structured mode of the function: `body` carries the mode, `schema` checks
+ * the answer. Never throws; a bad answer is `ai_invalid`.
+ */
+export async function callMode<S extends z.ZodType>(
+  body: Record<string, unknown>,
+  schema: S,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<z.output<S>>> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, { body });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = schema.safeParse(data);
+    return parsed.success ? { ok: true, data: parsed.data } : { ok: false, error: 'ai_invalid' };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}
+
+const enrichAnswerSchema = z.object({ enrichment: enrichmentSchema });
+
+export type EnrichInput = {
+  title: string;
+  area: string | null;
+  category: string | null;
+  tags: string[];
+  ingredients: string[];
+  instructions: string;
+  uiLanguage: 'de' | 'en' | 'it';
+  catalog: { themes: string[]; tags: string[]; cuisines: string[]; courses: string[] };
+};
+
+/** Asks the AI to fill the empty fields of a recipe from an open database. Never throws. */
+export async function enrichWithAi(
+  input: EnrichInput,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Enrichment>> {
+  const result = await callMode({ mode: 'enrich', ...input }, enrichAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.enrichment } : result;
 }

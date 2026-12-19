@@ -15,7 +15,8 @@ import {
   type ModelFile,
 } from '../_shared/extract.ts';
 import { suggestDish } from '../_shared/dish.ts';
-import { checkQuota, type UsageMode } from '../_shared/quota.ts';
+import { handleMode } from '../_shared/modes.ts';
+import { checkQuota, usageModeOf, type UsageMode } from '../_shared/quota.ts';
 import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
 import { translateTexts } from '../_shared/translate.ts';
 
@@ -83,16 +84,7 @@ Deno.serve(async (request) => {
     return json({ error: 'bad_request' }, 400);
   }
   // Anyone may register, so every call counts against the user's own limit (table ai_usage).
-  const usageMode: UsageMode =
-    body.mode === 'translate'
-      ? 'translate'
-      : body.mode === 'dish'
-        ? 'dish'
-        : body.mode === 'themealdb'
-          ? 'themealdb'
-          : body.files !== undefined
-            ? 'read_files'
-            : 'read';
+  const usageMode: UsageMode = usageModeOf(body);
   const asUser = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
     Deno.env.get('SUPABASE_ANON_KEY') ?? '',
@@ -116,6 +108,8 @@ Deno.serve(async (request) => {
     .insert({ mode: usageMode, cost: quota.cost });
   if (spendError) return json({ error: 'quota_unavailable' }, 503);
 
+  const handled = await handleMode(body as { mode?: unknown } & Record<string, unknown>, callModel);
+  if (handled) return json(handled.body, handled.status);
   if (body.mode === 'dish') {
     if (typeof body.name !== 'string' || body.name.trim().length < 2) {
       return json({ error: 'bad_request' }, 400);
