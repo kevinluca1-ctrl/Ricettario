@@ -70,6 +70,13 @@
         "rate_limited": "Troppe richieste. Riprova tra qualche minuto.",
         "offline": "Nessuna connessione. Riprova più tardi."
       }
+    },
+    "photos": {
+      "title": "Foto",
+      "summary": "{{total}} foto. In attesa dell'anteprima per l'elenco: {{pending}}. File anteprima mancante: {{thumbs}}. File foto mancante: {{photos}}.",
+      "check": "Controlla di nuovo",
+      "repair": "Ripara le anteprime",
+      "repaired": "Fatto. Le anteprime mancanti vengono rifatte in background."
     }
   },
   "language": {

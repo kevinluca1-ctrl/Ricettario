@@ -240,3 +240,20 @@ export function listPhotosWithoutThumbnail(
 export function setPhotoThumbnail(db: AppDb, photoId: string, thumbPath: string): void {
   db.update(photos).set({ thumbUri: thumbPath }).where(eq(photos.id, photoId)).run();
 }
+
+/** Every photo with its file paths, to check the files on disk. */
+export function listPhotoFiles(
+  db: AppDb,
+): { id: string; uriLocal: string; thumbUri: string | null }[] {
+  return db
+    .select({ id: photos.id, uriLocal: photos.uriLocal, thumbUri: photos.thumbUri })
+    .from(photos)
+    .all();
+}
+
+/** Forgets thumbnails, so the background job makes them again. */
+export function clearPhotoThumbnails(db: AppDb, photoIds: readonly string[]): void {
+  for (const id of photoIds) {
+    db.update(photos).set({ thumbUri: null }).where(eq(photos.id, id)).run();
+  }
+}

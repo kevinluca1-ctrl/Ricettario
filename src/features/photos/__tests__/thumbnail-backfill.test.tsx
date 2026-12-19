@@ -11,7 +11,7 @@ import { thumbPathFor } from '@/lib/photoSize';
 import { photoFilesChanged } from '../photoFilesRevision';
 import { useThumbnailBackfill } from '../useThumbnailBackfill';
 
-jest.mock('@/lib/photoFiles', () => ({ createThumbnail: jest.fn() }));
+jest.mock('@/lib/photoFiles', () => ({ createThumbnail: jest.fn(), photoFileExists: () => true }));
 
 type Make = (stored: string) => Promise<string>;
 
@@ -100,5 +100,26 @@ describe('thumbnail backfill', () => {
     await act(async () => photoFilesChanged());
 
     await waitFor(() => expect(thumbs(db)['photos/broken.jpg']).toBe('photos/thumbs/broken.jpg'));
+  });
+
+  // Phone bug (2026-12-19): after a restore the list showed blank covers for photos whose
+  // thumbnail was recorded but whose file was not there. They are forgotten and made again.
+  it('makes a thumbnail again when its recorded file is gone', async () => {
+    const db = await setup();
+    const make = jest.fn<Promise<string>, [string]>(async (stored) => thumbPathFor(stored));
+    const exists = (path: string) => path !== 'photos/thumbs/c.jpg';
+    function WithExists() {
+      useThumbnailBackfill(make, exists);
+      return null;
+    }
+    await render(
+      <StaticDatabaseProvider db={db}>
+        <WithExists />
+      </StaticDatabaseProvider>,
+    );
+    await waitFor(() =>
+      expect(make.mock.calls.map(([stored]) => stored)).toContain('photos/c.jpg'),
+    );
+    await waitFor(() => expect(thumbs(db)['photos/c.jpg']).toBe('photos/thumbs/c.jpg'));
   });
 });

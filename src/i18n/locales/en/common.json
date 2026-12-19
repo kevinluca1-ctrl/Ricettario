@@ -70,6 +70,13 @@
         "rate_limited": "Too many requests. Try again in a few minutes.",
         "offline": "No connection. Try again later."
       }
+    },
+    "photos": {
+      "title": "Photos",
+      "summary": "{{total}} photos. Waiting for a list thumbnail: {{pending}}. Thumbnail file missing: {{thumbs}}. Photo file missing: {{photos}}.",
+      "check": "Check again",
+      "repair": "Repair thumbnails",
+      "repaired": "Done. Missing thumbnails are made again in the background."
     }
   },
   "language": {

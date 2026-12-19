@@ -70,6 +70,13 @@
         "rate_limited": "Zu viele Anfragen. Versuche es in ein paar Minuten erneut.",
         "offline": "Keine Verbindung. Versuche es später erneut."
       }
+    },
+    "photos": {
+      "title": "Fotos",
+      "summary": "{{total}} Fotos. Warten auf Listenvorschau: {{pending}}. Vorschaudatei fehlt: {{thumbs}}. Fotodatei fehlt: {{photos}}.",
+      "check": "Erneut prüfen",
+      "repair": "Vorschaubilder reparieren",
+      "repaired": "Fertig. Fehlende Vorschaubilder werden im Hintergrund neu erstellt."
     }
   },
   "language": {

@@ -11,6 +11,7 @@ import {
 } from '@/i18n';
 import { AccountSection } from '@/features/account/AccountSection';
 import { BackupSection } from '@/features/backup/BackupSection';
+import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
@@ -110,6 +111,7 @@ export default function SettingsScreen() {
       </List.Section>
       <AccountSection />
       <BackupSection />
+      <PhotoHealthSection />
       <List.Section>
         <List.Subheader>{t('settings.about.title')}</List.Subheader>
         <List.Item

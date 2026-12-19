@@ -18,6 +18,15 @@ export function resolvePhotoUri(stored: string): string {
   return isAbsoluteUri(stored) ? stored : new File(Paths.document, stored).uri;
 }
 
+/** True when the file of a stored photo path is on the phone. */
+export function photoFileExists(stored: string): boolean {
+  try {
+    return new File(resolvePhotoUri(stored)).exists;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Copies a picked or captured image into app storage: shrunk to the max edge,
  * re-encoded as JPEG. The original in the gallery is never touched.

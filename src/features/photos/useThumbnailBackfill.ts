@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { listPhotosWithoutThumbnail, setPhotoThumbnail } from '@/db/repositories/photos';
 import type { AppDb } from '@/db/types';
-import { createThumbnail } from '@/lib/photoFiles';
+import { createThumbnail, photoFileExists } from '@/lib/photoFiles';
+import { repairThumbnails, type PhotoFileExists } from './photoHealth';
 import { usePhotoFilesRevision } from './photoFilesRevision';
 
 type MakeThumbnail = (
@@ -25,12 +26,21 @@ function pendingPhotos(db: AppDb) {
  * background and writes each batch in one go, so the list refreshes once per batch.
  * A photo that cannot be read is skipped until the photo files change (a restore).
  */
-export function useThumbnailBackfill(make: MakeThumbnail = createThumbnail): void {
+export function useThumbnailBackfill(
+  make: MakeThumbnail = createThumbnail,
+  exists: PhotoFileExists = photoFileExists,
+): void {
   const pending = useDbQuery(pendingPhotos);
   const mutate = useDbMutation();
   const filesRevision = usePhotoFilesRevision();
   // Keyed by files revision: after a restore every photo gets another try.
   const failed = useRef(new Set<string>());
+
+  // At every start and after every restore: a thumbnail whose file is gone is forgotten, so
+  // it is made again instead of showing blank in the list for good.
+  useEffect(() => {
+    mutate((db) => repairThumbnails(db, exists));
+  }, [filesRevision, exists, mutate]);
 
   useEffect(() => {
     const key = (id: string) => `${filesRevision}:${id}`;

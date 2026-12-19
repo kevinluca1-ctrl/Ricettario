@@ -281,11 +281,18 @@ Last updated: 2026-12-19 (session 5)
   auth (401), the spending limit (503 when the table is missing, 429, weights), every mode,
   scans, PDF and the size answers (413). Word files are not covered in Jest because mammoth
   loads with a dynamic import; that path was checked by hand.
-- Photos "gone" on the phone after the folder move: nothing in the repo or on this Mac
-  explains it. Photos live in the phone app's private storage as paths relative to its
-  document folder, so moving the project folder cannot affect them; a reinstall of the
-  development build or a different app id would. No backup file was found on this Mac.
-  Needs the user's check: Settings backup restore, if a backup exists.
+- Blank list covers after a backup restore (phone, 2026-12-19): the restore brings back
+  photos but not list thumbnails; for two of three recipes the list stayed blank until the
+  app was restarted, while the recipe pages showed the photo. Root cause not proven. Three
+  layers now make it self-healing: (1) `CroppedImage` shows the full photo when the thumbnail
+  fails to load (`fallbackUri`, used by the list); (2) at every start and after every
+  restore `repairThumbnails` forgets thumbnails whose file is gone, so the background job
+  makes them again; (3) Settings, Photos: counts (photos, waiting for a thumbnail, thumbnail
+  file missing, photo file missing), "Check again" and "Repair thumbnails". Regression
+  tests: photoHealth, thumbnail-backfill (lost file), cropped-image-fallback,
+  photo-health-section. The earlier note about the project folder move was wrong: the
+  photos had been lost with the development build's storage and came back from the backup of
+  2026-12-07 (3 recipes, 7 photos); later recipes are not in it.
 
 ## Waiting for the user
 

@@ -32,6 +32,7 @@ export function RecipeListItem({ recipe, onPress }: Props) {
         {recipe.coverUri ? (
           <CroppedImage
             uri={resolvePhotoUri(recipe.coverThumbUri ?? recipe.coverUri)}
+            fallbackUri={resolvePhotoUri(recipe.coverUri)}
             size={{ width: recipe.coverWidth, height: recipe.coverHeight }}
             crop={
               recipe.coverCropX !== null &&
