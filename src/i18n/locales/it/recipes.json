@@ -513,7 +513,8 @@
       "ai_not_a_recipe": "L'IA non ha trovato nessuna ricetta in questo testo.",
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
-      "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova."
+      "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
+      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",

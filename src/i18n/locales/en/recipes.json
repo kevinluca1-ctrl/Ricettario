@@ -513,7 +513,8 @@
       "ai_not_a_recipe": "The AI found no recipe in this text.",
       "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
       "ai_busy": "The AI reader is busy. Try again in a moment.",
-      "ai_offline": "No connection to the AI reader. Check your connection and try again."
+      "ai_offline": "No connection to the AI reader. Check your connection and try again.",
+      "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",

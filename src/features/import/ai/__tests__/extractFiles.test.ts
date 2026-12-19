@@ -9,7 +9,6 @@ import {
   systemPrompt,
   type CallModel,
   type ContentBlock,
-  type ExtractFile,
   type ModelFile,
 } from '../extract';
 

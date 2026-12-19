@@ -513,7 +513,8 @@
       "ai_not_a_recipe": "Die KI hat in diesem Text kein Rezept gefunden.",
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
-      "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut."
+      "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
+      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",

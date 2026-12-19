@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getSupabase } from '@/features/account/supabaseClient';
 
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
+import type { ExtractFile } from './extract';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
 
@@ -17,6 +18,8 @@ export type AiError =
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
+  /** The files are over the size or page limit. */
+  | 'ai_too_large'
   | 'ai_offline';
 
 export type AiResult = { ok: true; envelope: DraftEnvelope } | { ok: false; error: AiError };
@@ -31,6 +34,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   if (status === undefined) return 'ai_offline';
   if (status === 401) return 'ai_sign_in';
   if (status === 404) return 'ai_unavailable';
+  if (status === 413) return 'ai_too_large';
   if (status === 422) {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
     return body?.error === 'not_a_recipe' ? 'ai_not_a_recipe' : 'ai_invalid';
@@ -38,14 +42,13 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   return 'ai_busy';
 }
 
-/** Reads a recipe from text with the AI. Never throws; the draft still needs the user's check. */
-export async function readWithAi(
-  input: AiInput,
-  client: SupabaseClient | null = getSupabase(),
+async function readerCall(
+  body: Record<string, unknown>,
+  client: SupabaseClient | null,
 ): Promise<AiResult> {
   if (!client) return { ok: false, error: 'ai_unavailable' };
   try {
-    const { data, error } = await client.functions.invoke(AI_FUNCTION, { body: input });
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, { body });
     if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
     const parsed = draftEnvelopeSchema.safeParse(data);
     if (!parsed.success) return { ok: false, error: 'ai_invalid' };
@@ -53,6 +56,25 @@ export async function readWithAi(
   } catch {
     return { ok: false, error: 'ai_offline' };
   }
+}
+
+/** Reads a recipe from text with the AI. Never throws; the draft still needs the user's check. */
+export function readWithAi(
+  input: AiInput,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<AiResult> {
+  return readerCall(input, client);
+}
+
+/**
+ * Reads a recipe from scans (pages in order), a PDF or a Word file. Never throws; the draft
+ * still needs the user's check against the original pages.
+ */
+export function readFilesWithAi(
+  input: { files: ExtractFile[]; uiLanguage: AiInput['uiLanguage'] },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<AiResult> {
+  return readerCall(input, client);
 }
 
 export type TranslateAiResult = { ok: true; texts: string[] } | { ok: false; error: AiError };

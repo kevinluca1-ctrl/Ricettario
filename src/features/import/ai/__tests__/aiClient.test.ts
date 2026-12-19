@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { aiErrorFrom, readWithAi, translateWithAi } from '../aiClient';
+import { aiErrorFrom, readFilesWithAi, readWithAi, translateWithAi } from '../aiClient';
 
 const ENVELOPE = {
   draft: {
@@ -51,6 +51,7 @@ describe('AI client', () => {
     [status(404), 'ai_unavailable'],
     [status(422, { error: 'not_a_recipe' }), 'ai_not_a_recipe'],
     [status(422, { error: 'invalid' }), 'ai_invalid'],
+    [status(413), 'ai_too_large'],
     [status(502), 'ai_busy'],
     [{}, 'ai_offline'],
   ])('maps a failed call to a message', async (error, expected) => {
@@ -92,5 +93,33 @@ describe('AI translation client', () => {
       ok: false,
       error: 'ai_offline',
     });
+  });
+});
+
+describe('AI client with files', () => {
+  const files = [{ kind: 'image' as const, mediaType: 'image/jpeg' as const, data: 'AAAA' }];
+
+  it('sends the pages and the language, and checks the envelope', async () => {
+    const { invoke, client: c } = client({ data: ENVELOPE });
+    const result = await readFilesWithAi({ files, uiLanguage: 'it' }, c);
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { files, uiLanguage: 'it' },
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it('reports files that are too large, no project and no network', async () => {
+    const big = client({ error: status(413) });
+    expect(await readFilesWithAi({ files, uiLanguage: 'en' }, big.client)).toEqual({
+      ok: false,
+      error: 'ai_too_large',
+    });
+    expect(await readFilesWithAi({ files, uiLanguage: 'en' }, null)).toEqual({
+      ok: false,
+      error: 'ai_unavailable',
+    });
+    expect(
+      await readFilesWithAi({ files, uiLanguage: 'en' }, client(new Error('x')).client),
+    ).toEqual({ ok: false, error: 'ai_offline' });
   });
 });
