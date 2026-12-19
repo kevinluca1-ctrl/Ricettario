@@ -7,3 +7,6 @@ docs/PLAN.md
 src/db/migrations
 src/db/seed/nutrition/values.json
 supabase/functions/_shared
+.claude/skills/supabase
+.claude/skills/supabase-postgres-best-practices
+.claude/settings.local.json

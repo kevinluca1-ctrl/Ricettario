@@ -48,3 +48,5 @@ Bugs found get a regression test before the fix.
   is tested in Jest, the Word extraction was checked once with Node).
 - Housekeeping: `main` is not the GitHub default branch yet; stacked branches 3.1 to 3.6
   are unmerged.
+
+Extra check (step photos): import a recipe whose page shows photos per step (not every site does). The panel shows "Also use the step photos (N)", off. Turn it on and Save: the photos appear on the steps in cooking mode, with the site as credit. Edit a step text before saving: that step gets no photo.

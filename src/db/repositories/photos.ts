@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { newId } from '@/lib/id';
-import { photos, recipes } from '../schema/tables';
+import { photos, recipes, recipeSteps } from '../schema/tables';
 import type { PhotoSource } from '../schema/types';
 import type { AppDb } from '../types';
 
@@ -118,6 +118,50 @@ export function addRecipePhotos(
     if (!recipe.coverPhotoId && ids[0]) {
       tx.update(recipes).set({ coverPhotoId: ids[0] }).where(eq(recipes.id, recipeId)).run();
     }
+    return ids;
+  });
+}
+
+/** Adds photos at the end of one preparation step, each with its credit. */
+export function addStepPhotos(
+  db: AppDb,
+  stepId: string,
+  files: readonly NewPhoto[],
+  now: () => number = Date.now,
+): string[] {
+  if (files.length === 0) return [];
+  return db.transaction((tx) => {
+    const step = tx
+      .select({ id: recipeSteps.id })
+      .from(recipeSteps)
+      .where(eq(recipeSteps.id, stepId))
+      .get();
+    if (!step) throw new Error(`Step not found: ${stepId}`);
+    const last = tx
+      .select({ max: sql<number | null>`max(${photos.orderIndex})` })
+      .from(photos)
+      .where(and(eq(photos.ownerType, 'step'), eq(photos.ownerId, stepId)))
+      .get();
+    const start = (last?.max ?? -1) + 1;
+    const createdAt = now();
+    const ids = files.map(() => newId());
+    tx.insert(photos)
+      .values(
+        files.map((file, index) => ({
+          id: ids[index] ?? newId(),
+          ownerType: 'step' as const,
+          ownerId: stepId,
+          uriLocal: file.path,
+          thumbUri: file.thumbPath ?? null,
+          width: file.width,
+          height: file.height,
+          ...cropColumns(file.crop),
+          ...(file.attribution ?? { source: 'own' as const }),
+          orderIndex: start + index,
+          createdAt,
+        })),
+      )
+      .run();
     return ids;
   });
 }

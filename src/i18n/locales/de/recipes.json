@@ -546,6 +546,8 @@
       "openPage": "Website öffnen",
       "coverTitle": "Foto der Website als Titelbild verwenden",
       "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist.",
+      "stepPhotosTitle": "Auch die Schrittfotos verwenden ({{count}})",
+      "stepPhotosNote": "Jedes Foto wird mit der Website als Quelle am Schritt gespeichert. Geänderte Schritte bekommen keins. Braucht Internet.",
       "translate": "Mit KI ins {{language}} übersetzen",
       "translating": "Wird übersetzt",
       "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",

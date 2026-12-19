@@ -7,7 +7,8 @@ import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
-import { addRecipePhotos } from '@/db/repositories/photos';
+import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
+import { getStepsWithPhotos } from '@/db/repositories/steps';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTerms } from '@/db/repositories/terms';
 import {
@@ -24,7 +25,7 @@ import {
 } from '@/features/import/ai/aiClient';
 import { MAX_FILES } from '@/features/import/ai/extract';
 import { searchMeals } from '@/features/import/ai/mealDbClient';
-import { coverCandidate } from '@/features/import/coverPhoto';
+import { coverCandidate, stepPhotoCount, stepPhotoPlan } from '@/features/import/coverPhoto';
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
 import { ImportMealSection } from '@/features/import/components/ImportMealSection';
@@ -70,6 +71,7 @@ export default function ImportRecipeScreen() {
   const mutate = useDbMutation();
   const { email } = useAccount();
   const [useCover, setUseCover] = useState(false);
+  const [useStepPhotos, setUseStepPhotos] = useState(false);
   const [translation, setTranslation] = useState<{
     status: 'idle' | 'busy' | 'done';
     error: AiError | null;
@@ -227,6 +229,7 @@ export default function ImportRecipeScreen() {
   const proceed = (draft: DraftRecipe) => {
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
+    setUseStepPhotos(false);
     const catalog: Catalog = {
       ingredients: listIngredients(db),
       terms: listTerms(db),
@@ -246,6 +249,8 @@ export default function ImportRecipeScreen() {
   const draftLanguage =
     stage.step === 'review' && translation.status !== 'done' ? stage.draft.language : 'other';
   const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
+  const stepPhotos = stage.step === 'review' ? stepPhotoCount(stage.draft) : 0;
+  const reviewedDraft = stage.step === 'review' ? stage.draft : null;
   const scans = stage.step === 'review' && !document ? pages : NO_SCANS;
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
@@ -280,9 +285,34 @@ export default function ImportRecipeScreen() {
           // Offline or refused: the recipe is saved without the photo.
         }
       }
+      if (reviewedDraft && useStepPhotos) {
+        const plan = stepPhotoPlan(
+          reviewedDraft,
+          getStepsWithPhotos(db, id).map((step) => ({ id: step.id, text: step.text })),
+        );
+        for (const item of plan) {
+          try {
+            const stored = await downloadCoverPhoto(item.url, item.attribution);
+            mutate((tx) => addStepPhotos(tx, item.stepId, [stored]));
+          } catch {
+            // Offline or refused: this step stays without its photo.
+          }
+        }
+      }
       router.replace({ pathname: '/recipe/[id]', params: { id } });
     },
-    [mutate, language, draftLanguage, cover, useCover, scans, keepScans],
+    [
+      mutate,
+      db,
+      language,
+      draftLanguage,
+      cover,
+      useCover,
+      reviewedDraft,
+      useStepPhotos,
+      scans,
+      keepScans,
+    ],
   );
 
   if (stage.step === 'link') {
@@ -360,6 +390,9 @@ export default function ImportRecipeScreen() {
             cover={cover}
             useCover={useCover}
             onUseCoverChange={setUseCover}
+            stepPhotos={stepPhotos}
+            useStepPhotos={useStepPhotos}
+            onUseStepPhotosChange={setUseStepPhotos}
             scans={scans}
             keepScans={keepScans}
             onKeepScansChange={setKeepScans}

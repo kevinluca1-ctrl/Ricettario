@@ -82,4 +82,15 @@ describe('import source panel', () => {
     expect(screen.getByTestId('import-translated')).toBeTruthy();
     expect(screen.queryByTestId('import-translate-button')).toBeNull();
   });
+
+  it('offers step photos only when the page has some, and reports the switch', async () => {
+    const onUseStepPhotosChange = jest.fn();
+    const { unmount } = await show();
+    expect(screen.queryByTestId('import-step-photos')).toBeNull();
+    unmount();
+    await show({ stepPhotos: 3, onUseStepPhotosChange });
+    expect(screen.getByText('Also use the step photos (3)')).toBeTruthy();
+    await fireEvent(screen.getByTestId('import-step-photos-switch'), 'valueChange', true);
+    expect(onUseStepPhotosChange).toHaveBeenCalledWith(true);
+  });
 });

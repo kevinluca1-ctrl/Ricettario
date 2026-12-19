@@ -19,6 +19,10 @@ type Props = {
   cover?: CoverCandidate | null;
   useCover?: boolean;
   onUseCoverChange?: (value: boolean) => void;
+  /** Photos the page shows on its steps; `useStepPhotos` says whether they are kept on Save. */
+  stepPhotos?: number;
+  useStepPhotos?: boolean;
+  onUseStepPhotosChange?: (value: boolean) => void;
   /** Scans the draft was read from; `onOpenScan` shows one in full next to the draft. */
   scans?: readonly StoredPhoto[];
   keepScans?: boolean;
@@ -43,6 +47,9 @@ export function ImportSourcePanel({
   cover = null,
   useCover = false,
   onUseCoverChange,
+  stepPhotos = 0,
+  useStepPhotos = false,
+  onUseStepPhotosChange,
   scans = [],
   keepScans = true,
   onKeepScansChange,
@@ -154,6 +161,24 @@ export function ImportSourcePanel({
             onValueChange={onUseCoverChange}
             accessibilityLabel={t('import.review.coverTitle')}
             testID="import-cover-switch"
+          />
+        </View>
+      ) : null}
+      {stepPhotos > 0 ? (
+        <View style={styles.cover} testID="import-step-photos">
+          <View style={styles.coverText}>
+            <Text variant="labelLarge">
+              {t('import.review.stepPhotosTitle', { count: stepPhotos })}
+            </Text>
+            <Text variant="bodySmall" style={muted}>
+              {t('import.review.stepPhotosNote')}
+            </Text>
+          </View>
+          <Switch
+            value={useStepPhotos}
+            onValueChange={onUseStepPhotosChange}
+            accessibilityLabel={t('import.review.stepPhotosTitle', { count: stepPhotos })}
+            testID="import-step-photos-switch"
           />
         </View>
       ) : null}

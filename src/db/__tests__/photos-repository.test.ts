@@ -2,6 +2,7 @@
 import { createRecipe, deleteRecipe, getRecipe, listRecipes } from '../repositories/recipes';
 import {
   addRecipePhotos,
+  addStepPhotos,
   photoAttribution,
   photoCrop,
   setPhotoCrop,
@@ -9,6 +10,7 @@ import {
   reorderRecipePhotos,
   setCoverPhoto,
 } from '../repositories/photos';
+import { getStepsWithPhotos } from '../repositories/steps';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
 
@@ -131,5 +133,30 @@ describe('photos repository', () => {
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
     });
     expect(ownRow && photoAttribution(ownRow)).toBeUndefined();
+  });
+
+  it('adds credited photos to a step, in order, and rejects unknown steps', () => {
+    const id = createRecipe(db, {
+      title: 'With steps',
+      steps: [{ text: 'Mix.' }, { text: 'Bake.' }],
+    });
+    const [first] = getStepsWithPhotos(db, id);
+    const credit = {
+      source: 'import' as const,
+      license: null,
+      licenseUrl: null,
+      author: 'Site',
+      sourceUrl: 'https://example.com/r',
+    };
+    addStepPhotos(db, first?.id ?? '', [{ ...file('s1'), attribution: credit }]);
+    addStepPhotos(db, first?.id ?? '', [file('s2')]);
+    const after = getStepsWithPhotos(db, id);
+    expect(after[0]?.photos.map((p) => [p.uriLocal, p.source, p.author])).toEqual([
+      ['photos/s1.jpg', 'import', 'Site'],
+      ['photos/s2.jpg', 'own', null],
+    ]);
+    expect(after[1]?.photos).toEqual([]);
+    expect(addStepPhotos(db, first?.id ?? '', [])).toEqual([]);
+    expect(() => addStepPhotos(db, 'nope', [file('x')])).toThrow(/not found/);
   });
 });

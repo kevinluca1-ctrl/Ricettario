@@ -210,7 +210,7 @@ Last updated: 2026-12-19 (session 5)
   - Cover photo: `coverPhoto.ts` offers the page photo (credit: author or site, photo source
     `import`); the review panel has a switch, off by default; on Save the photo is downloaded
     (`coverPhotoClient.ts`) and added only when the switch is on. A failed download saves the
-    recipe without it. Step photos (`steps[].imageUrl`) are still not offered.
+    recipe without it. Step photos: see "Step photos from web pages" below.
   - Translation: the function has a second mode, `{mode: 'translate', texts, to}`
     (`ai/translate.ts`, shared like extract). The model gets only words (title, description,
     notes, ingredient names, preparations, group labels, steps; `translateValues.ts`). Every
@@ -269,6 +269,23 @@ Last updated: 2026-12-19 (session 5)
   translate 3, dish 1, TheMealDB 1; 40 units an hour, 150 a day). The app shows "used up
   for now" (`ai_limit`). If the table is missing the function answers 503 and makes no
   call (fails closed). Not done: CAPTCHA, own SMTP, deleting old usage rows.
+
+- Step photos from web pages (2026-12-19): when a page gives photos on its steps
+  (`steps[].imageUrl`), the review panel has a second switch (off by default, shows the
+  count, at most 12). On Save each photo is downloaded and added to its step with the site as
+  credit (`addStepPhotos`, source `import`). A photo goes only to a step whose saved text is
+  still the page's text (`stepPhotoPlan`), so edited, reordered-and-changed or translated
+  steps get none instead of a wrong photo. A failed download skips that photo only.
+- Edge Function handler tests (`supabase/functions/ai-extract-recipe/__tests__/handler.test.ts`):
+  run the real `index.ts` with fakes for Deno, Supabase, the model and TheMealDB. They cover
+  auth (401), the spending limit (503 when the table is missing, 429, weights), every mode,
+  scans, PDF and the size answers (413). Word files are not covered in Jest because mammoth
+  loads with a dynamic import; that path was checked by hand.
+- Photos "gone" on the phone after the folder move: nothing in the repo or on this Mac
+  explains it. Photos live in the phone app's private storage as paths relative to its
+  document folder, so moving the project folder cannot affect them; a reinstall of the
+  development build or a different app id would. No backup file was found on this Mac.
+  Needs the user's check: Settings backup restore, if a backup exists.
 
 ## Waiting for the user
 
