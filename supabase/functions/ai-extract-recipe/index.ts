@@ -83,6 +83,10 @@ Deno.serve(async (request) => {
   } catch {
     return json({ error: 'bad_request' }, 400);
   }
+  // `null`, a list or a number is no request; refuse it before it can cost anything.
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return json({ error: 'bad_request' }, 400);
+  }
   // Anyone may register, so every call counts against the user's own limit (table ai_usage).
   const usageMode: UsageMode = usageModeOf(body);
   const asUser = createClient(

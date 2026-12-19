@@ -25,6 +25,10 @@ describe('food safety table', () => {
     expect(ids(['Hackfleisch'])).toContain('minced');
     expect(ids(['Spaghetti'], [step('Mit Eiern mischen.')])).toContain('egg_dish');
     expect(ids(['Tomaten', 'Basilikum'])).toEqual([]);
+    // Short words must start a word: avocado is not goose, Zutaten are not duck.
+    expect(ids(['Avocado', 'Zutaten', 'Computer'])).toEqual([]);
+    expect(ids(['Rinderhackfleisch'])).toContain('minced');
+    expect(ids(['Entenbrust'])).toContain('poultry');
   });
 
   it('reads stated core temperatures', () => {

@@ -344,6 +344,13 @@ Last updated: 2026-12-19 (session 5)
     Editor, redeploy the function, build a new development APK (share intent), then do
     the Phase 4 section of AUDIT.md.
 
+- Overnight hardening pass (2026-12-19, same branch, no new features): the function now
+  refuses a body that is not an object (`null` crashed it with a 500); the food-safety
+  keywords match word starts for short words (avocado was read as goose); a failed save of
+  an optimized or diet variant deletes the half-made copy; handler tests for all new modes
+  and their usage weights; share bridge tests. 843 tests. The function needs a redeploy for
+  the null-body fix.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

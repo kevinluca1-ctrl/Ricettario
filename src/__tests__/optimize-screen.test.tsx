@@ -125,3 +125,25 @@ describe('optimize method screen', () => {
     expect(screen.getByTestId('optimize-sign-in')).toBeTruthy();
   });
 });
+
+describe('optimize screen: failed save', () => {
+  it('leaves no half-made copy behind when the change is refused', async () => {
+    mockEmail = 'me@example.com';
+    mockOptimize.mockResolvedValue({
+      ok: true,
+      data: {
+        summary: 's',
+        steps: [
+          { from: 0, text: '', durationMin: 1 },
+          { from: 1, text: 'x' },
+        ],
+      },
+    });
+    const db = await open();
+    await act(async () => fireEvent.press(screen.getByTestId('optimize-run')));
+    await waitFor(() => expect(screen.getByTestId('optimize-result')).toBeTruthy());
+    await act(async () => fireEvent.press(screen.getByTestId('optimize-save')));
+    await waitFor(() => expect(screen.getByTestId('optimize-save-failed')).toBeTruthy());
+    expect(listRecipes(db)).toHaveLength(1);
+  });
+});

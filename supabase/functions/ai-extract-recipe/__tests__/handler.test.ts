@@ -260,3 +260,72 @@ describe('Edge Function: scans, PDF and Word files', () => {
     expect(modelBodies).toHaveLength(0);
   });
 });
+
+describe('Edge Function: enrichment and phase 4 modes', () => {
+  const ENRICH = { mode: 'enrich', title: 'Carbonara', uiLanguage: 'en' };
+  const ENRICHED = { themes: ['Roman cuisine'], tags: ['Pasta'], confidence: 'high' };
+
+  it('counts each new mode under its own name and weight', async () => {
+    modelAnswers = [
+      JSON.stringify(ENRICHED),
+      JSON.stringify({ candidates: [{ name: 'Lasagne', confidence: 'high' }] }),
+      JSON.stringify({
+        steps: [{ from: 0, text: 'Bake.', temperatureC: 180, durationMin: 30 }],
+      }),
+      JSON.stringify({ substitutions: [], summary: '' }),
+      JSON.stringify({
+        familyLabel: 'Pastries',
+        members: [{ localName: 'Börek' }],
+        originStatus: 'unknown',
+      }),
+    ];
+    await call(ENRICH);
+    await call({ mode: 'recognize', image: { mediaType: 'image/jpeg', data: 'AAAA' } });
+    await call({
+      mode: 'optimize',
+      title: 'Cake',
+      ingredients: ['flour'],
+      steps: [{ text: 'Bake.' }],
+    });
+    await call({
+      mode: 'variant',
+      title: 'Cake',
+      servings: 4,
+      ingredients: [{ index: 0, text: 'flour' }],
+      diet: { name: 'Keto' },
+    });
+    await call({ mode: 'family', title: 'Börek' });
+    expect(mockSpent).toEqual([
+      { mode: 'enrich', cost: 3 },
+      { mode: 'recognize', cost: 6 },
+      { mode: 'optimize', cost: 6 },
+      { mode: 'variant', cost: 8 },
+      { mode: 'family', cost: 4 },
+    ]);
+  });
+
+  it('answers 400 for a bad request and 422 when the model stays invalid', async () => {
+    expect((await call({ mode: 'enrich' })).status).toBe(400);
+    modelAnswers = ['nope', 'still nope'];
+    expect((await call(ENRICH)).status).toBe(422);
+  });
+
+  it('refuses an unsafe optimized method even when the model insists', async () => {
+    const unsafe = JSON.stringify({
+      steps: [{ from: 0, text: 'Serve the chicken rare.', temperatureC: 200, durationMin: 60 }],
+    });
+    modelAnswers = [unsafe, unsafe];
+    const response = await call({
+      mode: 'optimize',
+      title: 'Roast chicken',
+      ingredients: ['chicken'],
+      steps: [{ text: 'Roast the chicken.', temperatureC: 200, durationMin: 60 }],
+    });
+    expect(response.status).toBe(422);
+  });
+
+  it('does not crash on a body that is not an object', async () => {
+    expect((await call('null')).status).toBe(400);
+    expect((await call('[]')).status).toBe(400);
+  });
+});

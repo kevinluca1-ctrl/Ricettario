@@ -143,9 +143,18 @@ export type SafetyViolation =
   | { kind: 'undercooked'; rule: SafetyRule['id']; stepIndex: number; word: string }
   | { kind: 'lessHeat'; rule: SafetyRule['id']; stepIndex: number };
 
+/**
+ * Whether the text names one of the foods. Short words ("oca", "ente", "ei") must start a
+ * word, otherwise "avocado" would read as goose; longer words may sit inside a German
+ * compound ("Rinderhackfleisch").
+ */
 function mentions(text: string, keywords: readonly string[]): boolean {
   const lower = ` ${text.toLowerCase()} `;
-  return keywords.some((word) => lower.includes(word));
+  return keywords.some((word) => {
+    const trimmed = word.trim();
+    if (trimmed.length > 4) return lower.includes(trimmed);
+    return new RegExp(`(^|[^\\p{L}])${trimmed}`, 'u').test(lower);
+  });
 }
 
 /** The rules whose food appears in the ingredient lines or the method. */

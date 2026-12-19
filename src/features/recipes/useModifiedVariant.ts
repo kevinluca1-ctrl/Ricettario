@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import {
+  deleteRecipe,
   getRecipe,
   toRecipeInput,
   updateRecipe,
@@ -31,8 +32,15 @@ export function useModifiedVariant() {
       const id = await create(parentId, options);
       const copy = getRecipe(db, id);
       if (!copy) throw new Error(`Variant not found: ${id}`);
-      const removed = mutate((tx) => updateRecipe(tx, id, change(toRecipeInput(copy), copy)));
-      deletePhotoFiles(removed.removedPhotoUris);
+      try {
+        const removed = mutate((tx) => updateRecipe(tx, id, change(toRecipeInput(copy), copy)));
+        deletePhotoFiles(removed.removedPhotoUris);
+      } catch (error) {
+        // Do not leave a half-made copy in the archive when the change did not go through.
+        const { photoUris } = mutate((tx) => deleteRecipe(tx, id));
+        deletePhotoFiles(photoUris);
+        throw error;
+      }
       return id;
     },
     [create, db, mutate],
