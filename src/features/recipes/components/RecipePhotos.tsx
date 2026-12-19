@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { useDbMutation } from '@/db/DatabaseProvider';
 import {
   deleteRecipePhoto,
+  addRecipePhotos,
   photoCrop,
   setCoverPhoto,
   setPhotoCrop,
@@ -27,6 +28,10 @@ import { COVER_ASPECT } from '@/features/photos/crop';
 import { CropEditor } from '@/features/photos/CropEditor';
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { SuggestedPhotoCard } from '@/features/suggestions/components/SuggestedPhotoCard';
+import { WebPhotoDialog } from '@/features/photos/WebPhotoDialog';
+import type { WebPhoto } from '@/features/photos/webPhotos';
+import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSuggestion';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
@@ -40,13 +45,21 @@ type Props = {
   coverPhotoId: string | null;
   /** Wikidata item of the dish: a recipe without photos may get a Commons suggestion. */
   wikidataId?: string | null;
+  /** Recipe title: the search text of "Browse web" (hidden when empty). */
+  title?: string;
 };
 
 /**
  * Cover image plus a strip of all photos. Photos are saved right away, so this
  * works the same for new and existing recipes.
  */
-export function RecipePhotos({ recipeId, photos, coverPhotoId, wikidataId = null }: Props) {
+export function RecipePhotos({
+  recipeId,
+  photos,
+  coverPhotoId,
+  wikidataId = null,
+  title = '',
+}: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const mutate = useDbMutation();
@@ -64,6 +77,15 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId, wikidataId = null
     hasPhotos: photos.length > 0,
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const { onlineSuggestions } = usePreferences();
+  const [webOpen, setWebOpen] = useState(false);
+  const canBrowse = onlineSuggestions && title.trim().length >= 2;
+  const addWebPhoto = async (photo: WebPhoto) => {
+    const stored = await downloadCoverPhoto(photo.downloadUrl, photo.attribution);
+    const ids = mutate((db) => addRecipePhotos(db, recipeId, [stored]));
+    setWebOpen(false);
+    onAdded(ids);
+  };
   const [viewing, setViewing] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
 
@@ -85,6 +107,17 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId, wikidataId = null
         title={t('photos.gallery')}
         onPress={() => pick(fromGallery)}
       />
+      {canBrowse ? (
+        <Menu.Item
+          leadingIcon="web"
+          title={t('photos.web.menu')}
+          onPress={() => {
+            setMenuOpen(false);
+            setWebOpen(true);
+          }}
+          testID="browse-web-photos"
+        />
+      ) : null}
     </Menu>
   );
 
@@ -252,6 +285,12 @@ export function RecipePhotos({ recipeId, photos, coverPhotoId, wikidataId = null
           if (path) deletePhotoFiles([path]);
         }}
         destructive
+      />
+      <WebPhotoDialog
+        visible={webOpen}
+        title={title}
+        onChoose={addWebPhoto}
+        onDismiss={() => setWebOpen(false)}
       />
       <Portal>
         <Snackbar visible={error !== null} onDismiss={clearError} duration={5000}>

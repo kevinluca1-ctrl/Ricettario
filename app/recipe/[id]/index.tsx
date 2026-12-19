@@ -120,6 +120,7 @@ export default function RecipeDetailScreen() {
           photos={detail.photos}
           coverPhotoId={recipe.coverPhotoId}
           wikidataId={recipe.wikidataId}
+          title={recipe.title}
         />
 
         <RecipeHeader recipe={recipe} />

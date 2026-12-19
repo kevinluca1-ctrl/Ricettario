@@ -304,6 +304,16 @@
       "use": "Use as cover",
       "dismiss": "Dismiss",
       "failed": "The photo could not be downloaded. Please try again."
+    },
+    "web": {
+      "menu": "Browse web",
+      "title": "Photos from the web",
+      "note": "Free photos found by the recipe title. The credit is saved with the photo.",
+      "empty": "No free photo found for this title.",
+      "error": "The photo search is not reachable right now.",
+      "failed": "This photo could not be saved. Try another one.",
+      "use": "Use this photo",
+      "close": "Close"
     }
   },
   "variant": {

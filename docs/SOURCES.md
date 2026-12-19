@@ -94,3 +94,7 @@ fields are still empty. Waits for the Phase 3 backend; nothing to decide here no
 Build order: Wikidata lookup behind the switch, then Commons photo suggestions, then
 TheMealDB, then AI fallback and illustrations once the Phase 3 backend exists. Photo
 attribution fields are done (3b.5).
+
+## Openverse (Browse web photos)
+
+Source of the third photo option "Browse web". API: `https://api.openverse.org/v1/images/`, no key. Only the recipe title (plus the word "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA photographs, https only. A photo is downloaded only after a tap and saved with license, author and source link (photo source `import`). Google image search is not used: its results carry no reliable license.

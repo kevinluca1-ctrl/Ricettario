@@ -304,6 +304,16 @@
       "use": "Als Titelbild verwenden",
       "dismiss": "Ausblenden",
       "failed": "Das Foto konnte nicht geladen werden. Bitte versuche es erneut."
+    },
+    "web": {
+      "menu": "Im Web suchen",
+      "title": "Fotos aus dem Web",
+      "note": "Freie Fotos, gefunden über den Rezepttitel. Die Quellenangabe wird mit dem Foto gespeichert.",
+      "empty": "Für diesen Titel wurde kein freies Foto gefunden.",
+      "error": "Die Fotosuche ist gerade nicht erreichbar.",
+      "failed": "Dieses Foto konnte nicht gespeichert werden. Probiere ein anderes.",
+      "use": "Dieses Foto verwenden",
+      "close": "Schließen"
     }
   },
   "variant": {

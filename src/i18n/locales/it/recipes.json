@@ -304,6 +304,16 @@
       "use": "Usa come copertina",
       "dismiss": "Nascondi",
       "failed": "Non è stato possibile scaricare la foto. Riprova."
+    },
+    "web": {
+      "menu": "Cerca sul web",
+      "title": "Foto dal web",
+      "note": "Foto libere trovate con il titolo della ricetta. Il credito viene salvato con la foto.",
+      "empty": "Nessuna foto libera trovata per questo titolo.",
+      "error": "La ricerca di foto non è raggiungibile in questo momento.",
+      "failed": "Non è stato possibile salvare questa foto. Provane un'altra.",
+      "use": "Usa questa foto",
+      "close": "Chiudi"
     }
   },
   "variant": {
