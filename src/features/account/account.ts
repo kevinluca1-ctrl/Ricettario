@@ -14,7 +14,10 @@ export function isEmail(value: string): boolean {
   return EMAIL.test(value.trim());
 }
 
-/** Sends the one-time sign-in link. New accounts are not created here (sign-ups are off). */
+/**
+ * Sends the one-time sign-in link. An address without an account gets one: opening the link
+ * proves the address is the user's. The spending limit per user is in the Edge Function.
+ */
 export async function sendLoginLink(
   email: string,
   client: SupabaseClient | null = getSupabase(),
@@ -24,12 +27,10 @@ export async function sendLoginLink(
   try {
     const { error } = await client.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: AUTH_REDIRECT, shouldCreateUser: false },
+      options: { emailRedirectTo: AUTH_REDIRECT, shouldCreateUser: true },
     });
     if (!error) return { ok: true };
     if (error.status === 429) return { ok: false, error: 'rate_limited' };
-    // "Signups not allowed" for an unknown address looks like an unreachable service here,
-    // so the screen does not reveal which addresses have an account.
     return { ok: false, error: error.status === undefined ? 'offline' : 'unavailable' };
   } catch {
     return { ok: false, error: 'offline' };

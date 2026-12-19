@@ -20,6 +20,8 @@ export type AiError =
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
+  /** The user's own spending limit is used up for now. */
+  | 'ai_limit'
   /** The files are over the size or page limit. */
   | 'ai_too_large'
   | 'ai_offline';
@@ -37,6 +39,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   if (status === 401) return 'ai_sign_in';
   if (status === 404) return 'ai_unavailable';
   if (status === 413) return 'ai_too_large';
+  if (status === 429) return 'ai_limit';
   if (status === 422) {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
     if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';

@@ -56,7 +56,7 @@
     },
     "account": {
       "title": "Konto (optional)",
-      "description": "Nur nötig, um Rezepte mit KI zu lesen und für TheMealDB. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort.",
+      "description": "Nur nötig, um Rezepte mit KI zu lesen und für TheMealDB. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort. Eine neue Adresse bekommt automatisch ein Konto.",
       "email": "E-Mail-Adresse",
       "send": "Anmeldelink senden",
       "sent": "Link gesendet. Öffne ihn auf diesem Handy.",

@@ -192,7 +192,7 @@ Last updated: 2026-12-19 (session 5)
   - Supabase project exists (EU). The URL and the publishable key are in `.env`
     (`EXPO_PUBLIC_SUPABASE_*`, public by design).
   - Settings > Account: sign in with an email link (PKCE, redirect `ricettario://auth/callback`,
-    handled by `app/auth/callback.tsx`; sign-ups are off, so `shouldCreateUser: false`).
+    handled by `app/auth/callback.tsx`; `shouldCreateUser` is true since 2026-12-19: anyone may register, see the spending limit below).
     Session in AsyncStorage (no new native module, so no new dev build is needed).
   - `supabase/functions/ai-extract-recipe`: needs a signed-in user (checked in code,
     `verify_jwt = false` in `supabase/config.toml` because the publishable key is not a JWT),
@@ -259,6 +259,16 @@ Last updated: 2026-12-19 (session 5)
     appear as suggestions marked "AI draft" (keep, edit or remove), never over typed values.
   - All function modes are in one function: read recipe (text, files), translate, dish,
     themealdb. One deploy covers all of them. See docs/AUDIT.md for the checklist.
+
+- Open registration and spending limit (2026-12-19, after the user could not sign in because
+  the address had no account): the app now creates an account for a new address when its
+  email link is opened. Because every AI call spends the owner's key, the function counts
+  calls per user in `ai_usage` (RLS: own rows only; migration
+  `supabase/migrations/20261219000000_ai_usage.sql`, to be run once by the user before the
+  next deploy) and answers 429 over the limit (`ai/quota.ts`: weights read 5, files 8,
+  translate 3, dish 1, TheMealDB 1; 40 units an hour, 150 a day). The app shows "used up
+  for now" (`ai_limit`). If the table is missing the function answers 503 and makes no
+  call (fails closed). Not done: CAPTCHA, own SMTP, deleting old usage rows.
 
 ## Waiting for the user
 

@@ -56,7 +56,7 @@
     },
     "account": {
       "title": "Account (optional)",
-      "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password.",
+      "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
       "email": "Email address",
       "send": "Send sign-in link",
       "sent": "Link sent. Open it on this phone.",

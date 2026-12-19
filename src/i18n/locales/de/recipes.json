@@ -520,7 +520,8 @@
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
       "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
-      "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus."
+      "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
+      "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Es ist innerhalb eines Tages wieder verfügbar."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",

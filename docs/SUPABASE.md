@@ -33,13 +33,27 @@ keeps working without an account (decision D2: login is optional).
 2. Authentication, URL configuration: add `ricettario://auth/callback` to the redirect
    URLs. This is the app's own address scheme (`app.json`), so the link in the email
    opens the app.
-3. Authentication, Users, **Add user**, Create new user: enter your email address, leave
-   the password empty if the form allows it, and tick **Auto Confirm User**. The app never
-   creates accounts itself (it asks for a link with `shouldCreateUser: false`), so an
-   address without a user here gets no email and the app shows only a generic "not
-   available" message, on purpose. Do the same for each family member.
-4. Authentication, sign-ups: turn **off** "Allow new users to sign up" after you have
-   created your own account (and your family's), so nobody else can get in.
+3. Authentication, sign-ups: leave **Allow new users to sign up** on. Anyone can register
+   by typing an address in the app and opening the link that arrives by email (opening it
+   proves the address). The app asks for the link with `shouldCreateUser: true`, so no user
+   has to be created by hand. The protection against misuse is the spending limit below,
+   not a list of allowed people.
+4. Optional later: the built-in Supabase mailer only sends a few emails an hour. For more
+   users, add your own SMTP service under Authentication, Emails, SMTP settings.
+
+### Spending limit per user (run once, before deploying the function)
+
+Every AI call spends your Anthropic key, so the function counts each user's calls and
+refuses calls over a limit (about 8 recipe reads an hour and 30 a day; a scan or PDF read
+counts more than a text read; limits in `src/features/import/ai/quota.ts`). The counts live
+in the table `ai_usage` (user id, kind of call, weight, time: no recipe text or photos).
+
+1. Supabase dashboard, SQL Editor: paste the file
+   `supabase/migrations/20261219000000_ai_usage.sql` and run it. (Or with the command
+   line: `npx supabase db push --linked`, which asks for the database password.)
+2. Then deploy the function. If the table is missing, the function answers 503 and no AI
+   call is made, so nothing can be spent unchecked.
+3. Your Anthropic monthly spending limit stays the last safety net.
 
 ### 3. The AI key (Anthropic)
 

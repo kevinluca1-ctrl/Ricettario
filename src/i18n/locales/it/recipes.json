@@ -520,7 +520,8 @@
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
       "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
-      "ai_not_a_dish": "Non sembra il nome di un piatto."
+      "ai_not_a_dish": "Non sembra il nome di un piatto.",
+      "ai_limit": "Hai esaurito per ora le letture con l'IA. Tornano disponibili entro un giorno."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",

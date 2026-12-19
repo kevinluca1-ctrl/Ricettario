@@ -56,7 +56,7 @@
     },
     "account": {
       "title": "Account (facoltativo)",
-      "description": "Serve solo per leggere le ricette con l'IA e per TheMealDB. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password.",
+      "description": "Serve solo per leggere le ricette con l'IA e per TheMealDB. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password. Un nuovo indirizzo ottiene automaticamente un account.",
       "email": "Indirizzo email",
       "send": "Invia il link di accesso",
       "sent": "Link inviato. Aprilo su questo telefono.",

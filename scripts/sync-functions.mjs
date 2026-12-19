@@ -13,6 +13,7 @@ const FILES = [
   'src/features/import/ai/translate.ts',
   'src/features/import/ai/mealDbRequest.ts',
   'src/features/import/ai/dish.ts',
+  'src/features/import/ai/quota.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');
 

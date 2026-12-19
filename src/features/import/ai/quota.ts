@@ -1,0 +1,42 @@
+// Spending limit per signed-in user. Anyone may register, and every AI call spends the
+// owner's Anthropic key, so the Edge Function counts each user's calls (table `ai_usage`,
+// supabase/migrations) and refuses calls over the limit. Shared with the function like
+// extract.ts: pure, no network.
+
+export type UsageMode = 'read' | 'read_files' | 'translate' | 'dish' | 'themealdb';
+
+/** Relative cost of one call: a scan or PDF read costs the most, a dish lookup the least. */
+export const CALL_COST: Readonly<Record<UsageMode, number>> = {
+  read: 5,
+  read_files: 8,
+  translate: 3,
+  dish: 1,
+  themealdb: 1,
+};
+
+/** Cost units per rolling hour and day: about 8 recipe reads an hour and 30 a day. */
+export const QUOTA_LIMITS = { hour: 40, day: 150 } as const;
+
+export type UsageRow = { cost: number; createdAt: string };
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+function spent(rows: readonly UsageRow[], now: number, windowMs: number): number {
+  return rows.reduce((sum, row) => {
+    const at = Date.parse(row.createdAt);
+    return Number.isFinite(at) && now - at < windowMs ? sum + row.cost : sum;
+  }, 0);
+}
+
+/** Whether the call may go ahead, given the user's earlier calls in the last 24 hours. */
+export function checkQuota(
+  rows: readonly UsageRow[],
+  mode: UsageMode,
+  now: number = Date.now(),
+): { ok: true; cost: number } | { ok: false; window: 'hour' | 'day' } {
+  const cost = CALL_COST[mode];
+  if (spent(rows, now, HOUR_MS) + cost > QUOTA_LIMITS.hour) return { ok: false, window: 'hour' };
+  if (spent(rows, now, DAY_MS) + cost > QUOTA_LIMITS.day) return { ok: false, window: 'day' };
+  return { ok: true, cost };
+}

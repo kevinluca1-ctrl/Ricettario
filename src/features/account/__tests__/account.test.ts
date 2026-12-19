@@ -17,14 +17,14 @@ describe('account', () => {
     expect(isEmail(' a@b.co ')).toBe(true);
   });
 
-  it('sends the link with the app address and never creates accounts', async () => {
+  it('sends the link with the app address; a new address gets an account', async () => {
     const signInWithOtp = jest.fn(async () => ({ error: null }));
     expect(await sendLoginLink(' me@example.com ', client({ signInWithOtp }))).toEqual({
       ok: true,
     });
     expect(signInWithOtp).toHaveBeenCalledWith({
       email: 'me@example.com',
-      options: { emailRedirectTo: 'ricettario://auth/callback', shouldCreateUser: false },
+      options: { emailRedirectTo: 'ricettario://auth/callback', shouldCreateUser: true },
     });
   });
 

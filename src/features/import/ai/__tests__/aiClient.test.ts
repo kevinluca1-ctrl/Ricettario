@@ -58,6 +58,7 @@ describe('AI client', () => {
     [status(422, { error: 'not_a_recipe' }), 'ai_not_a_recipe'],
     [status(422, { error: 'invalid' }), 'ai_invalid'],
     [status(413), 'ai_too_large'],
+    [status(429), 'ai_limit'],
     [status(422, { error: 'not_a_dish' }), 'ai_not_a_dish'],
     [status(502), 'ai_busy'],
     [{}, 'ai_offline'],

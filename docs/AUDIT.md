@@ -7,11 +7,14 @@ below has been tried on the phone or against the real services.
 
 ## Before testing
 
+0. Run `supabase/migrations/20261219000000_ai_usage.sql` once in the Supabase SQL Editor
+   (spending limit table; without it the function refuses every call with 503).
 1. Redeploy the function (one deploy covers every mode):
    `npx supabase functions deploy ai-extract-recipe --remote=gegrgygijnmmddwztaxu --use-api`
 2. Set the secret `THEMEALDB_KEY` (supporter key) in the Supabase dashboard.
 3. Start Metro with the Wi-Fi address: `REACT_NATIVE_PACKAGER_HOSTNAME=$(ipconfig getifaddr en0) npx expo start --dev-client`
-4. Sign in with the email link in Settings (3.5 check: the link opens `ricettario://auth/callback`).
+4. Sign in with the email link in Settings with any address; a new address gets an account
+   (3.5 check: the link opens `ricettario://auth/callback`).
 
 ## Phone checks, in order
 
@@ -37,8 +40,9 @@ Bugs found get a regression test before the fix.
 - Translation wording, and that nothing numeric changed in a real recipe.
 - TheMealDB: terms and photo license handling (docs/SOURCES.md section 5); the supporter
   key and naming TheMealDB as source.
-- Costs: every AI mode spends the owner's Anthropic key; a sign-in is required, there is
-  no per-user rate limit yet (consider one before sharing the app).
+- Costs: every AI mode spends the owner's Anthropic key. Registration is open, protected by
+  a per-user limit (`ai/quota.ts`); judge whether the limits fit, and whether a CAPTCHA or
+  email-domain rule is wanted.
 - Known gaps: step photos of web recipes are not offered; sharing into the app (F60) needs
   a new development build; the function has no automated test under Deno (the shared logic
   is tested in Jest, the Word extraction was checked once with Node).
