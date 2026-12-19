@@ -548,6 +548,19 @@
         "en": "inglese",
         "it": "italiano"
       }
+    },
+    "files": {
+      "title": "Oppure leggi foto o un file",
+      "body": "Scatta o scegli fino a {{count}} foto di una ricetta, in ordine di pagina (per esempio fronte e retro di una scheda), oppure scegli un file PDF o Word. L'IA li legge come un'unica ricetta.",
+      "document": "File PDF o Word",
+      "page": "Pagina {{index}}",
+      "moveEarlier": "Sposta la pagina prima",
+      "remove": "Rimuovi pagina",
+      "errors": {
+        "unsupported": "Si possono leggere solo file PDF e Word (.docx).",
+        "too_large": "Questo file è troppo grande. Scegline uno più piccolo.",
+        "unreadable": "Impossibile aprire il file."
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
@@ -15,20 +15,35 @@ import {
   questionsToAsk,
   type ImportAnswers,
 } from '@/features/import/applyAnswers';
-import { readWithAi, translateWithAi, type AiError } from '@/features/import/ai/aiClient';
+import {
+  readFilesWithAi,
+  readWithAi,
+  translateWithAi,
+  type AiError,
+} from '@/features/import/ai/aiClient';
+import { MAX_FILES } from '@/features/import/ai/extract';
 import { coverCandidate } from '@/features/import/coverPhoto';
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
+import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
 import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
 import { translatableTexts } from '@/features/import/translateValues';
 import { ImportSourcePanel } from '@/features/import/components/ImportSourcePanel';
 import type { DraftRecipe } from '@/features/import/draft';
+import {
+  pickDocument,
+  scanToFile,
+  type DocumentError,
+  type PickedDocument,
+} from '@/features/import/filePrep';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
+import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { deletePhotoFiles, type StoredPhoto } from '@/lib/photoFiles';
 
 type Stage =
   | {
@@ -53,6 +68,26 @@ export default function ImportRecipeScreen() {
     status: 'idle' | 'busy' | 'done';
     error: AiError | null;
   }>({ status: 'idle', error: null });
+  const [pages, setPages] = useState<StoredPhoto[]>([]);
+  const [document, setDocument] = useState<PickedDocument | null>(null);
+  const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
+  const pagesRef = useRef<StoredPhoto[]>([]);
+  useEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
+  // Scans taken here live in app storage; leaving without saving removes them again.
+  useEffect(
+    () => () => {
+      deletePhotoFiles(pagesRef.current.map((page) => page.path));
+    },
+    [],
+  );
+  const picker = usePhotoPicker((stored) => {
+    const room = MAX_FILES - pagesRef.current.length;
+    deletePhotoFiles(stored.slice(room).map((page) => page.path));
+    setFileProblem(null);
+    setPages([...pagesRef.current, ...stored.slice(0, room)]);
+  });
   /** Changes when the review values are replaced, so the form starts again from them. */
   const [formVersion, setFormVersion] = useState(0);
   const [stage, setStage] = useState<Stage>({
@@ -92,6 +127,49 @@ export default function ImportRecipeScreen() {
       return;
     }
     proceed(result.envelope.draft);
+  };
+
+  const readFiles = async () => {
+    setStage({ step: 'link', loading: true, error: null, pageText: null });
+    let files;
+    try {
+      files = document ? [document.file] : await Promise.all(pages.map((p) => scanToFile(p.path)));
+    } catch {
+      setFileProblem('unreadable');
+      setStage({ step: 'link', loading: false, error: null, pageText: null });
+      return;
+    }
+    const result = await readFilesWithAi({ files, uiLanguage: language });
+    if (!result.ok) {
+      setStage({ step: 'link', loading: false, error: result.error, pageText: null });
+      return;
+    }
+    proceed(result.envelope.draft);
+  };
+
+  const choosePdfOrWord = async () => {
+    setFileProblem(null);
+    const picked = await pickDocument();
+    if (!picked) return;
+    if ('error' in picked) setFileProblem(picked.error);
+    else setDocument(picked);
+  };
+
+  const removePage = (index: number) => {
+    const page = pages[index];
+    if (page) deletePhotoFiles([page.path]);
+    setPages(pages.filter((_, i) => i !== index));
+  };
+
+  const movePage = (index: number, by: -1 | 1) => {
+    const next = [...pages];
+    const other = index + by;
+    const a = next[index];
+    const b = next[other];
+    if (!a || !b) return;
+    next[index] = b;
+    next[other] = a;
+    setPages(next);
   };
 
   const translateReview = async () => {
@@ -159,6 +237,24 @@ export default function ImportRecipeScreen() {
         onReadWithAi={(text, pasted) => void readAi(text, pasted)}
         onOpenSettings={() => router.push('/settings')}
         onTypeInstead={() => router.replace('/recipe/new')}
+        footer={
+          <ImportFilesSection
+            pages={pages}
+            documentName={document?.name ?? null}
+            busy={picker.importing > 0}
+            loading={stage.loading}
+            signedIn={email !== null}
+            problem={fileProblem ?? picker.error}
+            onCamera={() => void picker.fromCamera()}
+            onGallery={() => void picker.fromGallery()}
+            onPickDocument={() => void choosePdfOrWord()}
+            onMovePage={movePage}
+            onRemovePage={removePage}
+            onClearDocument={() => setDocument(null)}
+            onRead={() => void readFiles()}
+            onOpenSettings={() => router.push('/settings')}
+          />
+        }
       />
     );
   }

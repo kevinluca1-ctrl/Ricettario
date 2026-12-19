@@ -548,6 +548,19 @@
         "en": "English",
         "it": "Italian"
       }
+    },
+    "files": {
+      "title": "Or read photos or a file",
+      "body": "Take or choose up to {{count}} photos of one recipe, in page order (for example front and back of a card), or choose a PDF or Word file. The AI reads them as one recipe.",
+      "document": "PDF or Word file",
+      "page": "Page {{index}}",
+      "moveEarlier": "Move page earlier",
+      "remove": "Remove page",
+      "errors": {
+        "unsupported": "Only PDF and Word (.docx) files can be read.",
+        "too_large": "This file is too large. Choose a smaller one.",
+        "unreadable": "The file could not be opened."
+      }
     }
   }
 }

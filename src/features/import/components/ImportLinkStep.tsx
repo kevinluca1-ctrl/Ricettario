@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,8 @@ type Props = {
   onReadWithAi: (text: string, pasted: string) => void;
   onOpenSettings: () => void;
   onTypeInstead: () => void;
+  /** Below the link actions, e.g. the photo and file section. */
+  footer?: ReactNode;
 };
 
 /** First step of the import: the link, and what to do when the page cannot be read. */
@@ -35,6 +37,7 @@ export function ImportLinkStep({
   onReadWithAi,
   onOpenSettings,
   onTypeInstead,
+  footer = null,
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -115,6 +118,7 @@ export function ImportLinkStep({
           </Button>
         </>
       ) : null}
+      {footer}
     </ScrollView>
   );
 }

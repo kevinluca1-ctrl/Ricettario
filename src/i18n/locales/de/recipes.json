@@ -548,6 +548,19 @@
         "en": "Englische",
         "it": "Italienische"
       }
+    },
+    "files": {
+      "title": "Oder Fotos oder eine Datei lesen",
+      "body": "Mache oder wähle bis zu {{count}} Fotos eines Rezepts in Seitenreihenfolge (zum Beispiel Vorder- und Rückseite einer Karte) oder wähle eine PDF- oder Word-Datei. Die KI liest sie als ein Rezept.",
+      "document": "PDF- oder Word-Datei",
+      "page": "Seite {{index}}",
+      "moveEarlier": "Seite nach vorn",
+      "remove": "Seite entfernen",
+      "errors": {
+        "unsupported": "Nur PDF- und Word-Dateien (.docx) können gelesen werden.",
+        "too_large": "Diese Datei ist zu groß. Wähle eine kleinere.",
+        "unreadable": "Die Datei konnte nicht geöffnet werden."
+      }
     }
   }
 }
