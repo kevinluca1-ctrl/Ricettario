@@ -535,7 +535,9 @@
       "course": "Portata sul sito: {{value}}",
       "show": "Mostra l'originale",
       "hide": "Nascondi l'originale",
-      "openPage": "Apri il sito"
+      "openPage": "Apri il sito",
+      "coverTitle": "Usa la foto del sito come copertina",
+      "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo."
     }
   }
 }

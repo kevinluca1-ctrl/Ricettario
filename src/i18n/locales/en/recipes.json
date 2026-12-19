@@ -535,7 +535,9 @@
       "course": "Course on the website: {{value}}",
       "show": "Show the original",
       "hide": "Hide the original",
-      "openPage": "Open website"
+      "openPage": "Open website",
+      "coverTitle": "Use the website photo as cover",
+      "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on."
     }
   }
 }

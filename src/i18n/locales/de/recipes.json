@@ -535,7 +535,9 @@
       "course": "Gang auf der Website: {{value}}",
       "show": "Original anzeigen",
       "hide": "Original ausblenden",
-      "openPage": "Website öffnen"
+      "openPage": "Website öffnen",
+      "coverTitle": "Foto der Website als Titelbild verwenden",
+      "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist."
     }
   }
 }

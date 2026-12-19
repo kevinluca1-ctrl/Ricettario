@@ -1,20 +1,34 @@
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
-import { Button, Surface, Text, useTheme } from 'react-native-paper';
+import { Image, Linking, StyleSheet, View } from 'react-native';
+import { Button, Surface, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { radius, spacing } from '@/theme';
 
+import type { CoverCandidate } from '../coverPhoto';
 import type { DraftRecipe } from '../draft';
 import type { MappedDraft } from '../mapDraft';
 
-type Props = { draft: DraftRecipe; unplaced: MappedDraft['unplaced'] };
+type Props = {
+  draft: DraftRecipe;
+  unplaced: MappedDraft['unplaced'];
+  /** The website's photo, when there is one; `useCover` says whether it is kept on Save. */
+  cover?: CoverCandidate | null;
+  useCover?: boolean;
+  onUseCoverChange?: (value: boolean) => void;
+};
 
 /**
  * On the review screen, above the form: the recipe as the source wrote it, to compare
  * with, and the words the app had no cuisine or course for.
  */
-export function ImportSourcePanel({ draft, unplaced }: Props) {
+export function ImportSourcePanel({
+  draft,
+  unplaced,
+  cover = null,
+  useCover = false,
+  onUseCoverChange,
+}: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -36,6 +50,23 @@ export function ImportSourcePanel({ draft, unplaced }: Props) {
         <Text variant="bodySmall" testID="import-unplaced-course">
           {t('import.review.course', { value: unplaced.course })}
         </Text>
+      ) : null}
+      {cover ? (
+        <View style={styles.cover} testID="import-cover">
+          <Image source={{ uri: cover.url }} style={styles.coverImage} accessible={false} />
+          <View style={styles.coverText}>
+            <Text variant="labelLarge">{t('import.review.coverTitle')}</Text>
+            <Text variant="bodySmall" style={muted}>
+              {t('import.review.coverCredit', { site: cover.attribution.author ?? '' })}
+            </Text>
+          </View>
+          <Switch
+            value={useCover}
+            onValueChange={onUseCoverChange}
+            accessibilityLabel={t('import.review.coverTitle')}
+            testID="import-cover-switch"
+          />
+        </View>
       ) : null}
       {open ? (
         <View style={styles.original} testID="import-original">
@@ -86,5 +117,8 @@ export function ImportSourcePanel({ draft, unplaced }: Props) {
 const styles = StyleSheet.create({
   panel: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.md },
   original: { gap: spacing.xs },
+  cover: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  coverImage: { width: 64, height: 64, borderRadius: radius.sm },
+  coverText: { flex: 1, gap: spacing.xs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

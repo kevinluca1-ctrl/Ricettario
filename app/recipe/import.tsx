@@ -6,6 +6,7 @@ import { useAccount } from '@/features/account/useAccount';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
+import { addRecipePhotos } from '@/db/repositories/photos';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTerms } from '@/db/repositories/terms';
 import {
@@ -15,6 +16,8 @@ import {
   type ImportAnswers,
 } from '@/features/import/applyAnswers';
 import { readWithAi, type AiError } from '@/features/import/ai/aiClient';
+import { coverCandidate } from '@/features/import/coverPhoto';
+import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
 import { ImportSourcePanel } from '@/features/import/components/ImportSourcePanel';
@@ -44,6 +47,7 @@ export default function ImportRecipeScreen() {
   const db = useDb();
   const mutate = useDbMutation();
   const { email } = useAccount();
+  const [useCover, setUseCover] = useState(false);
   const [stage, setStage] = useState<Stage>({
     step: 'link',
     loading: false,
@@ -100,13 +104,22 @@ export default function ImportRecipeScreen() {
   };
 
   const draftLanguage = stage.step === 'review' ? stage.draft.language : 'other';
+  const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
   const onSubmit = useCallback(
-    (input: RecipeInput) => {
+    async (input: RecipeInput) => {
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
       const id = mutate((tx) => createRecipe(tx, input, { languageOriginal }));
+      if (cover && useCover) {
+        try {
+          const stored = await downloadCoverPhoto(cover.url, cover.attribution);
+          mutate((tx) => addRecipePhotos(tx, id, [stored]));
+        } catch {
+          // Offline or refused: the recipe is saved without the photo.
+        }
+      }
       router.replace({ pathname: '/recipe/[id]', params: { id } });
     },
-    [mutate, language, draftLanguage],
+    [mutate, language, draftLanguage, cover, useCover],
   );
 
   if (stage.step === 'link') {
@@ -146,7 +159,15 @@ export default function ImportRecipeScreen() {
       initialValues={stage.values}
       onSubmit={onSubmit}
       unsaved
-      header={<ImportSourcePanel draft={stage.draft} unplaced={stage.mapped.unplaced} />}
+      header={
+        <ImportSourcePanel
+          draft={stage.draft}
+          unplaced={stage.mapped.unplaced}
+          cover={cover}
+          useCover={useCover}
+          onUseCoverChange={setUseCover}
+        />
+      }
     />
   );
 }
