@@ -6,17 +6,11 @@ import { useTranslation } from 'react-i18next';
 import type { DietDefinitionRow } from '@/db/repositories/nutrition';
 import { localizedName } from '@/db/repositories/ingredients';
 import type { DietStatus } from '@/db/schema/types';
-import { formatNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
-import {
-  classifyDiets,
-  recipeAllergens,
-  type DietInput,
-  type DietReason,
-  type DietRule,
-} from './classifyDiets';
+import { useReasonText } from './useReasonText';
+import { classifyDiets, recipeAllergens, type DietInput, type DietRule } from './classifyDiets';
 
 type Rule = DietRule & { names: DietDefinitionRow['names'] };
 type Props = { inputs: DietInput[]; rules: Rule[]; servings: number };
@@ -43,23 +37,7 @@ export function DietSummary({ inputs, rules, servings }: Props) {
   };
   const fits = results.filter((r) => r.status === 'compliant');
 
-  const reasonText = (reason: DietReason) => {
-    switch (reason.kind) {
-      case 'contains':
-        return t('diets.reasons.contains', { ingredient: reason.ingredient });
-      case 'unknownIngredients':
-        return t('diets.reasons.unknownIngredients', {
-          ingredients: reason.ingredients.join(', '),
-        });
-      case 'incompleteData':
-        return t('diets.reasons.incompleteData');
-      case 'metric':
-        return t(`diets.reasons.${reason.metric}_${reason.bound}` as 'diets.reasons.carbsG_max', {
-          value: formatNumber(Math.round(reason.value * 10) / 10, language),
-          limit: formatNumber(reason.limit, language),
-        });
-    }
-  };
+  const reasonText = useReasonText();
 
   return (
     <View style={styles.wrap}>

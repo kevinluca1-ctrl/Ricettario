@@ -9,6 +9,7 @@ import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
+import { variantProposalSchema, type VariantProposal } from './variant';
 import type { ExtractFile } from './extract';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
@@ -195,4 +196,27 @@ export async function optimizeWithAi(
 ): Promise<CallResult<OptimizedMethod>> {
   const result = await callMode({ mode: 'optimize', ...input }, optimizeAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.method } : result;
+}
+
+const variantAnswerSchema = z.object({ proposal: variantProposalSchema });
+
+/** Asks the AI which lines to change for a diet. The app rechecks the result itself. */
+export async function proposeVariantWithAi(
+  input: {
+    title: string;
+    servings: number;
+    ingredients: { index: number; text: string }[];
+    diet: {
+      name: string;
+      excludedFlags: string[];
+      thresholds: Record<string, { max?: number; min?: number }>;
+    };
+    feedback: string;
+    uiLanguage: 'de' | 'en' | 'it';
+    catalog: string[];
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<VariantProposal>> {
+  const result = await callMode({ mode: 'variant', ...input }, variantAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.proposal } : result;
 }

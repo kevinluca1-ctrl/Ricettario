@@ -110,6 +110,15 @@ export default function RecipeDetailScreen() {
                   testID="menu-optimize"
                 />
                 <Menu.Item
+                  leadingIcon="food-apple-outline"
+                  title={t('dietVariant.menu')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/recipe/[id]/diet', params: { id: recipe.id } });
+                  }}
+                  testID="menu-diet-variant"
+                />
+                <Menu.Item
                   leadingIcon="delete-outline"
                   title={t('detail.delete')}
                   onPress={() => {

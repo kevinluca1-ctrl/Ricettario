@@ -614,5 +614,32 @@
     "saveFailed": "Non è stato possibile salvare la variante. Riprova.",
     "variantTitle": "{{title}} (ottimizzata)",
     "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano."
+  },
+  "dietVariant": {
+    "menu": "Crea una variante dietetica con l'IA",
+    "title": "Variante dietetica",
+    "body": "Scegli una dieta. L'IA propone quali ingredienti sostituire. Poi l'app ricalcola i valori nutrizionali e verifica da sola la regola della dieta. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "run": "Suggerisci una variante",
+    "working": "Sto pensando...",
+    "fits": "Questa variante è adatta a {{diet}}.",
+    "fitsNot": "Questa variante non è del tutto adatta alla dieta. Motivi qui sotto.",
+    "before": "Prima",
+    "after": "Dopo",
+    "perPortion": "Per porzione",
+    "retried": "La prima proposta non ha superato il controllo, quindi l'IA ha riprovato.",
+    "changes": "Modifiche",
+    "noChanges": "L'IA non ha suggerito modifiche.",
+    "removed": "rimosso",
+    "save": "Salva come variante",
+    "note": "I valori nutrizionali e il controllo della dieta sono calcolati dall'app dagli ingredienti collegati. È un'informazione, non un consiglio medico.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Adattata a {{diet}} con l'IA; valori ricontrollati dall'app.",
+    "macros": {
+      "kcal": "Energia (kcal)",
+      "proteinG": "Proteine (g)",
+      "carbsG": "Carboidrati (g)",
+      "fatG": "Grassi (g)",
+      "sugarG": "Zuccheri (g)"
+    }
   }
 }

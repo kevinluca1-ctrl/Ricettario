@@ -614,5 +614,32 @@
     "saveFailed": "Die Variante konnte nicht gespeichert werden. Versuche es erneut.",
     "variantTitle": "{{title}} (optimiert)",
     "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen."
+  },
+  "dietVariant": {
+    "menu": "Diät-Variante mit KI erstellen",
+    "title": "Diät-Variante",
+    "body": "Wähle eine Diät. Die KI schlägt vor, welche Zutaten ersetzt werden. Danach berechnet die App die Nährwerte neu und prüft die Diät-Regel selbst. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "run": "Variante vorschlagen",
+    "working": "Denke nach...",
+    "fits": "Diese Variante passt zu {{diet}}.",
+    "fitsNot": "Diese Variante passt nicht ganz zur Diät. Gründe unten.",
+    "before": "Vorher",
+    "after": "Nachher",
+    "perPortion": "Pro Portion",
+    "retried": "Der erste Vorschlag hat die Prüfung nicht bestanden, deshalb hat die KI es noch einmal versucht.",
+    "changes": "Änderungen",
+    "noChanges": "Die KI hat keine Änderungen vorgeschlagen.",
+    "removed": "entfernt",
+    "save": "Als Variante speichern",
+    "note": "Nährwerte und Diät-Prüfung berechnet die App aus den verknüpften Zutaten. Das ist eine Information, keine medizinische Beratung.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Mit KI an {{diet}} angepasst; Nährwerte von der App neu geprüft.",
+    "macros": {
+      "kcal": "Energie (kcal)",
+      "proteinG": "Eiweiß (g)",
+      "carbsG": "Kohlenhydrate (g)",
+      "fatG": "Fett (g)",
+      "sugarG": "Zucker (g)"
+    }
   }
 }

@@ -614,5 +614,32 @@
     "saveFailed": "The variant could not be saved. Try again.",
     "variantTitle": "{{title}} (optimized)",
     "variantSummary": "Method optimized with AI; every change accepted by hand."
+  },
+  "dietVariant": {
+    "menu": "Make a diet variant with AI",
+    "title": "Diet variant",
+    "body": "Pick a diet. The AI suggests which ingredients to swap. The app then recalculates the nutrition and checks the diet rule itself. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "run": "Suggest a variant",
+    "working": "Thinking...",
+    "fits": "This variant fits {{diet}}.",
+    "fitsNot": "This variant does not fully fit the diet. Reasons below.",
+    "before": "Before",
+    "after": "After",
+    "perPortion": "Per portion",
+    "retried": "The first proposal did not pass the check, so the AI tried once more.",
+    "changes": "Changes",
+    "noChanges": "The AI suggested no changes.",
+    "removed": "removed",
+    "save": "Save as variant",
+    "note": "Nutrition values and the diet check are calculated by the app from the linked ingredients. This is information, not medical advice.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Adapted for {{diet}} with AI; nutrition rechecked by the app.",
+    "macros": {
+      "kcal": "Energy (kcal)",
+      "proteinG": "Protein (g)",
+      "carbsG": "Carbohydrates (g)",
+      "fatG": "Fat (g)",
+      "sugarG": "Sugars (g)"
+    }
   }
 }
