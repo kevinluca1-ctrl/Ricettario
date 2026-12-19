@@ -11,6 +11,7 @@ const FILES = [
   'src/features/import/draft.ts',
   'src/features/import/ai/extract.ts',
   'src/features/import/ai/translate.ts',
+  'src/features/import/ai/mealDbRequest.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');
 

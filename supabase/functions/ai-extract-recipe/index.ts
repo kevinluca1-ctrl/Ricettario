@@ -14,6 +14,7 @@ import {
   type CallModel,
   type ModelFile,
 } from '../_shared/extract.ts';
+import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
 import { translateTexts } from '../_shared/translate.ts';
 
 declare const Deno: {
@@ -64,6 +65,8 @@ Deno.serve(async (request) => {
 
   let body: {
     mode?: unknown;
+    query?: unknown;
+    id?: unknown;
     text?: unknown;
     files?: unknown;
     texts?: unknown;
@@ -75,6 +78,21 @@ Deno.serve(async (request) => {
     body = await request.json();
   } catch {
     return json({ error: 'bad_request' }, 400);
+  }
+  if (body.mode === 'themealdb') {
+    const checked = checkMealRequest(body);
+    if (!checked.ok) return json({ error: 'bad_request' }, 400);
+    // The supporter key is a secret of this function; the free test key "1" is development only.
+    const key = Deno.env.get('THEMEALDB_KEY') ?? '1';
+    try {
+      const upstream = await fetch(mealDbUrl(key, checked.request), {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!upstream.ok) return json({ error: 'upstream' }, 502);
+      return json(await upstream.json());
+    } catch {
+      return json({ error: 'upstream' }, 502);
+    }
   }
   if (body.mode === 'translate') {
     const texts = body.texts;

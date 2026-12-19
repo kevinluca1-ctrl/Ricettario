@@ -42,4 +42,14 @@ describe('cover photo offered by a website import', () => {
       ),
     ).toBeNull();
   });
+
+  it('also offers the photo of a TheMealDB meal, credited to TheMealDB', () => {
+    const cover = coverCandidate(
+      draftOf({
+        imageUrl: 'https://www.themealdb.com/images/a.jpg',
+        source: { kind: 'themealdb', url: 'https://www.themealdb.com/meal/1', name: 'TheMealDB' },
+      }),
+    );
+    expect(cover?.attribution).toMatchObject({ source: 'import', author: 'TheMealDB' });
+  });
 });
