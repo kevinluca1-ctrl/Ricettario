@@ -32,9 +32,11 @@ export async function askStructured<S extends z.ZodType>(options: {
   user: string | ContentBlock[];
   schema: S;
   refuseKey?: string;
+  /** Extra rules the schema cannot say; a returned text is the problem told to the model. */
+  check?: (data: z.output<S>) => string | null;
   callModel: CallModel;
 }): Promise<StructuredResult<z.output<S>>> {
-  const { system, schema, refuseKey, callModel } = options;
+  const { system, schema, refuseKey, check, callModel } = options;
   const messages: ModelMessage[] = [{ role: 'user', content: options.user }];
   for (let attempt = 0; attempt < 2; attempt++) {
     let answer: string;
@@ -48,14 +50,17 @@ export async function askStructured<S extends z.ZodType>(options: {
       return { ok: false, reason: 'refused' };
     }
     const parsed = schema.safeParse(json);
-    if (parsed.success) return { ok: true, data: parsed.data, model: MODEL };
-    const problem =
-      json === undefined
-        ? 'The answer was not a JSON object.'
-        : parsed.error.issues
-            .slice(0, 8)
-            .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-            .join('\n');
+    const extra = parsed.success ? (check?.(parsed.data) ?? null) : null;
+    if (parsed.success && extra === null) return { ok: true, data: parsed.data, model: MODEL };
+    let problem: string;
+    if (extra !== null) problem = extra;
+    else if (json === undefined) problem = 'The answer was not a JSON object.';
+    else if (!parsed.success) {
+      problem = parsed.error.issues
+        .slice(0, 8)
+        .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+        .join('\n');
+    } else problem = 'The answer was not valid.';
     messages.push(
       { role: 'assistant', content: answer },
       {

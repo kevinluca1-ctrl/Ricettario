@@ -593,5 +593,26 @@
       "noResults": "Nessuna ricetta trovata. Prova il nome inglese del piatto.",
       "credit": "Ricette da TheMealDB (themealdb.com)"
     }
+  },
+  "optimize": {
+    "menu": "Ottimizza il procedimento con l'IA",
+    "title": "Ottimizza il procedimento",
+    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "run": "Suggerisci miglioramenti",
+    "working": "Sto pensando...",
+    "noSteps": "Questa ricetta non ha passaggi da ottimizzare.",
+    "resultTitle": "Procedimento suggerito",
+    "safetyNote": "Controllato con la tabella di sicurezza alimentare: nessuna temperatura al cuore più bassa e nessuna cottura più breve per pollame, carne macinata, maiale, pesce o uova. Tempi e temperature sono suggerimenti, non valori misurati.",
+    "original": "Originale",
+    "suggested": "Suggerimento",
+    "unchanged": "Invariato",
+    "accept": "Usa il suggerimento",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minuti",
+    "save": "Salva come variante",
+    "saveNote": "I passaggi che non accetti mantengono il testo originale.",
+    "saveFailed": "Non è stato possibile salvare la variante. Riprova.",
+    "variantTitle": "{{title}} (ottimizzata)",
+    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano."
   }
 }

@@ -15,7 +15,9 @@ const FILES = [
   'src/features/import/ai/dish.ts',
   'src/features/import/ai/quota.ts',
   'src/features/import/ai/structured.ts',
+  'src/features/optimize/foodSafety.ts',
   'src/features/import/ai/enrich.ts',
+  'src/features/import/ai/optimize.ts',
   'src/features/import/ai/modes.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');

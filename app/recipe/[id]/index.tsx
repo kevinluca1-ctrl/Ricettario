@@ -101,6 +101,15 @@ export default function RecipeDetailScreen() {
                   }}
                 />
                 <Menu.Item
+                  leadingIcon="creation-outline"
+                  title={t('optimize.menu')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({ pathname: '/recipe/[id]/optimize', params: { id: recipe.id } });
+                  }}
+                  testID="menu-optimize"
+                />
+                <Menu.Item
                   leadingIcon="delete-outline"
                   title={t('detail.delete')}
                   onPress={() => {

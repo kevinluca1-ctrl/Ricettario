@@ -593,5 +593,26 @@
       "noResults": "No recipe found. Try the English name of the dish.",
       "credit": "Recipes from TheMealDB (themealdb.com)"
     }
+  },
+  "optimize": {
+    "menu": "Optimize method with AI",
+    "title": "Optimize method",
+    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "run": "Suggest improvements",
+    "working": "Thinking...",
+    "noSteps": "This recipe has no steps to optimize.",
+    "resultTitle": "Suggested method",
+    "safetyNote": "Checked against the food-safety table: no lower core temperatures and no less heating for poultry, minced meat, pork, fish or eggs. Times and temperatures are suggestions, not measured values.",
+    "original": "Original",
+    "suggested": "Suggestion",
+    "unchanged": "Unchanged",
+    "accept": "Use the suggestion",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "save": "Save as variant",
+    "saveNote": "Steps you do not accept keep their original text.",
+    "saveFailed": "The variant could not be saved. Try again.",
+    "variantTitle": "{{title}} (optimized)",
+    "variantSummary": "Method optimized with AI; every change accepted by hand."
   }
 }

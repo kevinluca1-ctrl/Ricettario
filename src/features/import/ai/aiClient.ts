@@ -8,6 +8,7 @@ import { getSupabase } from '@/features/account/supabaseClient';
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
+import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import type { ExtractFile } from './extract';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
@@ -178,4 +179,20 @@ export async function enrichWithAi(
 ): Promise<CallResult<Enrichment>> {
   const result = await callMode({ mode: 'enrich', ...input }, enrichAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.enrichment } : result;
+}
+
+const optimizeAnswerSchema = z.object({ method: optimizedMethodSchema });
+
+/** Asks the AI to suggest a better method. The caller shows it step by step; never throws. */
+export async function optimizeWithAi(
+  input: {
+    title: string;
+    ingredients: string[];
+    steps: { text: string; temperatureC: number | null; durationMin: number | null }[];
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<OptimizedMethod>> {
+  const result = await callMode({ mode: 'optimize', ...input }, optimizeAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.method } : result;
 }

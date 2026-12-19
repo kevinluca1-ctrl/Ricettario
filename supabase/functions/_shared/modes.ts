@@ -4,6 +4,7 @@
 // Shared with the function (zod and relative imports only).
 import type { CallModel } from './extract.ts';
 import { enrichRecipe, enrichRequestSchema } from './enrich.ts';
+import { optimizeMethod, optimizeRequestSchema } from './optimize.ts';
 
 export type ModeAnswer = { status: number; body: unknown };
 
@@ -30,6 +31,16 @@ export async function handleMode(
         promptVersion: result.promptVersion,
         model: result.model,
       },
+    };
+  }
+  if (body.mode === 'optimize') {
+    const request = optimizeRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await optimizeMethod(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { method: result.method, promptVersion: result.promptVersion, model: result.model },
     };
   }
   return null;

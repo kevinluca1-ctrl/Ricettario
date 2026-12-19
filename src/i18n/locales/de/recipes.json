@@ -593,5 +593,26 @@
       "noResults": "Kein Rezept gefunden. Versuche den englischen Namen des Gerichts.",
       "credit": "Rezepte von TheMealDB (themealdb.com)"
     }
+  },
+  "optimize": {
+    "menu": "Ablauf mit KI optimieren",
+    "title": "Ablauf optimieren",
+    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "run": "Verbesserungen vorschlagen",
+    "working": "Denke nach...",
+    "noSteps": "Dieses Rezept hat keine Schritte zum Optimieren.",
+    "resultTitle": "Vorgeschlagener Ablauf",
+    "safetyNote": "Gegen die Lebensmittelsicherheits-Tabelle geprüft: keine niedrigeren Kerntemperaturen und keine kürzere Garung bei Geflügel, Hackfleisch, Schwein, Fisch oder Eiern. Zeiten und Temperaturen sind Vorschläge, keine Messwerte.",
+    "original": "Original",
+    "suggested": "Vorschlag",
+    "unchanged": "Unverändert",
+    "accept": "Vorschlag übernehmen",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten",
+    "save": "Als Variante speichern",
+    "saveNote": "Schritte, die du nicht übernimmst, behalten ihren Originaltext.",
+    "saveFailed": "Die Variante konnte nicht gespeichert werden. Versuche es erneut.",
+    "variantTitle": "{{title}} (optimiert)",
+    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen."
   }
 }

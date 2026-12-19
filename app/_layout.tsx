@@ -79,6 +79,7 @@ function AppStack() {
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
         <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
+        <Stack.Screen name="recipe/[id]/optimize" options={{ title: t('optimize.title') }} />
         <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
       </Stack>
     </>
