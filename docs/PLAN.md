@@ -673,7 +673,7 @@ their licenses and what is sent over the network before adding any online lookup
 ---
 
 ### Phase 4: AI enrichment (dish photo, method, diet variants, dish families)
-- [ ] Done
+- [x] Done (built 2026-12-19, phone audit open: docs/AUDIT.md section Phase 4)
 
 **Goal:** "What is this dish?", "make this method better", "make this keto", "what else is this dish called?"
 **Tasks:**

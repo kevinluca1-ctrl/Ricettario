@@ -323,6 +323,27 @@ Last updated: 2026-12-19 (session 5)
   `eas build --profile development --platform android`, install, then share a link from
   the browser and a PDF from Files. Expo Go ignores the bridge.
 
+- Phase 4 and the second half of Phase 3 (2026-12-19, branch `phase4/ai-enrichment`, built
+  in one unsupervised run; NOT yet checked on the phone, see AUDIT.md):
+  - TheMealDB plus AI (`enrich` mode): after picking a meal the AI fills only the empty
+    fields (cuisine, course, tags, themes incl. history and seasonal, times, difficulty,
+    origin, local name), using the library's own names; the database's ingredients, method
+    and source are never touched; a failed AI step still imports the plain recipe.
+  - "Browse web" photo option: Openverse search by the recipe title (CC0, public domain,
+    CC BY, CC BY-SA), credit saved, only after a tap, only with online suggestions on.
+  - Narrow "Suggested from" note wraps by words.
+  - F60 share into the app (see the entry above).
+  - Phase 4: `optimize` (method optimizer, deterministic food-safety table in
+    `features/optimize/foodSafety.ts`, accept per step, saved as a linked variant), `variant`
+    (diet variant, the app recomputes nutrition and the diet rule, one retry, before and
+    after, kind "dietary"), `family` (dish family review, "Also known as" line on the card,
+    join an existing family), `recognize` (photo to candidates, ingredients, questions,
+    then the normal import review or a TheMealDB search). All run in the one function
+    `ai-extract-recipe` through `ai/modes.ts`; costs in `ai/quota.ts`.
+  - To go live: run `supabase/migrations/20261220000000_ai_usage_modes.sql` in the SQL
+    Editor, redeploy the function, build a new development APK (share intent), then do
+    the Phase 4 section of AUDIT.md.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

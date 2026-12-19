@@ -52,3 +52,37 @@ Bugs found get a regression test before the fix.
 Extra check (step photos): import a recipe whose page shows photos per step (not every site does). The panel shows "Also use the step photos (N)", off. Turn it on and Save: the photos appear on the steps in cooking mode, with the site as credit. Edit a step text before saving: that step gets no photo.
 
 Extra check (F60 share into the app, needs the new development APK): from the browser share a recipe link to Ricettario, it opens the import screen and reads the page. Share a PDF from Files and photos from the gallery (several at once): they appear in "Or read photos or a file" and nothing is sent until you tap "Read with AI".
+
+## Phase 4 and the unsupervised run (2026-12-19): structured audit
+
+Before starting: run `supabase/migrations/20261220000000_ai_usage_modes.sql` in the SQL
+Editor, redeploy `ai-extract-recipe` (see SUPABASE.md), and for F60 install a new development
+APK (`eas build --profile development --platform android`). Sign in first; every check below
+except 12 needs an account.
+
+| #   | Check                           | Steps and expected result                                                                                                                                                                                                                                                                                                                                                       |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12  | Narrow note layout              | Import a recipe with Prep or Cook suggestions. The "Suggested from: AI draft" note wraps by words, never inside a word, and Keep stays reachable.                                                                                                                                                                                                                               |
+| 13  | TheMealDB plus AI               | Import, search "carbonara", pick a meal. Review shows cuisine, course, tags, themes (look for history or regional themes), times and an origin that the database did not have. Ingredients and steps are exactly TheMealDB's. Turn Wi-Fi off after the search: the plain recipe still imports.                                                                                  |
+| 14  | Browse web photos               | Open a recipe, tap the photo area or "+", choose "Browse web". Photos for the title appear. Tap one: it is added, opens the crop editor, and the photo credit shows author and license. Settings, online suggestions off: the menu entry is gone.                                                                                                                               |
+| 15  | Share into the app (new APK)    | From the browser share a recipe link: Ricettario opens the import screen and reads it. Share a PDF from Files and two photos from the gallery: they show in the files section and nothing is sent until you tap read. Share a video: nothing happens.                                                                                                                           |
+| 16  | Recognize a dish                | Import screen, "Recognize a dish from a photo". Use a photo of a lasagne or a pizza. Up to 3 candidates, probable ingredients (untick one), at most 3 questions, and none when the dish is obvious. "Continue" opens the review with your ingredients; "Look for a known recipe" runs the TheMealDB search. The photo is gone from storage afterwards.                          |
+| 17  | Optimize method                 | Recipe with a chicken or minced meat step, menu, "Optimize method with AI". Original and suggestion appear step by step with a reason. Accept some, refuse others, Save: a new variant exists, refused steps keep their text, the original recipe is unchanged. No suggestion may state a core temperature under 74 C for poultry or minced meat.                               |
+| 18  | Diet variant (keto lasagne)     | Recipe with pasta sheets and minced meat, menu, "Make a diet variant", choose Keto, run. Before and after nutrition per portion are shown, with "fits Keto" or the reasons it does not (e.g. carbohydrates per portion over the limit). Changes list each swap with a reason. Save: variant of kind "Dietary", original untouched. Try Vegan: meat and dairy lines are swapped. |
+| 19  | Dish families (börek and burek) | Create "Börek", menu, "Dish family", "Find the family with AI", review, Save. Create "Burek", ask again or tap the existing family chip. The card shows one line "Also known as: ..." only, origin shows "disputed" with the claims one tap deeper on the family screen.                                                                                                        |
+| 20  | Limits                          | Run several optimize or variant calls in a row: after the hourly limit the app says the AI is used up for now (not an error page).                                                                                                                                                                                                                                              |
+
+Judge in this audit:
+
+- Do the AI suggestions in 13, 16, 17, 18, 19 read as drafts (nothing saved before you tap)?
+- Is the retry in 18 visible ("the first proposal did not pass the check") and honest when the
+  second also fails?
+- The food-safety table (`features/optimize/foodSafety.ts`) is a keyword table for English,
+  German and Italian; it will not catch every dish. Say which foods you want added.
+- Costs: variant costs 8 per call, up to 16 with the retry; are the limits (40 per hour, 150
+  per day) right for the family?
+- Still open from before: the two handwritten recipes (German, Italian) and the 10-input
+  acceptance run of Phase 3: use the list in docs/AUDIT.md checks 4 to 11 plus these inputs:
+  a link, a PDF, a Word file, a screenshot of a recipe, a printed card, a cookbook page, two
+  handwritten pages (German and Italian), a shared WhatsApp text, a TheMealDB meal. The
+  questionnaire must only show real uncertainties.

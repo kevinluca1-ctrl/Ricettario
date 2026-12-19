@@ -62,6 +62,10 @@ in the table `ai_usage` (user id, kind of call, weight, time: no recipe text or 
    ai_usage" and the app says the AI reader is busy. If the table was made earlier without the
    grant, run only: `grant select, insert on public.ai_usage to authenticated;`
 3. Your Anthropic monthly spending limit stays the last safety net.
+4. For the later AI modes (enrich, recognize, optimize, variant, family) run once, before
+   deploying the function that has them: `supabase/migrations/20261220000000_ai_usage_modes.sql`
+   (it widens the allowed kinds of call). Costs: enrich 3, recognize 6, optimize 6, variant 8
+   (up to 16 when the retry runs), family 4.
 
 ### 3. The AI key (Anthropic)
 
@@ -109,12 +113,17 @@ which needs internet access but opens no server).
 
 ## What the function does (modes of `ai-extract-recipe`)
 
-| Request       | Sent                                                                      | Answer                                                              |
-| ------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language | a draft, checked with Zod                                           |
-| `translate`   | the words of the review form (no amounts or units)                        | the same number of texts, every number unchanged                    |
-| `dish`        | the dish name                                                             | a suggestion for cuisine, course, difficulty, times, origin, themes |
-| `themealdb`   | a search word                                                             | TheMealDB's answer                                                  |
+| Request       | Sent                                                                              | Answer                                                               |
+| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language         | a draft, checked with Zod                                            |
+| `translate`   | the words of the review form (no amounts or units)                                | the same number of texts, every number unchanged                     |
+| `dish`        | the dish name                                                                     | a suggestion for cuisine, course, difficulty, times, origin, themes  |
+| `themealdb`   | a search word                                                                     | TheMealDB's answer                                                   |
+| `enrich`      | title, area, category, tags, ingredient names, start of the method, library names | cuisine, course, tags, themes, times, origin (suggestions)           |
+| `recognize`   | one photo                                                                         | up to 3 dish candidates, likely ingredients, up to 3 questions       |
+| `optimize`    | ingredient lines and steps                                                        | reordered steps with temperatures, times and reasons, safety-checked |
+| `variant`     | ingredient lines, the chosen diet's rule                                          | which lines to replace or remove (the app recalculates the result)   |
+| `family`      | title, local name, cuisine, ingredient names, names of the user's families        | dish family, local names, places, origin status and claims           |
 
 All modes need a signed-in user. Nothing is stored or logged.
 
