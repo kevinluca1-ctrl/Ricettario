@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useAccount } from '@/features/account/useAccount';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
@@ -13,19 +14,26 @@ import {
   questionsToAsk,
   type ImportAnswers,
 } from '@/features/import/applyAnswers';
+import { readWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
 import { ImportSourcePanel } from '@/features/import/components/ImportSourcePanel';
 import type { DraftRecipe } from '@/features/import/draft';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
-import { importFromUrl, type UrlImportError } from '@/features/import/urlImport';
+import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
 type Stage =
-  | { step: 'link'; loading: boolean; error: UrlImportError | null }
+  | {
+      step: 'link';
+      loading: boolean;
+      error: UrlImportError | AiError | null;
+      /** Visible text of a page that loaded but had no recipe data: input for the AI reader. */
+      pageText: string | null;
+    }
   | { step: 'questions'; draft: DraftRecipe; catalog: Catalog; mapped: MappedDraft }
   | { step: 'review'; draft: DraftRecipe; mapped: MappedDraft; values: RecipeFormValues };
 
@@ -35,18 +43,47 @@ export default function ImportRecipeScreen() {
   const { language } = useLanguage();
   const db = useDb();
   const mutate = useDbMutation();
-  const [stage, setStage] = useState<Stage>({ step: 'link', loading: false, error: null });
+  const { email } = useAccount();
+  const [stage, setStage] = useState<Stage>({
+    step: 'link',
+    loading: false,
+    error: null,
+    pageText: null,
+  });
 
   const read = async (text: string) => {
-    setStage({ step: 'link', loading: true, error: null });
+    setStage({ step: 'link', loading: true, error: null, pageText: null });
     const result = await importFromUrl(text, {
       quantityRange: (line) => t('import.questions.range', { line }),
     });
     if (!result.ok) {
-      setStage({ step: 'link', loading: false, error: result.error });
+      setStage({
+        step: 'link',
+        loading: false,
+        error: result.error,
+        pageText: result.text ?? null,
+      });
       return;
     }
-    const { draft } = result.envelope;
+    proceed(result.envelope.draft);
+  };
+
+  /** The AI reader gets the page text or the pasted text; its draft goes the same way. */
+  const readAi = async (text: string, pasted: string) => {
+    setStage({ step: 'link', loading: true, error: null, pageText: text });
+    const result = await readWithAi({
+      text,
+      url: findUrl(pasted),
+      uiLanguage: language,
+    });
+    if (!result.ok) {
+      setStage({ step: 'link', loading: false, error: result.error, pageText: text });
+      return;
+    }
+    proceed(result.envelope.draft);
+  };
+
+  const proceed = (draft: DraftRecipe) => {
     const catalog: Catalog = {
       ingredients: listIngredients(db),
       terms: listTerms(db),
@@ -77,7 +114,11 @@ export default function ImportRecipeScreen() {
       <ImportLinkStep
         loading={stage.loading}
         error={stage.error}
+        pageText={stage.pageText}
+        signedIn={email !== null}
         onRead={(text) => void read(text)}
+        onReadWithAi={(text, pasted) => void readAi(text, pasted)}
+        onOpenSettings={() => router.push('/settings')}
         onTypeInstead={() => router.replace('/recipe/new')}
       />
     );

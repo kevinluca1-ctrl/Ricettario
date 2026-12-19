@@ -9,17 +9,30 @@ import { countRecipes, getRecipe, listRecipes } from '@/db/repositories/recipes'
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
+import { draftEnvelopeSchema } from '@/features/import/draft';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
+let mockEmail: string | null = null;
+const mockReadWithAi = jest.fn();
 let mockGuardEnabled = false;
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
+jest.mock('@/features/account/useAccount', () => ({
+  useAccount: () => ({ configured: true, email: mockEmail, ready: true }),
+}));
+jest.mock('@/features/import/ai/aiClient', () => ({
+  readWithAi: (...args: unknown[]) => mockReadWithAi(...args),
+}));
 jest.mock('expo-router', () => ({
-  router: { replace: (...args: unknown[]) => mockReplace(...args) },
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    push: (...args: unknown[]) => mockPush(...args),
+  },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
       options.headerRight?.() ?? null,
@@ -72,6 +85,9 @@ describe('website import screen', () => {
     db = await createTestDb();
     runSeed(db);
     mockReplace.mockClear();
+    mockPush.mockClear();
+    mockReadWithAi.mockReset();
+    mockEmail = null;
     mockGuardEnabled = false;
   });
   afterEach(() => {
@@ -142,5 +158,71 @@ describe('website import screen', () => {
     );
     await press('import-type-instead');
     expect(mockReplace).toHaveBeenCalledWith('/recipe/new');
+  });
+
+  const ABOUT =
+    '<html><body><h1>Pancakes</h1><p>200 g flour, 2 eggs, 1 cup of milk. Mix and fry.</p></body></html>';
+  const AI_DRAFT = {
+    draft: {
+      title: { value: 'Pancakes', confidence: 'high' },
+      language: 'en',
+      ingredients: [{ rawText: '200 g flour', name: 'flour', quantity: 200, unit: 'g' }],
+      steps: [{ text: 'Mix and fry.' }],
+      source: { kind: 'url', url: 'https://example.com/pancakes' },
+    },
+    reader: 'ai',
+    promptVersion: 'extract-1',
+    model: 'claude-sonnet-5-5',
+    createdAt: 1,
+  };
+
+  it('offers the AI for a page without recipe data and reviews its draft before saving', async () => {
+    mockEmail = 'me@example.com';
+    serve(ABOUT);
+    mockReadWithAi.mockResolvedValue({ ok: true, envelope: draftEnvelopeSchema.parse(AI_DRAFT) });
+    await open(db);
+    await paste('https://example.com/pancakes');
+
+    await waitFor(() => expect(screen.getByTestId('import-read-ai')).toBeTruthy());
+    await press('import-read-ai');
+    // "flour" is ambiguous, so the draft goes through the questions like any other import.
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+    await press('import-continue');
+    expect(screen.getByTestId('import-source')).toBeTruthy();
+    expect(mockReadWithAi).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://example.com/pancakes', uiLanguage: 'en' }),
+    );
+    expect(mockReadWithAi.mock.calls[0]?.[0].text).toContain('200 g flour');
+    expect(screen.getByTestId('field-title').props.value).toBe('Pancakes');
+    expect(countRecipes(db).originals).toBe(0);
+  });
+
+  it('asks to sign in first when there is no account', async () => {
+    serve(ABOUT);
+    await open(db);
+    await paste('https://example.com/pancakes');
+
+    await waitFor(() => expect(screen.getByTestId('import-sign-in-hint')).toBeTruthy());
+    expect(screen.queryByTestId('import-read-ai')).toBeNull();
+    await press('import-open-settings');
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+    expect(mockReadWithAi).not.toHaveBeenCalled();
+  });
+
+  it('reads pasted recipe text with the AI and shows its error when it fails', async () => {
+    mockEmail = 'me@example.com';
+    mockReadWithAi.mockResolvedValue({ ok: false, error: 'ai_not_a_recipe' });
+    await open(db);
+    await act(async () =>
+      fireEvent.changeText(
+        screen.getByTestId('import-url'),
+        'Pancakes: 200 g flour, 2 eggs, 1 cup of milk. Mix and fry in butter.',
+      ),
+    );
+    await press('import-read-ai');
+    await waitFor(() =>
+      expect(screen.getByText('The AI found no recipe in this text.')).toBeTruthy(),
+    );
+    expect(mockReadWithAi.mock.calls[0]?.[0]).toMatchObject({ url: null });
   });
 });

@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 import type { DraftQuestions } from '../jsonLd';
-import { findUrl, importFromUrl } from '../urlImport';
+import { findUrl, importFromUrl, pageText } from '../urlImport';
 
 const questions: DraftQuestions = { quantityRange: (line) => `Which amount: ${line}?` };
 const chefkoch = readFileSync(join(__dirname, 'fixtures', 'chefkoch-apfelkuchen.html'), 'utf8');
@@ -75,5 +75,22 @@ describe('website import', () => {
       timeoutMs: 10,
     });
     expect(result).toMatchObject({ ok: false, error: 'offline' });
+  });
+});
+
+describe('page text for the AI reader', () => {
+  it('keeps the visible text and drops scripts, menus and forms', () => {
+    const html =
+      '<html><head><title>x</title></head><body><nav>Menu</nav><script>var a=1</script>' +
+      '<h1>Pancakes</h1><p>200 g flour</p><p>Mix.</p><form>Newsletter</form><footer>Imprint</footer></body></html>';
+    expect(pageText(html)).toBe('Pancakes 200 g flour\nMix.');
+  });
+
+  it('hands the text of a page without recipe data back with the error', async () => {
+    const html = '<html><body><h1>About us</h1><p>We love food.</p></body></html>';
+    const result = await importFromUrl('https://example.com/about', questions, {
+      fetch: answer(200, html),
+    });
+    expect(result).toMatchObject({ ok: false, error: 'no_recipe', text: 'About us We love food.' });
   });
 });

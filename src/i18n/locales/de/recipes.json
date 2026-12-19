@@ -493,7 +493,12 @@
       "label": "Link zum Rezept",
       "read": "Rezept lesen",
       "reading": "Seite wird gelesen",
-      "typeInstead": "Rezept lieber selbst eintippen"
+      "typeInstead": "Rezept lieber selbst eintippen",
+      "readWithAi": "Mit KI lesen",
+      "readingWithAi": "KI liest",
+      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
+      "signInHint": "Das Lesen mit KI braucht ein kostenloses Konto. Melde dich unter Einstellungen an.",
+      "openSettings": "Einstellungen öffnen"
     },
     "errors": {
       "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",
@@ -502,7 +507,13 @@
       "not_found": "Unter dieser Adresse gibt es keine Seite.",
       "not_html": "Dieser Link führt zu einer Datei, nicht zu einer Webseite.",
       "too_large": "Diese Seite ist zu groß zum Lesen.",
-      "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden."
+      "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden.",
+      "ai_unavailable": "Das Lesen mit KI ist gerade nicht verfügbar.",
+      "ai_sign_in": "Melde dich unter Einstellungen an, um mit KI zu lesen.",
+      "ai_not_a_recipe": "Die KI hat in diesem Text kein Rezept gefunden.",
+      "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
+      "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
+      "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",

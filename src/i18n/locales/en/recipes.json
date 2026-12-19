@@ -493,7 +493,12 @@
       "label": "Link to the recipe",
       "read": "Read recipe",
       "reading": "Reading the page",
-      "typeInstead": "Type the recipe in instead"
+      "typeInstead": "Type the recipe in instead",
+      "readWithAi": "Read with AI",
+      "readingWithAi": "Reading with AI",
+      "aiHint": "Paste the recipe text above to have the AI read it.",
+      "signInHint": "Reading with AI needs a free account. Sign in under Settings.",
+      "openSettings": "Open settings"
     },
     "errors": {
       "invalid_url": "That is not a web address. It should start with https://",
@@ -502,7 +507,13 @@
       "not_found": "There is no page at this address.",
       "not_html": "This link leads to a file, not a web page.",
       "too_large": "This page is too large to read.",
-      "no_recipe": "No recipe data was found on this page."
+      "no_recipe": "No recipe data was found on this page.",
+      "ai_unavailable": "AI reading is not available right now.",
+      "ai_sign_in": "Sign in under Settings to read with AI.",
+      "ai_not_a_recipe": "The AI found no recipe in this text.",
+      "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
+      "ai_busy": "The AI reader is busy. Try again in a moment.",
+      "ai_offline": "No connection to the AI reader. Check your connection and try again."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",

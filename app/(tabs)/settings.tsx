@@ -9,6 +9,7 @@ import {
   isLanguagePreference,
   LANGUAGE_PREFERENCES,
 } from '@/i18n';
+import { AccountSection } from '@/features/account/AccountSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -107,6 +108,7 @@ export default function SettingsScreen() {
           )}
         />
       </List.Section>
+      <AccountSection />
       <BackupSection />
       <List.Section>
         <List.Subheader>{t('settings.about.title')}</List.Subheader>

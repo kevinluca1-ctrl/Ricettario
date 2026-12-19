@@ -53,6 +53,23 @@
       "title": "Online",
       "suggestions": "Suggerimenti online",
       "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro."
+    },
+    "account": {
+      "title": "Account (facoltativo)",
+      "description": "Serve solo per leggere le ricette con l'IA e per TheMealDB. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password.",
+      "email": "Indirizzo email",
+      "send": "Invia il link di accesso",
+      "sent": "Link inviato. Aprilo su questo telefono.",
+      "signedIn": "Accesso eseguito come {{email}}",
+      "signOut": "Esci",
+      "linkFailed": "Il link non ha funzionato. Forse è scaduto. Richiedine uno nuovo.",
+      "back": "Torna alle impostazioni",
+      "errors": {
+        "unavailable": "L'accesso non è disponibile per questo indirizzo.",
+        "invalid_email": "Inserisci un indirizzo email valido.",
+        "rate_limited": "Troppe richieste. Riprova tra qualche minuto.",
+        "offline": "Nessuna connessione. Riprova più tardi."
+      }
     }
   },
   "language": {

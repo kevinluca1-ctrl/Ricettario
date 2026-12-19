@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-18 (session 4)
+Last updated: 2026-12-19 (session 4)
 
 ## Where we are
 
@@ -187,14 +187,31 @@ Last updated: 2026-12-18 (session 4)
     demand, open website). Nothing is saved before Save; leaving the review asks first.
   - Not in 3.4: sharing into the app (F60, needs a native module and a new development
     build) and offering the website's photo as cover (`draft.imageUrl` is already read).
+- 3.5 AI reader and optional login (branch `phase3/3.5-supabase-guide`), code done, not
+  deployed, not phone-checked:
+  - Supabase project exists (EU). The URL and the publishable key are in `.env`
+    (`EXPO_PUBLIC_SUPABASE_*`, public by design).
+  - Settings > Account: sign in with an email link (PKCE, redirect `ricettario://auth/callback`,
+    handled by `app/auth/callback.tsx`; sign-ups are off, so `shouldCreateUser: false`).
+    Session in AsyncStorage (no new native module, so no new dev build is needed).
+  - `supabase/functions/ai-extract-recipe`: needs a signed-in user (checked in code,
+    `verify_jwt = false` in `supabase/config.toml` because the publishable key is not a JWT),
+    sends text to Claude Sonnet 5.5, Zod validation plus one retry, nothing stored or logged.
+    The logic is `src/features/import/ai/extract.ts`; `scripts/sync-functions.mjs` copies it
+    with `draft.ts` and `units.ts` to `supabase/functions/_shared` (a test fails when stale).
+  - Import screen: "Read with AI" appears for a page without recipe data (its visible text
+    is sent) and for pasted recipe text; signed-out users are sent to Settings. The draft
+    goes through the same questions and review as a website import.
+  - Not yet: photo, PDF and DOCX input (3.6), TheMealDB.
 
 ## Waiting for the user
 
 0. Phone check of 3.4 (website import) is open: the user was on a company network on
    2026-12-16 and asked for nothing to be hosted locally. Metro needs the current Wi-Fi
    address (`ipconfig getifaddr en0`); it changed that day. Steps are in the 3.4 entry.
-   Also open: create the Supabase project with `docs/SUPABASE.md` (about 20 minutes in the
-   browser), then send the project URL and the public key. That unblocks 3.5.
+   Also open for 3.5: log in to the Supabase CLI once (`npx supabase login`), then the
+   function is deployed with `npx supabase functions deploy ai-extract-recipe
+--project-ref gegrgygijnmmddwztaxu`; check that `ANTHROPIC_API_KEY` is set as a secret.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
 2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the

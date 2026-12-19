@@ -8,7 +8,7 @@ module.exports = defineConfig([
   expoConfig,
   prettierConfig,
   {
-    ignores: ['dist/*', 'web-build/*', '.expo/*', 'node_modules/*'],
+    ignores: ['dist/*', 'web-build/*', '.expo/*', 'node_modules/*', 'supabase/functions/**'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

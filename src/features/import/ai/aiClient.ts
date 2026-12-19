@@ -1,0 +1,55 @@
+// The phone's side of the AI reader: sends text to the Edge Function and checks the answer.
+// The function needs a signed-in user; the key for the model lives only in its secrets.
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { getSupabase } from '@/features/account/supabaseClient';
+
+import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
+
+export const AI_FUNCTION = 'ai-extract-recipe';
+
+export type AiError =
+  /** No project in this build, or the function is not deployed. */
+  | 'ai_unavailable'
+  | 'ai_sign_in'
+  | 'ai_not_a_recipe'
+  /** The model answered twice without a usable recipe. */
+  | 'ai_invalid'
+  | 'ai_busy'
+  | 'ai_offline';
+
+export type AiResult = { ok: true; envelope: DraftEnvelope } | { ok: false; error: AiError };
+
+export type AiInput = { text: string; url: string | null; uiLanguage: 'de' | 'en' | 'it' };
+
+type FunctionError = { context?: { status?: number; json?: () => Promise<unknown> } };
+
+/** What a failed call means for the user. Exported for tests. */
+export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
+  const status = error.context?.status;
+  if (status === undefined) return 'ai_offline';
+  if (status === 401) return 'ai_sign_in';
+  if (status === 404) return 'ai_unavailable';
+  if (status === 422) {
+    const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
+    return body?.error === 'not_a_recipe' ? 'ai_not_a_recipe' : 'ai_invalid';
+  }
+  return 'ai_busy';
+}
+
+/** Reads a recipe from text with the AI. Never throws; the draft still needs the user's check. */
+export async function readWithAi(
+  input: AiInput,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<AiResult> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, { body: input });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = draftEnvelopeSchema.safeParse(data);
+    if (!parsed.success) return { ok: false, error: 'ai_invalid' };
+    return { ok: true, envelope: parsed.data };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}

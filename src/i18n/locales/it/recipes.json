@@ -493,7 +493,12 @@
       "label": "Link della ricetta",
       "read": "Leggi la ricetta",
       "reading": "Lettura della pagina",
-      "typeInstead": "Scrivi la ricetta a mano"
+      "typeInstead": "Scrivi la ricetta a mano",
+      "readWithAi": "Leggi con l'IA",
+      "readingWithAi": "L'IA sta leggendo",
+      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
+      "signInHint": "Leggere con l'IA richiede un account gratuito. Accedi nelle Impostazioni.",
+      "openSettings": "Apri le impostazioni"
     },
     "errors": {
       "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
@@ -502,7 +507,13 @@
       "not_found": "A questo indirizzo non c'è nessuna pagina.",
       "not_html": "Questo link porta a un file, non a una pagina web.",
       "too_large": "Questa pagina è troppo grande per essere letta.",
-      "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta."
+      "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta.",
+      "ai_unavailable": "La lettura con l'IA non è disponibile al momento.",
+      "ai_sign_in": "Accedi nelle Impostazioni per leggere con l'IA.",
+      "ai_not_a_recipe": "L'IA non ha trovato nessuna ricetta in questo testo.",
+      "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
+      "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
+      "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",

@@ -53,6 +53,23 @@
       "title": "Online",
       "suggestions": "Online-Vorschläge",
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts."
+    },
+    "account": {
+      "title": "Konto (optional)",
+      "description": "Nur nötig, um Rezepte mit KI zu lesen und für TheMealDB. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort.",
+      "email": "E-Mail-Adresse",
+      "send": "Anmeldelink senden",
+      "sent": "Link gesendet. Öffne ihn auf diesem Handy.",
+      "signedIn": "Angemeldet als {{email}}",
+      "signOut": "Abmelden",
+      "linkFailed": "Der Link hat nicht funktioniert. Vielleicht ist er abgelaufen. Fordere einen neuen an.",
+      "back": "Zurück zu den Einstellungen",
+      "errors": {
+        "unavailable": "Die Anmeldung ist für diese Adresse nicht möglich.",
+        "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
+        "rate_limited": "Zu viele Anfragen. Versuche es in ein paar Minuten erneut.",
+        "offline": "Keine Verbindung. Versuche es später erneut."
+      }
     }
   },
   "language": {

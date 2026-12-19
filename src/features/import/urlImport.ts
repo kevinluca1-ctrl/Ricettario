@@ -3,7 +3,7 @@
 import { userAgent } from '@/features/suggestions/online/wikidataClient';
 
 import type { DraftEnvelope } from './draft';
-import { jsonLdToDraft, type DraftQuestions } from './jsonLd';
+import { jsonLdToDraft, plainText, type DraftQuestions } from './jsonLd';
 
 export const PAGE_TIMEOUT_MS = 15000;
 /** Recipe pages are 0.1 to 1 MB; anything far larger is not a recipe page. */
@@ -24,7 +24,21 @@ export type UrlImportError =
   | 'no_recipe';
 
 export type UrlImportResult =
-  { ok: true; envelope: DraftEnvelope } | { ok: false; error: UrlImportError; url: string | null };
+  | { ok: true; envelope: DraftEnvelope }
+  | {
+      ok: false;
+      error: UrlImportError;
+      url: string | null;
+      /** Visible text of a page that loaded but had no usable recipe data: input for the AI reader. */
+      text?: string;
+    };
+
+/** Visible text of a page: scripts, styles, menus and footers removed. */
+export function pageText(html: string): string {
+  return plainText(
+    html.replace(/<(script|style|noscript|svg|head|nav|footer|form)\b[\s\S]*?<\/\1>/gi, ' '),
+  );
+}
 
 /**
  * The first web address in a text: a pasted link, or what another app shares
@@ -78,7 +92,7 @@ export async function importFromUrl(
 
   const result = jsonLdToDraft(html, { url, questions });
   // A recipe block the app cannot use counts as none: the AI reader gets the page instead.
-  if (!result.ok) return { ok: false, error: 'no_recipe', url };
+  if (!result.ok) return { ok: false, error: 'no_recipe', url, text: pageText(html) };
   return {
     ok: true,
     envelope: {

@@ -53,6 +53,23 @@
       "title": "Online",
       "suggestions": "Online suggestions",
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else."
+    },
+    "account": {
+      "title": "Account (optional)",
+      "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password.",
+      "email": "Email address",
+      "send": "Send sign-in link",
+      "sent": "Link sent. Open it on this phone.",
+      "signedIn": "Signed in as {{email}}",
+      "signOut": "Sign out",
+      "linkFailed": "The link did not work. It may have expired. Ask for a new one.",
+      "back": "Back to settings",
+      "errors": {
+        "unavailable": "Sign-in is not available for this address.",
+        "invalid_email": "Enter a valid email address.",
+        "rate_limited": "Too many requests. Try again in a few minutes.",
+        "offline": "No connection. Try again later."
+      }
     }
   },
   "language": {

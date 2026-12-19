@@ -6,3 +6,4 @@ package-lock.json
 docs/PLAN.md
 src/db/migrations
 src/db/seed/nutrition/values.json
+supabase/functions/_shared
