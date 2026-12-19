@@ -202,7 +202,7 @@ Last updated: 2026-12-19 (session 5)
   - Import screen: "Read with AI" appears for a page without recipe data (its visible text
     is sent) and for pasted recipe text; signed-out users are sent to Settings. The draft
     goes through the same questions and review as a website import.
-  - Not yet: photo, PDF and DOCX input (3.6), TheMealDB.
+  - Photo, PDF and DOCX input: 3.6 below. TheMealDB: see Phase 3b rest.
 - Phone check of 3.4 on 2026-12-19 (EAT SMARTER carbonara): import works; three findings,
   fixed on `phase3/3.5-supabase-guide` (not yet re-checked on the phone):
   - The website's `description` is advertising copy: `mapDraft` no longer prefills the short
@@ -241,6 +241,24 @@ Last updated: 2026-12-19 (session 5)
     Leaving without saving deletes them too.
   - Not in 3.6: sharing into the app (F60), dish photos. Open: the acceptance test with the
     family's handwriting (2 photos to be provided), and a redeploy of the function.
+
+- Phase 3b rest, on the same branch (code done, not deployed, not phone-checked):
+  - F56 "Start from a known recipe": the import screen has a TheMealDB search (English
+    names). The function proxies the search (`mode: 'themealdb'`, only the search word is
+    sent; `ai/mealDbRequest.ts`), the app checks the answer with Zod (`mealDb.ts`) and
+    `mealToDraft` makes a normal draft (source kind `themealdb`, credit "TheMealDB" plus the
+    meal page). Servings are unknown, so the questionnaire asks. The photo is offered as
+    cover only when TheMealDB flags it Creative Commons (`strCreativeCommonsConfirmed`).
+    The function reads the key from the secret `THEMEALDB_KEY`; without it, it falls back
+    to the free test key "1" (development only, docs/SOURCES.md section 5).
+  - AI fallback for an unknown dish: in the title suggestions an extra row "Ask the AI about
+    ..." appears when signed in, the title has 3+ letters and nothing local or online fits
+    well. A tap sends only the dish name (`mode: 'dish'`, `ai/dish.ts`); the answer is checked
+    with Zod and mapped by `suggestions/aiDish.ts` to cuisine, course, difficulty, typical
+    minutes, origin and themes, only where the app has the same term, place or theme. They
+    appear as suggestions marked "AI draft" (keep, edit or remove), never over typed values.
+  - All function modes are in one function: read recipe (text, files), translate, dish,
+    themealdb. One deploy covers all of them. See docs/AUDIT.md for the checklist.
 
 ## Waiting for the user
 

@@ -73,6 +73,24 @@ which needs internet access but opens no server).
    and review screens as the website import.
 4. Tests with saved model answers, so they need no network or key.
 
+## Secrets of the function
+
+- `ANTHROPIC_API_KEY`: the key for the AI reader, translator and dish fallback.
+- `THEMEALDB_KEY`: the TheMealDB supporter key for "Start from a known recipe". Set it in
+  the dashboard under Edge Functions, Secrets (never in the app or the repository). Without
+  it the function uses the free test key, which is for development only.
+
+## What the function does (modes of `ai-extract-recipe`)
+
+| Request       | Sent                                                                      | Answer                                                              |
+| ------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language | a draft, checked with Zod                                           |
+| `translate`   | the words of the review form (no amounts or units)                        | the same number of texts, every number unchanged                    |
+| `dish`        | the dish name                                                             | a suggestion for cuisine, course, difficulty, times, origin, themes |
+| `themealdb`   | a search word                                                             | TheMealDB's answer                                                  |
+
+All modes need a signed-in user. Nothing is stored or logged.
+
 ## Costs and limits
 
 - Supabase free plan: enough for personal use. A free project may pause after a week
