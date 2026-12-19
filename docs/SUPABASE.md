@@ -33,7 +33,12 @@ keeps working without an account (decision D2: login is optional).
 2. Authentication, URL configuration: add `ricettario://auth/callback` to the redirect
    URLs. This is the app's own address scheme (`app.json`), so the link in the email
    opens the app.
-3. Authentication, sign-ups: turn **off** "Allow new users to sign up" after you have
+3. Authentication, Users, **Add user**, Create new user: enter your email address, leave
+   the password empty if the form allows it, and tick **Auto Confirm User**. The app never
+   creates accounts itself (it asks for a link with `shouldCreateUser: false`), so an
+   address without a user here gets no email and the app shows only a generic "not
+   available" message, on purpose. Do the same for each family member.
+4. Authentication, sign-ups: turn **off** "Allow new users to sign up" after you have
    created your own account (and your family's), so nobody else can get in.
 
 ### 3. The AI key (Anthropic)
