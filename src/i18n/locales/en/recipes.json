@@ -662,5 +662,22 @@
       "disputed": "disputed, several places claim it",
       "unknown": "unknown"
     }
+  },
+  "recognize": {
+    "entry": "Recognize a dish from a photo",
+    "title": "Recognize a dish",
+    "body": "Take or pick a photo of a dish. The AI suggests up to three dishes and the ingredients it probably contains. You choose; nothing is saved yet.",
+    "working": "Looking at the photo...",
+    "candidates": "Which dish is it?",
+    "confidence": {
+      "high": "likely",
+      "medium": "possible",
+      "low": "unsure"
+    },
+    "ingredients": "Probable ingredients",
+    "continue": "Continue to review",
+    "search": "Look for a known recipe instead",
+    "note": "The photo is sent for this one question and is not kept. A guess from a picture can be wrong, and no amounts or nutrition are given.",
+    "sourceName": "Photo recognition"
   }
 }

@@ -4,6 +4,7 @@
 // Shared with the function (zod and relative imports only).
 import type { CallModel } from './extract.ts';
 import { enrichRecipe, enrichRequestSchema } from './enrich.ts';
+import { recognizeDish, recognizeRequestSchema } from './recognize.ts';
 import { familyRequestSchema, suggestFamily } from './family.ts';
 import { proposeVariant, variantRequestSchema } from './variant.ts';
 import { optimizeMethod, optimizeRequestSchema } from './optimize.ts';
@@ -63,6 +64,20 @@ export async function handleMode(
     return {
       status: 200,
       body: { family: result.family, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'recognize') {
+    const request = recognizeRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await recognizeDish(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: {
+        recognition: result.recognition,
+        promptVersion: result.promptVersion,
+        model: result.model,
+      },
     };
   }
   return null;

@@ -1,5 +1,6 @@
 // F60: what another app shared into Ricettario (a link, text, a PDF or Word file, photos),
 // as one request for the import screen. Pure, apart from the small hand-over store below.
+import type { DraftRecipe } from './draft';
 import { MAX_FILES } from './ai/extract';
 import { documentKind } from './filePrep';
 import { findUrl } from './urlImport';
@@ -16,7 +17,11 @@ export type SharedItem =
   | { kind: 'link'; url: string }
   | { kind: 'text'; text: string }
   | { kind: 'document'; path: string; name: string; mimeType: string | null }
-  | { kind: 'photos'; paths: string[] };
+  | { kind: 'photos'; paths: string[] }
+  /** A draft made inside the app (e.g. from a recognised dish), ready for the review. */
+  | { kind: 'draft'; draft: DraftRecipe }
+  /** Opens "Start from a known recipe" with this search already run. */
+  | { kind: 'mealSearch'; query: string };
 
 const MIN_TEXT = 20;
 

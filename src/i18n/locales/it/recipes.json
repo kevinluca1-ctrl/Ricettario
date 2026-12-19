@@ -662,5 +662,22 @@
       "disputed": "contesa, più luoghi la rivendicano",
       "unknown": "sconosciuta"
     }
+  },
+  "recognize": {
+    "entry": "Riconosci un piatto da una foto",
+    "title": "Riconosci un piatto",
+    "body": "Scatta o scegli la foto di un piatto. L'IA propone fino a tre piatti e gli ingredienti probabili. Scegli tu; per ora non viene salvato nulla.",
+    "working": "Sto guardando la foto...",
+    "candidates": "Che piatto è?",
+    "confidence": {
+      "high": "probabile",
+      "medium": "possibile",
+      "low": "incerto"
+    },
+    "ingredients": "Ingredienti probabili",
+    "continue": "Continua con la revisione",
+    "search": "Cerca invece una ricetta nota",
+    "note": "La foto viene inviata solo per questa domanda e non viene conservata. Un'ipotesi da una foto può essere sbagliata; non vengono date quantità né valori nutrizionali.",
+    "sourceName": "Riconoscimento da foto"
   }
 }

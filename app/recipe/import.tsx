@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
@@ -279,6 +280,10 @@ export default function ImportRecipeScreen() {
   const handleShared = async (item: SharedItem) => {
     if (item.kind === 'link') {
       await read(item.url);
+    } else if (item.kind === 'draft') {
+      proceed(item.draft);
+    } else if (item.kind === 'mealSearch') {
+      await findMeals(item.query);
     } else if (item.kind === 'text') {
       setStage({ step: 'link', loading: false, error: null, pageText: item.text });
     } else if (item.kind === 'document') {
@@ -402,6 +407,14 @@ export default function ImportRecipeScreen() {
               onPick={(id) => void pickMeal(id)}
               onOpenSettings={() => router.push('/settings')}
             />
+            <Button
+              mode="outlined"
+              icon="camera-iris"
+              onPress={() => router.push('/recipe/recognize')}
+              testID="import-recognize"
+            >
+              {t('recognize.entry')}
+            </Button>
             <ImportFilesSection
               pages={pages}
               documentName={document?.name ?? null}

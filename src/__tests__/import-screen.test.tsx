@@ -147,6 +147,28 @@ describe('website import screen', () => {
     expect(global.fetch).toHaveBeenCalled();
   });
 
+  it('opens the review with a draft handed over from a recognised dish', async () => {
+    const draft = draftEnvelopeSchema.parse({
+      draft: {
+        title: { value: 'Lasagne', confidence: 'medium' },
+        language: 'en',
+        ingredients: [{ rawText: 'Pasta sheets', name: 'Pasta sheets' }],
+        source: { kind: 'photo_text', name: 'Photo recognition' },
+      },
+      reader: 'ai',
+      promptVersion: 'recognize-1',
+      model: 'x',
+      createdAt: 1,
+    }).draft;
+    setPendingShare({ kind: 'draft', draft });
+    await open(db);
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('import-source') ?? screen.queryByTestId('import-continue'),
+      ).toBeTruthy(),
+    );
+  });
+
   it('shows shared text for the AI reader without sending it on its own', async () => {
     mockEmail = 'me@example.com';
     setPendingShare({ kind: 'text', text: 'Pancakes: 200 g Mehl, 2 Eier, Milch. Alles braten.' });

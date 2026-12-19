@@ -9,6 +9,7 @@ import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
+import { recognitionSchema, type Recognition } from './recognize';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
 import type { ExtractFile } from './extract';
@@ -238,4 +239,15 @@ export async function suggestFamilyWithAi(
 ): Promise<CallResult<FamilySuggestion>> {
   const result = await callMode({ mode: 'family', ...input }, familyAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.family } : result;
+}
+
+const recognizeAnswerSchema = z.object({ recognition: recognitionSchema });
+
+/** Asks the AI what dish a photo shows. The photo leaves the phone only for this call. */
+export async function recognizeDishWithAi(
+  input: { image: { mediaType: 'image/jpeg'; data: string }; uiLanguage: 'de' | 'en' | 'it' },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Recognition>> {
+  const result = await callMode({ mode: 'recognize', ...input }, recognizeAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.recognition } : result;
 }

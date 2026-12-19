@@ -662,5 +662,22 @@
       "disputed": "umstritten, mehrere Orte beanspruchen es",
       "unknown": "unbekannt"
     }
+  },
+  "recognize": {
+    "entry": "Gericht per Foto erkennen",
+    "title": "Gericht erkennen",
+    "body": "Mache oder wähle ein Foto eines Gerichts. Die KI schlägt bis zu drei Gerichte und die wahrscheinlichen Zutaten vor. Du entscheidest; noch wird nichts gespeichert.",
+    "working": "Betrachte das Foto...",
+    "candidates": "Welches Gericht ist es?",
+    "confidence": {
+      "high": "wahrscheinlich",
+      "medium": "möglich",
+      "low": "unsicher"
+    },
+    "ingredients": "Wahrscheinliche Zutaten",
+    "continue": "Weiter zur Prüfung",
+    "search": "Stattdessen ein bekanntes Rezept suchen",
+    "note": "Das Foto wird nur für diese eine Frage gesendet und nicht gespeichert. Eine Vermutung nach einem Bild kann falsch sein; Mengen und Nährwerte gibt es nicht.",
+    "sourceName": "Fotoerkennung"
   }
 }
