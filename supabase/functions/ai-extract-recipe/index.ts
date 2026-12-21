@@ -86,7 +86,12 @@ const callCloudflare: CallModel = async (system, messages) => {
     'v1/chat/completions',
     chatRequestBody(system, messages, MAX_OUTPUT_TOKENS),
   );
-  if (!response.ok) throw providerFailure(response.status);
+  if (!response.ok) {
+    // Only the provider's own error text goes to the log, never the user's content.
+    const detail = (await response.text().catch(() => '')).slice(0, 300);
+    console.error(`cloudflare ${response.status}: ${detail}`);
+    throw providerFailure(response.status);
+  }
   return chatAnswerText(await response.json());
 };
 
