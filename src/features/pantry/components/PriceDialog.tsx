@@ -138,7 +138,7 @@ function Content({
                   </Button>
                 }
               >
-                <ScrollView style={styles.menu}>
+                <ScrollView style={styles.menu} keyboardShouldPersistTaps="handled">
                   {PACK_UNITS.map((code) => (
                     <Menu.Item
                       key={code}

@@ -198,7 +198,7 @@ export default function RecipeDetailScreen() {
         }}
       />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <RecipePhotos
           recipeId={recipe.id}
           photos={detail.photos}

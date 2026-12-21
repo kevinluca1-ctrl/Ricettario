@@ -165,7 +165,7 @@ function Content({
                   </Button>
                 }
               >
-                <ScrollView style={styles.unitMenu}>
+                <ScrollView style={styles.unitMenu} keyboardShouldPersistTaps="handled">
                   <Menu.Item
                     title={t('dialog.noUnit')}
                     onPress={() => {

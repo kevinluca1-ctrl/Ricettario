@@ -219,7 +219,7 @@ function IngredientDialogContent({
                   </Button>
                 }
               >
-                <ScrollView style={styles.unitMenu}>
+                <ScrollView style={styles.unitMenu} keyboardShouldPersistTaps="handled">
                   <Menu.Item
                     title={t('form.ingredientDialog.noUnit')}
                     onPress={() => {

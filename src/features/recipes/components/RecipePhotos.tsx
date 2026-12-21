@@ -167,6 +167,7 @@ export function RecipePhotos({
       {photos.length > 0 ? (
         <ScrollView
           horizontal
+          keyboardShouldPersistTaps="handled"
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.strip}
         >
