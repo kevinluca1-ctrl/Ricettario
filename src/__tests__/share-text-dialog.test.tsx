@@ -93,13 +93,16 @@ describe('share as text', () => {
       </LanguageProvider>,
     );
     await act(async () => {
+      fireEvent.press(screen.getByTestId('share-format-pdf'));
+    });
+    await act(async () => {
       fireEvent.press(screen.getByTestId('pdf-theme-modern'));
     });
     await act(async () => {
       fireEvent.press(screen.getByTestId('pdf-color-1'));
     });
     await act(async () => {
-      fireEvent.press(screen.getByTestId('share-pdf'));
+      fireEvent.press(screen.getByTestId('share-file'));
     });
     const [html, title] = makePdf.mock.calls[0] as [string, string];
     expect(title).toBe('Soup');

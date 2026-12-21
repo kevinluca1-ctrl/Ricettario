@@ -1,7 +1,7 @@
 // A recipe as a printable page (PDF through the system print service). Pure: it returns an
 // HTML string with all styles inline, three themes, and a colour and font the user may
 // change. Text is escaped; the cover photo comes in as a data URI.
-import type { ExportLabels, RecipeExport } from './recipeText';
+import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './recipeText';
 
 export const PDF_THEMES = ['classic', 'modern', 'rustic'] as const;
 export type PdfTheme = (typeof PDF_THEMES)[number];
@@ -32,6 +32,16 @@ export const DEFAULT_PDF_STYLE: PdfStyle = { theme: 'classic', accent: null, fon
 
 export const isHexColor = (value: string): boolean => /^#[0-9a-fA-F]{6}$/.test(value);
 
+/** Colour, font and paper of a look after the user's changes; a bad colour is ignored. */
+export function pdfTokens(style: PdfStyle): Tokens {
+  const base = TOKENS[style.theme];
+  return {
+    ...base,
+    accent: style.accent && isHexColor(style.accent) ? style.accent : base.accent,
+    font: style.font ?? base.font,
+  };
+}
+
 export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
@@ -49,9 +59,9 @@ export function recipeToHtml(
   style: PdfStyle = DEFAULT_PDF_STYLE,
   cover: PdfCover | null = null,
 ): string {
-  const base = TOKENS[style.theme];
-  const accent = style.accent && isHexColor(style.accent) ? style.accent : base.accent;
-  const font = FONT_STACK[style.font ?? base.font];
+  const base = pdfTokens(style);
+  const accent = base.accent;
+  const font = FONT_STACK[base.font];
   const e = escapeHtml;
 
   const facts = [
@@ -62,7 +72,7 @@ export function recipeToHtml(
   ].filter((part): part is string => !!part);
 
   const macros = recipe.macros
-    ? `<p class="macros">${e(labels.perPortion)}: ${Math.round(recipe.macros.kcal)} ${e(labels.kcal)} · ${Math.round(recipe.macros.proteinG)} g ${e(labels.protein)} · ${Math.round(recipe.macros.carbsG)} g ${e(labels.carbs)} · ${Math.round(recipe.macros.fatG)} g ${e(labels.fat)}</p>`
+    ? `<p class="macros">${e(macroLine(recipe.macros, labels))}</p>`
     : '';
 
   let group: string | null = null;
@@ -82,12 +92,7 @@ export function recipeToHtml(
 
   const steps = recipe.steps
     .map((step) => {
-      const extras = [
-        step.temperatureC !== null ? `${Math.round(step.temperatureC)} °C` : null,
-        step.durationSec !== null
-          ? labels.minutes(Math.max(1, Math.round(step.durationSec / 60)))
-          : null,
-      ].filter(Boolean);
+      const extras = stepExtras(step, labels);
       const tail = extras.length > 0 ? ` <span class="note">(${e(extras.join(', '))})</span>` : '';
       return `<li>${e(step.text)}${tail}</li>`;
     })
@@ -121,6 +126,7 @@ footer { margin-top: 20pt; font-size: 8pt; color: #888; }
 <h1>${e(recipe.title)}</h1>
 <p class="facts">${e(facts.join(' · '))}</p>
 ${recipe.alsoKnownAs.length > 0 ? `<p class="aka">${e(labels.alsoKnownAs)}: ${e(recipe.alsoKnownAs.join(', '))}</p>` : ''}
+${recipe.diets.length > 0 ? `<p class="macros">${e(recipe.diets.join(' · '))}</p>` : ''}
 ${macros}
 ${photo}
 <h2>${e(labels.ingredients)}</h2>

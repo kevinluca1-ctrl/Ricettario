@@ -31,5 +31,6 @@ export const SETTING_KEYS = {
   askPriceOnCheck: 'settings.askPriceOnCheck',
   scanRegion: 'settings.scanRegion',
   householdItems: 'settings.householdItems',
+  shoppingStoreId: 'settings.shoppingStoreId',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

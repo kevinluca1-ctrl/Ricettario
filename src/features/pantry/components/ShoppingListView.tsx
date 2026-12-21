@@ -44,6 +44,10 @@ type Props = {
   onAdd: (entry: { name: string; ingredientId: string | null; household: boolean }) => void;
   onScan: () => void;
   onReceipt: () => void;
+  /** The shop the list is sorted for, null for any. */
+  store: StoreRow | null;
+  onPickStore: () => void;
+  aisleFor: (item: ShoppingRow) => Aisle;
   onClearChecked: () => void;
   /** The open items with their amounts written out, for sharing as text. */
   onShare: (items: { amount: string | null; name: string }[]) => void;
@@ -58,6 +62,9 @@ export function ShoppingListView({
   onAdd,
   onScan,
   onReceipt,
+  store,
+  onPickStore,
+  aisleFor,
   onClearChecked,
   onShare,
 }: Props) {
@@ -226,6 +233,14 @@ export function ShoppingListView({
         </Card>
       ) : null}
       <View style={styles.chips}>
+        <Chip
+          icon="storefront-outline"
+          selected={store !== null}
+          onPress={onPickStore}
+          testID="shopping-store"
+        >
+          {store ? store.name : t('shopping.anyStore')}
+        </Chip>
         {householdOn ? (
           <Chip
             icon={HOUSEHOLD_ICON}
@@ -273,7 +288,7 @@ export function ShoppingListView({
         </View>
       ) : null}
 
-      {groupByAisle(food).map((group) => (
+      {groupByAisle(food, aisleFor).map((group) => (
         <View key={group.aisle} style={styles.section} testID={`shopping-aisle-${group.aisle}`}>
           <View style={styles.head}>
             <Icon

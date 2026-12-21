@@ -80,14 +80,12 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
-    // Stores: names and kinds update; hidden, favorite and order the user chose stay.
+    // Stores: new ones arrive; name, kind, hidden, favorite and order are the user's to change.
     tx.insert(stores)
       .values(STORE_SEED.map((row) => ({ ...row, isSeeded: true })))
       .onConflictDoUpdate({
         target: stores.id,
         set: {
-          name: sql`excluded.name`,
-          kind: sql`excluded.kind`,
           country: sql`excluded.country`,
           isSeeded: true,
         },

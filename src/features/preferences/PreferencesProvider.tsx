@@ -31,6 +31,8 @@ export type Preferences = {
   scanRegion: LookupRegion;
   /** Track non-food consumables (cleaning, toilet paper): ask when first seen, on, or off. */
   householdItems: HouseholdMode;
+  /** The shop the list is sorted for; empty for any shop. */
+  shoppingStoreId: string;
 };
 
 const DEFAULTS: Preferences = {
@@ -42,6 +44,7 @@ const DEFAULTS: Preferences = {
   askPriceOnCheck: true,
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
+  shoppingStoreId: '',
 };
 
 type ContextValue = Preferences & {
@@ -59,6 +62,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
   scanRegion: SETTING_KEYS.scanRegion,
   householdItems: SETTING_KEYS.householdItems,
+  shoppingStoreId: SETTING_KEYS.shoppingStoreId,
 };
 
 const BOOLEAN_KEYS = [
@@ -79,8 +83,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.unitSystem),
       readSetting(STORAGE.scanRegion),
       readSetting(STORAGE.householdItems),
+      readSetting(STORAGE.shoppingStoreId),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, region, household, ...flags]) => {
+    ]).then(([units, region, household, shop, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
@@ -92,6 +97,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       if (household === 'ask' || household === 'on' || household === 'off') {
         stored.householdItems = household;
       }
+      if (shop) stored.shoppingStoreId = shop;
       if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
       setPrefs((p) => ({ ...p, ...stored }));
     });

@@ -59,7 +59,9 @@
     "spent": "{{value}} bisher",
     "boughtLine": "Gekauft: {{text}}",
     "addHouseholdLabel": "Haushaltsartikel hinzufügen",
-    "addAsTyped": "\"{{name}}\" wie eingegeben hinzufügen"
+    "addAsTyped": "\"{{name}}\" wie eingegeben hinzufügen",
+    "anyStore": "Jeder Laden",
+    "storeTitle": "Wo kaufst du ein?"
   },
   "check": {
     "menu": "Vorrat prüfen",
@@ -139,7 +141,9 @@
     "invalidPrice": "Gib den Preis als Zahl ein, zum Beispiel 1,29.",
     "unbuy": "Nicht gekauft",
     "done": "Im Korb",
-    "skip": "Überspringen"
+    "skip": "Überspringen",
+    "aisle": "Steht im Laden bei",
+    "aisleAt": "Steht bei {{store}} unter"
   },
   "scan": {
     "title": "Barcode scannen",
@@ -249,8 +253,10 @@
     "summary": "Zuletzt {{last}} · am niedrigsten {{lowest}} · {{count}} notiert",
     "delete": "Diesen Preis löschen",
     "stores": "Geschäfte",
-    "storesHint": "Ausgeblendete Geschäfte werden beim Notieren eines Preises nicht angeboten.",
-    "emptyTitle": "Noch keine Preise"
+    "storesHint": "Tippe auf einen Laden, um ihn umzubenennen, zu verschieben, als Favorit zu markieren oder auszublenden.",
+    "emptyTitle": "Noch keine Preise",
+    "trendLabel": "Preisverlauf von {{name}}",
+    "byStore": "Zuletzt, günstigster zuerst: {{list}}"
   },
   "addMenu": {
     "title": "Zum Vorrat hinzufügen",
@@ -282,5 +288,25 @@
       "medium": "Wahrscheinlich",
       "low": "Geraten, bitte prüfen"
     }
+  },
+  "stores": {
+    "edit": "Laden bearbeiten",
+    "name": "Name",
+    "taken": "Diesen Laden gibt es schon.",
+    "kind": "Art",
+    "kinds": {
+      "supermarket": "Supermarkt",
+      "discount": "Discounter",
+      "drugstore": "Drogerie",
+      "market": "Markt",
+      "other": "Sonstiges"
+    },
+    "favorite": "Favorit",
+    "favoriteHint": "Steht in jeder Auswahl oben",
+    "shown": "In der Auswahl zeigen",
+    "hidden": "Ausgeblendet",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "delete": "Löschen"
   }
 }

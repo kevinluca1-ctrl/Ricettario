@@ -533,6 +533,17 @@ export const priceRecords = sqliteTable(
  * Names the user linked to a food by hand (docs/adr/0008): "REWE Bio Rispentom." once linked to
  * Tomato is a tomato everywhere from then on. The key is the folded name.
  */
+export const foodAisles = sqliteTable('food_aisles', {
+  /** `<store or any>:<ingredient>`, so one food has one aisle per store. */
+  id: text('id').primaryKey(),
+  /** Null: true in every shop that has no aisle of its own for this food. */
+  storeId: text('store_id').references(() => stores.id, { onDelete: 'cascade' }),
+  ingredientId: text('ingredient_id')
+    .notNull()
+    .references(() => ingredients.id, { onDelete: 'cascade' }),
+  aisle: text('aisle').notNull(),
+});
+
 export const ingredientSpellings = sqliteTable('ingredient_spellings', {
   key: text('key').primaryKey(),
   ingredientId: text('ingredient_id')

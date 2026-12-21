@@ -11,6 +11,9 @@ export const AISLES = [
 ] as const;
 export type Aisle = (typeof AISLES)[number];
 
+export const isAisle = (value: string): value is Aisle =>
+  (AISLES as readonly string[]).includes(value);
+
 const BY_CATEGORY: Record<string, Aisle> = {
   vegetable: 'produce',
   fruit: 'produce',
@@ -35,13 +38,40 @@ export function aisleOf(category: string | null): Aisle {
   return (category && BY_CATEGORY[category]) || 'other';
 }
 
+export type AisleFact = { storeId: string | null; ingredientId: string; aisle: string };
+
+/**
+ * Where a food stands in a shop: what the user noted for this shop, then for its general food
+ * there, then what holds in any shop, then the usual place of its category.
+ */
+export function aisleFinder(
+  facts: readonly AisleFact[],
+  storeId: string | null,
+  parentOf: (id: string) => string | undefined = () => undefined,
+): (item: { ingredientId: string | null; category: string | null }) => Aisle {
+  const known = new Map(facts.map((fact) => [`${fact.storeId ?? ''}:${fact.ingredientId}`, fact]));
+  return ({ ingredientId, category }) => {
+    if (ingredientId) {
+      const parent = parentOf(ingredientId);
+      for (const shop of storeId ? [storeId, ''] : ['']) {
+        for (const id of parent ? [ingredientId, parent] : [ingredientId]) {
+          const aisle = known.get(`${shop}:${id}`)?.aisle;
+          if (aisle && isAisle(aisle)) return aisle;
+        }
+      }
+    }
+    return aisleOf(category);
+  };
+}
+
 /** Items in walking order: open items by aisle, then the checked ones at the bottom. */
 export function groupByAisle<T extends { category: string | null; checked: boolean }>(
   items: readonly T[],
+  find: (item: T) => Aisle = (item) => aisleOf(item.category),
 ): { aisle: Aisle | 'done'; items: T[] }[] {
   const groups: { aisle: Aisle | 'done'; items: T[] }[] = AISLES.map((aisle) => ({
     aisle,
-    items: items.filter((item) => !item.checked && aisleOf(item.category) === aisle),
+    items: items.filter((item) => !item.checked && find(item) === aisle),
   }));
   groups.push({ aisle: 'done', items: items.filter((item) => item.checked) });
   return groups.filter((group) => group.items.length > 0);

@@ -66,7 +66,7 @@ describe('stores and prices', () => {
     expect(lastUsedStoreId(db)).toBe('aldi');
   });
 
-  it('is part of the backup, with typed stores but not the seeded ones', () => {
+  it('is part of the backup, typed stores and what was chosen for the seeded ones', () => {
     const id = addStore(db, 'Mercato di Olbia');
     recordPrice(db, {
       ingredientId: 'spaghetti',
@@ -77,7 +77,8 @@ describe('stores and prices', () => {
       packUnit: 'kg',
     });
     const data = snapshot(db);
-    expect(data.tables.stores?.map((s) => s.name)).toEqual(['Mercato di Olbia']);
+    expect(data.tables.stores?.some((s) => s.name === 'Mercato di Olbia')).toBe(true);
+    expect(data.tables.stores?.some((s) => s.id === 'aldi')).toBe(true);
     expect(data.tables.price_records).toHaveLength(1);
     restoreSnapshot(db, data);
     expect(listPriceRecords(db, 'spaghetti')).toHaveLength(1);

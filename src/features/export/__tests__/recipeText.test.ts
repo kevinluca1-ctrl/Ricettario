@@ -25,6 +25,7 @@ const base: RecipeExport = {
   totalMin: 25,
   origin: 'Rome, Italy',
   alsoKnownAs: [],
+  diets: [],
   macros: null,
   lines: [
     { amount: '400 g', name: 'Spaghetti', notes: [], groupLabel: null },
@@ -64,6 +65,7 @@ describe('recipe as text', () => {
       {
         ...base,
         alsoKnownAs: ['Pasta alla carbonara'],
+        diets: ['Vegetarian'],
         macros: { kcal: 612.4, proteinG: 24.2, carbsG: 70.1, fatG: 25.9 },
         tip: 'Use the heat of the pasta.',
         source: 'Nonna, 1998',

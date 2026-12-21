@@ -24,6 +24,8 @@ export type ExportOptions = {
   nutritionInputs: readonly NutritionInput[];
   originName: string | null;
   alsoKnownAsNames: readonly string[];
+  /** Names of the diets it fits; empty when that block is off. */
+  diets: readonly string[];
 };
 
 export function buildRecipeExport(detail: RecipeDetail, options: ExportOptions): RecipeExport {
@@ -67,6 +69,7 @@ export function buildRecipeExport(detail: RecipeDetail, options: ExportOptions):
     totalMin: total > 0 ? total : null,
     origin: options.origin ? options.originName : null,
     alsoKnownAs: options.alsoKnownAs ? options.alsoKnownAsNames : [],
+    diets: options.diets,
     macros:
       nutrition && nutrition.withData > 0
         ? {

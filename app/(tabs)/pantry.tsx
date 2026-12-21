@@ -21,19 +21,35 @@ import {
   type InventoryRow,
   type ShoppingRow,
 } from '@/db/repositories/pantry';
-import { addStore, lastUsedStoreId, listStores } from '@/db/repositories/prices';
+import { INGREDIENT_PARENTS } from '@/db/seed/parents';
+import {
+  addStore,
+  lastUsedStoreId,
+  listStores,
+  listAisles,
+  setAisle,
+} from '@/db/repositories/prices';
 import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { exportLabels } from '@/features/export/labels';
 import { shoppingToText } from '@/features/export/recipeText';
 import { BoughtDialog, type BoughtAnswer } from '@/features/pantry/components/BoughtDialog';
 import { InventoryDialog } from '@/features/pantry/components/InventoryDialog';
+import { aisleFinder } from '@/features/pantry/aisles';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
 import { PLACE_ICONS, StockList } from '@/features/pantry/components/StockList';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { ActionSheet, BottomBar, Chip, EmptyState, SearchField, Segmented } from '@/ui';
+import {
+  ActionSheet,
+  BottomBar,
+  ChoiceSheet,
+  Chip,
+  EmptyState,
+  SearchField,
+  Segmented,
+} from '@/ui';
 
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
@@ -41,7 +57,7 @@ export default function PantryScreen() {
   const db = useDb();
   const { language } = useLanguage();
   const resolve = useCatalogQuery('foodResolver', foodResolver);
-  const { askPriceOnCheck, householdItems } = usePreferences();
+  const { askPriceOnCheck, householdItems, shoppingStoreId, setPreference } = usePreferences();
   const householdOn = householdItems === 'on';
   const [segment, setSegment] = useState<'stock' | 'shopping'>('stock');
   const [editing, setEditing] = useState<InventoryRow | null | undefined>(undefined);
@@ -53,6 +69,10 @@ export default function PantryScreen() {
   const allItems = useDbQuery(listInventory);
   const allShopping = useDbQuery(listShopping);
   const stores = useDbQuery(listStores);
+  const facts = useDbQuery(listAisles);
+  const [pickingStore, setPickingStore] = useState(false);
+  const shop = stores.find((store) => store.id === shoppingStoreId) ?? null;
+  const aisleFor = aisleFinder(facts, shop?.id ?? null, (id) => INGREDIENT_PARENTS.get(id));
   // Household items count and show only while they are tracked.
   const items = householdOn ? allItems : allItems.filter((item) => item.kind === 'food');
   const shopping = householdOn ? allShopping : allShopping.filter((row) => row.kind === 'food');
@@ -181,6 +201,9 @@ export default function PantryScreen() {
               items={shopping}
               stores={stores}
               onToggle={toggle}
+              store={shop}
+              onPickStore={() => setPickingStore(true)}
+              aisleFor={aisleFor}
               onOpen={(item) => setBoughtId(item.id)}
               householdOn={householdOn}
               onAdd={(entry) =>
@@ -300,13 +323,38 @@ export default function PantryScreen() {
       <BoughtDialog
         item={bought}
         stores={stores}
-        lastStoreId={bought ? lastUsedStoreId(db) : null}
+        lastStoreId={bought ? (shop?.id ?? lastUsedStoreId(db)) : null}
+        aisle={
+          bought?.ingredientId
+            ? {
+                value: aisleFor(bought),
+                storeName: shop?.name ?? null,
+                onChange: (aisle) =>
+                  setAisle(db, shop?.id ?? null, bought.ingredientId ?? '', aisle),
+              }
+            : undefined
+        }
         onCancel={() => setBoughtId(null)}
         onSave={saveBought}
         onUnbuy={() => {
           if (bought) setShoppingChecked(db, bought.id, false);
           setBoughtId(null);
         }}
+      />
+      <ChoiceSheet
+        visible={pickingStore}
+        title={t('shopping.storeTitle')}
+        value={shop?.id ?? ''}
+        options={[
+          { value: '', label: t('shopping.anyStore'), testID: 'shop-any' },
+          ...stores.map((store) => ({
+            value: store.id,
+            label: store.name,
+            testID: `shop-${store.id}`,
+          })),
+        ]}
+        onChange={(id) => setPreference('shoppingStoreId', id)}
+        onDismiss={() => setPickingStore(false)}
       />
       <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
         {message ?? ''}

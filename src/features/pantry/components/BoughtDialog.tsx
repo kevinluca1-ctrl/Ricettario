@@ -2,7 +2,7 @@
 // it is optional and a mistake is shown next to the field, so saving never fails silently. The
 // price is for the whole pack; the unit price shows while typing.
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,9 @@ import { formatAmount, numberToInput, parseQuantity } from '@/features/recipes/f
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
 
+import { Chip } from '@/ui';
+
+import { AISLES, type Aisle } from '../aisles';
 import { AmountFields } from './AmountFields';
 import { NO_STORE, StorePicker, type StoreChoice } from './StorePicker';
 
@@ -33,6 +36,8 @@ type Props = {
   onSave: (answer: BoughtAnswer) => void;
   /** Takes a ticked line back out of the cart. */
   onUnbuy: () => void;
+  /** Where the food stands in the shop, and how to correct it. Off for unknown foods. */
+  aisle?: { value: Aisle; storeName: string | null; onChange: (aisle: Aisle) => void };
 };
 
 export function BoughtDialog(props: Props) {
@@ -54,6 +59,7 @@ function Content({
   onCancel,
   onSave,
   onUnbuy,
+  aisle,
 }: Props & { item: ShoppingRow }) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
@@ -149,6 +155,27 @@ function Content({
             </HelperText>
             <Text variant="labelLarge">{t('price.store')}</Text>
             <StorePicker stores={stores} value={store} onChange={setStore} testID="bought-store" />
+            {aisle ? (
+              <View style={styles.aisle}>
+                <Text variant="labelLarge">
+                  {aisle.storeName
+                    ? t('bought.aisleAt', { store: aisle.storeName })
+                    : t('bought.aisle')}
+                </Text>
+                <View style={styles.aisles}>
+                  {AISLES.map((option) => (
+                    <Chip
+                      key={option}
+                      selected={aisle.value === option}
+                      onPress={() => aisle.onChange(option)}
+                      testID={`bought-aisle-${option}`}
+                    >
+                      {t(`aisles.${option}`)}
+                    </Chip>
+                  ))}
+                </View>
+              </View>
+            ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>
@@ -172,5 +199,7 @@ function Content({
 const styles = StyleSheet.create({
   dialog: { maxHeight: '92%' },
   scroll: { paddingHorizontal: 0 },
+  aisle: { gap: spacing.sm, marginTop: spacing.md },
+  aisles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   content: { padding: spacing.md, gap: spacing.xs },
 });

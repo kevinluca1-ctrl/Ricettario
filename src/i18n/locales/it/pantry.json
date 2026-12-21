@@ -59,7 +59,9 @@
     "spent": "{{value}} finora",
     "boughtLine": "Comprato: {{text}}",
     "addHouseholdLabel": "Aggiungi un articolo per la casa",
-    "addAsTyped": "Aggiungi \"{{name}}\" come scritto"
+    "addAsTyped": "Aggiungi \"{{name}}\" come scritto",
+    "anyStore": "Qualsiasi negozio",
+    "storeTitle": "Dove fai la spesa?"
   },
   "check": {
     "menu": "Controlla dispensa",
@@ -139,7 +141,9 @@
     "invalidPrice": "Inserisci il prezzo come numero, per esempio 1,29.",
     "unbuy": "Non comprato",
     "done": "Nel carrello",
-    "skip": "Salta"
+    "skip": "Salta",
+    "aisle": "Nel negozio si trova in",
+    "aisleAt": "Da {{store}} si trova in"
   },
   "scan": {
     "title": "Scansiona codice a barre",
@@ -249,8 +253,10 @@
     "summary": "Ultimo {{last}} · minimo {{lowest}} · {{count}} annotati",
     "delete": "Elimina questo prezzo",
     "stores": "Negozi",
-    "storesHint": "I negozi nascosti non vengono proposti quando annoti un prezzo.",
-    "emptyTitle": "Ancora nessun prezzo"
+    "storesHint": "Tocca un negozio per rinominarlo, spostarlo, segnarlo come preferito o nasconderlo.",
+    "emptyTitle": "Ancora nessun prezzo",
+    "trendLabel": "Andamento del prezzo di {{name}}",
+    "byStore": "Ultimi prezzi, dal più basso: {{list}}"
   },
   "addMenu": {
     "title": "Aggiungi alla dispensa",
@@ -282,5 +288,25 @@
       "medium": "Probabile",
       "low": "Incerto, controlla"
     }
+  },
+  "stores": {
+    "edit": "Modifica negozio",
+    "name": "Nome",
+    "taken": "Esiste già un negozio con questo nome.",
+    "kind": "Tipo",
+    "kinds": {
+      "supermarket": "Supermercato",
+      "discount": "Discount",
+      "drugstore": "Drogheria",
+      "market": "Mercato",
+      "other": "Altro"
+    },
+    "favorite": "Preferito",
+    "favoriteHint": "Sempre in cima agli elenchi",
+    "shown": "Mostra negli elenchi",
+    "hidden": "Nascosto",
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "delete": "Elimina"
   }
 }

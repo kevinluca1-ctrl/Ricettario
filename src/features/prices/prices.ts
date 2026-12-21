@@ -61,19 +61,26 @@ export type PriceStats = {
 };
 
 /**
- * Last, average and lowest unit price of one ingredient. Records in another dimension than
- * the newest one (a price per piece next to prices per kg) are left out: they cannot be
- * compared.
+ * Records with a unit price in the dimension of the newest one, newest first. A price per
+ * piece next to prices per kg is left out: the two cannot be compared.
+ */
+function comparable(records: readonly PriceRecord[]): { record: PriceRecord; price: UnitPrice }[] {
+  const priced = [...records]
+    .sort((a, b) => b.recordedAt - a.recordedAt)
+    .flatMap((record) => {
+      const price = unitPriceOf(record);
+      return price ? [{ record, price }] : [];
+    });
+  return priced.filter((entry) => entry.price.baseUnit === priced[0]?.price.baseUnit);
+}
+
+/**
+ * Last, average and lowest unit price of one ingredient, from its comparable records.
  */
 export function priceStats(records: readonly PriceRecord[]): PriceStats | null {
-  const sorted = [...records].sort((a, b) => b.recordedAt - a.recordedAt);
-  const priced = sorted.flatMap((record) => {
-    const price = unitPriceOf(record);
-    return price ? [{ record, price }] : [];
-  });
-  const newest = priced[0];
+  const same = comparable(records);
+  const newest = same[0];
   if (!newest) return null;
-  const same = priced.filter((entry) => entry.price.baseUnit === newest.price.baseUnit);
   const values = same.map((entry) => entry.price.eurPerBase);
   const oldest = same[same.length - 1];
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -87,6 +94,29 @@ export function priceStats(records: readonly PriceRecord[]): PriceStats | null {
         ? (newest.price.eurPerBase - oldest.price.eurPerBase) / oldest.price.eurPerBase
         : null,
   };
+}
+
+export type StorePrice = { storeId: string | null; last: UnitPrice; count: number };
+
+/** The newest comparable price in each shop, cheapest first. */
+export function pricesByStore(records: readonly PriceRecord[]): StorePrice[] {
+  const byStore = new Map<string | null, StorePrice>();
+  for (const { record, price } of comparable(records)) {
+    const known = byStore.get(record.storeId);
+    if (known) known.count += 1;
+    else byStore.set(record.storeId, { storeId: record.storeId, last: price, count: 1 });
+  }
+  return [...byStore.values()].sort((a, b) => a.last.eurPerBase - b.last.eurPerBase);
+}
+
+export type TrendPoint = { id: string; recordedAt: number; price: UnitPrice };
+
+/** The last `max` comparable prices, oldest first, for the small chart. */
+export function priceTrend(records: readonly PriceRecord[], max = 12): TrendPoint[] {
+  return comparable(records)
+    .slice(0, max)
+    .map(({ record, price }) => ({ id: record.id, recordedAt: record.recordedAt, price }))
+    .reverse();
 }
 
 export type CostLine = {

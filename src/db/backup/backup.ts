@@ -33,6 +33,8 @@ type TableSpec = {
   table: SQLiteTable;
   /** Rows the user owns. Undefined: all rows. */
   own?: SQL;
+  /** Rows that ship with the app carry choices of the user (hidden, favourite): backed up too. */
+  choices?: boolean;
 };
 
 const TABLES: readonly TableSpec[] = [
@@ -49,9 +51,15 @@ const TABLES: readonly TableSpec[] = [
   { name: 'photos', table: t.photos },
   { name: 'inventory_items', table: t.inventoryItems },
   { name: 'shopping_items', table: t.shoppingItems },
-  { name: 'stores', table: t.stores, own: eq(t.stores.isSeeded, false) },
+  {
+    name: 'stores',
+    table: t.stores,
+    own: eq(t.stores.isSeeded, false),
+    choices: true,
+  },
   { name: 'price_records', table: t.priceRecords },
   { name: 'barcode_products', table: t.barcodeProducts },
+  { name: 'food_aisles', table: t.foodAisles },
   { name: 'ingredient_spellings', table: t.ingredientSpellings },
   { name: 'recipe_origins', table: t.recipeOrigins },
   { name: 'recipe_themes', table: t.recipeThemes },
@@ -115,7 +123,7 @@ export function snapshot(db: AppDb): BackupData {
   const tables: Record<string, Row[]> = {};
   for (const spec of TABLES) {
     const query = db.select().from(spec.table);
-    const rows = (spec.own ? query.where(spec.own) : query).all() as Row[];
+    const rows = (spec.own && !spec.choices ? query.where(spec.own) : query).all() as Row[];
     tables[spec.name] = rows;
   }
   tables.photos = (tables.photos ?? []).map((row) => ({
@@ -238,6 +246,17 @@ function safeJson(text: string): unknown {
  * "photos/<name>". Returns the photo paths that were in use before, so the
  * caller can delete files no longer referenced.
  */
+/** Seeded stores stay in the app; what the user chose for them comes from the backup. */
+function restoreStoreChoices(tx: Pick<AppDb, 'update'>, rows: readonly Row[]): void {
+  for (const row of rows as (typeof t.stores.$inferSelect)[]) {
+    const { name, kind, isHidden, isFavorite, sortOrder } = row;
+    tx.update(t.stores)
+      .set({ name, kind, isHidden, isFavorite, sortOrder })
+      .where(eq(t.stores.id, row.id))
+      .run();
+  }
+}
+
 export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: string[] } {
   const previousPhotos = db
     .select({ uri: t.photos.uriLocal })
@@ -263,6 +282,7 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
           .onConflictDoNothing()
           .run();
       }
+      if (spec.choices) restoreStoreChoices(tx, rows);
     }
     const violations = tx.all(sql`PRAGMA foreign_key_check`);
     if (violations.length > 0) {

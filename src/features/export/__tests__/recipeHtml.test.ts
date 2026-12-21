@@ -26,6 +26,7 @@ const recipe: RecipeExport = {
   totalMin: 30,
   origin: 'USA',
   alsoKnownAs: ['Mac and cheese'],
+  diets: ['Vegetarian'],
   macros: { kcal: 500, proteinG: 20, carbsG: 60, fatG: 20 },
   lines: [
     { amount: '200 g', name: 'Macaroni', notes: ['dry'], groupLabel: 'Pasta' },

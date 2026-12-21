@@ -61,8 +61,43 @@ describe('prices screen', () => {
     await open(db);
     const first = listStores(db)[0]!;
     await act(async () => {
-      fireEvent(screen.getByTestId(`prices-store-${first.id}`), 'valueChange', false);
+      fireEvent.press(screen.getByTestId(`prices-store-${first.id}`));
+    });
+    await act(async () => {
+      fireEvent(screen.getByTestId('store-shown'), 'valueChange', false);
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('store-save'));
     });
     expect(listStores(db).some((store) => store.id === first.id)).toBe(false);
+  });
+
+  it('shows the trend and the cheapest shop when a food has prices from two shops', async () => {
+    const [a, b] = listStores(db);
+    [
+      { storeId: a!.id, priceCents: 129, at: 1 },
+      { storeId: b!.id, priceCents: 99, at: 2 },
+    ].forEach(({ storeId, priceCents, at }) =>
+      recordPrice(
+        db,
+        {
+          ingredientId: 'spaghetti',
+          name: 'Spaghetti',
+          storeId,
+          priceCents,
+          packQuantity: 500,
+          packUnit: 'g',
+        },
+        { now: () => at },
+      ),
+    );
+    await open(db);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('prices-toggle-spaghetti'));
+    });
+    expect(screen.getByTestId('prices-trend-spaghetti')).toBeTruthy();
+    expect(screen.getByTestId('prices-shops-spaghetti').props.children).toMatch(
+      new RegExp(`${b!.name}.*1.98.*${a!.name}.*2.58`),
+    );
   });
 });

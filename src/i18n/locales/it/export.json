@@ -27,7 +27,6 @@
     "minutes": "{{count}} min"
   },
   "pdf": {
-    "title": "PDF",
     "theme": {
       "label": "Aspetto",
       "classic": "Classico",
@@ -45,6 +44,15 @@
     },
     "photo": "Foto di copertina",
     "create": "Crea PDF",
-    "failed": "Non è stato possibile creare il PDF."
+    "failed": "Impossibile creare il file."
+  },
+  "format": {
+    "text": "Testo",
+    "pdf": "PDF",
+    "docx": "Word"
+  },
+  "diets": "Diete adatte",
+  "docx": {
+    "create": "Crea file Word"
   }
 }

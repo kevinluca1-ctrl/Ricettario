@@ -1,12 +1,13 @@
 // Stores and the prices the user entered (Phase 8). Unit prices and estimates are pure
 // (features/prices); this file reads and writes the rows.
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 
+import type { Aisle, AisleFact } from '@/features/pantry/aisles';
 import { priceStats, type PriceRecord, type PriceStats } from '@/features/prices/prices';
 import { fold } from '@/features/search/text';
 import { newId } from '@/lib/id';
 
-import { priceRecords, stores } from '../schema/tables';
+import { foodAisles, priceRecords, stores } from '../schema/tables';
 import type { StoreKind } from '../schema/types';
 import type { AppDb } from '../types';
 
@@ -124,4 +125,50 @@ export function lastUsedStoreId(db: AppDb): string | null {
     .orderBy(desc(priceRecords.recordedAt))
     .get();
   return row?.storeId ?? null;
+}
+
+/** Swaps a store with its neighbour in the list (favourites stay on top of the others). */
+export function moveStore(db: AppDb, id: string, by: -1 | 1): void {
+  const all = listStores(db, { includeHidden: true });
+  const index = all.findIndex((store) => store.id === id);
+  const other = all[index + by];
+  const store = all[index];
+  if (!store || !other || store.isFavorite !== other.isFavorite) return;
+  const next = [...all];
+  next[index] = other;
+  next[index + by] = store;
+  db.transaction((tx) => {
+    next.forEach((row, sortOrder) => {
+      tx.update(stores).set({ sortOrder }).where(eq(stores.id, row.id)).run();
+    });
+  });
+}
+
+/** Deletes a store the user typed. Prices noted there stay, without a store. */
+export function deleteStore(db: AppDb, id: string): void {
+  db.delete(stores)
+    .where(and(eq(stores.id, id), eq(stores.isSeeded, false)))
+    .run();
+}
+
+/** True when another store already has this name. */
+export function storeNameTaken(all: readonly StoreRow[], id: string, name: string): boolean {
+  return all.some((store) => store.id !== id && fold(store.name) === fold(name.trim()));
+}
+
+export function listAisles(db: AppDb): AisleFact[] {
+  return db.select().from(foodAisles).all();
+}
+
+/** Notes where a food stands in one shop, or in any shop when none is chosen. */
+export function setAisle(
+  db: AppDb,
+  storeId: string | null,
+  ingredientId: string,
+  aisle: Aisle,
+): void {
+  db.insert(foodAisles)
+    .values({ id: `${storeId ?? 'any'}:${ingredientId}`, storeId, ingredientId, aisle })
+    .onConflictDoUpdate({ target: foodAisles.id, set: { aisle } })
+    .run();
 }

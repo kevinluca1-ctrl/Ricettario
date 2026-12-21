@@ -59,7 +59,9 @@
     "spent": "{{value}} so far",
     "boughtLine": "Bought: {{text}}",
     "addHouseholdLabel": "Add a household item",
-    "addAsTyped": "Add \"{{name}}\" as typed"
+    "addAsTyped": "Add \"{{name}}\" as typed",
+    "anyStore": "Any shop",
+    "storeTitle": "Where are you shopping?"
   },
   "check": {
     "menu": "Check pantry",
@@ -139,7 +141,9 @@
     "invalidPrice": "Enter the price as a number, for example 1,29.",
     "unbuy": "Not bought",
     "done": "In the cart",
-    "skip": "Skip"
+    "skip": "Skip",
+    "aisle": "Found in the shop under",
+    "aisleAt": "Found at {{store}} under"
   },
   "scan": {
     "title": "Scan barcode",
@@ -249,8 +253,10 @@
     "summary": "Last {{last}} · lowest {{lowest}} · {{count}} noted",
     "delete": "Delete this price",
     "stores": "Stores",
-    "storesHint": "Hidden stores are not offered when you note a price.",
-    "emptyTitle": "No prices yet"
+    "storesHint": "Tap a shop to rename it, move it, make it a favourite or hide it.",
+    "emptyTitle": "No prices yet",
+    "trendLabel": "Price trend of {{name}}",
+    "byStore": "Latest, cheapest first: {{list}}"
   },
   "addMenu": {
     "title": "Add to your stock",
@@ -282,5 +288,25 @@
       "medium": "Likely",
       "low": "A guess, please check"
     }
+  },
+  "stores": {
+    "edit": "Edit shop",
+    "name": "Name",
+    "taken": "There is already a shop with this name.",
+    "kind": "Kind",
+    "kinds": {
+      "supermarket": "Supermarket",
+      "discount": "Discounter",
+      "drugstore": "Drugstore",
+      "market": "Market",
+      "other": "Other"
+    },
+    "favorite": "Favourite",
+    "favoriteHint": "Comes first in every list",
+    "shown": "Show in the pick list",
+    "hidden": "Hidden",
+    "up": "Move up",
+    "down": "Move down",
+    "delete": "Delete"
   }
 }

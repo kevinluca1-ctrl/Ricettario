@@ -1,8 +1,8 @@
-// "Share as text": the recipe in a chat-friendly layout, in the language and with the
-// optional blocks the user picks, handed to the system share sheet.
+// Share or export: text for a chat, a PDF or a Word file, in the language and with the optional
+// blocks the user picks, handed to the system share sheet.
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Button, HelperText, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { FamilyView } from '@/db/repositories/families';
@@ -10,15 +10,17 @@ import { alsoKnownAs as familyNames } from '@/db/repositories/families';
 import { localizedName } from '@/db/repositories/ingredients';
 import type { RecipeDetail } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import type { NutritionInput } from '@/features/nutrition/computeNutrition';
+import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { listDietDefinitions } from '@/db/repositories/nutrition';
+import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { BottomSheet, Chip, Segmented } from '@/ui';
 
 import { buildRecipeExport } from '../buildExport';
-import { coverFor, renderPdf, sharePdf } from '../pdf';
+import { coverFor, renderPdf, shareDocx, sharePdf } from '../pdf';
 import {
   PDF_THEMES,
   recipeToHtml,
@@ -27,20 +29,25 @@ import {
   type PdfTheme,
 } from '../recipeHtml';
 import { exportLabels, exportRecipeWords } from '../labels';
+import { recipeToDocx } from '../recipeDocx';
 import { recipeToText } from '../recipeText';
 
 type Props = {
   visible: boolean;
   detail: RecipeDetail;
   servings: number;
-  nutritionInputs: readonly NutritionInput[];
+  nutritionInputs: readonly DietInput[];
   family: FamilyView | null;
   onDismiss: () => void;
   /** Replaces the system share sheet (tests). */
   share?: (message: string) => Promise<unknown>;
   /** Replaces PDF creation and sharing (tests); gets the page and the recipe title. */
   makePdf?: (html: string, title: string) => Promise<void>;
+  /** Replaces sharing the Word file (tests). */
+  makeDocx?: (bytes: Uint8Array, title: string) => Promise<void>;
 };
+
+type Format = 'text' | 'pdf' | 'docx';
 
 const FONT_CHOICES: readonly (PdfFont | null)[] = [null, 'serif', 'sans'];
 const ACCENTS: readonly (string | null)[] = [
@@ -61,6 +68,7 @@ export function ShareTextDialog({
   onDismiss,
   share = (message) => Share.share({ message }),
   makePdf,
+  makeDocx = shareDocx,
 }: Props) {
   const { t } = useTranslation('export');
   const { t: tc } = useTranslation();
@@ -71,6 +79,9 @@ export function ShareTextDialog({
   const [macros, setMacros] = useState(true);
   const [origin, setOrigin] = useState(true);
   const [aka, setAka] = useState(true);
+  const [diets, setDiets] = useState(true);
+  const [format, setFormat] = useState<Format>('text');
+  const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const [pdfStyle, setPdfStyle] = useState<PdfStyle>({
     theme: 'classic',
     accent: null,
@@ -84,7 +95,13 @@ export function ShareTextDialog({
     const words = exportRecipeWords(language);
     const primary = detail.origins.find((o) => o.role === 'primary') ?? detail.origins[0];
     const place = primary ? places.byId.get(primary.placeId) : undefined;
+    const fits = diets
+      ? classifyDiets(dietRules, nutritionInputs, detail.recipe.servingsBase)
+          .filter((result) => result.status === 'compliant')
+          .flatMap((result) => dietRules.find((rule) => rule.id === result.dietId) ?? [])
+      : [];
     return buildRecipeExport(detail, {
+      diets: fits.map((rule) => localizedName(rule.names, language)),
       language,
       servings,
       unitSystem,
@@ -99,6 +116,8 @@ export function ShareTextDialog({
   }, [
     aka,
     detail,
+    dietRules,
+    diets,
     family,
     language,
     macros,
@@ -112,14 +131,19 @@ export function ShareTextDialog({
   const labels = exportLabels(language, detail.recipe.difficulty);
   const text = recipeToText(exported, labels);
 
-  const createPdf = async () => {
+  const createFile = async () => {
     setPdfBusy(true);
     setPdfFailed(false);
     try {
       const cover = withPhoto ? await coverFor(detail) : null;
-      const html = recipeToHtml(exported, labels, pdfStyle, cover);
-      if (makePdf) await makePdf(html, detail.recipe.title);
-      else await sharePdf(await renderPdf(html), detail.recipe.title);
+      const { title } = detail.recipe;
+      if (format === 'docx') {
+        await makeDocx(await recipeToDocx(exported, labels, pdfStyle, cover), title);
+      } else {
+        const html = recipeToHtml(exported, labels, pdfStyle, cover);
+        if (makePdf) await makePdf(html, title);
+        else await sharePdf(await renderPdf(html), title);
+      }
       onDismiss();
     } catch {
       setPdfFailed(true);
@@ -129,46 +153,89 @@ export function ShareTextDialog({
   };
 
   return (
-    <Portal>
-      <Dialog visible={visible} onDismiss={onDismiss}>
-        <Dialog.Title>{t('title')}</Dialog.Title>
-        <Dialog.ScrollArea style={styles.scroll}>
-          <ScrollView contentContainerStyle={styles.content}>
-            <Text variant="labelMedium">{t('language')}</Text>
-            <View style={styles.chips}>
-              {SUPPORTED_LANGUAGES.map((code) => (
-                <Chip
-                  key={code}
-                  selected={language === code}
-                  onPress={() => setLanguage(code)}
-                  testID={`share-language-${code}`}
-                >
-                  {tc(`language.${code}`)}
-                </Chip>
-              ))}
-            </View>
-            <Text variant="labelMedium">{t('include')}</Text>
-            <IncludeRow
-              label={t('macros')}
-              value={macros}
-              onChange={setMacros}
-              testID="share-include-macros"
-            />
-            <IncludeRow
-              label={t('origin')}
-              value={origin}
-              onChange={setOrigin}
-              testID="share-include-origin"
-            />
-            <IncludeRow
-              label={t('alsoKnownAs')}
-              value={aka}
-              onChange={setAka}
-              testID="share-include-aka"
-            />
-            <Text variant="bodySmall">{t('copyHint')}</Text>
-
-            <Text variant="titleSmall">{t('pdf.title')}</Text>
+    <BottomSheet
+      visible={visible}
+      onDismiss={onDismiss}
+      title={t('title')}
+      footer={
+        format === 'text' ? (
+          <Button
+            mode="contained"
+            icon="share-variant-outline"
+            onPress={() => {
+              void share(text);
+              onDismiss();
+            }}
+            testID="share-text-send"
+          >
+            {t('share')}
+          </Button>
+        ) : (
+          <Button
+            mode="contained"
+            icon="file-export-outline"
+            onPress={() => void createFile()}
+            loading={pdfBusy}
+            disabled={pdfBusy}
+            testID="share-file"
+          >
+            {t(format === 'pdf' ? 'pdf.create' : 'docx.create')}
+          </Button>
+        )
+      }
+    >
+      <View style={styles.content}>
+        <Segmented
+          value={format}
+          onChange={setFormat}
+          options={[
+            { value: 'text', label: t('format.text'), testID: 'share-format-text' },
+            { value: 'pdf', label: t('format.pdf'), testID: 'share-format-pdf' },
+            { value: 'docx', label: t('format.docx'), testID: 'share-format-docx' },
+          ]}
+        />
+        <Text variant="labelMedium">{t('language')}</Text>
+        <View style={styles.chips}>
+          {SUPPORTED_LANGUAGES.map((code) => (
+            <Chip
+              key={code}
+              selected={language === code}
+              onPress={() => setLanguage(code)}
+              testID={`share-language-${code}`}
+            >
+              {tc(`language.${code}`)}
+            </Chip>
+          ))}
+        </View>
+        <Text variant="labelMedium">{t('include')}</Text>
+        <IncludeRow
+          label={t('macros')}
+          value={macros}
+          onChange={setMacros}
+          testID="share-include-macros"
+        />
+        <IncludeRow
+          label={t('origin')}
+          value={origin}
+          onChange={setOrigin}
+          testID="share-include-origin"
+        />
+        <IncludeRow
+          label={t('alsoKnownAs')}
+          value={aka}
+          onChange={setAka}
+          testID="share-include-aka"
+        />
+        <IncludeRow
+          label={t('diets')}
+          value={diets}
+          onChange={setDiets}
+          testID="share-include-diets"
+        />
+        {format === 'text' ? (
+          <Text variant="bodySmall">{t('copyHint')}</Text>
+        ) : (
+          <>
             <Text variant="labelMedium">{t('pdf.theme.label')}</Text>
             <View style={styles.chips}>
               {PDF_THEMES.map((theme: PdfTheme) => (
@@ -222,34 +289,14 @@ export function ShareTextDialog({
               testID="pdf-photo"
             />
             {pdfFailed ? <HelperText type="error">{t('pdf.failed')}</HelperText> : null}
-          </ScrollView>
-        </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button
-            onPress={() => void createPdf()}
-            loading={pdfBusy}
-            disabled={pdfBusy}
-            testID="share-pdf"
-          >
-            {t('pdf.create')}
-          </Button>
-          <Button
-            onPress={() => {
-              void share(text);
-              onDismiss();
-            }}
-            testID="share-text-send"
-          >
-            {t('share')}
-          </Button>
-        </Dialog.Actions>
-      </Dialog>
-    </Portal>
+          </>
+        )}
+      </View>
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 0, maxHeight: 460 },
   content: { gap: spacing.sm, padding: spacing.md },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
   swatchSelected: { borderWidth: 3, borderColor: '#000' },
