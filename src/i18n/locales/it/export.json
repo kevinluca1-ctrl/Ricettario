@@ -1,0 +1,29 @@
+{
+  "menu": "Condividi come testo",
+  "title": "Condividi come testo",
+  "language": "Lingua del testo",
+  "include": "Includi",
+  "macros": "Valori nutrizionali per porzione",
+  "origin": "Origine",
+  "alsoKnownAs": "Noto anche come",
+  "share": "Condividi",
+  "copyHint": "Il testo si apre nel menu di condivisione, per esempio per WhatsApp.",
+  "labels": {
+    "servings_one": "{{count}} porzione",
+    "servings_other": "{{count}} porzioni",
+    "ingredients": "Ingredienti",
+    "method": "Procedimento",
+    "tip": "Consiglio",
+    "createdWith": "Creato con Ricettario",
+    "perPortion": "Per porzione",
+    "kcal": "kcal",
+    "protein": "proteine",
+    "carbs": "carboidrati",
+    "fat": "grassi",
+    "source": "Fonte",
+    "alsoKnownAs": "Noto anche come",
+    "optional": "facoltativo",
+    "shoppingTitle": "Lista della spesa",
+    "minutes": "{{count}} min"
+  }
+}

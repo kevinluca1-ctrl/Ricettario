@@ -112,6 +112,7 @@ export default function RecipePantryScreen() {
             description={[
               amountText(check.need.quantity, check.need.unit),
               statusText(check),
+              check.instead ? t('check.instead', { name: check.instead.name }) : null,
               check.need.optional ? t('check.optional') : null,
             ]
               .filter(Boolean)

@@ -1,6 +1,7 @@
 import 'i18next';
 import type enAtlas from './locales/en/atlas.json';
 import type enCommon from './locales/en/common.json';
+import type enExport from './locales/en/export.json';
 import type enPantry from './locales/en/pantry.json';
 import type enRecipes from './locales/en/recipes.json';
 
@@ -13,6 +14,7 @@ declare module 'i18next' {
       recipes: typeof enRecipes;
       atlas: typeof enAtlas;
       pantry: typeof enPantry;
+      export: typeof enExport;
     };
   }
 }

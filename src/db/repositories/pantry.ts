@@ -123,6 +123,10 @@ export function recipeNeedLines(db: AppDb, recipeId: string, factor = 1): NeedLi
       unit: row.unit,
       optional: row.optional,
       sources: [recipeId],
+      alternatives: row.alternatives.map((alt) => ({
+        ingredientId: alt.ingredientId,
+        name: alt.rawText,
+      })),
     }));
 }
 

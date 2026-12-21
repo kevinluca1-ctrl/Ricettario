@@ -16,6 +16,8 @@ export type NeedLine = {
   optional?: boolean;
   /** Recipe ids this line comes from, kept when lines are merged. */
   sources?: readonly string[];
+  /** "Or ..." foods the recipe allows instead. */
+  alternatives?: readonly { ingredientId: string | null; name: string }[];
 };
 
 /** One item at home. `quantity` null means "some, amount not noted". */
@@ -29,10 +31,11 @@ export type StockItem = {
   expiresOn: string | null;
 };
 
-export type Need = Omit<NeedLine, 'optional' | 'sources'> & {
+export type Need = Omit<NeedLine, 'optional' | 'sources' | 'alternatives'> & {
   key: string;
   optional: boolean;
   sources: readonly string[];
+  alternatives: readonly { ingredientId: string | null; name: string }[];
 };
 
 /** Converts an amount between units, also between pieces and weight when the weight is known. */
@@ -90,6 +93,7 @@ export function mergeNeeds(
         unit: line.unit,
         optional: line.optional ?? false,
         sources: [...new Set(sources)],
+        alternatives: line.alternatives ?? [],
       });
       continue;
     }
@@ -121,6 +125,8 @@ export type NeedCheck = {
   have: number | null;
   /** What is still to buy, in the need's unit; null when not a number. */
   missing: number | null;
+  /** When something is missing: an allowed alternative that is at home. */
+  instead?: { ingredientId: string; name: string };
 };
 
 const EPSILON = 1e-6;
@@ -161,7 +167,18 @@ export function checkNeeds(
   }
   // Several needs of one food (a pinch and 200 g) share the same stock once, in order.
   const used = new Map<string, number>();
-  return needs.map((need): NeedCheck => {
+  const atHome = new Set(stock.map((item) => item.ingredientId).filter(Boolean));
+  const withInstead = (check: NeedCheck): NeedCheck => {
+    if (check.status !== 'missing' && check.status !== 'partial') return check;
+    const alt = check.need.alternatives.find(
+      (option) => option.ingredientId && atHome.has(option.ingredientId),
+    );
+    return alt?.ingredientId
+      ? { ...check, instead: { ingredientId: alt.ingredientId, name: alt.name } }
+      : check;
+  };
+  return needs.map((need) => withInstead(checkOne(need)));
+  function checkOne(need: Need): NeedCheck {
     if (!need.ingredientId) return { need, status: 'unmatched', have: null, missing: null };
     const items = byIngredient.get(need.ingredientId) ?? [];
     if (items.length === 0) {
@@ -189,7 +206,7 @@ export function checkNeeds(
       have: available,
       missing: need.quantity - available,
     };
-  });
+  }
 }
 
 /** The lines to buy: everything not fully at home, optional lines left out. */

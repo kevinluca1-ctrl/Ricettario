@@ -47,7 +47,8 @@
     "moved_other": "{{count}} items moved to the pantry",
     "clearChecked": "Remove checked items",
     "fromRecipes_one": "For {{count}} recipe",
-    "fromRecipes_other": "For {{count}} recipes"
+    "fromRecipes_other": "For {{count}} recipes",
+    "share": "Share the list"
   },
   "check": {
     "menu": "Check pantry",
@@ -70,6 +71,7 @@
     "taken": "Taken from the pantry.",
     "nothingTaken": "Nothing in the pantry matched this recipe.",
     "undo": "Undo",
-    "noIngredients": "This recipe has no ingredients."
+    "noIngredients": "This recipe has no ingredients.",
+    "instead": "At home instead: {{name}}"
   }
 }

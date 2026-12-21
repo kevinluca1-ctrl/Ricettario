@@ -47,7 +47,8 @@
     "moved_other": "{{count}} Artikel in den Vorrat verschoben",
     "clearChecked": "Abgehakte entfernen",
     "fromRecipes_one": "Für {{count}} Rezept",
-    "fromRecipes_other": "Für {{count}} Rezepte"
+    "fromRecipes_other": "Für {{count}} Rezepte",
+    "share": "Liste teilen"
   },
   "check": {
     "menu": "Vorrat prüfen",
@@ -70,6 +71,7 @@
     "taken": "Aus dem Vorrat abgezogen.",
     "nothingTaken": "Nichts im Vorrat passte zu diesem Rezept.",
     "undo": "Rückgängig",
-    "noIngredients": "Dieses Rezept hat keine Zutaten."
+    "noIngredients": "Dieses Rezept hat keine Zutaten.",
+    "instead": "Zuhause stattdessen: {{name}}"
   }
 }

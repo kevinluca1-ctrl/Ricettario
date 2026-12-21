@@ -15,12 +15,25 @@ type Props = {
   onAdd: (name: string) => void;
   onMoveBought: () => void;
   onClearChecked: () => void;
+  /** The open items with their amounts written out, for sharing as text. */
+  onShare: (items: { amount: string | null; name: string }[]) => void;
 };
 
-export function ShoppingListView({ items, onToggle, onAdd, onMoveBought, onClearChecked }: Props) {
+export function ShoppingListView({
+  items,
+  onToggle,
+  onAdd,
+  onMoveBought,
+  onClearChecked,
+  onShare,
+}: Props) {
   const { t } = useTranslation('pantry');
   const { language, unitLabel } = useRecipeFormat();
   const [text, setText] = useState('');
+  const amountOf = (item: ShoppingRow) =>
+    item.quantity === null
+      ? null
+      : `${formatAmount(item.quantity, item.unit, language)}${item.unit ? ` ${unitLabel(item.unit, item.quantity)}` : ''}`;
   const anyChecked = items.some((item) => item.checked);
   const submit = () => {
     if (text.trim() === '') return;
@@ -43,10 +56,7 @@ export function ShoppingListView({ items, onToggle, onAdd, onMoveBought, onClear
         />
       </View>
       {items.map((item) => {
-        const amount =
-          item.quantity === null
-            ? null
-            : `${formatAmount(item.quantity, item.unit, language)}${item.unit ? ` ${unitLabel(item.unit, item.quantity)}` : ''}`;
+        const amount = amountOf(item);
         const recipes = item.recipeIds.length;
         return (
           <List.Item
@@ -71,6 +81,23 @@ export function ShoppingListView({ items, onToggle, onAdd, onMoveBought, onClear
           />
         );
       })}
+      {items.some((item) => !item.checked) ? (
+        <View style={styles.actions}>
+          <Button
+            icon="share-variant-outline"
+            onPress={() =>
+              onShare(
+                items
+                  .filter((item) => !item.checked)
+                  .map((item) => ({ amount: amountOf(item), name: item.name })),
+              )
+            }
+            testID="shopping-share"
+          >
+            {t('shopping.share')}
+          </Button>
+        </View>
+      ) : null}
       {anyChecked ? (
         <View style={styles.actions}>
           <Button

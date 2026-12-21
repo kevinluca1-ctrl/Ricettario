@@ -18,6 +18,7 @@ import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
+import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { deletePhotoFiles } from '@/lib/photoFiles';
@@ -31,6 +32,7 @@ export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
+  const { t: tx } = useTranslation('export');
   const theme = useTheme();
   const { language } = useLanguage();
   const mutate = useDbMutation();
@@ -41,6 +43,7 @@ export default function RecipeDetailScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   // Null means "as written": a new recipe or an edited base resets the choice.
   const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [variantFailed, setVariantFailed] = useState(false);
@@ -118,6 +121,15 @@ export default function RecipeDetailScreen() {
                     router.push({ pathname: '/recipe/[id]/optimize', params: { id: recipe.id } });
                   }}
                   testID="menu-optimize"
+                />
+                <Menu.Item
+                  leadingIcon="share-variant-outline"
+                  title={tx('menu')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    setShareOpen(true);
+                  }}
+                  testID="menu-share-text"
                 />
                 <Menu.Item
                   leadingIcon="fridge-outline"
@@ -278,6 +290,17 @@ export default function RecipeDetailScreen() {
 
         <RecipeMoreInfo detail={detail} />
       </ScrollView>
+
+      {shareOpen ? (
+        <ShareTextDialog
+          visible
+          detail={detail}
+          servings={servings}
+          nutritionInputs={nutritionInputs}
+          family={family}
+          onDismiss={() => setShareOpen(false)}
+        />
+      ) : null}
 
       {variantOpen ? (
         <VariantDialog

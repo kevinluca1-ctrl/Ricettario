@@ -47,7 +47,8 @@
     "moved_other": "{{count}} articoli spostati nella dispensa",
     "clearChecked": "Rimuovi i spuntati",
     "fromRecipes_one": "Per {{count}} ricetta",
-    "fromRecipes_other": "Per {{count}} ricette"
+    "fromRecipes_other": "Per {{count}} ricette",
+    "share": "Condividi la lista"
   },
   "check": {
     "menu": "Controlla dispensa",
@@ -70,6 +71,7 @@
     "taken": "Scalato dalla dispensa.",
     "nothingTaken": "Nulla nella dispensa corrispondeva a questa ricetta.",
     "undo": "Annulla",
-    "noIngredients": "Questa ricetta non ha ingredienti."
+    "noIngredients": "Questa ricetta non ha ingredienti.",
+    "instead": "In casa al suo posto: {{name}}"
   }
 }

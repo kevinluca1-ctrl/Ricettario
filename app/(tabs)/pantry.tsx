@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { FAB, SegmentedButtons, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -19,12 +19,16 @@ import {
 import { InventoryDialog } from '@/features/pantry/components/InventoryDialog';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
 import { StockList } from '@/features/pantry/components/StockList';
+import { exportLabels } from '@/features/export/labels';
+import { shoppingToText } from '@/features/export/recipeText';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const db = useDb();
+  const { language } = useLanguage();
   const [segment, setSegment] = useState<'stock' | 'shopping'>('stock');
   const [editing, setEditing] = useState<InventoryRow | null | undefined>(undefined);
   const [message, setMessage] = useState<string | null>(null);
@@ -63,6 +67,9 @@ export default function PantryScreen() {
                 setMessage(t('shopping.moved', { count: moveCheckedToInventory(db) }))
               }
               onClearChecked={() => clearCheckedShopping(db)}
+              onShare={(open) =>
+                void Share.share({ message: shoppingToText(open, exportLabels(language, null)) })
+              }
             />
             {shopping.length === 0 ? (
               <Text style={styles.empty} testID="shopping-empty">

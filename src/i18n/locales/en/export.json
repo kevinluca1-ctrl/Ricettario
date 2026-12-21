@@ -1,0 +1,29 @@
+{
+  "menu": "Share as text",
+  "title": "Share as text",
+  "language": "Language of the text",
+  "include": "Include",
+  "macros": "Nutrition per portion",
+  "origin": "Origin",
+  "alsoKnownAs": "Also known as",
+  "share": "Share",
+  "copyHint": "The text opens in your share sheet, for example WhatsApp.",
+  "labels": {
+    "servings_one": "{{count}} serving",
+    "servings_other": "{{count}} servings",
+    "ingredients": "Ingredients",
+    "method": "Method",
+    "tip": "Tip",
+    "createdWith": "Made with Ricettario",
+    "perPortion": "Per portion",
+    "kcal": "kcal",
+    "protein": "protein",
+    "carbs": "carbs",
+    "fat": "fat",
+    "source": "Source",
+    "alsoKnownAs": "Also known as",
+    "optional": "optional",
+    "shoppingTitle": "Shopping list",
+    "minutes": "{{count}} min"
+  }
+}

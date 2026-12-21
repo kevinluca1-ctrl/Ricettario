@@ -1,0 +1,108 @@
+// A recipe as plain text for a chat (docs/PLAN.md Appendix B, WhatsApp template). Pure: all
+// words come in as labels, so the same recipe exports in German, English or Italian.
+
+export type ExportLabels = {
+  servings: (count: number) => string;
+  minutes: (total: number) => string;
+  difficulty: string | null;
+  ingredients: string;
+  method: string;
+  tip: string;
+  createdWith: string;
+  perPortion: string;
+  kcal: string;
+  protein: string;
+  carbs: string;
+  fat: string;
+  source: string;
+  alsoKnownAs: string;
+  optional: string;
+  shoppingTitle: string;
+};
+
+export type ExportLine = {
+  /** Amount with its unit already written ("200 g"), or null. */
+  amount: string | null;
+  name: string;
+  /** Preparation and alternatives: "finely chopped". */
+  notes: readonly string[];
+  groupLabel: string | null;
+};
+
+export type ExportStep = { text: string; temperatureC: number | null; durationSec: number | null };
+
+export type RecipeExport = {
+  title: string;
+  servings: number;
+  totalMin: number | null;
+  origin: string | null;
+  alsoKnownAs: readonly string[];
+  /** Per portion, already computed by the app; null leaves the line out. */
+  macros: { kcal: number; proteinG: number; carbsG: number; fatG: number } | null;
+  lines: readonly ExportLine[];
+  steps: readonly ExportStep[];
+  tip: string | null;
+  source: string | null;
+};
+
+const round = (value: number) => String(Math.round(value));
+
+export function recipeToText(recipe: RecipeExport, labels: ExportLabels): string {
+  const out: string[] = [`*🍽 ${recipe.title}*`];
+  const facts = [
+    labels.servings(recipe.servings),
+    recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
+    labels.difficulty,
+  ].filter(Boolean);
+  out.push(`_${facts.join(' · ')}_`);
+  if (recipe.origin) out.push(`_${recipe.origin}_`);
+  if (recipe.alsoKnownAs.length > 0) {
+    out.push(`_${labels.alsoKnownAs}: ${recipe.alsoKnownAs.join(', ')}_`);
+  }
+  if (recipe.macros) {
+    const m = recipe.macros;
+    out.push(
+      `_${labels.perPortion}: ${round(m.kcal)} ${labels.kcal} · ${round(m.proteinG)} g ${labels.protein} · ${round(m.carbsG)} g ${labels.carbs} · ${round(m.fatG)} g ${labels.fat}_`,
+    );
+  }
+
+  out.push('', `*${labels.ingredients}*`);
+  let group: string | null = null;
+  for (const line of recipe.lines) {
+    if (line.groupLabel !== group && line.groupLabel) out.push(`_${line.groupLabel}_`);
+    group = line.groupLabel;
+    const note = line.notes.length > 0 ? ` (${line.notes.join(', ')})` : '';
+    out.push(`• ${[line.amount, line.name].filter(Boolean).join(' ')}${note}`);
+  }
+
+  if (recipe.steps.length > 0) {
+    out.push('', `*${labels.method}*`);
+    recipe.steps.forEach((step, index) => {
+      const extras = [
+        step.temperatureC !== null ? `${round(step.temperatureC)} °C` : null,
+        step.durationSec !== null
+          ? labels.minutes(Math.max(1, Math.round(step.durationSec / 60)))
+          : null,
+      ].filter(Boolean);
+      out.push(`${index + 1}. ${step.text}${extras.length > 0 ? ` (${extras.join(', ')})` : ''}`);
+    });
+  }
+
+  if (recipe.tip) out.push('', `💡 ${labels.tip}: ${recipe.tip}`);
+  if (recipe.source) out.push('', `_${labels.source}: ${recipe.source}_`);
+  out.push('', `_${labels.createdWith}_`);
+  return out.join('\n');
+}
+
+/** The shopping list as text, open items first and checked ones left out. */
+export function shoppingToText(
+  items: readonly { amount: string | null; name: string }[],
+  labels: Pick<ExportLabels, 'shoppingTitle' | 'createdWith'>,
+): string {
+  return [
+    `*🛒 ${labels.shoppingTitle}*`,
+    ...items.map((item) => `• ${[item.amount, item.name].filter(Boolean).join(' ')}`),
+    '',
+    `_${labels.createdWith}_`,
+  ].join('\n');
+}

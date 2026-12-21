@@ -143,6 +143,30 @@ describe('checking against the stock', () => {
   });
 });
 
+describe('alternatives', () => {
+  it('says which allowed alternative is at home when something is missing', () => {
+    const needs = mergeNeeds([
+      line({
+        ingredientId: 'butter',
+        name: 'Butter',
+        quantity: 100,
+        alternatives: [
+          { ingredientId: 'margarine', name: 'Margarine' },
+          { ingredientId: 'olive_oil', name: 'Olive oil' },
+        ],
+      }),
+    ]);
+    const checks = checkNeeds(needs, [
+      stock({ id: 'o', ingredientId: 'olive_oil', name: 'Olive oil', quantity: 1, unit: 'l' }),
+    ]);
+    expect(checks[0]).toMatchObject({ status: 'missing', instead: { name: 'Olive oil' } });
+    // Nothing at home for the alternatives: no hint, and a covered need gets none.
+    expect(checkNeeds(needs, [])[0]?.instead).toBeUndefined();
+    const covered = checkNeeds(needs, [stock({ id: 'b', ingredientId: 'butter', quantity: 200 })]);
+    expect(covered[0]?.instead).toBeUndefined();
+  });
+});
+
 describe('cooking takes from the stock', () => {
   it('uses the item that expires first, then the next', () => {
     const needs = mergeNeeds([line({ quantity: 400 })], facts);
