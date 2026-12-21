@@ -24,7 +24,7 @@ import {
   shoppingItems,
 } from '../schema/tables';
 import type { ItemKind, StorageLocation } from '../schema/types';
-import { recordPrice } from './prices';
+import { deletePriceRecord, recordPrice } from './prices';
 import type { AppDb } from '../types';
 
 export type InventoryRow = typeof inventoryItems.$inferSelect;
@@ -294,8 +294,12 @@ export function addHouseholdToShopping(db: AppDb, name: string, clock: Clock = {
     .run();
 }
 
+/** The price noted for one line of the list: correcting it must not leave the typo behind. */
+const priceIdOf = (shoppingId: string) => `shopping:${shoppingId}`;
+
 /** Ticking a line on. Unticking forgets what was noted as bought: the line is a need again. */
 export function setShoppingChecked(db: AppDb, id: string, checked: boolean): void {
+  if (!checked) deletePriceRecord(db, priceIdOf(id));
   db.update(shoppingItems)
     .set(
       checked
@@ -344,8 +348,14 @@ export function markBought(db: AppDb, id: string, input: BoughtInput = {}): void
     })
     .where(eq(shoppingItems.id, id))
     .run();
-  if (input.priceCents !== undefined && input.priceCents !== null) {
-    recordPrice(db, {
+  if (input.priceCents === undefined) return;
+  if (input.priceCents === null) {
+    deletePriceRecord(db, priceIdOf(id));
+    return;
+  }
+  recordPrice(
+    db,
+    {
       ingredientId: row.ingredientId,
       name: row.name,
       storeId: input.storeId ?? null,
@@ -353,8 +363,10 @@ export function markBought(db: AppDb, id: string, input: BoughtInput = {}): void
       // A price without a pack is the price of one piece.
       packQuantity: quantity ?? 1,
       packUnit: unit ?? 'pc',
-    });
-  }
+    },
+    {},
+    priceIdOf(id),
+  );
 }
 
 export function deleteShoppingItem(db: AppDb, id: string): void {

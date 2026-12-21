@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
-  Checkbox,
   Dialog,
   HelperText,
   Menu,
@@ -23,7 +22,7 @@ import {
 } from '@/features/suggestions/components/IngredientUsageHints';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
-import { Chip, Segmented } from '@/ui';
+import { Check, Chip, Segmented } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
@@ -312,8 +311,9 @@ function IngredientDialogContent({
             </View>
             {draft.optional ? (
               <View style={styles.switchRow}>
-                <Checkbox.Android
-                  status={draft.includeInNutrition ? 'checked' : 'unchecked'}
+                <Check
+                  label={t('form.ingredientDialog.includeInNutrition')}
+                  checked={draft.includeInNutrition}
                   onPress={() => update({ includeInNutrition: !draft.includeInNutrition })}
                   testID="include-in-nutrition"
                 />

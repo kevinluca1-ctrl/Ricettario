@@ -308,5 +308,11 @@
     "up": "Nach oben",
     "down": "Nach unten",
     "delete": "Löschen"
+  },
+  "leave": {
+    "title": "Liste verwerfen?",
+    "body": "Es ist noch nichts gespeichert. Das Foto müsste neu gelesen werden.",
+    "keep": "Weiter prüfen",
+    "discard": "Verwerfen"
   }
 }

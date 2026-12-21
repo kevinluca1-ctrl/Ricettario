@@ -14,7 +14,13 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 const mockRead = jest.fn();
-jest.mock('expo-router', () => ({ router: { back: jest.fn() }, Stack: { Screen: () => null } }));
+const mockGuard = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn() },
+  Stack: { Screen: () => null },
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: (active: boolean) => mockGuard(active),
+}));
 jest.mock('@/features/account/useAccount', () => ({
   useAccount: () => ({ configured: true, email: 'a@b.c', ready: true }),
 }));
@@ -87,7 +93,10 @@ it('saves only confirmed foods and corrects an amount already noted instead of a
   expect(mockRead).toHaveBeenCalledWith(expect.objectContaining({ place: 'fridge' }));
   expect(listInventory(db)).toHaveLength(1);
   await act(async () => fireEvent.press(screen.getByTestId('shelf-include-seen-0')));
+  expect(mockGuard).toHaveBeenLastCalledWith(true);
   await act(async () => fireEvent.press(screen.getByTestId('shelf-save')));
+  // The question about unsaved lines is off before the screen closes.
+  expect(mockGuard).toHaveBeenLastCalledWith(false);
   expect(
     listInventory(db)
       .map((item) => [item.name, item.quantity, item.location])

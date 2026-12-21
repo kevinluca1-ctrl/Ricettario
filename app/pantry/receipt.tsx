@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
-  Checkbox,
   HelperText,
   Icon,
   Text,
@@ -39,10 +38,11 @@ import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { formatMoney } from '@/features/prices/prices';
 import { fold } from '@/features/search/text';
+import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { BottomBar, Card, EmptyState } from '@/ui';
+import { Check, BottomBar, Card, EmptyState } from '@/ui';
 
 /**
  * Import a shop receipt: the AI copies the lines, the user checks them and chooses the shop,
@@ -182,8 +182,9 @@ export default function ReceiptScreen() {
           { borderTopColor: theme.colors.outlineVariant },
         ]}
       >
-        <Checkbox
-          status={kept.includes(row) ? 'checked' : 'unchecked'}
+        <Check
+          label={row.name || row.text}
+          checked={kept.includes(row)}
           onPress={() => setIncluded(row, !kept.includes(row))}
           testID={`receipt-include-${row.key}`}
         />
@@ -403,6 +404,7 @@ export default function ReceiptScreen() {
           }}
         />
       ) : null}
+      <LeaveQuestion active={receipt !== null} />
       <HouseholdPrompt visible={asking} onAnswer={answerHousehold} />
     </View>
   );

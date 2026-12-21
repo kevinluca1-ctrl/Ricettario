@@ -3,15 +3,7 @@
 // that is ticked shows what was noted, and one button brings everything bought home.
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import {
-  Checkbox,
-  Icon,
-  IconButton,
-  ProgressBar,
-  Text,
-  TouchableRipple,
-  useTheme,
-} from 'react-native-paper';
+import { Icon, IconButton, ProgressBar, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -26,7 +18,7 @@ import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
-import { Card, Chip, ListRow } from '@/ui';
+import { Check, Card, Chip, ListRow } from '@/ui';
 
 import { groupByAisle, type Aisle } from '../aisles';
 import { foodIcon, HOUSEHOLD_ICON } from '../foodIcons';
@@ -136,8 +128,9 @@ export function ShoppingListView({
         testID={`shopping-${item.id}`}
       >
         <View style={styles.row}>
-          <Checkbox
-            status={item.checked ? 'checked' : 'unchecked'}
+          <Check
+            label={item.name}
+            checked={item.checked}
             onPress={() => onToggle(item)}
             testID={`shopping-check-${item.id}`}
           />

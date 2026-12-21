@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-19 (session 5)
+Last updated: 2026-12-21 (overnight run)
 
 ## Where we are
 
@@ -432,9 +432,8 @@ Last updated: 2026-12-19 (session 5)
   "also known as"; the shopping list can be shared as text. The PDF needs the new native
   module expo-print: a new development APK is required. Import from other apps: the import screen reads a Paprika
   (.paprikarecipes) or Mealie (.json, .zip) export into the normal review (nothing saved before
-  confirmation; `src/features/import/otherApps.ts`, new direct dependency pako). Not built
-  yet: Word export, barcode scan, photo of the fridge (needs an Edge Function and a new
-  APK), the Spelling table of ADR-0008. Phone checks 31 to 34 in docs/AUDIT.md.
+  confirmation; `src/features/import/otherApps.ts`, new direct dependency pako). Word
+  export, barcode scan, photo of the fridge and the Spelling table came later (below). Phone checks 31 to 34 in docs/AUDIT.md.
 
 - Prices and cost estimate, first part of Phase 8 (2026-12-21): checking off a shopping item
   opens a small optional sheet for price, pack size and store (skip is one tap and never blocks;
@@ -444,9 +443,8 @@ Last updated: 2026-12-19 (session 5)
   pantry check shows "Estimated cost" per recipe and per portion from the user's own prices
   (latest, average or lowest), as pack arithmetic with pieces and weight converted, and names
   the lines that have no price. Pure code in `src/features/prices/prices.ts`; tables `stores`
-  and `price_records` (migration 0012), in the backup. Not built yet: store management screen,
-  price history chart per ingredient, aisles per store, in-store mode (screen awake, grouped
-  by category). Phone check 35 in docs/AUDIT.md.
+  and `price_records` (migration 0012), in the backup. Store
+  management, price trend and aisles per store came later (below). Phone check 35 in docs/AUDIT.md.
 
 - Shopping aisles and "what is at home" (2026-12-21): the shopping list is grouped by aisle in
   walking order (fruit and vegetables, dairy, meat and fish, dry goods, spices, drinks, other),
@@ -476,6 +474,32 @@ Last updated: 2026-12-19 (session 5)
   Needs: new development APK, function redeploy. AUDIT row 38.
 - Prices and stores screen (`app/pantry/prices.tsx`, from Settings): history per food with
   delete, show/hide stores. AUDIT row 39.
+
+## Overnight run (2026-12-21): redesign and Phases 5 to 10
+
+- **Redesign** of every screen: tokens in `src/theme`, shared parts in `src/ui` (Card, CardGroup,
+  ListRow, Chip, Segmented, BottomSheet, BottomBar, EmptyState, Check). `src/ui` is the only
+  place for new general parts. `npm run web` shows the app in a browser for design checks.
+- **Phase 5:** general foods cover their kinds (onion, red onion), spellings are learned
+  (`ingredient_spellings`), photo of a shelf (`app/pantry/shelf.tsx`, mode `inventory`).
+- **Phase 6:** the pantry check offers swaps that are at home and fit the recipe's diets
+  (`features/pantry/substitutes.ts`, a hand-kept list).
+- **Phase 7:** Word export (`features/export/recipeDocx.ts`), diet badges in every export.
+- **Phase 8:** stores can be renamed, moved, deleted; an aisle per food and shop
+  (`food_aisles`, migration 0016); price trend and prices per shop.
+- **Phase 9:** tab Discover (`app/(tabs)/discover.tsx`): tonight from the stock, AI ideas (mode
+  `ideas`), random from mine or new, harvest calendar for Germany and Italy
+  (`features/discover/season.ts`, usual open-air months, hand-kept), collections (rules over the
+  dish library), atlas by place, dish pages, "Good to know" texts (mode `learn`, table
+  `learn_cards`, migration 0017). Diet profile and allergens in Settings (F47).
+- **Phase 10:** `accessibility.test.ts` guards spoken names, roles and contrast; Settings, Privacy
+  and `docs/PRIVACY.md`; Maestro flows for shopping and Discover (not run: no device here).
+  **Cloud sync is not built** (ADR-0007 stays proposed): recipes would leave the phone.
+- **Bugs found by the review, each with a test:** household items that are tracked never showed
+  at home; hidden, favourite and renamed built-in shops were missing from backups and a renamed
+  one was overwritten by an update; correcting a price on a ticked line left the typo in the
+  price history; leaving a read receipt or shelf photo threw it away without asking.
+- Needs: function redeploy (modes `inventory`, `ideas`, `learn`). No new SQL. Phone checks 40 to 47.
 
 ## Waiting for the user
 

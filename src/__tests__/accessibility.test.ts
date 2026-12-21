@@ -52,6 +52,13 @@ it('gives every icon button a spoken name', () => {
   expect(without('IconButton', 'accessibilityLabel')).toEqual([]);
 });
 
+it('uses the labelled tick box, never a bare one', () => {
+  const bare = sources.filter(
+    ({ file, source }) => !file.endsWith('ui/Check.tsx') && /<Checkbox(\.Android)?\s/.test(source),
+  );
+  expect(bare.map(({ file }) => file)).toEqual([]);
+});
+
 it('gives everything that can be pressed a role', () => {
   expect(without('Pressable', 'accessibilityRole')).toEqual([]);
 });

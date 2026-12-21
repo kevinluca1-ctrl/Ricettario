@@ -15,7 +15,13 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 const mockRead = jest.fn();
-jest.mock('expo-router', () => ({ router: { back: jest.fn() }, Stack: { Screen: () => null } }));
+const mockGuard = jest.fn();
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn() },
+  Stack: { Screen: () => null },
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: (active: boolean) => mockGuard(active),
+}));
 jest.mock('@/features/account/useAccount', () => ({
   useAccount: () => ({ configured: true, email: 'a@b.c', ready: true }),
 }));
@@ -144,6 +150,14 @@ describe('receipt screen', () => {
       fireEvent.press(screen.getByTestId('receipt-save'));
     });
     expect(listInventory(db).map((i) => i.name)).toEqual(['Spaghetti']);
+  });
+
+  it('asks before a read receipt is thrown away, not before or after', async () => {
+    mockGuard.mockClear();
+    await open(db);
+    await screen.findByTestId('receipt-review');
+    expect(mockGuard.mock.calls[0]).toEqual([false]);
+    expect(mockGuard).toHaveBeenLastCalledWith(true);
   });
 
   it('a line can be corrected before saving: count, price and place', async () => {

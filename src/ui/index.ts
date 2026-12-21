@@ -4,6 +4,7 @@ export { BottomBar } from './BottomBar';
 export { Card } from './Card';
 export { CardGroup } from './CardGroup';
 export { ChoiceSheet } from './ChoiceSheet';
+export { Check } from './Check';
 export { Chip } from './Chip';
 export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';

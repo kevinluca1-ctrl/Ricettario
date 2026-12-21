@@ -191,6 +191,27 @@ describe('pantry repository', () => {
     expect(listInventory(db)[0]).toMatchObject({ quantity: 250, unit: 'g', priceCents: null });
   });
 
+  it('a corrected price replaces the typo, and unticking takes the price back', () => {
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Pasta', quantity: 500, unit: 'g' }]);
+    const id = listShopping(db)[0]!.id;
+    const pack = { quantity: 500, unit: 'g' };
+    markBought(db, id, { ...pack, priceCents: 1290 });
+    markBought(db, id, { ...pack, priceCents: 129 });
+    expect(listPriceRecords(db, 'spaghetti').map((row) => row.priceCents)).toEqual([129]);
+    markBought(db, id, { ...pack, priceCents: null });
+    expect(listPriceRecords(db, 'spaghetti')).toEqual([]);
+    markBought(db, id, { ...pack, priceCents: 129 });
+    setShoppingChecked(db, id, false);
+    expect(listPriceRecords(db, 'spaghetti')).toEqual([]);
+  });
+
+  it('keeps the price when the bought line leaves the list', () => {
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Pasta', quantity: 500, unit: 'g' }]);
+    markBought(db, listShopping(db)[0]!.id, { quantity: 500, unit: 'g', priceCents: 129 });
+    moveCheckedToInventory(db);
+    expect(listPriceRecords(db, 'spaghetti')).toHaveLength(1);
+  });
+
   it('tops up stock of the same food, place and unit instead of listing it twice', () => {
     addInventoryItem(db, {
       name: 'Pasta',

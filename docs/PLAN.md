@@ -746,7 +746,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 5: Inventory
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 31, 37, 38, 41 open.)
 
 **Goal:** Know what is at home.
 **Tasks:**
@@ -763,7 +763,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 6: Cook planning & shopping list
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone check 40 open.)
 
 **Goal:** "Do I have everything?"
 **Tasks:**
@@ -778,7 +778,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 7: Export & sharing
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 33, 34, 43 open. Tandoor and Mela imports left out (D16).)
 
 **Goal:** Beautiful sharing.
 **Tasks:**
@@ -795,7 +795,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 8: Shopping mode, stores, prices & cost estimate
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 35, 36, 39, 42 open.)
 
 **Goal:** Use the list in the store, optionally record what you paid and where, and get cost estimates from your own history. No external price sources.
 **Tasks:**
@@ -819,7 +819,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 ---
 
 ### Phase 9: Discover & Culinary atlas
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 44 to 46 open. Left out: map view (F36 says later), external recipe API (D5).)
 
 **Goal:** Inspiration that also teaches.
 **Tasks:**
@@ -838,7 +838,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 ---
 
 ### Phase 10: Sync, polish, release
-- [ ] Done
+- [ ] Done (built 2026-12-21: accessibility guards, privacy page, two more Maestro flows, EAS profiles. Open: cloud sync, which needs a decision because recipes would leave the phone; Impressum and the closed test only for a public release)
 
 **Tasks:**
 - Cloud sync as replay with parked conflicts (ADR-0007): ids minted on the device, an operation id per queued change so a replay is harmless, newer server state wins and the dropped change is parked in a visible conflicts list to re-apply, never discarded silently

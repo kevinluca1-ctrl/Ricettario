@@ -77,10 +77,17 @@ export type PriceInput = {
   packUnit: string;
 };
 
-export function recordPrice(db: AppDb, input: PriceInput, clock: Clock = {}): string {
-  const id = newId();
+/** Notes a price. With a known `id` (a purchase that is corrected) it replaces the earlier one. */
+export function recordPrice(
+  db: AppDb,
+  input: PriceInput,
+  clock: Clock = {},
+  id: string = newId(),
+): string {
+  const row = { id, ...input, recordedAt: (clock.now ?? Date.now)() };
   db.insert(priceRecords)
-    .values({ id, ...input, recordedAt: (clock.now ?? Date.now)() })
+    .values(row)
+    .onConflictDoUpdate({ target: priceRecords.id, set: row })
     .run();
   return id;
 }

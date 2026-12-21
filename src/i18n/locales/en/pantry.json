@@ -308,5 +308,11 @@
     "up": "Move up",
     "down": "Move down",
     "delete": "Delete"
+  },
+  "leave": {
+    "title": "Discard the list?",
+    "body": "Nothing is saved yet. The photo would have to be read again.",
+    "keep": "Keep checking",
+    "discard": "Discard"
   }
 }

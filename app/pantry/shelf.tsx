@@ -1,10 +1,9 @@
 import { router, Stack } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
-  Checkbox,
   HelperText,
   Icon,
   Text,
@@ -28,10 +27,11 @@ import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { ShelfRowDialog } from '@/features/shelf/components/ShelfRowDialog';
 import { buildShelfRows, findExisting, type ShelfRow } from '@/features/shelf/shelf';
+import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { BottomBar, Card, Chip, EmptyState } from '@/ui';
+import { Check, BottomBar, Card, Chip, EmptyState } from '@/ui';
 
 const CONFIDENCE_ICON: Record<Confidence, string> = {
   high: 'check-circle-outline',
@@ -55,6 +55,7 @@ export default function ShelfScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [rows, setRows] = useState<ShelfRow[] | null>(null);
+  const [saved, setSaved] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const muted = { color: theme.colors.onSurfaceVariant };
 
@@ -99,8 +100,13 @@ export default function ShelfScreen() {
 
   const save = () => {
     saveShelf(db, kept);
-    router.back();
+    setSaved(true);
   };
+
+  // Leaves in an effect, so the question about unsaved lines is off by then.
+  useEffect(() => {
+    if (saved) router.back();
+  }, [saved]);
 
   const line = (row: ShelfRow, index: number) => (
     <TouchableRipple
@@ -116,8 +122,9 @@ export default function ShelfScreen() {
           { borderTopColor: theme.colors.outlineVariant },
         ]}
       >
-        <Checkbox
-          status={row.include ? 'checked' : 'unchecked'}
+        <Check
+          label={row.name}
+          checked={row.include}
           onPress={() => update({ ...row, include: !row.include })}
           testID={`shelf-include-${row.key}`}
         />
@@ -242,6 +249,7 @@ export default function ShelfScreen() {
           </Button>
         </BottomBar>
       ) : null}
+      <LeaveQuestion active={rows !== null && !saved} />
       {editingRow ? (
         <ShelfRowDialog
           key={editingRow.key}

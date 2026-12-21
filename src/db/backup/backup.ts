@@ -241,12 +241,6 @@ function safeJson(text: string): unknown {
   }
 }
 
-/**
- * Replaces the archive with the backup in one transaction: either everything is
- * restored or nothing changes. Photo files must already be written to
- * "photos/<name>". Returns the photo paths that were in use before, so the
- * caller can delete files no longer referenced.
- */
 /** Seeded stores stay in the app; what the user chose for them comes from the backup. */
 function restoreStoreChoices(tx: Pick<AppDb, 'update'>, rows: readonly Row[]): void {
   for (const row of rows as (typeof t.stores.$inferSelect)[]) {
@@ -258,6 +252,12 @@ function restoreStoreChoices(tx: Pick<AppDb, 'update'>, rows: readonly Row[]): v
   }
 }
 
+/**
+ * Replaces the archive with the backup in one transaction: either everything is
+ * restored or nothing changes. Photo files must already be written to
+ * "photos/<name>". Returns the photo paths that were in use before, so the
+ * caller can delete files no longer referenced.
+ */
 export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: string[] } {
   const previousPhotos = db
     .select({ uri: t.photos.uriLocal })

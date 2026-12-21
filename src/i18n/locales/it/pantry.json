@@ -308,5 +308,11 @@
     "up": "Sposta su",
     "down": "Sposta giù",
     "delete": "Elimina"
+  },
+  "leave": {
+    "title": "Scartare l'elenco?",
+    "body": "Non è ancora salvato nulla. La foto andrebbe riletta.",
+    "keep": "Continua",
+    "discard": "Scarta"
   }
 }
