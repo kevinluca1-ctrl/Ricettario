@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
@@ -15,13 +15,9 @@ import {
   type RecipeFilter,
 } from '@/db/repositories/recipes';
 import { listRecipeTexts } from '@/db/repositories/search';
-import {
-  allRecipeNeedLines,
-  ingredientFacts,
-  listInventory,
-  toStockItem,
-} from '@/db/repositories/pantry';
-import { cookability } from '@/features/pantry/stock';
+import { listRecipeAllergens } from '@/db/repositories/discover';
+import { useCookability } from '@/features/pantry/useCookability';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
@@ -63,7 +59,6 @@ import { ActionSheet, Chip, EmptyState, SearchField } from '@/ui';
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
 export default function RecipeListScreen() {
-  const db = useDb();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const [search, setSearch] = useState('');
@@ -81,6 +76,11 @@ export default function RecipeListScreen() {
 
   // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
+  // The diet profile from Settings (F47) narrows the list until its chip is removed.
+  const { dietProfile, avoidAllergens } = usePreferences();
+  const [profileOff, setProfileOff] = useState(false);
+  const profileOn = !profileOff && (dietProfile.length > 0 || avoidAllergens.length > 0);
+  const allergens = useDbQuery(listRecipeAllergens);
   const [editingRanges, setEditingRanges] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -145,29 +145,20 @@ export default function RecipeListScreen() {
       cuisine: intentCuisineId ?? filters.cuisine,
       course: intentCourseId ?? filters.course,
       dietIds: [
-        ...new Set([...factFilter.dietIds, ...(intentDietKey ? intentDietKey.split('|') : [])]),
+        ...new Set([
+          ...(profileOn ? dietProfile : []),
+          ...factFilter.dietIds,
+          ...(intentDietKey ? intentDietKey.split('|') : []),
+        ]),
       ],
       ranges: factFilter.ranges,
     }),
-    [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey],
+    [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey, profileOn, dietProfile],
   );
   const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
   const texts = useDbQuery(listRecipeTexts);
   // What is at home, for the "I have it all" chip and the sort by what is at home.
-  const needsByRecipe = useDbQuery(allRecipeNeedLines);
-  const stockRows = useDbQuery(listInventory);
-  const cook = useMemo(() => {
-    const stock = stockRows.map(toStockItem);
-    const facts = ingredientFacts(db);
-    const map = new Map<string, { total: number; missing: number }>();
-    for (const [id, lines] of needsByRecipe) {
-      map.set(
-        id,
-        cookability(lines, stock, (key) => facts.get(key) ?? {}),
-      );
-    }
-    return map;
-  }, [db, needsByRecipe, stockRows]);
+  const cook = useCookability();
   const docs = useMemo(() => texts.map(buildRecipeDoc), [texts]);
   const rank = useMemo(
     () => (understood.rest ? rankRecipes(docs, understood.rest) : null),
@@ -184,12 +175,17 @@ export default function RecipeListScreen() {
         : sort;
   const visible = useMemo(() => {
     let list = recipes;
+    if (profileOn && avoidAllergens.length > 0) {
+      list = list.filter(
+        (recipe) => !avoidAllergens.some((allergen) => allergens.get(recipe.id)?.has(allergen)),
+      );
+    }
     if (rank) {
       const found = new Set(rank);
       list = list.filter((recipe) => found.has(recipe.id));
     }
     return sortRecipes(applyQuickFilter(list, effectiveQuick, cook), sortKey, rank, cook);
-  }, [recipes, rank, effectiveQuick, sortKey, cook]);
+  }, [recipes, rank, effectiveQuick, sortKey, cook, profileOn, avoidAllergens, allergens]);
   const entries = useMemo(() => groupVariants(visible), [visible]);
   const width = useWindowDimensions().width;
   const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
@@ -201,11 +197,13 @@ export default function RecipeListScreen() {
     Object.values(filters).some(Boolean) ||
     search.trim() !== '' ||
     hasFactFilter(factFilter) ||
+    profileOn ||
     hasQuickFilter(quick);
 
   const clearFilters = () => {
     setFilters({});
     setFactFilter(EMPTY_FACT_FILTER);
+    setProfileOff(true);
     setQuick(NO_QUICK_FILTER);
     onSearchChange('');
   };
@@ -340,6 +338,16 @@ export default function RecipeListScreen() {
   // Chosen filters stay visible next to the button and can be removed one by one.
   const openFilters = () => setFiltersOpen(true);
   const activeFilters = [
+    ...(profileOn
+      ? [
+          {
+            key: 'profile',
+            label: t('list.filters.profile'),
+            onPress: openFilters,
+            onClear: () => setProfileOff(true),
+          },
+        ]
+      : []),
     ...filterGroups.flatMap((group) =>
       group.value
         ? [

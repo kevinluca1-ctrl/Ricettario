@@ -12,6 +12,8 @@ import { illustrationSchema, type Illustration } from './illustrate';
 import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredients';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
+import { ideasSchema, type Ideas } from './ideas';
+import { learnSchema, type LearnSubject, type LearnText } from './learn';
 import { inventorySchema, type SeenInventory } from './inventory';
 import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
@@ -29,6 +31,8 @@ export type AiError =
   | 'ai_not_a_receipt'
   /** No food in the photos of a shelf. */
   | 'ai_nothing_seen'
+  /** The AI does not know the dish, place or theme. */
+  | 'ai_not_known'
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
@@ -56,6 +60,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
     if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';
     if (body?.error === 'not_a_receipt') return 'ai_not_a_receipt';
+    if (body?.error === 'not_known') return 'ai_not_known';
     if (body?.error === 'nothing_seen') return 'ai_nothing_seen';
     return body?.error === 'not_a_dish' ? 'ai_not_a_dish' : 'ai_invalid';
   }
@@ -317,4 +322,35 @@ export async function readInventoryWithAi(
 ): Promise<CallResult<SeenInventory>> {
   const result = await callMode({ mode: 'inventory', ...input }, inventoryAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.inventory } : result;
+}
+
+/** Asks for dishes that fit the foods at home. Only names are sent, no amounts. */
+export async function suggestIdeasWithAi(
+  input: {
+    foods: string[];
+    diets: string[];
+    without: string[];
+    known: string[];
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Ideas['ideas']>> {
+  const result = await callMode({ mode: 'ideas', ...input }, ideasSchema, client);
+  return result.ok ? { ok: true, data: result.data.ideas } : result;
+}
+
+const learnAnswerSchema = z.object({ card: learnSchema });
+
+/** Asks for a short text about a dish, place or theme. A draft the user checks. */
+export async function writeLearnCardWithAi(
+  input: {
+    subject: LearnSubject;
+    name: string;
+    context: string;
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<LearnText>> {
+  const result = await callMode({ mode: 'learn', ...input }, learnAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.card } : result;
 }

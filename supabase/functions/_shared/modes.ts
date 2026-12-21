@@ -7,6 +7,8 @@ import { enrichRecipe, enrichRequestSchema } from './enrich.ts';
 import { ingredientsRequestSchema, suggestIngredients } from './ingredients.ts';
 import { recognizeDish, recognizeRequestSchema } from './recognize.ts';
 import { inventoryRequestSchema, recognizeInventory } from './inventory.ts';
+import { ideasRequestSchema, suggestIdeas } from './ideas.ts';
+import { learnRequestSchema, writeLearnCard } from './learn.ts';
 import { readReceipt, receiptRequestSchema } from './receipt.ts';
 import { familyRequestSchema, suggestFamily } from './family.ts';
 import { proposeVariant, variantRequestSchema } from './variant.ts';
@@ -17,7 +19,7 @@ export type ModeAnswer = { status: number; body: unknown };
 const bad: ModeAnswer = { status: 400, body: { error: 'bad_request' } };
 
 function failed(
-  reason: 'invalid' | 'model_error' | 'not_a_dish' | 'not_a_receipt' | 'nothing_seen',
+  reason: 'invalid' | 'model_error' | 'not_a_dish' | 'not_a_receipt' | 'nothing_seen' | 'not_known',
 ): ModeAnswer {
   return { status: reason === 'model_error' ? 502 : 422, body: { error: reason } };
 }
@@ -107,6 +109,26 @@ export async function handleMode(
     return {
       status: 200,
       body: { receipt: result.receipt, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'ideas') {
+    const request = ideasRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await suggestIdeas(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { ideas: result.ideas, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'learn') {
+    const request = learnRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await writeLearnCard(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { card: result.card, promptVersion: result.promptVersion, model: result.model },
     };
   }
   if (body.mode === 'inventory') {

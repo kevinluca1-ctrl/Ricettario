@@ -33,6 +33,7 @@ jest.mock('@/features/photos/usePhotoPicker', () => ({
   }),
 }));
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   router: { replace: jest.fn(), push: jest.fn() },
   Stack: { Screen: () => null },
   useNavigation: () => ({ dispatch: jest.fn() }),

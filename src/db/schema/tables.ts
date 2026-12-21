@@ -533,6 +533,20 @@ export const priceRecords = sqliteTable(
  * Names the user linked to a food by hand (docs/adr/0008): "REWE Bio Rispentom." once linked to
  * Tomato is a tomato everywhere from then on. The key is the folded name.
  */
+/** Short texts about a dish, place or theme (F35), one per subject and language. */
+export const learnCards = sqliteTable('learn_cards', {
+  /** `<subject>:<ref>:<language>`. */
+  id: text('id').primaryKey(),
+  text: text('text').notNull(),
+  /** Where the user looked it up; the AI gives none. */
+  sources: text('sources').notNull().default(''),
+  /** The user read and checked it. */
+  reviewed: bool('reviewed').notNull().default(false),
+  /** The text came from the AI (also after small edits). */
+  fromAi: bool('from_ai').notNull().default(true),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
 export const foodAisles = sqliteTable('food_aisles', {
   /** `<store or any>:<ingredient>`, so one food has one aisle per store. */
   id: text('id').primaryKey(),

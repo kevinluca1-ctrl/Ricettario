@@ -60,6 +60,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="discover"
+        options={{ title: t('tabs.discover'), tabBarIcon: tabIcon('compass-outline', 'compass') }}
+      />
+      <Tabs.Screen
         name="pantry"
         options={{ title: t('tabs.pantry'), tabBarIcon: tabIcon('fridge-outline', 'fridge') }}
       />

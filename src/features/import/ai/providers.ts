@@ -29,6 +29,8 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   // AI_PROVIDER_RECEIPT=anthropic in the function's secrets.
   receipt: 'cloudflare',
   inventory: 'cloudflare',
+  ideas: 'cloudflare',
+  learn: 'cloudflare',
 };
 
 export function providerFor(

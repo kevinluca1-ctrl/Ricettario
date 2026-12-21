@@ -5,7 +5,12 @@ import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper'
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
-import { getRecipeFamily, listFamilies, saveRecipeFamily } from '@/db/repositories/families';
+import {
+  getRecipeFamily,
+  listFamilies,
+  listFamilyRecipes,
+  saveRecipeFamily,
+} from '@/db/repositories/families';
 import { listPlaces } from '@/db/repositories/atlas';
 import { getRecipe } from '@/db/repositories/recipes';
 import { useAccount } from '@/features/account/useAccount';
@@ -32,6 +37,13 @@ export default function FamilyScreen() {
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
   const family = useDbQuery(useCallback((d) => getRecipeFamily(d, id), [id]));
   const families = useDbQuery(useCallback((d) => listFamilies(d), []));
+  const familyId = family?.id;
+  const relatives = useDbQuery(
+    useCallback(
+      (d) => (familyId ? listFamilyRecipes(d, familyId).filter((row) => row.id !== id) : []),
+      [familyId, id],
+    ),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [draft, setDraft] = useState<FamilySuggestion | null>(null);
@@ -143,6 +155,26 @@ export default function FamilyScreen() {
               ))}
             </View>
           ))}
+          {relatives.length > 0 ? (
+            <>
+              <Divider />
+              <Text variant="labelLarge">{t('family.recipes')}</Text>
+              <View style={styles.relatives}>
+                {relatives.map((recipe) => (
+                  <Chip
+                    key={recipe.id}
+                    icon="book-open-variant-outline"
+                    onPress={() =>
+                      router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })
+                    }
+                    testID={`family-recipe-${recipe.id}`}
+                  >
+                    {recipe.title}
+                  </Chip>
+                ))}
+              </View>
+            </>
+          ) : null}
         </Card>
       ) : (
         <Text style={muted} testID="family-none">
@@ -236,6 +268,7 @@ export default function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
+  relatives: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   card: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

@@ -94,6 +94,15 @@
       "householdDescription": "Detersivi, carta igienica e altri articoli di consumo non alimentari. Appaiono in una sezione separata. I beni durevoli come gli attrezzi sono sempre ignorati.",
       "prices": "Prezzi e negozi",
       "pricesDescription": "Tutto ciò che è stato annotato e quali negozi vengono proposti"
+    },
+    "diet": {
+      "title": "La tua dieta",
+      "diets": "Diete che seguo",
+      "allergens": "Allergeni da evitare",
+      "none": "Nessuna scelta",
+      "done": "Fatto",
+      "dietNote": "L'elenco delle ricette e Scopri mostrano solo ciò che rispetta tutte le diete scelte. Puoi togliere il filtro dall'elenco in ogni momento.",
+      "allergenNote": "Nasconde le ricette i cui ingredienti collegati contengono questi allergeni. L'app non può controllare gli ingredienti non collegati. In caso di allergia, verifica sempre di persona."
     }
   },
   "language": {
@@ -108,6 +117,7 @@
   "tabs": {
     "recipes": "Ricette",
     "settings": "Impostazioni",
-    "pantry": "Dispensa"
+    "pantry": "Dispensa",
+    "discover": "Scopri"
   }
 }

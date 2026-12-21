@@ -12,6 +12,7 @@ import {
   type LanguagePreference,
 } from '@/i18n';
 import { LOOKUP_REGIONS } from '@/features/barcode/regions';
+import { DietProfileSection } from '@/features/diets/DietProfileSection';
 import { AccountSection } from '@/features/account/AccountSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
@@ -86,6 +87,8 @@ export default function SettingsScreen() {
             testID="toggle-ww-points"
           />
         </CardGroup>
+
+        <DietProfileSection />
 
         <CardGroup title={t('settings.shopping.title')}>
           <ListRow

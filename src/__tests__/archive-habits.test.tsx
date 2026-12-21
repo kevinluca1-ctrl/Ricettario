@@ -13,6 +13,7 @@ import { lightTheme } from '@/theme';
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   router: { replace: jest.fn() },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>

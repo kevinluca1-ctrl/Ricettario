@@ -21,7 +21,8 @@
       "active": "Filters ({{count}})",
       "show": "Show {{count}} recipes",
       "more": "Show more",
-      "choose": "Choose"
+      "choose": "Choose",
+      "profile": "My diet"
     },
     "random": "Random recipe",
     "randomEmpty": "There is no recipe to pick from.",
@@ -556,7 +557,8 @@
       "ai_not_a_dish": "That does not look like the name of a dish.",
       "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest.",
       "ai_not_a_receipt": "That does not look like a receipt.",
-      "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot."
+      "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot.",
+      "ai_not_known": "The AI has nothing reliable on this."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",
@@ -697,7 +699,8 @@
       "agreed": "agreed",
       "disputed": "disputed, several places claim it",
       "unknown": "unknown"
-    }
+    },
+    "recipes": "Other recipes of this family"
   },
   "recognize": {
     "entry": "Recognize a dish from a photo",
@@ -812,7 +815,10 @@
       "shopping": "Shopping list",
       "scanBarcode": "Scan a barcode",
       "importReceipt": "Import a receipt",
-      "prices": "Prices and stores"
+      "prices": "Prices and stores",
+      "dietProfile": "Diet and allergens",
+      "discover": "Discover: season, ideas, atlas",
+      "shelfPhoto": "Stock from a photo"
     },
     "hint": "Try fewer words, or check the spelling."
   }

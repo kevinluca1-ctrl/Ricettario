@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -103,6 +103,8 @@ export default function ImportRecipeScreen() {
   const [pages, setPages] = useState<StoredPhoto[]>([]);
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
+  // Discover opens this screen with the name of a dish to look for.
+  const { meal: wantedMeal } = useLocalSearchParams<{ meal?: string }>();
   const [meals, setMeals] = useState<Meal[] | null>(null);
   const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
     loading: false,
@@ -462,6 +464,7 @@ export default function ImportRecipeScreen() {
               onOpenSettings={() => router.push('/settings')}
             />
             <ImportMealSection
+              initialQuery={wantedMeal}
               loading={mealState.loading}
               signedIn={email !== null}
               results={meals?.map(summaryOf) ?? null}

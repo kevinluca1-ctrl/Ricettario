@@ -120,6 +120,13 @@
       "when": 1797888431340,
       "tag": "0016_food_aisles",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797888754891,
+      "tag": "0017_learn_cards",
+      "breakpoints": true
     }
   ]
 }

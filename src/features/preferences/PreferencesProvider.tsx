@@ -1,4 +1,6 @@
 import { DEFAULT_REGION, LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
+import { ALLERGENS, type Allergen } from '@/db/schema/types';
+import type { SeasonCountry } from '@/features/discover/season';
 import type { HouseholdMode } from '@/features/receipt/receipt';
 import {
   createContext,
@@ -33,6 +35,12 @@ export type Preferences = {
   householdItems: HouseholdMode;
   /** The shop the list is sorted for; empty for any shop. */
   shoppingStoreId: string;
+  /** Whose harvest calendar "in season" shows. */
+  seasonCountry: SeasonCountry;
+  /** Diets the user follows (F47): preselected in the recipe list and in Discover. */
+  dietProfile: readonly string[];
+  /** Allergens the user avoids. */
+  avoidAllergens: readonly Allergen[];
 };
 
 const DEFAULTS: Preferences = {
@@ -45,6 +53,9 @@ const DEFAULTS: Preferences = {
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
   shoppingStoreId: '',
+  seasonCountry: 'de',
+  dietProfile: [],
+  avoidAllergens: [],
 };
 
 type ContextValue = Preferences & {
@@ -63,6 +74,9 @@ const STORAGE: Record<keyof Preferences, string> = {
   scanRegion: SETTING_KEYS.scanRegion,
   householdItems: SETTING_KEYS.householdItems,
   shoppingStoreId: SETTING_KEYS.shoppingStoreId,
+  seasonCountry: SETTING_KEYS.seasonCountry,
+  dietProfile: SETTING_KEYS.dietProfile,
+  avoidAllergens: SETTING_KEYS.avoidAllergens,
 };
 
 const BOOLEAN_KEYS = [
@@ -84,8 +98,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.scanRegion),
       readSetting(STORAGE.householdItems),
       readSetting(STORAGE.shoppingStoreId),
+      readSetting(STORAGE.seasonCountry),
+      readSetting(STORAGE.dietProfile),
+      readSetting(STORAGE.avoidAllergens),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, region, household, shop, ...flags]) => {
+    ]).then(([units, region, household, shop, season, diets, avoid, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
@@ -96,6 +113,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       if (known) stored.scanRegion = known;
       if (household === 'ask' || household === 'on' || household === 'off') {
         stored.householdItems = household;
+      }
+      if (season === 'de' || season === 'it') stored.seasonCountry = season;
+      if (diets) stored.dietProfile = diets.split(',');
+      if (avoid) {
+        const listed = avoid.split(',');
+        stored.avoidAllergens = ALLERGENS.filter((allergen) => listed.includes(allergen));
       }
       if (shop) stored.shoppingStoreId = shop;
       if (units === 'imperial' || units === 'metric') stored.unitSystem = units;

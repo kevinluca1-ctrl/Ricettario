@@ -1,0 +1,79 @@
+{
+  "title": "Discover",
+  "showAll_one": "Show {{count}}",
+  "showAll_other": "Show all {{count}}",
+  "dishCount_one": "{{count}} dish",
+  "dishCount_other": "{{count}} dishes",
+  "profile": {
+    "active": "Fits your diet"
+  },
+  "tonight": {
+    "title": "What can I cook tonight?",
+    "empty": "Note what you have at home and matching dishes show up here.",
+    "allHome": "All at home",
+    "keysHome": "Main ingredients at home",
+    "missing_one": "{{count}} item missing",
+    "missing_other": "{{count}} items missing",
+    "missingList": "Missing: {{list}}"
+  },
+  "ideas": {
+    "ask": "Ideas from the AI",
+    "more": "Other ideas",
+    "working": "Looking for ideas...",
+    "hint": "Only the names of your stock, your recipe titles and your diet are sent.",
+    "noStock": "This needs something in your stock."
+  },
+  "random": {
+    "own": "From mine",
+    "new": "Something new",
+    "nothing": "Nothing found that fits."
+  },
+  "season": {
+    "title": "In season now",
+    "de": "Germany",
+    "it": "Italy",
+    "last": "{{name}} (last month)",
+    "note": "Usual open-air harvest. It varies by region and year."
+  },
+  "collections": {
+    "title": "Collections"
+  },
+  "atlas": {
+    "title": "Culinary atlas",
+    "all": "All {{count}} countries"
+  },
+  "list": {
+    "own": "Your recipes",
+    "dishes": "Dishes to discover",
+    "nothing": "Nothing here yet.",
+    "below": "Places in {{name}}"
+  },
+  "dish": {
+    "also": "Also: {{names}}",
+    "about": "about {{time}}",
+    "foods": "Main ingredients",
+    "atHome": "At home",
+    "find": "Find a recipe",
+    "findHint": "Searches TheMealDB",
+    "write": "Write my own",
+    "writeHint": "New recipe with this name"
+  },
+  "learn": {
+    "title": "Good to know",
+    "empty": "A short text about origin, occasion and what makes it special.",
+    "write": "Let the AI write it",
+    "working": "Writing...",
+    "own": "Write it myself",
+    "edit": "Edit",
+    "draftHint": "A draft by the AI. Read it first, it can be wrong.",
+    "textLabel": "Text",
+    "sourcesLabel": "Source (book, website)",
+    "sourcesLine": "Source: {{text}}",
+    "checked": "I have checked this text",
+    "reviewed": "Checked",
+    "unreviewed": "Not checked yet",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  }
+}

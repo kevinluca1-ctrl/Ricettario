@@ -1,0 +1,79 @@
+{
+  "title": "Scopri",
+  "showAll_one": "Mostra {{count}}",
+  "showAll_other": "Mostra tutti ({{count}})",
+  "dishCount_one": "{{count}} piatto",
+  "dishCount_other": "{{count}} piatti",
+  "profile": {
+    "active": "Adatto alla tua dieta"
+  },
+  "tonight": {
+    "title": "Cosa cucino stasera?",
+    "empty": "Annota cosa hai in casa e qui trovi i piatti adatti.",
+    "allHome": "Tutto in casa",
+    "keysHome": "Ingredienti principali in casa",
+    "missing_one": "Manca {{count}} ingrediente",
+    "missing_other": "Mancano {{count}} ingredienti",
+    "missingList": "Manca: {{list}}"
+  },
+  "ideas": {
+    "ask": "Idee dall'IA",
+    "more": "Altre idee",
+    "working": "Cerco idee...",
+    "hint": "Vengono inviati solo i nomi della dispensa, i titoli delle ricette e la tua dieta.",
+    "noStock": "Serve qualcosa in dispensa."
+  },
+  "random": {
+    "own": "Dalle mie",
+    "new": "Qualcosa di nuovo",
+    "nothing": "Nessun risultato adatto."
+  },
+  "season": {
+    "title": "Di stagione ora",
+    "de": "Germania",
+    "it": "Italia",
+    "last": "{{name}} (ultimo mese)",
+    "note": "Raccolta abituale in campo aperto. Varia per regione e anno."
+  },
+  "collections": {
+    "title": "Raccolte"
+  },
+  "atlas": {
+    "title": "Atlante culinario",
+    "all": "Tutti i {{count}} paesi"
+  },
+  "list": {
+    "own": "Le tue ricette",
+    "dishes": "Piatti da scoprire",
+    "nothing": "Qui non c'è ancora nulla.",
+    "below": "Luoghi: {{name}}"
+  },
+  "dish": {
+    "also": "Anche: {{names}}",
+    "about": "circa {{time}}",
+    "foods": "Ingredienti principali",
+    "atHome": "In casa",
+    "find": "Cerca ricetta",
+    "findHint": "Cerca su TheMealDB",
+    "write": "Scrivi la tua",
+    "writeHint": "Nuova ricetta con questo nome"
+  },
+  "learn": {
+    "title": "Buono a sapersi",
+    "empty": "Un breve testo su origine, occasione e particolarità.",
+    "write": "Fai scrivere all'IA",
+    "working": "Scrivo...",
+    "own": "Scrivo io",
+    "edit": "Modifica",
+    "draftHint": "Bozza dell'IA. Leggila, può sbagliare.",
+    "textLabel": "Testo",
+    "sourcesLabel": "Fonte (libro, sito)",
+    "sourcesLine": "Fonte: {{text}}",
+    "checked": "Ho verificato il testo",
+    "reviewed": "Verificato",
+    "unreviewed": "Non ancora verificato",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "delete": "Elimina"
+  }
+}

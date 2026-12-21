@@ -94,6 +94,15 @@
       "householdDescription": "Cleaning products, toilet paper and other non-food things you use up. Shown in their own section. Lasting goods like tools are always ignored.",
       "prices": "Prices and stores",
       "pricesDescription": "Everything noted so far, and which stores are offered"
+    },
+    "diet": {
+      "title": "Your diet",
+      "diets": "Diets I follow",
+      "allergens": "Allergens to avoid",
+      "none": "Nothing chosen",
+      "done": "Done",
+      "dietNote": "The recipe list and Discover then only show what fits every chosen diet. You can remove the filter in the list at any time.",
+      "allergenNote": "Hides recipes whose linked ingredients contain these allergens. The app cannot check ingredients that are not linked. With an allergy, always check yourself."
     }
   },
   "language": {
@@ -108,6 +117,7 @@
   "tabs": {
     "recipes": "Recipes",
     "settings": "Settings",
-    "pantry": "Pantry"
+    "pantry": "Pantry",
+    "discover": "Discover"
   }
 }

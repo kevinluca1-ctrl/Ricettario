@@ -9,6 +9,8 @@ export type AppTarget =
       href:
         | '/(tabs)/settings'
         | '/(tabs)/pantry'
+        | '/(tabs)/discover'
+        | '/pantry/shelf'
         | '/recipe/new'
         | '/recipe/import'
         | '/recipe/recognize'
@@ -189,6 +191,67 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'hilfe',
       'help',
       'aiuto',
+    ],
+  },
+  {
+    id: 'dietProfile',
+    kind: 'setting',
+    icon: 'food-apple-outline',
+    target: { type: 'route', href: SETTINGS },
+    keywords: [
+      'ernahrung',
+      'diat',
+      'allergie',
+      'allergene',
+      'unvertraglichkeit',
+      'diet',
+      'allergy',
+      'allergens',
+      'dieta',
+      'allergia',
+      'allergeni',
+      'intolleranza',
+    ],
+  },
+  {
+    id: 'discover',
+    kind: 'action',
+    icon: 'compass-outline',
+    target: { type: 'route', href: '/(tabs)/discover' },
+    keywords: [
+      'entdecken',
+      'discover',
+      'scopri',
+      'saison',
+      'season',
+      'stagione',
+      'atlas',
+      'atlante',
+      'sammlungen',
+      'collections',
+      'raccolte',
+      'was koche ich',
+      'what can i cook',
+      'cosa cucino',
+      'ideen',
+      'ideas',
+      'idee',
+    ],
+  },
+  {
+    id: 'shelfPhoto',
+    kind: 'action',
+    icon: 'camera-outline',
+    target: { type: 'route', href: '/pantry/shelf' },
+    keywords: [
+      'foto',
+      'photo',
+      'kuhlschrank',
+      'regal',
+      'fridge',
+      'shelf',
+      'frigorifero',
+      'scaffale',
     ],
   },
   {

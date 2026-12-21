@@ -40,6 +40,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
           icon: 'map-marker-outline',
           title: placePath(primaryOrigin.placeId),
           note: tAtlas('detail.origin'),
+          placeId: primaryOrigin.placeId,
         }
       : null,
     popularIn.length > 0
@@ -48,6 +49,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
           icon: 'map-marker-multiple-outline',
           title: popularIn.map((origin) => placePath(origin.placeId)).join(LINE_BREAK),
           note: tAtlas('detail.popularIn'),
+          placeId: null,
         }
       : null,
     recipe.dishLocalName
@@ -56,6 +58,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
           icon: 'translate',
           title: recipe.dishLocalName,
           note: t('detail.localName'),
+          placeId: null,
         }
       : null,
     recipe.sourceAttribution
@@ -64,6 +67,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
           icon: 'book-outline',
           title: recipe.sourceAttribution,
           note: t('detail.source'),
+          placeId: null,
         }
       : null,
   ].filter((row) => row !== null);
@@ -112,6 +116,15 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
                 icon={row.icon}
                 title={row.title}
                 description={row.note}
+                onPress={
+                  row.placeId
+                    ? () =>
+                        router.push({
+                          pathname: '/discover/[kind]/[id]',
+                          params: { kind: 'place', id: row.placeId },
+                        })
+                    : undefined
+                }
               />
             ))}
             {detail.themeIds.length > 0 ? (

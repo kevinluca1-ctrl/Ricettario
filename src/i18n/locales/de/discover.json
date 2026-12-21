@@ -1,0 +1,79 @@
+{
+  "title": "Entdecken",
+  "showAll_one": "{{count}} zeigen",
+  "showAll_other": "Alle {{count}} zeigen",
+  "dishCount_one": "{{count}} Gericht",
+  "dishCount_other": "{{count}} Gerichte",
+  "profile": {
+    "active": "Passend zu deiner Ernährung"
+  },
+  "tonight": {
+    "title": "Was koche ich heute?",
+    "empty": "Trage ein, was du zu Hause hast, dann stehen hier passende Gerichte.",
+    "allHome": "Alles zu Hause",
+    "keysHome": "Hauptzutaten zu Hause",
+    "missing_one": "{{count}} Zutat fehlt",
+    "missing_other": "{{count}} Zutaten fehlen",
+    "missingList": "Fehlt: {{list}}"
+  },
+  "ideas": {
+    "ask": "Ideen von der KI",
+    "more": "Andere Ideen",
+    "working": "Suche Ideen...",
+    "hint": "Gesendet werden nur die Namen deiner Vorräte, die Titel deiner Rezepte und deine Ernährung.",
+    "noStock": "Dafür muss etwas im Vorrat stehen."
+  },
+  "random": {
+    "own": "Aus meinen",
+    "new": "Etwas Neues",
+    "nothing": "Nichts Passendes gefunden."
+  },
+  "season": {
+    "title": "Jetzt in Saison",
+    "de": "Deutschland",
+    "it": "Italien",
+    "last": "{{name}} (letzter Monat)",
+    "note": "Übliche Erntezeit im Freiland. Je nach Region und Jahr verschieden."
+  },
+  "collections": {
+    "title": "Sammlungen"
+  },
+  "atlas": {
+    "title": "Kulinarischer Atlas",
+    "all": "Alle {{count}} Länder"
+  },
+  "list": {
+    "own": "Deine Rezepte",
+    "dishes": "Gerichte zum Entdecken",
+    "nothing": "Hier gibt es noch nichts.",
+    "below": "Orte in {{name}}"
+  },
+  "dish": {
+    "also": "Auch: {{names}}",
+    "about": "etwa {{time}}",
+    "foods": "Hauptzutaten",
+    "atHome": "Zu Hause",
+    "find": "Rezept suchen",
+    "findHint": "Sucht in TheMealDB",
+    "write": "Selbst schreiben",
+    "writeHint": "Neues Rezept mit diesem Namen"
+  },
+  "learn": {
+    "title": "Gut zu wissen",
+    "empty": "Ein kurzer Text zu Herkunft, Anlass und Besonderheiten.",
+    "write": "Von der KI schreiben lassen",
+    "working": "Schreibe...",
+    "own": "Selbst schreiben",
+    "edit": "Bearbeiten",
+    "draftHint": "Entwurf der KI. Lies ihn durch, sie kann sich irren.",
+    "textLabel": "Text",
+    "sourcesLabel": "Quelle (Buch, Webseite)",
+    "sourcesLine": "Quelle: {{text}}",
+    "checked": "Ich habe den Text geprüft",
+    "reviewed": "Geprüft",
+    "unreviewed": "Noch nicht geprüft",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen"
+  }
+}

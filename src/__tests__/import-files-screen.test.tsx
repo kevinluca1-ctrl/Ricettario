@@ -54,6 +54,7 @@ jest.mock('@/lib/photoFiles', () => ({
   deletePhotoFiles: (paths: string[]) => mockDelete(paths),
 }));
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   router: {
     replace: (...args: unknown[]) => mockReplace(...args),
     push: (...args: unknown[]) => mockPush(...args),

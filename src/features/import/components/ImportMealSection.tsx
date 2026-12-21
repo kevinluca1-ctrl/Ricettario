@@ -11,6 +11,7 @@ import type { AiError } from '../ai/aiClient';
 import type { MealSummary } from '../mealDb';
 
 type Props = {
+  initialQuery?: string;
   loading: boolean;
   signedIn: boolean;
   /** Null before the first search. */
@@ -23,6 +24,7 @@ type Props = {
 
 /** "Start from a known recipe": search TheMealDB, pick a result, review it as a draft. */
 export function ImportMealSection({
+  initialQuery = '',
   loading,
   signedIn,
   results,
@@ -33,7 +35,7 @@ export function ImportMealSection({
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (

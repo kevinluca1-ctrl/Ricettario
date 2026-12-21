@@ -196,7 +196,7 @@ function Fact({
 const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.lg, gap: 12 },
   eyebrow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 2 },
-  eyebrowItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  eyebrowItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { marginHorizontal: spacing.sm },
   facts: {
     flexDirection: 'row',

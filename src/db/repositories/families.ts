@@ -69,6 +69,16 @@ export function getFamily(db: AppDb, familyId: string): FamilyView | null {
   };
 }
 
+/** The user's own recipes of a family, by title. */
+export function listFamilyRecipes(db: AppDb, familyId: string): { id: string; title: string }[] {
+  return db
+    .select({ id: recipes.id, title: recipes.title })
+    .from(recipes)
+    .where(eq(recipes.dishFamilyId, familyId))
+    .orderBy(asc(recipes.title))
+    .all();
+}
+
 export function getRecipeFamily(db: AppDb, recipeId: string): FamilyView | null {
   const row = db
     .select({ familyId: recipes.dishFamilyId })

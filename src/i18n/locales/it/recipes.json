@@ -21,7 +21,8 @@
       "active": "Filtri ({{count}})",
       "show": "Mostra {{count}} ricette",
       "more": "Mostra altro",
-      "choose": "Scegli"
+      "choose": "Scegli",
+      "profile": "La mia dieta"
     },
     "random": "Ricetta a caso",
     "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
@@ -556,7 +557,8 @@
       "ai_not_a_dish": "Non sembra il nome di un piatto.",
       "ai_limit": "Hai esaurito per ora la quota IA. Torna disponibile al più tardi entro un giorno.",
       "ai_not_a_receipt": "Non sembra uno scontrino.",
-      "ai_nothing_seen": "Nelle foto non si riconosce cibo. Prova con più luce o più da vicino."
+      "ai_nothing_seen": "Nelle foto non si riconosce cibo. Prova con più luce o più da vicino.",
+      "ai_not_known": "L'IA non ha informazioni affidabili su questo."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",
@@ -697,7 +699,8 @@
       "agreed": "concorde",
       "disputed": "contesa, più luoghi la rivendicano",
       "unknown": "sconosciuta"
-    }
+    },
+    "recipes": "Altre ricette di questa famiglia"
   },
   "recognize": {
     "entry": "Riconosci un piatto da una foto",
@@ -812,7 +815,10 @@
       "shopping": "Lista della spesa",
       "scanBarcode": "Scansiona un codice a barre",
       "importReceipt": "Importa uno scontrino",
-      "prices": "Prezzi e negozi"
+      "prices": "Prezzi e negozi",
+      "dietProfile": "Dieta e allergeni",
+      "discover": "Scopri: stagione, idee, atlante",
+      "shelfPhoto": "Dispensa da una foto"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   }

@@ -94,6 +94,15 @@
       "householdDescription": "Putzmittel, Toilettenpapier und andere Verbrauchsartikel, die kein Essen sind. Sie erscheinen in einem eigenen Bereich. Langlebige Dinge wie Werkzeug werden immer ignoriert.",
       "prices": "Preise und Geschäfte",
       "pricesDescription": "Alles bisher Notierte und welche Geschäfte angeboten werden"
+    },
+    "diet": {
+      "title": "Deine Ernährung",
+      "diets": "Ernährungsweisen",
+      "allergens": "Allergene vermeiden",
+      "none": "Nichts ausgewählt",
+      "done": "Fertig",
+      "dietNote": "Die Rezeptliste und Entdecken zeigen dann nur, was zu allen gewählten Ernährungsweisen passt. In der Liste kannst du den Filter jederzeit entfernen.",
+      "allergenNote": "Blendet Rezepte aus, deren verknüpfte Zutaten diese Allergene enthalten. Nicht verknüpfte Zutaten kann die App nicht prüfen. Prüfe bei einer Allergie immer selbst."
     }
   },
   "language": {
@@ -108,6 +117,7 @@
   "tabs": {
     "recipes": "Rezepte",
     "settings": "Einstellungen",
-    "pantry": "Vorrat"
+    "pantry": "Vorrat",
+    "discover": "Entdecken"
   }
 }

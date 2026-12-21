@@ -59,6 +59,7 @@ const TABLES: readonly TableSpec[] = [
   },
   { name: 'price_records', table: t.priceRecords },
   { name: 'barcode_products', table: t.barcodeProducts },
+  { name: 'learn_cards', table: t.learnCards },
   { name: 'food_aisles', table: t.foodAisles },
   { name: 'ingredient_spellings', table: t.ingredientSpellings },
   { name: 'recipe_origins', table: t.recipeOrigins },
