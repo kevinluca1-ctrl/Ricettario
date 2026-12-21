@@ -9,7 +9,7 @@ import { z } from 'zod';
 import type { CallModel } from './extract';
 import { askStructured } from './structured';
 
-export const ENRICH_PROMPT_VERSION = 'enrich-1';
+export const ENRICH_PROMPT_VERSION = 'enrich-2';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 type Language = keyof typeof LANGUAGE_NAMES;
@@ -91,7 +91,7 @@ JSON shape (use null or [] where you do not know; never invent):
 {
   "localDishName": string|null,   // the dish's name in its home language, when it differs from the title
   "cuisine": string|null,
-  "course": string|null,
+  "course": string|null,         // the kind of meal, e.g. main course, starter, dessert, side dish; always give it when you can tell
   "tags": string[],              // up to 12: diet, main ingredient, technique, occasion, season
   "themes": string[],            // up to 6 cultural, historical or seasonal themes, e.g. "Roman cuisine", "cucina povera", "Christmas", "Street food"
   "difficulty": "easy"|"medium"|"hard"|null,
@@ -105,6 +105,7 @@ The app's library already has these names. Use one of them exactly whenever it f
 ${lists('Themes', request.catalog.themes)}${lists('Tags', request.catalog.tags)}${lists('Cuisines', request.catalog.cuisines)}${lists('Courses', request.catalog.courses)}
 Rules:
 - Only state what is commonly known about the dish. If you are unsure, use null or [] and "low" confidence. Themes and tags must be true of this dish, not just plausible.
+- The database's category is usually a main ingredient or a diet (Pork, Pasta, Vegan), not the course: decide the course from the dish itself.
 - Times and servings are typical for the dish at home, read from the method if it says them.
 - These are suggestions the user will check. Never give nutrition, prices or scaled amounts.`;
 }
