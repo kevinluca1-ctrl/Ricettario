@@ -206,6 +206,7 @@ describe('pantry screens', () => {
     expect(record).toMatchObject({ priceCents: 129, packQuantity: 500, packUnit: 'g' });
     expect(listStores(db).some((s) => s.name === 'Wochenmarkt Heidelberg')).toBe(true);
     expect(listShopping(db)[0]?.checked).toBe(true);
+    expect(listShopping(db)[0]).toMatchObject({ quantity: 500, unit: 'g' });
   });
 
   it('skipping the price never blocks checking off', async () => {

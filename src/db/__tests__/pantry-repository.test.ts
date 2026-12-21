@@ -9,6 +9,7 @@ import {
   listInventory,
   listShopping,
   moveCheckedToInventory,
+  setShoppingBought,
   recipeNeedLines,
   setShoppingChecked,
   toStockItem,
@@ -111,6 +112,22 @@ describe('pantry repository', () => {
     setShoppingChecked(db, eggs!.id, true);
     clearCheckedShopping(db);
     expect(listShopping(db)).toEqual([]);
+  });
+
+  it('what was bought (the pack size) is what lands in the stock, also for lines without an amount', () => {
+    addToShopping(db, [
+      { ingredientId: 'spaghetti', name: 'Pasta', quantity: null, unit: null },
+      { ingredientId: 'milk', name: 'Milch', quantity: 2, unit: 'pc' },
+    ]);
+    for (const row of listShopping(db)) {
+      setShoppingChecked(db, row.id, true);
+      if (row.name === 'Pasta') setShoppingBought(db, row.id, 500, 'g');
+      if (row.name === 'Milch') setShoppingBought(db, row.id, 1, 'l');
+    }
+    moveCheckedToInventory(db);
+    const stock = listInventory(db);
+    expect(stock.find((r) => r.name === 'Pasta')).toMatchObject({ quantity: 500, unit: 'g' });
+    expect(stock.find((r) => r.name === 'Milch')).toMatchObject({ quantity: 1, unit: 'l' });
   });
 
   it('cooking takes from the stock and undo puts everything back, also used-up items', () => {

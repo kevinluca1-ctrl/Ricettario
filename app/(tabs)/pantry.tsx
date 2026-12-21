@@ -13,6 +13,7 @@ import {
   listInventory,
   listShopping,
   moveCheckedToInventory,
+  setShoppingBought,
   setShoppingChecked,
   updateInventoryItem,
   type InventoryRow,
@@ -56,6 +57,7 @@ export default function PantryScreen() {
   const savePrice = (answer: PriceAnswer) => {
     if (pricing) {
       const storeId = answer.newStoreName ? addStore(db, answer.newStoreName) : answer.storeId;
+      setShoppingBought(db, pricing.id, answer.packQuantity, answer.packUnit);
       recordPrice(db, {
         ingredientId: pricing.ingredientId,
         name: pricing.name,

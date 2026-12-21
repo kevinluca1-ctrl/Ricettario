@@ -247,6 +247,11 @@ export function setShoppingChecked(db: AppDb, id: string, checked: boolean): voi
   db.update(shoppingItems).set({ checked }).where(eq(shoppingItems.id, id)).run();
 }
 
+/** What was actually bought (the pack from the price sheet) replaces the amount on the list. */
+export function setShoppingBought(db: AppDb, id: string, quantity: number, unit: string): void {
+  db.update(shoppingItems).set({ quantity, unit }).where(eq(shoppingItems.id, id)).run();
+}
+
 export function deleteShoppingItem(db: AppDb, id: string): void {
   db.delete(shoppingItems).where(eq(shoppingItems.id, id)).run();
 }
