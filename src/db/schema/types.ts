@@ -19,6 +19,10 @@ export type ScalingRule = (typeof SCALING_RULES)[number];
 export const STORAGE_LOCATIONS = ['fridge', 'freezer', 'pantry', 'spices'] as const;
 export type StorageLocation = (typeof STORAGE_LOCATIONS)[number];
 
+/** Food, or consumables for the home that are not food (cleaning, toilet paper, batteries). */
+export const ITEM_KINDS = ['food', 'household'] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
 export const STORE_KINDS = ['supermarket', 'discount', 'drugstore', 'market', 'other'] as const;
 export type StoreKind = (typeof STORE_KINDS)[number];
 

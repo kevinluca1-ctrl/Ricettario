@@ -13,7 +13,7 @@ import { newId } from '@/lib/id';
 import { defaultLocation } from '@/features/pantry/aisles';
 
 import { ingredients, inventoryItems, recipeIngredients, shoppingItems } from '../schema/tables';
-import type { StorageLocation } from '../schema/types';
+import type { ItemKind, StorageLocation } from '../schema/types';
 import { recordPrice } from './prices';
 import type { AppDb } from '../types';
 
@@ -31,6 +31,7 @@ export type InventoryInput = {
   priceCents?: number | null;
   storeId?: string | null;
   barcode?: string | null;
+  kind?: ItemKind;
 };
 
 export type Clock = { now?: () => number };
@@ -59,6 +60,7 @@ export function addInventoryItem(db: AppDb, input: InventoryInput, clock: Clock 
       priceCents: input.priceCents ?? null,
       storeId: input.storeId ?? null,
       barcode: input.barcode ?? null,
+      kind: input.kind ?? 'food',
       createdAt: now,
       updatedAt: now,
     })
@@ -85,6 +87,7 @@ export function updateInventoryItem(
   if (input.priceCents !== undefined) changes.priceCents = input.priceCents;
   if (input.storeId !== undefined) changes.storeId = input.storeId;
   if (input.barcode !== undefined) changes.barcode = input.barcode;
+  if (input.kind !== undefined) changes.kind = input.kind;
   db.update(inventoryItems).set(changes).where(eq(inventoryItems.id, id)).run();
 }
 
@@ -222,7 +225,8 @@ export function listShopping(db: AppDb): ShoppingRow[] {
 export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Clock = {}): void {
   const facts = ingredientFacts(db);
   const factsOf = (id: string) => facts.get(id) ?? {};
-  const open = db.select().from(shoppingItems).where(eq(shoppingItems.checked, false)).all();
+  const foodOpen = and(eq(shoppingItems.checked, false), eq(shoppingItems.kind, 'food'));
+  const open = db.select().from(shoppingItems).where(foodOpen).all();
   const asLines: NeedLine[] = [
     ...open.map((row) => ({
       ingredientId: row.ingredientId,
@@ -236,7 +240,7 @@ export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Cloc
   const merged = mergeNeeds(asLines, factsOf);
   const now = (clock.now ?? Date.now)();
   db.transaction((tx) => {
-    tx.delete(shoppingItems).where(eq(shoppingItems.checked, false)).run();
+    tx.delete(shoppingItems).where(foodOpen).run();
     for (const need of merged) {
       tx.insert(shoppingItems)
         .values({
@@ -252,6 +256,32 @@ export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Cloc
         .run();
     }
   });
+}
+
+/** A household item (not food) on the list. The same name on the open list is not added twice. */
+export function addHouseholdToShopping(db: AppDb, name: string, clock: Clock = {}): void {
+  const clean = name.trim().replace(/\s+/g, ' ');
+  if (clean === '') return;
+  const same = db
+    .select()
+    .from(shoppingItems)
+    .where(and(eq(shoppingItems.kind, 'household'), eq(shoppingItems.checked, false)))
+    .all()
+    .some((row) => row.name.toLowerCase() === clean.toLowerCase());
+  if (same) return;
+  db.insert(shoppingItems)
+    .values({
+      id: newId(),
+      ingredientId: null,
+      name: clean,
+      quantity: null,
+      unit: null,
+      checked: false,
+      kind: 'household',
+      recipeIds: [],
+      createdAt: (clock.now ?? Date.now)(),
+    })
+    .run();
 }
 
 /** Ticking a line on. Unticking forgets what was noted as bought: the line is a need again. */
@@ -325,6 +355,83 @@ export function clearCheckedShopping(db: AppDb): void {
   db.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
 }
 
+export type StockArrival = {
+  ingredientId: string | null;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  kind: ItemKind;
+  /** Category of the food, for the place it usually lives in. */
+  category: string | null;
+  /** Fixed place; otherwise the usual one for the food. */
+  location?: StorageLocation;
+  priceCents: number | null;
+  storeId: string | null;
+  barcode: string | null;
+};
+
+type Writer = Pick<AppDb, 'select' | 'insert' | 'update'>;
+
+/**
+ * Something bought arrives at home. Food already in the stock in the same place and unit,
+ * without a date, is topped up instead of listed twice; household items are always their own
+ * row. The unit comes along only with an amount.
+ */
+export function putInStock(tx: Writer, arrival: StockArrival, now: number): void {
+  const quantity = arrival.quantity;
+  const unit = quantity === null ? null : arrival.unit;
+  const place =
+    arrival.location ??
+    (arrival.kind === 'household' ? 'pantry' : defaultLocation(arrival.category));
+  const same =
+    arrival.kind === 'food' && arrival.ingredientId && quantity !== null
+      ? tx
+          .select()
+          .from(inventoryItems)
+          .where(
+            and(
+              eq(inventoryItems.ingredientId, arrival.ingredientId),
+              eq(inventoryItems.location, place),
+              isNull(inventoryItems.expiresOn),
+              unit === null ? isNull(inventoryItems.unit) : eq(inventoryItems.unit, unit),
+            ),
+          )
+          .all()
+          .find((item) => item.quantity !== null)
+      : undefined;
+  if (same && same.quantity !== null && quantity !== null) {
+    tx.update(inventoryItems)
+      .set({
+        quantity: same.quantity + quantity,
+        priceCents: arrival.priceCents ?? same.priceCents,
+        storeId: arrival.storeId ?? same.storeId,
+        barcode: arrival.barcode ?? same.barcode,
+        updatedAt: now,
+      })
+      .where(eq(inventoryItems.id, same.id))
+      .run();
+    return;
+  }
+  tx.insert(inventoryItems)
+    .values({
+      id: newId(),
+      ingredientId: arrival.ingredientId,
+      name: arrival.name,
+      quantity,
+      unit,
+      location: place,
+      expiresOn: null,
+      note: null,
+      priceCents: arrival.priceCents,
+      storeId: arrival.storeId,
+      barcode: arrival.barcode,
+      kind: arrival.kind,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
+}
+
 /**
  * Checked items go to the stock and leave the list. What was bought is what arrives: the pack
  * from the barcode or the price sheet, else the amount on the line. Price, store and barcode
@@ -345,55 +452,22 @@ export function moveCheckedToInventory(
   db.transaction((tx) => {
     const now = (clock.now ?? Date.now)();
     for (const row of done) {
-      const quantity = row.boughtQuantity ?? row.quantity;
-      const unit = quantity === null ? null : (row.boughtUnit ?? row.unit);
-      const place = location ?? defaultLocation(row.category);
-      const same =
-        row.ingredientId && quantity !== null
-          ? tx
-              .select()
-              .from(inventoryItems)
-              .where(
-                and(
-                  eq(inventoryItems.ingredientId, row.ingredientId),
-                  eq(inventoryItems.location, place),
-                  isNull(inventoryItems.expiresOn),
-                  unit === null ? isNull(inventoryItems.unit) : eq(inventoryItems.unit, unit),
-                ),
-              )
-              .all()
-              .find((item) => item.quantity !== null)
-          : undefined;
-      if (same && same.quantity !== null && quantity !== null) {
-        tx.update(inventoryItems)
-          .set({
-            quantity: same.quantity + quantity,
-            priceCents: row.priceCents ?? same.priceCents,
-            storeId: row.storeId ?? same.storeId,
-            barcode: row.barcode ?? same.barcode,
-            updatedAt: now,
-          })
-          .where(eq(inventoryItems.id, same.id))
-          .run();
-        continue;
-      }
-      tx.insert(inventoryItems)
-        .values({
-          id: newId(),
+      putInStock(
+        tx,
+        {
           ingredientId: row.ingredientId,
           name: row.name,
-          quantity,
-          unit,
-          location: place,
-          expiresOn: null,
-          note: null,
+          quantity: row.boughtQuantity ?? row.quantity,
+          unit: row.boughtUnit ?? row.unit,
+          kind: row.kind,
+          category: row.category,
+          location,
           priceCents: row.priceCents,
           storeId: row.storeId,
           barcode: row.barcode,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .run();
+        },
+        now,
+      );
     }
     tx.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
   });

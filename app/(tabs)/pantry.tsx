@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { StableTextInput } from '@/components/StableTextInput';
 import { useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
+  addHouseholdToShopping,
   addInventoryItem,
   addToShopping,
   clearCheckedShopping,
@@ -39,7 +40,8 @@ export default function PantryScreen() {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { askPriceOnCheck } = usePreferences();
+  const { askPriceOnCheck, householdItems } = usePreferences();
+  const householdOn = householdItems === 'on';
   const [segment, setSegment] = useState<'stock' | 'shopping'>('stock');
   const [editing, setEditing] = useState<InventoryRow | null | undefined>(undefined);
   const [message, setMessage] = useState<string | null>(null);
@@ -184,8 +186,18 @@ export default function PantryScreen() {
               stores={stores}
               onToggle={toggle}
               onOpen={(item) => setBoughtId(item.id)}
-              onAdd={(name) =>
-                addToShopping(db, [{ ingredientId: null, name, quantity: null, unit: null }])
+              householdOn={householdOn}
+              onAdd={(entry) =>
+                entry.household
+                  ? addHouseholdToShopping(db, entry.name)
+                  : addToShopping(db, [
+                      {
+                        ingredientId: entry.ingredientId,
+                        name: entry.name,
+                        quantity: null,
+                        unit: null,
+                      },
+                    ])
               }
               onScan={() => scan('shopping')}
               onMoveBought={() =>
@@ -205,8 +217,27 @@ export default function PantryScreen() {
           </>
         )}
       </ScrollView>
+      {segment === 'shopping' ? (
+        <View style={styles.fabs}>
+          <FAB
+            icon="receipt-text-outline"
+            label={t('receipt.open')}
+            variant="secondary"
+            onPress={() => router.push('/pantry/receipt')}
+            testID="shopping-receipt"
+          />
+        </View>
+      ) : null}
       {segment === 'stock' ? (
         <View style={styles.fabs}>
+          <FAB
+            icon="receipt-text-outline"
+            size="small"
+            variant="secondary"
+            onPress={() => router.push('/pantry/receipt')}
+            accessibilityLabel={t('receipt.open')}
+            testID="stock-receipt"
+          />
           <FAB
             icon="barcode-scan"
             size="small"
@@ -220,6 +251,7 @@ export default function PantryScreen() {
       ) : null}
       <InventoryDialog
         item={editing}
+        householdOn={householdOn}
         onDismiss={() => setEditing(undefined)}
         onSave={(input) => {
           if (editing) updateInventoryItem(db, editing.id, input);

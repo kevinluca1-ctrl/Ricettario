@@ -13,10 +13,12 @@ import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
 
 import { daysUntil } from '../stock';
+import { HouseholdCard } from './HouseholdCard';
 
 /** Items that expire within this many days (or already did) are listed on top. */
 export const USE_SOON_DAYS = 7;
 
+const HOUSEHOLD_ICON = 'spray-bottle';
 const SOON_KEY = 'stock-soon';
 const SOON_ICON = 'clock-alert-outline';
 
@@ -34,19 +36,30 @@ type Props = {
   query?: string;
   /** Shows one place only; null shows all. */
   place?: StorageLocation | null;
+  /** Household items (not food) are tracked: their section is shown. */
+  householdOn?: boolean;
   onEdit: (item: InventoryRow) => void;
 };
 
-export function StockList({ items, today, query = '', place = null, onEdit }: Props) {
+export function StockList({
+  items,
+  today,
+  query = '',
+  place = null,
+  householdOn = false,
+  onEdit,
+}: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
 
   const needle = fold(query);
-  const shown = items.filter(
+  const matching = items.filter(
     (item) =>
       (needle === '' || fold(item.name).includes(needle)) && (!place || item.location === place),
   );
+  const shown = matching.filter((item) => item.kind === 'food');
+  const things = householdOn ? matching.filter((item) => item.kind === 'household') : [];
   const days = (item: InventoryRow) => daysUntil(item.expiresOn, today);
   const soon = shown
     .filter((item) => {
@@ -87,7 +100,7 @@ export function StockList({ items, today, query = '', place = null, onEdit }: Pr
         <View style={styles.row}>
           <Avatar.Icon
             size={40}
-            icon={PLACE_ICONS[item.location]}
+            icon={item.kind === 'household' ? HOUSEHOLD_ICON : PLACE_ICONS[item.location]}
             style={{ backgroundColor: theme.colors.secondaryContainer }}
             color={theme.colors.onSecondaryContainer}
           />
@@ -137,7 +150,7 @@ export function StockList({ items, today, query = '', place = null, onEdit }: Pr
     </Surface>
   );
 
-  const empty = shown.length === 0;
+  const empty = shown.length === 0 && things.length === 0;
   return (
     <View>
       {soon.length > 0 ? card(SOON_KEY, t('expiring.title'), SOON_ICON, soon, true) : null}
@@ -152,6 +165,11 @@ export function StockList({ items, today, query = '', place = null, onEdit }: Pr
           false,
         );
       })}
+      {things.length > 0 ? (
+        <HouseholdCard title={t('household.title')} count={things.length} testID="stock-household">
+          {things.map((item) => row(item, false))}
+        </HouseholdCard>
+      ) : null}
       {empty && items.length > 0 ? (
         <Text style={styles.none} testID="stock-no-match">
           {t('noMatch')}

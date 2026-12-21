@@ -87,6 +87,7 @@ function AppStack() {
         <Stack.Screen name="recipe/[id]/family" options={{ title: t('family.title') }} />
         <Stack.Screen name="recipe/[id]/pantry" options={{ title: tp('check.title') }} />
         <Stack.Screen name="pantry/scan" options={{ title: tp('scan.title') }} />
+        <Stack.Screen name="pantry/receipt" options={{ title: tp('receipt.title') }} />
         <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
       </Stack>
     </>

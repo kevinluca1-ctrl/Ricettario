@@ -6,6 +6,7 @@ import type { CallModel } from './extract.ts';
 import { enrichRecipe, enrichRequestSchema } from './enrich.ts';
 import { ingredientsRequestSchema, suggestIngredients } from './ingredients.ts';
 import { recognizeDish, recognizeRequestSchema } from './recognize.ts';
+import { readReceipt, receiptRequestSchema } from './receipt.ts';
 import { familyRequestSchema, suggestFamily } from './family.ts';
 import { proposeVariant, variantRequestSchema } from './variant.ts';
 import { optimizeMethod, optimizeRequestSchema } from './optimize.ts';
@@ -14,7 +15,7 @@ export type ModeAnswer = { status: number; body: unknown };
 
 const bad: ModeAnswer = { status: 400, body: { error: 'bad_request' } };
 
-function failed(reason: 'invalid' | 'model_error' | 'not_a_dish'): ModeAnswer {
+function failed(reason: 'invalid' | 'model_error' | 'not_a_dish' | 'not_a_receipt'): ModeAnswer {
   return { status: reason === 'model_error' ? 502 : 422, body: { error: reason } };
 }
 
@@ -93,6 +94,16 @@ export async function handleMode(
         promptVersion: result.promptVersion,
         model: result.model,
       },
+    };
+  }
+  if (body.mode === 'receipt') {
+    const request = receiptRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await readReceipt(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { receipt: result.receipt, promptVersion: result.promptVersion, model: result.model },
     };
   }
   return null;

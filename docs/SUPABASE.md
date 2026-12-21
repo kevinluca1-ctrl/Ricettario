@@ -120,18 +120,19 @@ which needs internet access but opens no server).
 
 ## What the function does (modes of `ai-extract-recipe`)
 
-| Request       | Sent                                                                              | Answer                                                                |
-| ------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language         | a draft, checked with Zod                                             |
-| `translate`   | the words of the review form (no amounts or units)                                | the same number of texts, every number unchanged                      |
-| `dish`        | the dish name                                                                     | a suggestion for cuisine, course, difficulty, times, origin, themes   |
-| `themealdb`   | a search word                                                                     | TheMealDB's answer                                                    |
-| `enrich`      | title, area, category, tags, ingredient names, start of the method, library names | cuisine, course, tags, themes, times, origin (suggestions)            |
-| `recognize`   | one photo                                                                         | up to 3 dish candidates, likely ingredients, up to 3 questions        |
-| `optimize`    | ingredient lines and steps                                                        | reordered steps with temperatures, times and reasons, safety-checked  |
-| `variant`     | ingredient lines, the chosen diet's rule                                          | which lines to replace or remove (the app recalculates the result)    |
-| `illustrate`  | dish title and one step's text                                                    | one image (JPEG, base64), always a draft the app labels "Drawn by AI" |
-| `family`      | title, local name, cuisine, ingredient names, names of the user's families        | dish family, local names, places, origin status and claims            |
+| Request       | Sent                                                                              | Answer                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language         | a draft, checked with Zod                                                                                                              |
+| `translate`   | the words of the review form (no amounts or units)                                | the same number of texts, every number unchanged                                                                                       |
+| `dish`        | the dish name                                                                     | a suggestion for cuisine, course, difficulty, times, origin, themes                                                                    |
+| `themealdb`   | a search word                                                                     | TheMealDB's answer                                                                                                                     |
+| `enrich`      | title, area, category, tags, ingredient names, start of the method, library names | cuisine, course, tags, themes, times, origin (suggestions)                                                                             |
+| `recognize`   | one photo                                                                         | up to 3 dish candidates, likely ingredients, up to 3 questions                                                                         |
+| `receipt`     | one to three photos of a shop receipt                                             | shop, date, total and per line name, count, pack content, line price, kind (food, household, durable, other); copied, never calculated |
+| `optimize`    | ingredient lines and steps                                                        | reordered steps with temperatures, times and reasons, safety-checked                                                                   |
+| `variant`     | ingredient lines, the chosen diet's rule                                          | which lines to replace or remove (the app recalculates the result)                                                                     |
+| `illustrate`  | dish title and one step's text                                                    | one image (JPEG, base64), always a draft the app labels "Drawn by AI"                                                                  |
+| `family`      | title, local name, cuisine, ingredient names, names of the user's families        | dish family, local names, places, origin status and claims                                                                             |
 
 All modes need a signed-in user. Nothing is stored or logged.
 

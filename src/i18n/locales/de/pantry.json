@@ -57,7 +57,9 @@
     "share": "Liste teilen",
     "progress": "{{done}} von {{total}} im Korb",
     "spent": "{{value}} EUR bisher",
-    "boughtLine": "Gekauft: {{text}}"
+    "boughtLine": "Gekauft: {{text}}",
+    "addHouseholdLabel": "Haushaltsartikel hinzufügen",
+    "addAsTyped": "\"{{name}}\" wie eingegeben hinzufügen"
   },
   "check": {
     "menu": "Vorrat prüfen",
@@ -184,5 +186,44 @@
     "middleEast": "Naher Osten",
     "africa": "Afrika",
     "oceania": "Ozeanien"
+  },
+  "household": {
+    "title": "Haushalt",
+    "promptTitle": "Haushaltsartikel auch erfassen?",
+    "promptBody": "Auf diesem Kassenbon stehen Dinge, die kein Essen sind, zum Beispiel Putzmittel oder Toilettenpapier. Haushaltsartikel bekommen einen eigenen Bereich neben den Lebensmitteln. Langlebige Dinge wie Werkzeug bleiben immer außen vor. Du kannst das in den Einstellungen ändern.",
+    "dontAsk": "Nicht mehr anzeigen",
+    "yes": "Erfassen",
+    "no": "Jetzt nicht",
+    "itemSwitch": "Haushaltsartikel (kein Essen)"
+  },
+  "receipt": {
+    "title": "Kassenbon importieren",
+    "open": "Kassenbon",
+    "body": "Fotografiere einen Kassenbon. Die KI schreibt die Zeilen und Preise ab; du prüfst jede Zeile, bevor etwas gespeichert wird. Die Fotos werden nur für dieses eine Lesen gesendet und nicht behalten.",
+    "camera": "Foto aufnehmen",
+    "gallery": "Aus der Galerie",
+    "working": "Kassenbon wird gelesen...",
+    "signIn": "Melde dich in den Einstellungen an, um Kassenbons zu lesen.",
+    "shop": "Geschäft",
+    "date": "Datum",
+    "total": "Summe {{value}}",
+    "totalOk": "Die Zeilen ergeben die Summe.",
+    "totalOff": "Die Zeilen ergeben {{sum}}, auf dem Bon steht {{total}}. Prüfe die Preise.",
+    "unreadable_one": "{{count}} Preis konnte nicht gelesen werden.",
+    "unreadable_other": "{{count}} Preise konnten nicht gelesen werden.",
+    "foodKind": "Essen",
+    "householdKind": "Haushalt",
+    "ignoreKind": "Auslassen",
+    "nameLabel": "Name",
+    "priceLabel": "Preis",
+    "countLabel": "Anzahl",
+    "printed": "Auf dem Bon: {{text}}",
+    "durableHint": "Langlebig, wird ausgelassen",
+    "save": "{{count}} Artikel speichern",
+    "saved_one": "{{count}} Artikel zum Vorrat hinzugefügt.",
+    "saved_other": "{{count}} Artikel zum Vorrat hinzugefügt.",
+    "another": "Weiteren Bon lesen",
+    "noRows": "Nichts zu speichern.",
+    "currency": "Dieser Bon ist nicht in Euro, daher werden keine Preise gespeichert."
   }
 }

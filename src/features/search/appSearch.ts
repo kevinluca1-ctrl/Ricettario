@@ -12,7 +12,8 @@ export type AppTarget =
         | '/recipe/new'
         | '/recipe/import'
         | '/recipe/recognize'
-        | '/pantry/scan';
+        | '/pantry/scan'
+        | '/pantry/receipt';
     }
   | { type: 'random' }
   | { type: 'nutritionFilter' }
@@ -251,6 +252,25 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'scansiona',
       'kamera',
       'camera',
+    ],
+  },
+  {
+    id: 'importReceipt',
+    kind: 'action',
+    icon: 'receipt-text-outline',
+    target: { type: 'route', href: '/pantry/receipt' },
+    keywords: [
+      'kassenbon',
+      'bon',
+      'beleg',
+      'receipt',
+      'scontrino',
+      'einkauf importieren',
+      'import receipt',
+      'importa scontrino',
+      'preise',
+      'prices',
+      'prezzi',
     ],
   },
   {

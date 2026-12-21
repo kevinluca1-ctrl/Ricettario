@@ -10,6 +10,7 @@ import {
   List,
   Menu,
   Portal,
+  Switch,
   Text,
   useTheme,
 } from 'react-native-paper';
@@ -46,6 +47,8 @@ type Props = {
   item: InventoryRow | null | undefined;
   /** Where a new item goes by default (the section the user added from). */
   defaultLocation?: StorageLocation;
+  /** Household items (not food) are tracked: offers the switch to mark an item as one. */
+  householdOn?: boolean;
   onDismiss: () => void;
   onSave: (input: InventoryInput) => void;
   onDelete?: () => void;
@@ -61,6 +64,7 @@ export function InventoryDialog(props: Props) {
 function Content({
   item,
   defaultLocation = 'pantry',
+  householdOn = false,
   onDismiss,
   onSave,
   onDelete,
@@ -78,6 +82,7 @@ function Content({
   const [price, setPrice] = useState(
     item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
   );
+  const [isHousehold, setIsHousehold] = useState(item?.kind === 'household');
   const [unitOpen, setUnitOpen] = useState(false);
   const [suggest, setSuggest] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -100,6 +105,7 @@ function Content({
       location,
       expiresOn: expires.trim() === '' ? null : expires.trim(),
       priceCents: priceCents ?? null,
+      kind: isHousehold ? 'household' : 'food',
     });
   };
 
@@ -145,6 +151,18 @@ function Content({
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {ingredientId ? t('dialog.linked') : t('dialog.notLinked')}
             </Text>
+            {householdOn || isHousehold ? (
+              <View style={styles.row}>
+                <Text variant="bodyMedium" style={styles.quantity}>
+                  {t('household.itemSwitch')}
+                </Text>
+                <Switch
+                  value={isHousehold}
+                  onValueChange={setIsHousehold}
+                  testID="pantry-household"
+                />
+              </View>
+            ) : null}
 
             <View style={styles.row}>
               <StableTextInput

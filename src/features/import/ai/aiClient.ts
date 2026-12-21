@@ -12,6 +12,7 @@ import { illustrationSchema, type Illustration } from './illustrate';
 import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredients';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
+import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
 import type { ExtractFile } from './extract';
@@ -24,6 +25,7 @@ export type AiError =
   | 'ai_sign_in'
   | 'ai_not_a_recipe'
   | 'ai_not_a_dish'
+  | 'ai_not_a_receipt'
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
@@ -50,6 +52,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   if (status === 422) {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
     if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';
+    if (body?.error === 'not_a_receipt') return 'ai_not_a_receipt';
     return body?.error === 'not_a_dish' ? 'ai_not_a_dish' : 'ai_invalid';
   }
   return 'ai_busy';
@@ -277,4 +280,22 @@ export async function suggestIngredientsWithAi(
 ): Promise<CallResult<IngredientSuggestion>> {
   const result = await callMode({ mode: 'ingredients', ...input }, ingredientsAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.suggestion } : result;
+}
+
+const receiptAnswerSchema = z.object({ receipt: receiptSchema });
+
+/**
+ * Asks the AI to copy a receipt from one to three photos. The photos leave the phone only for
+ * this call. The result is a draft: the app checks it against the printed total and the user
+ * confirms every line.
+ */
+export async function readReceiptWithAi(
+  input: {
+    images: { mediaType: 'image/jpeg'; data: string }[];
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Receipt>> {
+  const result = await callMode({ mode: 'receipt', ...input }, receiptAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.receipt } : result;
 }

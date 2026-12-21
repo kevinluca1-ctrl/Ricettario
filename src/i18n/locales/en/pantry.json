@@ -57,7 +57,9 @@
     "share": "Share the list",
     "progress": "{{done}} of {{total}} in the cart",
     "spent": "{{value}} EUR so far",
-    "boughtLine": "Bought: {{text}}"
+    "boughtLine": "Bought: {{text}}",
+    "addHouseholdLabel": "Add a household item",
+    "addAsTyped": "Add \"{{name}}\" as typed"
   },
   "check": {
     "menu": "Check pantry",
@@ -184,5 +186,44 @@
     "middleEast": "Middle East",
     "africa": "Africa",
     "oceania": "Oceania"
+  },
+  "household": {
+    "title": "Household",
+    "promptTitle": "Track household items too?",
+    "promptBody": "This receipt has things that are not food, such as cleaning products or toilet paper. Household items get their own section next to the food. Lasting goods like tools are always left out. You can change this in the settings.",
+    "dontAsk": "Don't show again",
+    "yes": "Track them",
+    "no": "Not now",
+    "itemSwitch": "Household item (not food)"
+  },
+  "receipt": {
+    "title": "Import receipt",
+    "open": "Receipt",
+    "body": "Photograph a shop receipt. The AI copies the lines and prices; you check every line before anything is saved. The photos are sent for this one reading and are not kept.",
+    "camera": "Take photo",
+    "gallery": "From gallery",
+    "working": "Reading the receipt...",
+    "signIn": "Sign in under Settings to read receipts.",
+    "shop": "Shop",
+    "date": "Date",
+    "total": "Total {{value}}",
+    "totalOk": "The lines add up to the total.",
+    "totalOff": "The lines add up to {{sum}}, the receipt says {{total}}. Check the prices.",
+    "unreadable_one": "{{count}} price could not be read.",
+    "unreadable_other": "{{count}} prices could not be read.",
+    "foodKind": "Food",
+    "householdKind": "Household",
+    "ignoreKind": "Skip",
+    "nameLabel": "Name",
+    "priceLabel": "Price",
+    "countLabel": "Count",
+    "printed": "On the receipt: {{text}}",
+    "durableHint": "Lasting good, skipped",
+    "save": "Save {{count}} items",
+    "saved_one": "{{count}} item added to your stock.",
+    "saved_other": "{{count}} items added to your stock.",
+    "another": "Read another receipt",
+    "noRows": "Nothing to save.",
+    "currency": "This receipt is not in euro, so prices are not saved."
   }
 }

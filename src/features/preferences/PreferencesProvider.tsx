@@ -1,4 +1,5 @@
 import { DEFAULT_REGION, LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
+import type { HouseholdMode } from '@/features/receipt/receipt';
 import {
   createContext,
   useCallback,
@@ -28,6 +29,8 @@ export type Preferences = {
   askPriceOnCheck: boolean;
   /** Region the barcode lookup prefers names from. The code itself means the same everywhere. */
   scanRegion: LookupRegion;
+  /** Track non-food consumables (cleaning, toilet paper): ask when first seen, on, or off. */
+  householdItems: HouseholdMode;
 };
 
 const DEFAULTS: Preferences = {
@@ -38,6 +41,7 @@ const DEFAULTS: Preferences = {
   aiOnImport: true,
   askPriceOnCheck: true,
   scanRegion: DEFAULT_REGION,
+  householdItems: 'ask',
 };
 
 type ContextValue = Preferences & {
@@ -54,6 +58,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   aiOnImport: SETTING_KEYS.aiOnImport,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
   scanRegion: SETTING_KEYS.scanRegion,
+  householdItems: SETTING_KEYS.householdItems,
 };
 
 const BOOLEAN_KEYS = [
@@ -73,8 +78,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     void Promise.all([
       readSetting(STORAGE.unitSystem),
       readSetting(STORAGE.scanRegion),
+      readSetting(STORAGE.householdItems),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, region, ...flags]) => {
+    ]).then(([units, region, household, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
@@ -83,6 +89,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       });
       const known = LOOKUP_REGIONS.find((r) => r === region);
       if (known) stored.scanRegion = known;
+      if (household === 'ask' || household === 'on' || household === 'off') {
+        stored.householdItems = household;
+      }
       if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
       setPrefs((p) => ({ ...p, ...stored }));
     });

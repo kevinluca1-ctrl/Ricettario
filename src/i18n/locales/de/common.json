@@ -89,7 +89,9 @@
       "askPrice": "Beim Abhaken nach dem Preis fragen",
       "askPriceDescription": "Nach dem Abhaken eines Artikels kannst du Preis und Laden notieren. Du kannst es jedes Mal überspringen. Die Preise bleiben auf deinem Handy und ergeben Kostenschätzungen für deine Rezepte.",
       "region": "Barcode-Region",
-      "regionDescription": "Welche Produktnamen der Scanner bevorzugt. Ein Barcode ist in jedem Land derselbe, du kannst also jede Packung scannen."
+      "regionDescription": "Welche Produktnamen der Scanner bevorzugt. Ein Barcode ist in jedem Land derselbe, du kannst also jede Packung scannen.",
+      "household": "Haushaltsartikel erfassen",
+      "householdDescription": "Putzmittel, Toilettenpapier und andere Verbrauchsartikel, die kein Essen sind. Sie erscheinen in einem eigenen Bereich. Langlebige Dinge wie Werkzeug werden immer ignoriert."
     }
   },
   "language": {

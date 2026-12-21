@@ -27,6 +27,7 @@ export default function SettingsScreen() {
     aiOnImport,
     askPriceOnCheck,
     scanRegion,
+    householdItems,
     setPreference,
   } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
@@ -143,6 +144,19 @@ export default function SettingsScreen() {
               value={askPriceOnCheck}
               onValueChange={(value) => setPreference('askPriceOnCheck', value)}
               testID="toggle-ask-price"
+            />
+          )}
+        />
+        <List.Item
+          title={t('settings.shopping.household')}
+          description={t('settings.shopping.householdDescription')}
+          descriptionNumberOfLines={6}
+          left={(props) => <List.Icon {...props} icon="spray-bottle" />}
+          right={() => (
+            <Switch
+              value={householdItems === 'on'}
+              onValueChange={(value) => setPreference('householdItems', value ? 'on' : 'off')}
+              testID="toggle-household"
             />
           )}
         />

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { listPriceRecords, listStores, recordPrice } from '@/db/repositories/prices';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import {
+  addHouseholdToShopping,
   addInventoryItem,
   addToShopping,
   listInventory,
@@ -47,6 +49,7 @@ async function wrap(db: AppDb, ui: ReactNode) {
 describe('pantry screens', () => {
   let db: AppDb;
   beforeEach(async () => {
+    await AsyncStorage.clear();
     await initI18n('en');
     db = await createTestDb();
     runSeed(db);
@@ -334,5 +337,69 @@ describe('pantry screens', () => {
     await press('stock-place-fridge');
     expect(screen.getByText('Milk')).toBeTruthy();
     expect(screen.queryByText('Rice')).toBeNull();
+  });
+
+  it('suggests known foods while typing in the shopping field and links the one tapped', async () => {
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('shopping-add'), 'spagh');
+    });
+    await act(async () => {
+      fireEvent.press(await screen.findByTestId('shopping-suggest-spaghetti'));
+    });
+    expect(listShopping(db)).toEqual([
+      expect.objectContaining({ ingredientId: 'spaghetti', kind: 'food' }),
+    ]);
+    expect(screen.getByTestId('shopping-add').props.value).toBe('');
+    expect(screen.queryByTestId('shopping-suggestions')).toBeNull();
+  });
+
+  it('still adds free text as typed, also from the suggestion list', async () => {
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('shopping-add'), 'Zzyzx sauce');
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('shopping-add-button'));
+    });
+    expect(listShopping(db)).toEqual([
+      expect.objectContaining({ name: 'Zzyzx sauce', ingredientId: null }),
+    ]);
+  });
+
+  it('keeps household items out of sight until they are tracked, then in their own folding section', async () => {
+    addHouseholdToShopping(db, 'Toilet paper');
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Spaghetti', quantity: 500, unit: 'g' }]);
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    expect(screen.queryByTestId('shopping-household')).toBeNull();
+    expect(screen.queryByText('Toilet paper')).toBeNull();
+    expect(screen.getByText('Spaghetti')).toBeTruthy();
+  });
+
+  it('shows tracked household items apart from the food and folds the section away', async () => {
+    await AsyncStorage.setItem('settings.householdItems', 'on');
+    addHouseholdToShopping(db, 'Toilet paper');
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Spaghetti', quantity: 500, unit: 'g' }]);
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    expect(await screen.findByText('Toilet paper')).toBeTruthy();
+    expect(screen.getByTestId('shopping-household')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('shopping-household-toggle'));
+    });
+    expect(screen.queryByText('Toilet paper')).toBeNull();
+    expect(screen.getByText('Spaghetti')).toBeTruthy();
+    await AsyncStorage.clear();
   });
 });

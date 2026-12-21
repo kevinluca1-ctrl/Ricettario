@@ -466,6 +466,15 @@ Last updated: 2026-12-19 (session 5)
   `barcode_products`, ticks off the matching list line or adds to the pantry, scanning stays on
   for the next pack. Migration 0013. Phone check 37.
 
+## Suggestions, household items and receipts
+
+- The shopping add field suggests foods from the library while typing and links the line.
+- New item kind `household` (migration 0014): setting `householdItems` (ask, on, off), a
+  one-time question with "Don't show again", own collapsible section in list and stock.
+- Receipt import (`app/pantry/receipt.tsx`, function mode `receipt`, ADR-0013): photos, AI copy,
+  total check, editable lines, shop match, save to stock with prices and price history.
+  Needs: new development APK, function redeploy. AUDIT row 38.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

@@ -26,6 +26,9 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   family: 'cloudflare',
   illustrate: 'cloudflare',
   ingredients: 'cloudflare',
+  // A long receipt is dense small print: if the free model misreads it, set
+  // AI_PROVIDER_RECEIPT=anthropic in the function's secrets.
+  receipt: 'cloudflare',
 };
 
 export function providerFor(

@@ -99,6 +99,13 @@
       "when": 1797868448764,
       "tag": "0013_barcodes_and_bought",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797872793831,
+      "tag": "0014_item_kind",
+      "breakpoints": true
     }
   ]
 }

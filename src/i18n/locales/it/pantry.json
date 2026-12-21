@@ -57,7 +57,9 @@
     "share": "Condividi la lista",
     "progress": "{{done}} di {{total}} nel carrello",
     "spent": "{{value}} EUR finora",
-    "boughtLine": "Comprato: {{text}}"
+    "boughtLine": "Comprato: {{text}}",
+    "addHouseholdLabel": "Aggiungi un articolo per la casa",
+    "addAsTyped": "Aggiungi \"{{name}}\" come scritto"
   },
   "check": {
     "menu": "Controlla dispensa",
@@ -184,5 +186,44 @@
     "middleEast": "Medio Oriente",
     "africa": "Africa",
     "oceania": "Oceania"
+  },
+  "household": {
+    "title": "Casa",
+    "promptTitle": "Tenere traccia anche degli articoli per la casa?",
+    "promptBody": "Questo scontrino contiene cose che non sono cibo, come detersivi o carta igienica. Gli articoli per la casa hanno una sezione separata accanto al cibo. I beni durevoli come gli attrezzi sono sempre esclusi. Puoi cambiare l'impostazione nelle impostazioni.",
+    "dontAsk": "Non mostrare più",
+    "yes": "Tienili",
+    "no": "Non ora",
+    "itemSwitch": "Articolo per la casa (non cibo)"
+  },
+  "receipt": {
+    "title": "Importa scontrino",
+    "open": "Scontrino",
+    "body": "Fotografa uno scontrino. L'IA copia le righe e i prezzi; controlli ogni riga prima di salvare. Le foto vengono inviate solo per questa lettura e non vengono conservate.",
+    "camera": "Scatta foto",
+    "gallery": "Dalla galleria",
+    "working": "Lettura dello scontrino...",
+    "signIn": "Accedi dalle impostazioni per leggere gli scontrini.",
+    "shop": "Negozio",
+    "date": "Data",
+    "total": "Totale {{value}}",
+    "totalOk": "Le righe corrispondono al totale.",
+    "totalOff": "Le righe fanno {{sum}}, lo scontrino indica {{total}}. Controlla i prezzi.",
+    "unreadable_one": "{{count}} prezzo non leggibile.",
+    "unreadable_other": "{{count}} prezzi non leggibili.",
+    "foodKind": "Cibo",
+    "householdKind": "Casa",
+    "ignoreKind": "Salta",
+    "nameLabel": "Nome",
+    "priceLabel": "Prezzo",
+    "countLabel": "Quantità",
+    "printed": "Sullo scontrino: {{text}}",
+    "durableHint": "Bene durevole, saltato",
+    "save": "Salva {{count}} articoli",
+    "saved_one": "{{count}} articolo aggiunto alla dispensa.",
+    "saved_other": "{{count}} articoli aggiunti alla dispensa.",
+    "another": "Leggi un altro scontrino",
+    "noRows": "Niente da salvare.",
+    "currency": "Questo scontrino non è in euro, quindi i prezzi non vengono salvati."
   }
 }

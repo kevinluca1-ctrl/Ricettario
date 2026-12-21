@@ -30,5 +30,6 @@ export const SETTING_KEYS = {
   aiOnImport: 'settings.aiOnImport',
   askPriceOnCheck: 'settings.askPriceOnCheck',
   scanRegion: 'settings.scanRegion',
+  householdItems: 'settings.householdItems',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

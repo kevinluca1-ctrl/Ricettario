@@ -31,6 +31,7 @@ import type {
   SourceType,
   StorageLocation,
   StoreKind,
+  ItemKind,
   TermKind,
   ThemeType,
   VariantType,
@@ -440,6 +441,7 @@ export const inventoryItems = sqliteTable(
     storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
     /** The GTIN it was scanned from. */
     barcode: text('barcode'),
+    kind: text('kind').$type<ItemKind>().notNull().default('food'),
     createdAt: timestamp('created_at').notNull(),
     updatedAt: timestamp('updated_at').notNull(),
   },
@@ -464,6 +466,7 @@ export const shoppingItems = sqliteTable(
     priceCents: integer('price_cents'),
     storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
     barcode: text('barcode'),
+    kind: text('kind').$type<ItemKind>().notNull().default('food'),
     /** Recipes this line was added for. */
     recipeIds: json<string[]>('recipe_ids')
       .notNull()
