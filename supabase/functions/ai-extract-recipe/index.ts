@@ -15,7 +15,19 @@ import {
   type ModelFile,
 } from '../_shared/extract.ts';
 import { suggestDish } from '../_shared/dish.ts';
+import { illustrateRequestSchema, illustrateStep } from '../_shared/illustrate.ts';
 import { handleMode } from '../_shared/modes.ts';
+import {
+  chatAnswerText,
+  chatRequestBody,
+  CLOUDFLARE_IMAGE_MODEL,
+  CLOUDFLARE_TEXT_MODEL,
+  imageFromAnswer,
+  imageRequestBody,
+  ProviderError,
+  providerFailure,
+  providerFor,
+} from '../_shared/providers.ts';
 import { checkQuota, usageModeOf, type UsageMode } from '../_shared/quota.ts';
 import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
 import { translateTexts } from '../_shared/translate.ts';
@@ -37,22 +49,52 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const callModel: CallModel = async (system, messages) => {
+const secret = (name: string) => Deno.env.get(name);
+
+const callAnthropic: CallModel = async (system, messages) => {
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
-      'x-api-key': Deno.env.get('ANTHROPIC_API_KEY') ?? '',
+      'x-api-key': secret('ANTHROPIC_API_KEY') ?? '',
       'anthropic-version': '2023-06-01',
       'content-type': 'application/json',
     },
     body: JSON.stringify({ model: MODEL, max_tokens: MAX_OUTPUT_TOKENS, system, messages }),
   });
-  if (!response.ok) throw new Error(`model ${response.status}`);
+  if (!response.ok) throw providerFailure(response.status);
   const body = (await response.json()) as { content?: { type: string; text?: string }[] };
   return (body.content ?? [])
     .map((part) => (part.type === 'text' ? (part.text ?? '') : ''))
     .join('');
 };
+
+/** Cloudflare Workers AI: needs the secrets CF_ACCOUNT_ID and CF_API_TOKEN (docs/SUPABASE.md). */
+function cloudflare(path: string, body: unknown): Promise<Response> {
+  const account = secret('CF_ACCOUNT_ID');
+  const token = secret('CF_API_TOKEN');
+  if (!account || !token) throw new ProviderError('failed', 'Cloudflare is not set up');
+  return fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/${path}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(100000),
+  });
+}
+
+const callCloudflare: CallModel = async (system, messages) => {
+  const response = await cloudflare(
+    'v1/chat/completions',
+    chatRequestBody(system, messages, MAX_OUTPUT_TOKENS),
+  );
+  if (!response.ok) throw providerFailure(response.status);
+  return chatAnswerText(await response.json());
+};
+
+async function generateImage(prompt: string): Promise<string> {
+  const response = await cloudflare(`run/${CLOUDFLARE_IMAGE_MODEL}`, imageRequestBody(prompt));
+  if (!response.ok) throw providerFailure(response.status);
+  return imageFromAnswer(await response.json());
+}
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -96,13 +138,14 @@ Deno.serve(async (request) => {
   );
   const { data: usage, error: usageError } = await asUser
     .from('ai_usage')
-    .select('cost, created_at')
+    .select('cost, created_at, mode')
     .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   if (usageError) return json({ error: 'quota_unavailable' }, 503);
   const quota = checkQuota(
-    (usage ?? []).map((row: { cost: number; created_at: string }) => ({
+    (usage ?? []).map((row: { cost: number; created_at: string; mode?: string }) => ({
       cost: row.cost,
       createdAt: row.created_at,
+      mode: row.mode,
     })),
     usageMode,
   );
@@ -112,18 +155,54 @@ Deno.serve(async (request) => {
     .insert({ mode: usageMode, cost: quota.cost });
   if (spendError) return json({ error: 'quota_unavailable' }, 503);
 
+  // Which service answers this mode (docs/adr/0010). An exhausted allowance ends as the same
+  // "used up for now" answer as our own limit; the answer names the model that really answered.
+  const provider = providerFor(usageMode, secret);
+  const answeredBy = provider === 'cloudflare' ? CLOUDFLARE_TEXT_MODEL : MODEL;
+  let exhausted = false;
+  const callModel: CallModel = async (system, messages) => {
+    try {
+      return await (provider === 'cloudflare' ? callCloudflare : callAnthropic)(system, messages);
+    } catch (error) {
+      if (error instanceof ProviderError && error.kind === 'exhausted') exhausted = true;
+      throw error;
+    }
+  };
+  const reply = (answer: unknown, status = 200): Response => {
+    if (exhausted && status >= 500) return json({ error: 'rate_limited', window: 'provider' }, 429);
+    const named =
+      status === 200 && typeof answer === 'object' && answer !== null && 'model' in answer
+        ? { ...answer, model: answeredBy, provider }
+        : answer;
+    return json(named, status);
+  };
+
   const handled = await handleMode(body as { mode?: unknown } & Record<string, unknown>, callModel);
-  if (handled) return json(handled.body, handled.status);
+  if (handled) return reply(handled.body, handled.status);
+  if (body.mode === 'illustrate') {
+    const request = illustrateRequestSchema.safeParse(body);
+    if (!request.success) return json({ error: 'bad_request' }, 400);
+    try {
+      const result = await illustrateStep(request.data, generateImage);
+      if (!result.ok) return json({ error: result.reason }, 502);
+      return json(result.illustration);
+    } catch (error) {
+      if (error instanceof ProviderError && error.kind === 'exhausted') {
+        return json({ error: 'rate_limited', window: 'provider' }, 429);
+      }
+      return json({ error: 'model_error' }, 502);
+    }
+  }
   if (body.mode === 'dish') {
     if (typeof body.name !== 'string' || body.name.trim().length < 2) {
-      return json({ error: 'bad_request' }, 400);
+      return reply({ error: 'bad_request' }, 400);
     }
     const language = body.uiLanguage === 'de' || body.uiLanguage === 'it' ? body.uiLanguage : 'en';
     const result = await suggestDish({ name: body.name, uiLanguage: language }, callModel);
     if (!result.ok) {
-      return json({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
+      return reply({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
     }
-    return json({ dish: result.dish, promptVersion: result.promptVersion, model: result.model });
+    return reply({ dish: result.dish, promptVersion: result.promptVersion, model: result.model });
   }
   if (body.mode === 'themealdb') {
     const checked = checkMealRequest(body);
@@ -143,14 +222,14 @@ Deno.serve(async (request) => {
   if (body.mode === 'translate') {
     const texts = body.texts;
     if (!Array.isArray(texts) || texts.some((item) => typeof item !== 'string')) {
-      return json({ error: 'bad_request' }, 400);
+      return reply({ error: 'bad_request' }, 400);
     }
     const to = body.to === 'de' || body.to === 'it' ? body.to : 'en';
     const translated = await translateTexts({ texts: texts as string[], to }, callModel);
     if (!translated.ok) {
-      return json({ error: translated.reason }, translated.reason === 'model_error' ? 502 : 422);
+      return reply({ error: translated.reason }, translated.reason === 'model_error' ? 502 : 422);
     }
-    return json({
+    return reply({
       texts: translated.texts,
       promptVersion: translated.promptVersion,
       model: translated.model,
@@ -162,7 +241,7 @@ Deno.serve(async (request) => {
   if (body.files !== undefined) {
     const checked = checkFiles(body.files);
     if (!checked.ok)
-      return json({ error: checked.reason }, checked.reason === 'bad_request' ? 400 : 413);
+      return reply({ error: checked.reason }, checked.reason === 'bad_request' ? 400 : 413);
     const kind = sourceKindOf(checked.files, null);
     let text = '';
     let seen: ModelFile[] = [];
@@ -175,9 +254,9 @@ Deno.serve(async (request) => {
         const buffer = Buffer.from(first.data, 'base64');
         text = (await mammoth.extractRawText({ buffer })).value;
       } catch {
-        return json({ error: 'bad_request' }, 400);
+        return reply({ error: 'bad_request' }, 400);
       }
-      if (text.trim().length < 20) return json({ error: 'not_a_recipe' }, 422);
+      if (text.trim().length < 20) return reply({ error: 'not_a_recipe' }, 422);
     } else {
       seen = checked.files as ModelFile[];
     }
@@ -186,9 +265,9 @@ Deno.serve(async (request) => {
       callModel,
     );
     if (!result.ok) {
-      return json({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
+      return reply({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
     }
-    return json({
+    return reply({
       draft: result.draft,
       reader: 'ai',
       promptVersion: result.promptVersion,
@@ -198,13 +277,13 @@ Deno.serve(async (request) => {
   }
 
   if (typeof body.text !== 'string' || body.text.trim().length < 20) {
-    return json({ error: 'bad_request' }, 400);
+    return reply({ error: 'bad_request' }, 400);
   }
   const result = await extractRecipe({ text: body.text, url, uiLanguage }, callModel);
   if (!result.ok) {
-    return json({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
+    return reply({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
   }
-  return json({
+  return reply({
     draft: result.draft,
     reader: 'ai',
     promptVersion: result.promptVersion,

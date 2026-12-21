@@ -9,10 +9,12 @@ const env: Record<string, string | undefined> = {
   SUPABASE_ANON_KEY: 'anon',
   ANTHROPIC_API_KEY: 'secret-model-key',
   THEMEALDB_KEY: 'meal-key',
+  CF_ACCOUNT_ID: 'acct',
+  CF_API_TOKEN: 'cf-secret',
 };
 
 let handler: Handler;
-let mockUsageRows: { cost: number; created_at: string }[] = [];
+let mockUsageRows: { cost: number; created_at: string; mode?: string }[] = [];
 let mockUsageError: unknown = null;
 let mockSpendError: unknown = null;
 const mockSpent: { mode: string; cost: number }[] = [];
@@ -20,6 +22,8 @@ let modelAnswers: string[] = [];
 let modelStatus = 200;
 const modelBodies: { system: string; messages: { content: unknown }[] }[] = [];
 const mealCalls: string[] = [];
+const cloudflareCalls: { url: string; auth: string; sent: Record<string, unknown> }[] = [];
+let imageAnswer = 'A'.repeat(200);
 let mealStatus = 200;
 
 jest.mock('@supabase/supabase-js', () => ({
@@ -65,6 +69,25 @@ beforeAll(async () => {
   };
   global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+    if (url.startsWith('https://api.cloudflare.com')) {
+      const sent = JSON.parse(String(init?.body));
+      cloudflareCalls.push({
+        url,
+        auth: (init?.headers as Record<string, string>).authorization,
+        sent,
+      });
+      if (url.includes('/ai/run/')) {
+        return new Response(JSON.stringify({ result: { image: imageAnswer }, success: true }), {
+          status: modelStatus,
+        });
+      }
+      const [first, ...rest] = sent.messages as { role: string; content: unknown }[];
+      modelBodies.push({ system: String(first?.content ?? ''), messages: rest });
+      const text = modelAnswers.shift() ?? '';
+      return new Response(JSON.stringify({ choices: [{ message: { content: text } }] }), {
+        status: modelStatus,
+      });
+    }
     if (url.startsWith('https://api.anthropic.com')) {
       modelBodies.push(JSON.parse(String(init?.body)));
       const text = modelAnswers.shift() ?? '';
@@ -89,6 +112,8 @@ beforeEach(() => {
   modelStatus = 200;
   modelBodies.length = 0;
   mealCalls.length = 0;
+  cloudflareCalls.length = 0;
+  imageAnswer = 'A'.repeat(200);
   mealStatus = 200;
   env.THEMEALDB_KEY = 'meal-key';
 });
@@ -327,5 +352,107 @@ describe('Edge Function: enrichment and phase 4 modes', () => {
   it('does not crash on a body that is not an object', async () => {
     expect((await call('null')).status).toBe(400);
     expect((await call('[]')).status).toBe(400);
+  });
+});
+
+describe('Edge Function: free provider and drawings', () => {
+  const ENRICH = { mode: 'enrich', title: 'Carbonara', uiLanguage: 'en' };
+  const ENRICHED = JSON.stringify({ tags: ['Pasta'], confidence: 'high' });
+  const anthropicCalls = () =>
+    (global.fetch as jest.Mock).mock.calls.filter(([url]) =>
+      String(url).startsWith('https://api.anthropic.com'),
+    ).length;
+
+  beforeEach(() => {
+    delete env.AI_PROVIDER_ENRICH;
+    env.CF_ACCOUNT_ID = 'acct';
+    env.CF_API_TOKEN = 'cf-secret';
+    (global.fetch as jest.Mock).mockClear();
+  });
+
+  it('answers a basic mode from Cloudflare with the account and token, and says so', async () => {
+    modelAnswers = [ENRICHED];
+    const response = await call(ENRICH);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.provider).toBe('cloudflare');
+    expect(body.model).toBe('@cf/mistralai/mistral-small-3.1-24b-instruct');
+    expect(cloudflareCalls[0]?.url).toBe(
+      'https://api.cloudflare.com/client/v4/accounts/acct/ai/v1/chat/completions',
+    );
+    expect(cloudflareCalls[0]?.auth).toBe('Bearer cf-secret');
+    expect(anthropicCalls()).toBe(0);
+  });
+
+  it('keeps reading a page on Anthropic', async () => {
+    modelAnswers = [JSON.stringify(DRAFT)];
+    const response = await call(READ);
+    expect(response.status).toBe(200);
+    expect(cloudflareCalls).toHaveLength(0);
+    expect(anthropicCalls()).toBe(1);
+  });
+
+  it('lets one mode be switched back with its own secret', async () => {
+    env.AI_PROVIDER_ENRICH = 'anthropic';
+    modelAnswers = [ENRICHED];
+    const body = await (await call(ENRICH)).json();
+    expect(body.provider).toBe('anthropic');
+    expect(cloudflareCalls).toHaveLength(0);
+  });
+
+  it('sends a photo to the free model as a data URL', async () => {
+    modelAnswers = [JSON.stringify({ candidates: [{ name: 'Lasagne', confidence: 'high' }] })];
+    await call({ mode: 'recognize', image: { mediaType: 'image/jpeg', data: 'AAAA' } });
+    const user = (cloudflareCalls[0]?.sent.messages as { content: unknown }[])[1];
+    expect(JSON.stringify(user)).toContain('data:image/jpeg;base64,AAAA');
+  });
+
+  it('says "used up for now" when the free allowance is gone, without spending Anthropic', async () => {
+    modelStatus = 429;
+    const response = await call(ENRICH);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: 'rate_limited', window: 'provider' });
+    expect(anthropicCalls()).toBe(0);
+  });
+
+  it('fails cleanly, and never falls back to the paid key, when Cloudflare is not set up', async () => {
+    delete env.CF_API_TOKEN;
+    const response = await call(ENRICH);
+    expect(response.status).toBe(502);
+    expect(anthropicCalls()).toBe(0);
+  });
+
+  it('draws one step, counts it as illustrate and returns a labelled-ready image', async () => {
+    const response = await call({ mode: 'illustrate', title: 'Carbonara', step: 'Fry the bacon.' });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.image).toEqual({ mediaType: 'image/jpeg', data: imageAnswer });
+    expect(body.model).toBe('@cf/black-forest-labs/flux-1-schnell');
+    expect(mockSpent).toEqual([{ mode: 'illustrate', cost: 2 }]);
+    const sent = cloudflareCalls[0]?.sent as { prompt: string; steps: number };
+    expect(sent.prompt).toContain('no text');
+    expect(sent.prompt).toContain('Dish: Carbonara. Step: Fry the bacon.');
+    expect(cloudflareCalls[0]?.url).toContain('/ai/run/@cf/black-forest-labs/flux-1-schnell');
+  });
+
+  it('refuses a bad drawing request, an empty answer and an exhausted allowance', async () => {
+    expect((await call({ mode: 'illustrate', title: '', step: 'x' })).status).toBe(400);
+    imageAnswer = 'short';
+    expect((await call({ mode: 'illustrate', title: 'Cake', step: 'Bake it.' })).status).toBe(502);
+    modelStatus = 429;
+    const limited = await call({ mode: 'illustrate', title: 'Cake', step: 'Bake it.' });
+    expect(limited.status).toBe(429);
+  });
+
+  it('stops drawings at their own day cap while text modes still work', async () => {
+    mockUsageRows = Array.from({ length: 60 }, () => ({
+      cost: 2,
+      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      mode: 'illustrate',
+    }));
+    const refused = await call({ mode: 'illustrate', title: 'Cake', step: 'Bake it.' });
+    expect(refused.status).toBe(429);
+    modelAnswers = [ENRICHED];
+    expect((await call(ENRICH)).status).toBe(200);
   });
 });
