@@ -57,12 +57,20 @@ describe('TheMealDB meals', () => {
     });
   });
 
+  it('keeps only real courses from the category and the rest as a tag', () => {
+    expect(mealToDraft({ ...meal(), strCategory: 'Dessert' })?.course).toBe('Dessert');
+    const pork = mealToDraft({ ...meal(), strCategory: 'Pork', strTags: null });
+    expect(pork?.course).toBeNull();
+    expect(pork?.tags).toEqual(['Pork']);
+  });
+
   it('turns the meal into a draft with the meal page as source', () => {
     const draft = mealToDraft(meal());
     expect(draft?.title.value).toBe('Sample Carbonara');
     expect(draft?.language).toBe('en');
     expect(draft?.cuisine).toBe('Italian');
-    expect(draft?.course).toBe('Pasta');
+    // "Pasta" is a kind of food, not a course: the course stays empty (the AI may fill it).
+    expect(draft?.course).toBeNull();
     expect(draft?.tags).toEqual(['Pasta', 'Baking']);
     expect(draft?.source).toMatchObject({
       kind: 'themealdb',

@@ -114,6 +114,8 @@ function ingredientsOf(meal: Meal): NonNullable<DraftRecipeInput['ingredients']>
   return rows;
 }
 
+const COURSE_CATEGORIES = new Set(['breakfast', 'dessert', 'side', 'starter']);
+
 /** The meal as a draft, or null when it has neither ingredients nor a method. */
 export function mealToDraft(meal: Meal): DraftRecipe | null {
   const steps = mealSteps(meal.strInstructions ?? '').map((step) => ({
@@ -124,11 +126,17 @@ export function mealToDraft(meal: Meal): DraftRecipe | null {
     .split(',')
     .map((tag) => tag.trim())
     .filter((tag) => tag.length > 0 && tag.length <= 40);
+  // The category is mostly a main ingredient or diet (Pork, Pasta, Vegan), not a course.
+  const category = meal.strCategory?.trim() || null;
+  const isCourse = category !== null && COURSE_CATEGORIES.has(category.toLowerCase());
+  if (category && !isCourse && !tags.some((tag) => tag.toLowerCase() === category.toLowerCase())) {
+    tags.push(category);
+  }
   const parsed = parseDraft({
     title: { value: meal.strMeal, confidence: 'high' },
     language: 'en',
     cuisine: meal.strArea?.trim() || null,
-    course: meal.strCategory?.trim() || null,
+    course: isCourse ? category : null,
     tags: [...new Set(tags)].slice(0, 20),
     ingredients: ingredientsOf(meal),
     steps,
