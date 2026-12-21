@@ -8,6 +8,7 @@ import { PaperProvider } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { DatabaseProvider } from '@/db/DatabaseProvider';
+import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
@@ -33,6 +34,7 @@ function RootLayout() {
     (async () => {
       const preference = await loadLanguagePreference();
       const language = await initI18n(preference);
+      await warmUpDatabase();
       if (active) setBoot({ preference, language });
     })();
     return () => {
