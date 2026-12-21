@@ -377,6 +377,10 @@ Last updated: 2026-12-19 (session 5)
   docs/AUDIT.md are the first real test. Before them: run
   `supabase/migrations/20261221000000_ai_usage_illustrate.sql`, redeploy the function.
 
+- Usage limits split into three pools (2026-12-21, found on the phone): TheMealDB searches and
+  free-provider modes no longer use up the reading limit, so "used up for now" no longer
+  appears after a few searches. Needs a redeploy of the function; no new migration.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

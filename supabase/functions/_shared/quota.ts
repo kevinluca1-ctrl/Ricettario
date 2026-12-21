@@ -51,8 +51,23 @@ export function usageModeOf(body: { mode?: unknown; files?: unknown }): UsageMod
   return body.files !== undefined ? 'read_files' : 'read';
 }
 
-/** Cost units per rolling hour and day: about 8 recipe reads an hour and 30 a day. */
+/**
+ * Three budgets (docs/adr/0010). Reading scans and PDFs spends the owner's Anthropic key, so
+ * it keeps the tight limit: about 8 reads an hour and 30 a day. Every other AI call runs on the
+ * free provider, so those share a larger pool. TheMealDB searches use no AI at all and only
+ * have a day cap that protects the supporter key.
+ */
 export const QUOTA_LIMITS = { hour: 40, day: 150 } as const;
+export const FREE_QUOTA_LIMITS = { hour: 120, day: 400 } as const;
+export const SEARCH_DAY_LIMIT = 150;
+
+type Pool = 'paid' | 'free' | 'search';
+
+function poolOf(mode: string | undefined): Pool {
+  if (mode === 'themealdb') return 'search';
+  // A row without a kind is an old row from before the kinds were counted: the tight pool.
+  return mode === undefined || mode === 'read' || mode === 'read_files' ? 'paid' : 'free';
+}
 
 /**
  * Drawings run on a free daily allowance that every free mode shares (docs/adr/0010), so
@@ -65,11 +80,15 @@ export type UsageRow = { cost: number; createdAt: string; mode?: string };
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-function spent(rows: readonly UsageRow[], now: number, windowMs: number, mode?: UsageMode): number {
+function spent(
+  rows: readonly UsageRow[],
+  now: number,
+  windowMs: number,
+  counts: (row: UsageRow) => boolean,
+): number {
   return rows.reduce((sum, row) => {
     const at = Date.parse(row.createdAt);
-    const counts = mode === undefined || row.mode === mode;
-    return counts && Number.isFinite(at) && now - at < windowMs ? sum + row.cost : sum;
+    return counts(row) && Number.isFinite(at) && now - at < windowMs ? sum + row.cost : sum;
   }, 0);
 }
 
@@ -80,10 +99,19 @@ export function checkQuota(
   now: number = Date.now(),
 ): { ok: true; cost: number } | { ok: false; window: 'hour' | 'day' } {
   const cost = CALL_COST[mode];
-  if (spent(rows, now, HOUR_MS) + cost > QUOTA_LIMITS.hour) return { ok: false, window: 'hour' };
-  if (spent(rows, now, DAY_MS) + cost > QUOTA_LIMITS.day) return { ok: false, window: 'day' };
+  const pool = poolOf(mode);
+  const inPool = (row: UsageRow) => poolOf(row.mode) === pool;
+  if (pool === 'search') {
+    return spent(rows, now, DAY_MS, inPool) + cost > SEARCH_DAY_LIMIT
+      ? { ok: false, window: 'day' }
+      : { ok: true, cost };
+  }
+  const limits = pool === 'paid' ? QUOTA_LIMITS : FREE_QUOTA_LIMITS;
+  if (spent(rows, now, HOUR_MS, inPool) + cost > limits.hour) return { ok: false, window: 'hour' };
+  if (spent(rows, now, DAY_MS, inPool) + cost > limits.day) return { ok: false, window: 'day' };
   const modeLimit = MODE_DAY_LIMITS[mode];
-  if (modeLimit !== undefined && spent(rows, now, DAY_MS, mode) + cost > modeLimit) {
+  const sameMode = (row: UsageRow) => row.mode === mode;
+  if (modeLimit !== undefined && spent(rows, now, DAY_MS, sameMode) + cost > modeLimit) {
     return { ok: false, window: 'day' };
   }
   return { ok: true, cost };
