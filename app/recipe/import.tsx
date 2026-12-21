@@ -37,6 +37,7 @@ import { ImportSourcePanel } from '@/features/import/components/ImportSourcePane
 import type { DraftRecipe } from '@/features/import/draft';
 import {
   pickDocument,
+  pickRecipeExport,
   scanToFile,
   type DocumentError,
   type PickedDocument,
@@ -46,6 +47,8 @@ import { enrichCatalog } from '@/features/import/enrichCatalog';
 import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
+import { ImportAppsSection } from '@/features/import/components/ImportAppsSection';
+import type { ExportRead } from '@/features/import/otherApps';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
@@ -234,6 +237,25 @@ export default function ImportRecipeScreen() {
       return;
     }
     proceed(result.envelope.draft);
+  };
+
+  const [fromApps, setFromApps] = useState<ExportRead | null>(null);
+  const [appsProblem, setAppsProblem] = useState<'unreadable' | null>(null);
+  const [appsBusy, setAppsBusy] = useState(false);
+  const chooseAppExport = async () => {
+    setAppsBusy(true);
+    setAppsProblem(null);
+    const result = await pickRecipeExport();
+    setAppsBusy(false);
+    if (!result) return;
+    if ('error' in result) {
+      setFromApps(null);
+      setAppsProblem(result.error);
+    } else if (result.drafts.length === 1 && result.drafts[0]) {
+      proceed(result.drafts[0]);
+    } else {
+      setFromApps(result);
+    }
   };
 
   const choosePdfOrWord = async () => {
@@ -431,6 +453,17 @@ export default function ImportRecipeScreen() {
               onSearch={(query) => void findMeals(query)}
               onPick={(id) => void pickMeal(id)}
               onOpenSettings={() => router.push('/settings')}
+            />
+            <ImportAppsSection
+              drafts={fromApps?.drafts ?? null}
+              skipped={fromApps?.skipped ?? 0}
+              problem={appsProblem}
+              busy={appsBusy}
+              onPickFile={() => void chooseAppExport()}
+              onPick={(index) => {
+                const draft = fromApps?.drafts[index];
+                if (draft) proceed(draft);
+              }}
             />
             <Button
               mode="outlined"

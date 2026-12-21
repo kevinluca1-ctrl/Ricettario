@@ -600,6 +600,17 @@
       "searching": "Ricerca in corso",
       "noResults": "Nessuna ricetta trovata. Prova il nome inglese del piatto.",
       "credit": "Ricette da TheMealDB (themealdb.com)"
+    },
+    "apps": {
+      "title": "Da un'altra app di ricette",
+      "body": "Leggi un'esportazione di Paprika (.paprikarecipes) o Mealie (.json o .zip). Controlli ogni ricetta prima che venga salvata.",
+      "pick": "Scegli un file di esportazione",
+      "none": "Nessuna ricetta trovata in questo file.",
+      "unreadable": "Non è stato possibile leggere questo file.",
+      "found_one": "{{count}} ricetta trovata. Toccala per controllarla.",
+      "found_other": "{{count}} ricette trovate. Tocca una per controllarla.",
+      "skipped_one": "{{count}} voce non è leggibile.",
+      "skipped_other": "{{count}} voci non sono leggibili."
     }
   },
   "optimize": {

@@ -600,6 +600,17 @@
       "searching": "Searching",
       "noResults": "No recipe found. Try the English name of the dish.",
       "credit": "Recipes from TheMealDB (themealdb.com)"
+    },
+    "apps": {
+      "title": "From another recipe app",
+      "body": "Read an export from Paprika (.paprikarecipes) or Mealie (.json or .zip). You review every recipe before it is saved.",
+      "pick": "Choose an export file",
+      "none": "No recipes were found in this file.",
+      "unreadable": "This file could not be read.",
+      "found_one": "{{count}} recipe found. Tap it to review.",
+      "found_other": "{{count}} recipes found. Tap one to review it.",
+      "skipped_one": "{{count}} entry could not be read.",
+      "skipped_other": "{{count}} entries could not be read."
     }
   },
   "optimize": {

@@ -430,9 +430,11 @@ Last updated: 2026-12-19 (session 5)
   a PDF (three looks, six colours, two fonts, cover photo with its credit) in German, English
   or Italian, scaled to the servings shown, with switches for nutrition per portion, origin and
   "also known as"; the shopping list can be shared as text. The PDF needs the new native
-  module expo-print: a new development APK is required. Not built yet: Word export, import
-  from Paprika and Mealie, barcode scan, photo of the fridge (needs an Edge Function and a new
-  APK), the Spelling table of ADR-0008. Phone checks 31 to 33 in docs/AUDIT.md.
+  module expo-print: a new development APK is required. Import from other apps: the import screen reads a Paprika
+  (.paprikarecipes) or Mealie (.json, .zip) export into the normal review (nothing saved before
+  confirmation; `src/features/import/otherApps.ts`, new direct dependency pako). Not built
+  yet: Word export, barcode scan, photo of the fridge (needs an Edge Function and a new
+  APK), the Spelling table of ADR-0008. Phone checks 31 to 34 in docs/AUDIT.md.
 
 ## Waiting for the user
 

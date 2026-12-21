@@ -4,6 +4,7 @@ import { File } from 'expo-file-system';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 
 import { MAX_FILE_CHARS, type ExtractFile } from './ai/extract';
+import { readRecipeExport, type ExportRead } from './otherApps';
 
 export type PickedDocument = { name: string; file: Extract<ExtractFile, { kind: 'pdf' | 'docx' }> };
 export type DocumentError = 'unsupported' | 'too_large' | 'unreadable';
@@ -58,4 +59,32 @@ export async function pickDocument(): Promise<PickedDocument | { error: Document
   const asset = result.canceled ? null : result.assets[0];
   if (!asset) return null;
   return documentFromFile(asset.uri, asset.name, asset.mimeType, asset.size);
+}
+
+/** Bytes of a base64 text. */
+export function base64ToBytes(data: string): Uint8Array {
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/** Largest export file read into memory (a Paprika library with photos can be big). */
+export const MAX_EXPORT_BYTES = 60 * 1024 * 1024;
+
+/** Lets the user pick an export of another recipe app; null when they cancel. */
+export async function pickRecipeExport(): Promise<ExportRead | { error: 'unreadable' } | null> {
+  const result = await DocumentPicker.getDocumentAsync({
+    type: '*/*',
+    copyToCacheDirectory: true,
+    multiple: false,
+  });
+  const asset = result.canceled ? null : result.assets[0];
+  if (!asset) return null;
+  if (asset.size !== undefined && asset.size > MAX_EXPORT_BYTES) return { error: 'unreadable' };
+  try {
+    return await readRecipeExport(base64ToBytes(await new File(asset.uri).base64()));
+  } catch {
+    return { error: 'unreadable' };
+  }
 }
