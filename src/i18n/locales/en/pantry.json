@@ -73,5 +73,33 @@
     "undo": "Undo",
     "noIngredients": "This recipe has no ingredients.",
     "instead": "At home instead: {{name}}"
+  },
+  "price": {
+    "title": "Note the price",
+    "skip": "Skip",
+    "save": "Save price",
+    "amount": "Price (EUR)",
+    "pack": "Pack size",
+    "unit": "Unit",
+    "store": "Store",
+    "storeHint": "Type to search, or type a new store.",
+    "useNew": "Use \"{{name}}\" as a new store",
+    "invalid": "Enter a price and a pack size, for example 1.29 and 500 g.",
+    "perKg": "{{value}} EUR per kg",
+    "perL": "{{value}} EUR per l",
+    "perUnit": "{{value}} EUR each"
+  },
+  "cost": {
+    "title": "Estimated cost",
+    "total": "{{total}} EUR for the recipe",
+    "perPortion": "{{value}} EUR per portion",
+    "mode": {
+      "latest": "Latest price",
+      "average": "Average",
+      "lowest": "Lowest"
+    },
+    "missing": "No price yet for: {{names}}",
+    "mismatch": "Cannot be compared with the pack: {{names}}",
+    "none": "Note prices while shopping and this recipe gets a cost estimate."
   }
 }

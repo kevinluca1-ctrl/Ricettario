@@ -82,6 +82,11 @@
       "check": "Controlla di nuovo",
       "repair": "Ripara le anteprime",
       "repaired": "Fatto. Le anteprime mancanti vengono rifatte in background."
+    },
+    "shopping": {
+      "title": "Spesa",
+      "askPrice": "Chiedi il prezzo quando spunti",
+      "askPriceDescription": "Dopo aver spuntato un articolo, un piccolo foglio permette di annotare prezzo e negozio. Puoi saltarlo ogni volta. I prezzi restano sul telefono e danno stime di costo per le tue ricette."
     }
   },
   "language": {

@@ -19,6 +19,9 @@ export type ScalingRule = (typeof SCALING_RULES)[number];
 export const STORAGE_LOCATIONS = ['fridge', 'freezer', 'pantry', 'spices'] as const;
 export type StorageLocation = (typeof STORAGE_LOCATIONS)[number];
 
+export const STORE_KINDS = ['supermarket', 'discount', 'drugstore', 'market', 'other'] as const;
+export type StoreKind = (typeof STORE_KINDS)[number];
+
 export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan'] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 

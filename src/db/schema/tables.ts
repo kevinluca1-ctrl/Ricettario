@@ -30,6 +30,7 @@ import type {
   ScalingRule,
   SourceType,
   StorageLocation,
+  StoreKind,
   TermKind,
   ThemeType,
   VariantType,
@@ -458,6 +459,40 @@ export const shoppingItems = sqliteTable(
     createdAt: timestamp('created_at').notNull(),
   },
   (t) => [index('shopping_items_ingredient_idx').on(t.ingredientId)],
+);
+
+// ---------- Stores and prices (Phase 8) ----------
+
+/** Where the user shops: seeded chains and stores typed in by the user ("Wochenmarkt Heidelberg"). */
+export const stores = sqliteTable('stores', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind').$type<StoreKind>().notNull().default('other'),
+  /** ISO country of a chain's home market; null for chains in several or typed-in stores. */
+  country: text('country'),
+  isHidden: bool('is_hidden').notNull().default(false),
+  isFavorite: bool('is_favorite').notNull().default(false),
+  sortOrder: integer('sort_order').notNull().default(0),
+  isSeeded: bool('is_seeded').notNull().default(false),
+});
+
+/** One price the user entered: a pack of an ingredient at a store. Euro cents, no other currency. */
+export const priceRecords = sqliteTable(
+  'price_records',
+  {
+    id: text('id').primaryKey(),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    /** The item as written on the list, for prices of foods the library does not know. */
+    name: text('name').notNull(),
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    priceCents: integer('price_cents').notNull(),
+    packQuantity: real('pack_quantity').notNull(),
+    packUnit: text('pack_unit').notNull(),
+    recordedAt: timestamp('recorded_at').notNull(),
+  },
+  (t) => [index('price_records_ingredient_idx').on(t.ingredientId)],
 );
 
 // ---------- App bookkeeping ----------

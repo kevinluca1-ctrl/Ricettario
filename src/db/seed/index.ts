@@ -8,6 +8,7 @@ import {
   ingredientNutrition,
   ingredients,
   places,
+  stores,
   terms,
   themes,
 } from '../schema/tables';
@@ -17,6 +18,7 @@ import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
 import { NUTRITION_SEED } from './nutrition';
 import { PLACE_SEED } from './places';
+import { STORE_SEED } from './stores';
 import { TERM_SEED } from './terms';
 import { THEME_SEED } from './themes';
 
@@ -24,7 +26,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 13;
+export const SEED_VERSION = 14;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -78,6 +80,19 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
+    // Stores: names and kinds update; hidden, favorite and order the user chose stay.
+    tx.insert(stores)
+      .values(STORE_SEED.map((row) => ({ ...row, isSeeded: true })))
+      .onConflictDoUpdate({
+        target: stores.id,
+        set: {
+          name: sql`excluded.name`,
+          kind: sql`excluded.kind`,
+          country: sql`excluded.country`,
+          isSeeded: true,
+        },
+      })
+      .run();
     // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020). Values the user changed stay.
     for (const chunk of chunks(NUTRITION_SEED, CHUNK)) {
       tx.insert(ingredientNutrition)

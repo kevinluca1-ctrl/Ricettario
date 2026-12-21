@@ -15,7 +15,11 @@ import {
   setShoppingChecked,
   updateInventoryItem,
   type InventoryRow,
+  type ShoppingRow,
 } from '@/db/repositories/pantry';
+import { PriceDialog, type PriceAnswer } from '@/features/pantry/components/PriceDialog';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
+import { addStore, lastUsedStoreId, listStores, recordPrice } from '@/db/repositories/prices';
 import { InventoryDialog } from '@/features/pantry/components/InventoryDialog';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
 import { StockList } from '@/features/pantry/components/StockList';
@@ -34,6 +38,28 @@ export default function PantryScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const items = useDbQuery(listInventory);
   const shopping = useDbQuery(listShopping);
+  const { askPriceOnCheck } = usePreferences();
+  const stores = useDbQuery(listStores);
+  const [pricing, setPricing] = useState<ShoppingRow | undefined>(undefined);
+  const toggle = (item: ShoppingRow) => {
+    // The item is checked first; the price sheet is optional and never blocks it.
+    setShoppingChecked(db, item.id, !item.checked);
+    if (!item.checked && askPriceOnCheck) setPricing(item);
+  };
+  const savePrice = (answer: PriceAnswer) => {
+    if (pricing) {
+      const storeId = answer.newStoreName ? addStore(db, answer.newStoreName) : answer.storeId;
+      recordPrice(db, {
+        ingredientId: pricing.ingredientId,
+        name: pricing.name,
+        storeId,
+        priceCents: answer.priceCents,
+        packQuantity: answer.packQuantity,
+        packUnit: answer.packUnit,
+      });
+    }
+    setPricing(undefined);
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
@@ -59,7 +85,7 @@ export default function PantryScreen() {
           <>
             <ShoppingListView
               items={shopping}
-              onToggle={(item) => setShoppingChecked(db, item.id, !item.checked)}
+              onToggle={toggle}
               onAdd={(name) =>
                 addToShopping(db, [{ ingredientId: null, name, quantity: null, unit: null }])
               }
@@ -100,6 +126,13 @@ export default function PantryScreen() {
           if (editing) deleteInventoryItem(db, editing.id);
           setEditing(undefined);
         }}
+      />
+      <PriceDialog
+        item={pricing}
+        stores={stores}
+        lastStoreId={pricing ? lastUsedStoreId(db) : null}
+        onSkip={() => setPricing(undefined)}
+        onSave={savePrice}
       />
       <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
         {message ?? ''}

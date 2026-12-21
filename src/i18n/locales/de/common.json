@@ -82,6 +82,11 @@
       "check": "Erneut prüfen",
       "repair": "Vorschaubilder reparieren",
       "repaired": "Fertig. Fehlende Vorschaubilder werden im Hintergrund neu erstellt."
+    },
+    "shopping": {
+      "title": "Einkaufen",
+      "askPrice": "Beim Abhaken nach dem Preis fragen",
+      "askPriceDescription": "Nach dem Abhaken eines Artikels kannst du Preis und Laden notieren. Du kannst es jedes Mal überspringen. Die Preise bleiben auf deinem Handy und ergeben Kostenschätzungen für deine Rezepte."
     }
   },
   "language": {

@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import PantryScreen from '../../app/(tabs)/pantry';
 import RecipePantryScreen from '../../app/recipe/[id]/pantry';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
+import { listPriceRecords, listStores, recordPrice } from '@/db/repositories/prices';
+import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import {
   addInventoryItem,
   addToShopping,
@@ -30,7 +32,9 @@ async function wrap(db: AppDb, ui: ReactNode) {
   await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PaperProvider theme={lightTheme}>
-        <StaticDatabaseProvider db={db}>{ui}</StaticDatabaseProvider>
+        <StaticDatabaseProvider db={db}>
+          <PreferencesProvider>{ui}</PreferencesProvider>
+        </StaticDatabaseProvider>
       </PaperProvider>
     </LanguageProvider>,
   );
@@ -171,5 +175,72 @@ describe('pantry screens', () => {
     mockParams.servings = '4';
     await wrap(db, <RecipePantryScreen />);
     expect(screen.getByText(/100 g still missing/)).toBeTruthy();
+  });
+
+  it('notes a price when checking off: 1.29 for 500 g gives 2.58 per kg, and a typed store is kept', async () => {
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Spaghetti', quantity: 500, unit: 'g' }]);
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(`shopping-check-${listShopping(db)[0]!.id}`));
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('price-amount'), '1,29');
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('price-store'), 'Wochenmarkt Heidelberg');
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('price-store-new'));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('price-save'));
+    });
+    const record = listPriceRecords(db, 'spaghetti')[0]!;
+    expect(record).toMatchObject({ priceCents: 129, packQuantity: 500, packUnit: 'g' });
+    expect(listStores(db).some((s) => s.name === 'Wochenmarkt Heidelberg')).toBe(true);
+    expect(listShopping(db)[0]?.checked).toBe(true);
+  });
+
+  it('skipping the price never blocks checking off', async () => {
+    addToShopping(db, [{ ingredientId: null, name: 'Milk', quantity: 1, unit: 'l' }]);
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(`shopping-check-${listShopping(db)[0]!.id}`));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('price-skip'));
+    });
+    expect(listShopping(db)[0]?.checked).toBe(true);
+    expect(screen.queryByTestId('price-amount')).toBeNull();
+  });
+
+  it('shows the cost of a recipe from the prices, and what has none yet', async () => {
+    const id = createRecipe(db, {
+      title: 'Pasta',
+      servingsBase: 2,
+      ingredients: [
+        { rawText: 'Spaghetti', ingredientId: 'spaghetti', quantity: 250, unit: 'g' },
+        { rawText: 'Salt', ingredientId: 'salt', quantity: 5, unit: 'g' },
+      ],
+    });
+    recordPrice(db, {
+      ingredientId: 'spaghetti',
+      name: 'Spaghetti',
+      storeId: null,
+      priceCents: 129,
+      packQuantity: 500,
+      packUnit: 'g',
+    });
+    mockParams.id = id;
+    mockParams.servings = undefined;
+    await wrap(db, <RecipePantryScreen />);
+    expect(screen.getByTestId('cost-total').props.children.join('')).toContain('0.65 EUR');
+    expect(screen.getByTestId('cost-missing')).toBeTruthy();
   });
 });

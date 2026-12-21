@@ -19,8 +19,14 @@ import { spacing } from '@/theme';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { preference, setPreference: setLanguagePreference } = useLanguage();
-  const { showWwPoints, unitSystem, onlineSuggestions, aiOnImport, setPreference } =
-    usePreferences();
+  const {
+    showWwPoints,
+    unitSystem,
+    onlineSuggestions,
+    aiOnImport,
+    askPriceOnCheck,
+    setPreference,
+  } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
 
   return (
@@ -119,6 +125,22 @@ export default function SettingsScreen() {
               value={aiOnImport}
               onValueChange={(value) => setPreference('aiOnImport', value)}
               testID="toggle-ai-on-import"
+            />
+          )}
+        />
+      </List.Section>
+      <List.Section>
+        <List.Subheader>{t('settings.shopping.title')}</List.Subheader>
+        <List.Item
+          title={t('settings.shopping.askPrice')}
+          description={t('settings.shopping.askPriceDescription')}
+          descriptionNumberOfLines={5}
+          left={(props) => <List.Icon {...props} icon="tag-outline" />}
+          right={() => (
+            <Switch
+              value={askPriceOnCheck}
+              onValueChange={(value) => setPreference('askPriceOnCheck', value)}
+              testID="toggle-ask-price"
             />
           )}
         />

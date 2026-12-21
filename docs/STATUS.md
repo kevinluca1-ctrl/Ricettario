@@ -436,6 +436,18 @@ Last updated: 2026-12-19 (session 5)
   yet: Word export, barcode scan, photo of the fridge (needs an Edge Function and a new
   APK), the Spelling table of ADR-0008. Phone checks 31 to 34 in docs/AUDIT.md.
 
+- Prices and cost estimate, first part of Phase 8 (2026-12-21): checking off a shopping item
+  opens a small optional sheet for price, pack size and store (skip is one tap and never blocks;
+  setting "Ask for the price when checking off"). 1.29 EUR for 500 g is stored as 2.58 EUR per
+  kg. Stores: 18 German and Italian chains seeded (seed version 14), "type a new store" saves
+  it to the list (no duplicates), rename, hide, favourite exist in the data layer. The recipe
+  pantry check shows "Estimated cost" per recipe and per portion from the user's own prices
+  (latest, average or lowest), as pack arithmetic with pieces and weight converted, and names
+  the lines that have no price. Pure code in `src/features/prices/prices.ts`; tables `stores`
+  and `price_records` (migration 0012), in the backup. Not built yet: store management screen,
+  price history chart per ingredient, aisles per store, in-store mode (screen awake, grouped
+  by category). Phone check 35 in docs/AUDIT.md.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

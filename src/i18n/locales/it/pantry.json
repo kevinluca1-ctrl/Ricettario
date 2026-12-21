@@ -73,5 +73,33 @@
     "undo": "Annulla",
     "noIngredients": "Questa ricetta non ha ingredienti.",
     "instead": "In casa al suo posto: {{name}}"
+  },
+  "price": {
+    "title": "Annota il prezzo",
+    "skip": "Salta",
+    "save": "Salva prezzo",
+    "amount": "Prezzo (EUR)",
+    "pack": "Formato",
+    "unit": "Unità",
+    "store": "Negozio",
+    "storeHint": "Scrivi per cercare, o scrivi un nuovo negozio.",
+    "useNew": "Usa \"{{name}}\" come nuovo negozio",
+    "invalid": "Inserisci un prezzo e un formato, per esempio 1,29 e 500 g.",
+    "perKg": "{{value}} EUR al kg",
+    "perL": "{{value}} EUR al l",
+    "perUnit": "{{value}} EUR al pezzo"
+  },
+  "cost": {
+    "title": "Costo stimato",
+    "total": "{{total}} EUR per la ricetta",
+    "perPortion": "{{value}} EUR a porzione",
+    "mode": {
+      "latest": "Ultimo prezzo",
+      "average": "Media",
+      "lowest": "Più basso"
+    },
+    "missing": "Ancora nessun prezzo per: {{names}}",
+    "mismatch": "Non confrontabile con il formato: {{names}}",
+    "none": "Annota i prezzi mentre fai la spesa e questa ricetta avrà una stima del costo."
   }
 }

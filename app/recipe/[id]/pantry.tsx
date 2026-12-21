@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, List, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, List, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -15,7 +15,9 @@ import {
   undoDeduction,
   type InventoryRow,
 } from '@/db/repositories/pantry';
+import { priceStatsByIngredient } from '@/db/repositories/prices';
 import { getRecipe } from '@/db/repositories/recipes';
+import { estimateCost, formatMoney, type PriceMode } from '@/features/prices/prices';
 import {
   checkNeeds,
   mergeNeeds,
@@ -27,6 +29,8 @@ import {
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+
+const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
 
 const ICON: Record<NeedStatus, string> = {
   have: 'check-circle-outline',
@@ -49,6 +53,8 @@ export default function RecipePantryScreen() {
   const { language, unitLabel } = useRecipeFormat();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
   const stock = useDbQuery(listInventory);
+  const [priceMode, setPriceMode] = useState<PriceMode>('latest');
+  const priceStats = useDbQuery(priceStatsByIngredient);
   const [message, setMessage] = useState<{ text: string; undo?: InventoryRow[] } | null>(null);
 
   const wanted = Number(servings);
@@ -64,6 +70,12 @@ export default function RecipePantryScreen() {
   const checks = useMemo(
     () => checkNeeds(needs, stockItems, factsOf),
     [needs, stockItems, factsOf],
+  );
+  const servingsNow = Math.round(base * factor * 100) / 100;
+  const cost = useMemo(
+    () =>
+      estimateCost(needs, (key) => priceStats.get(key) ?? null, factsOf, servingsNow, priceMode),
+    [needs, priceStats, factsOf, servingsNow, priceMode],
   );
   if (!detail) return null;
 
@@ -121,6 +133,60 @@ export default function RecipePantryScreen() {
             testID={`need-${check.need.key}`}
           />
         ))}
+        <View style={styles.cost} testID="cost-card">
+          <Text variant="titleSmall">{t('cost.title')}</Text>
+          {cost.lines.some((line) => line.cost !== null) ? (
+            <>
+              <Text variant="titleMedium" testID="cost-total">
+                {t('cost.total', { total: formatMoney(cost.total, language) })}
+                {cost.perPortion !== null
+                  ? ` · ${t('cost.perPortion', { value: formatMoney(cost.perPortion, language) })}`
+                  : ''}
+              </Text>
+              <View style={styles.chips}>
+                {PRICE_MODES.map((mode) => (
+                  <Chip
+                    key={mode}
+                    selected={priceMode === mode}
+                    showSelectedOverlay
+                    onPress={() => setPriceMode(mode)}
+                    testID={`cost-mode-${mode}`}
+                  >
+                    {t(`cost.mode.${mode}`)}
+                  </Chip>
+                ))}
+              </View>
+              {cost.missing.some((line) => line.reason === 'noPrice') ? (
+                <Text
+                  variant="bodySmall"
+                  style={{ color: theme.colors.onSurfaceVariant }}
+                  testID="cost-missing"
+                >
+                  {t('cost.missing', {
+                    names: cost.missing
+                      .filter((line) => line.reason === 'noPrice')
+                      .map((line) => line.need.name)
+                      .join(', '),
+                  })}
+                </Text>
+              ) : null}
+              {cost.missing.some((line) => line.reason === 'unitMismatch') ? (
+                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                  {t('cost.mismatch', {
+                    names: cost.missing
+                      .filter((line) => line.reason === 'unitMismatch')
+                      .map((line) => line.need.name)
+                      .join(', '),
+                  })}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              {t('cost.none')}
+            </Text>
+          )}
+        </View>
         <View style={styles.actions}>
           <Button
             mode="contained"
@@ -162,4 +228,6 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.xs, paddingBottom: spacing.xl },
   gap: { marginTop: spacing.sm },
   actions: { marginTop: spacing.lg, gap: spacing.sm },
+  cost: { marginTop: spacing.lg, gap: spacing.xs },
+  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
 });

@@ -73,5 +73,33 @@
     "undo": "Rückgängig",
     "noIngredients": "Dieses Rezept hat keine Zutaten.",
     "instead": "Zuhause stattdessen: {{name}}"
+  },
+  "price": {
+    "title": "Preis notieren",
+    "skip": "Überspringen",
+    "save": "Preis speichern",
+    "amount": "Preis (EUR)",
+    "pack": "Packungsgröße",
+    "unit": "Einheit",
+    "store": "Laden",
+    "storeHint": "Zum Suchen tippen oder einen neuen Laden eingeben.",
+    "useNew": "\"{{name}}\" als neuen Laden verwenden",
+    "invalid": "Gib einen Preis und eine Packungsgröße ein, zum Beispiel 1,29 und 500 g.",
+    "perKg": "{{value}} EUR pro kg",
+    "perL": "{{value}} EUR pro l",
+    "perUnit": "{{value}} EUR pro Stück"
+  },
+  "cost": {
+    "title": "Geschätzte Kosten",
+    "total": "{{total}} EUR für das Rezept",
+    "perPortion": "{{value}} EUR pro Portion",
+    "mode": {
+      "latest": "Letzter Preis",
+      "average": "Durchschnitt",
+      "lowest": "Niedrigster"
+    },
+    "missing": "Noch kein Preis für: {{names}}",
+    "mismatch": "Lässt sich nicht mit der Packung vergleichen: {{names}}",
+    "none": "Notiere Preise beim Einkaufen, dann bekommt dieses Rezept eine Kostenschätzung."
   }
 }

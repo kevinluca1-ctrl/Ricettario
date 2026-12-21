@@ -23,6 +23,8 @@ export type Preferences = {
   onlineNoticeSeen: boolean;
   /** Let the AI fill gaps while a TheMealDB recipe is imported (Phase 4b). On by default. */
   aiOnImport: boolean;
+  /** Offer to enter the price when an item is checked off the shopping list (Phase 8). */
+  askPriceOnCheck: boolean;
 };
 
 const DEFAULTS: Preferences = {
@@ -31,6 +33,7 @@ const DEFAULTS: Preferences = {
   onlineSuggestions: true,
   onlineNoticeSeen: false,
   aiOnImport: true,
+  askPriceOnCheck: true,
 };
 
 type ContextValue = Preferences & {
@@ -45,6 +48,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
+  askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
 };
 
 const BOOLEAN_KEYS = [
@@ -52,6 +56,7 @@ const BOOLEAN_KEYS = [
   'onlineSuggestions',
   'onlineNoticeSeen',
   'aiOnImport',
+  'askPriceOnCheck',
 ] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */

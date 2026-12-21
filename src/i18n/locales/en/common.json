@@ -82,6 +82,11 @@
       "check": "Check again",
       "repair": "Repair thumbnails",
       "repaired": "Done. Missing thumbnails are made again in the background."
+    },
+    "shopping": {
+      "title": "Shopping",
+      "askPrice": "Ask for the price when checking off",
+      "askPriceDescription": "After you check off an item, a small sheet offers to note the price and the store. You can skip it every time. The prices stay on your phone and give you cost estimates for your recipes."
     }
   },
   "language": {
