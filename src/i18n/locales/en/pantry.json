@@ -257,6 +257,30 @@
     "type": "Type it in",
     "typeHint": "Name, amount, place, best before",
     "scanHint": "The pack is filled in for you",
-    "receiptHint": "The whole shop with prices at once"
+    "receiptHint": "The whole shop with prices at once",
+    "shelfHint": "The AI lists what it can see"
+  },
+  "shelf": {
+    "title": "Photograph a shelf",
+    "intro": "What is in there?",
+    "body": "Take a photo of the open fridge or a shelf, up to 3 pictures. You check every line before anything is saved.",
+    "signIn": "Sign in under Settings to use this.",
+    "working": "Looking at the photos...",
+    "found_one": "{{count}} food found",
+    "found_other": "{{count}} foods found",
+    "hint": "Guesses and food you already noted are not ticked. Tap a line to change it.",
+    "noted": "already noted",
+    "notedAmount": "noted: {{amount}}, will be replaced",
+    "noAmount": "Amount?",
+    "amount": "Amount",
+    "edit": "Change this line",
+    "again": "Another photo",
+    "save_one": "Save {{count}} to stock",
+    "save_other": "Save {{count}} to stock",
+    "confidence": {
+      "high": "Sure",
+      "medium": "Likely",
+      "low": "A guess, please check"
+    }
   }
 }

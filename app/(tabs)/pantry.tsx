@@ -260,6 +260,14 @@ export default function PantryScreen() {
               testID: 'stock-scan',
             },
             {
+              key: 'shelf',
+              icon: 'fridge-outline',
+              title: t('shelf.title'),
+              description: t('addMenu.shelfHint'),
+              onPress: () => router.push('/pantry/shelf'),
+              testID: 'stock-shelf',
+            },
+            {
               key: 'receipt',
               icon: 'receipt-text-outline',
               title: t('receipt.title'),

@@ -555,7 +555,8 @@
       "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
       "ai_not_a_dish": "That does not look like the name of a dish.",
       "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest.",
-      "ai_not_a_receipt": "That does not look like a receipt."
+      "ai_not_a_receipt": "That does not look like a receipt.",
+      "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",

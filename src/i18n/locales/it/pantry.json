@@ -257,6 +257,30 @@
     "type": "Scrivilo tu",
     "typeHint": "Nome, quantità, luogo, scadenza",
     "scanHint": "La confezione viene compilata per te",
-    "receiptHint": "Tutta la spesa con i prezzi in una volta"
+    "receiptHint": "Tutta la spesa con i prezzi in una volta",
+    "shelfHint": "L'IA elenca quello che vede"
+  },
+  "shelf": {
+    "title": "Fotografa la dispensa",
+    "intro": "Che cosa c'è?",
+    "body": "Fotografa il frigo aperto o uno scaffale, fino a 3 foto. Controlli ogni riga prima di salvare.",
+    "signIn": "Accedi dalle impostazioni per usarlo.",
+    "working": "Guardo le foto...",
+    "found_one": "{{count}} alimento trovato",
+    "found_other": "{{count}} alimenti trovati",
+    "hint": "Le righe incerte o già annotate non sono spuntate. Tocca per modificare.",
+    "noted": "già annotato",
+    "notedAmount": "annotato: {{amount}}, verrà sostituito",
+    "noAmount": "Quantità?",
+    "amount": "Quantità",
+    "edit": "Modifica riga",
+    "again": "Un'altra foto",
+    "save_one": "Salva {{count}} in dispensa",
+    "save_other": "Salva {{count}} in dispensa",
+    "confidence": {
+      "high": "Sicuro",
+      "medium": "Probabile",
+      "low": "Incerto, controlla"
+    }
   }
 }

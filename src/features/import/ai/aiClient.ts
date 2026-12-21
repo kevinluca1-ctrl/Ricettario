@@ -12,6 +12,7 @@ import { illustrationSchema, type Illustration } from './illustrate';
 import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredients';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
+import { inventorySchema, type SeenInventory } from './inventory';
 import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
@@ -26,6 +27,8 @@ export type AiError =
   | 'ai_not_a_recipe'
   | 'ai_not_a_dish'
   | 'ai_not_a_receipt'
+  /** No food in the photos of a shelf. */
+  | 'ai_nothing_seen'
   /** The model answered twice without a usable recipe. */
   | 'ai_invalid'
   | 'ai_busy'
@@ -53,6 +56,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
     const body = (await error.context?.json?.().catch(() => null)) as { error?: string } | null;
     if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';
     if (body?.error === 'not_a_receipt') return 'ai_not_a_receipt';
+    if (body?.error === 'nothing_seen') return 'ai_nothing_seen';
     return body?.error === 'not_a_dish' ? 'ai_not_a_dish' : 'ai_invalid';
   }
   return 'ai_busy';
@@ -298,4 +302,19 @@ export async function readReceiptWithAi(
 ): Promise<CallResult<Receipt>> {
   const result = await callMode({ mode: 'receipt', ...input }, receiptAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.receipt } : result;
+}
+
+const inventoryAnswerSchema = z.object({ inventory: inventorySchema });
+
+/** Asks the AI which foods it sees on one to three photos of a shelf. A draft, never saved as is. */
+export async function readInventoryWithAi(
+  input: {
+    images: { mediaType: 'image/jpeg'; data: string }[];
+    place: 'fridge' | 'freezer' | 'pantry' | 'spices';
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<SeenInventory>> {
+  const result = await callMode({ mode: 'inventory', ...input }, inventoryAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.inventory } : result;
 }

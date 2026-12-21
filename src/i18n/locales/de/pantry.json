@@ -257,6 +257,30 @@
     "type": "Selbst eintragen",
     "typeHint": "Name, Menge, Ort, Haltbarkeit",
     "scanHint": "Die Packung wird für dich ausgefüllt",
-    "receiptHint": "Der ganze Einkauf mit Preisen auf einmal"
+    "receiptHint": "Der ganze Einkauf mit Preisen auf einmal",
+    "shelfHint": "Die KI listet auf, was sie sieht"
+  },
+  "shelf": {
+    "title": "Vorrat fotografieren",
+    "intro": "Was ist da?",
+    "body": "Fotografiere den offenen Kühlschrank oder ein Regal, bis zu 3 Bilder. Du prüfst jede Zeile, bevor etwas gespeichert wird.",
+    "signIn": "Melde dich in den Einstellungen an, um das zu nutzen.",
+    "working": "Schaue mir die Fotos an...",
+    "found_one": "{{count}} Lebensmittel erkannt",
+    "found_other": "{{count}} Lebensmittel erkannt",
+    "hint": "Unsichere und schon notierte Zeilen sind nicht angehakt. Tippe zum Ändern.",
+    "noted": "schon notiert",
+    "notedAmount": "notiert: {{amount}}, wird ersetzt",
+    "noAmount": "Menge?",
+    "amount": "Menge",
+    "edit": "Zeile ändern",
+    "again": "Anderes Foto",
+    "save_one": "{{count}} in den Vorrat",
+    "save_other": "{{count}} in den Vorrat",
+    "confidence": {
+      "high": "Sicher",
+      "medium": "Wahrscheinlich",
+      "low": "Geraten, bitte prüfen"
+    }
   }
 }
