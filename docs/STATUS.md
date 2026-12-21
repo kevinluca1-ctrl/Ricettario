@@ -426,11 +426,13 @@ Last updated: 2026-12-19 (session 5)
   functions in `src/features/pantry/stock.ts` (500 g needed, 0.3 kg at home gives 200 g to
   buy). New tables `inventory_items` and `shopping_items` (migration 0011), part of the
   backup. A line that is missing but has an allowed alternative at home says so ("At home
-  instead: Olive oil"). Recipe menu "Share as text" (WhatsApp layout of docs/PLAN.md Appendix B)
-  in German, English or Italian, scaled to the servings shown, with switches for nutrition per
-  portion, origin and "also known as"; the shopping list can be shared the same way. Not built
-  yet: PDF and Word export, barcode scan, photo of the fridge (needs an Edge Function and a new
-  APK), the Spelling table of ADR-0008. Phone checks 31 and 32 in docs/AUDIT.md.
+  instead: Olive oil"). Recipe menu "Share or export": WhatsApp text (docs/PLAN.md Appendix B) and
+  a PDF (three looks, six colours, two fonts, cover photo with its credit) in German, English
+  or Italian, scaled to the servings shown, with switches for nutrition per portion, origin and
+  "also known as"; the shopping list can be shared as text. The PDF needs the new native
+  module expo-print: a new development APK is required. Not built yet: Word export, import
+  from Paprika and Mealie, barcode scan, photo of the fridge (needs an Edge Function and a new
+  APK), the Spelling table of ADR-0008. Phone checks 31 to 33 in docs/AUDIT.md.
 
 ## Waiting for the user
 

@@ -62,4 +62,50 @@ describe('share as text', () => {
     expect(message).toContain('1. Mix and fry.');
     expect(message).toContain('_Erstellt mit Ricettario_');
   });
+
+  it('creates the PDF page in the chosen look, colour and language', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const id = createRecipe(db, {
+      title: 'Soup',
+      ingredients: [{ rawText: 'Wasser', quantity: 1, unit: 'l' }],
+    });
+    const detail = getRecipe(db, id)!;
+    const makePdf = jest.fn().mockResolvedValue(undefined);
+    await initI18n('en');
+    await render(
+      <LanguageProvider initialPreference="en" initialLanguage="en">
+        <PaperProvider theme={lightTheme}>
+          <StaticDatabaseProvider db={db}>
+            <PreferencesProvider>
+              <ShareTextDialog
+                visible
+                detail={detail}
+                servings={detail.recipe.servingsBase}
+                nutritionInputs={[]}
+                family={null}
+                onDismiss={jest.fn()}
+                makePdf={makePdf}
+              />
+            </PreferencesProvider>
+          </StaticDatabaseProvider>
+        </PaperProvider>
+      </LanguageProvider>,
+    );
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('pdf-theme-modern'));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('pdf-color-1'));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('share-pdf'));
+    });
+    const [html, title] = makePdf.mock.calls[0] as [string, string];
+    expect(title).toBe('Soup');
+    expect(html).toContain('<h1>Soup</h1>');
+    expect(html).toContain('#8a3b12');
+    expect(html).toContain('Helvetica');
+    expect(html).not.toContain('<img');
+  });
 });

@@ -1,6 +1,6 @@
 {
-  "menu": "Share as text",
-  "title": "Share as text",
+  "menu": "Share or export",
+  "title": "Share or export",
   "language": "Language of the text",
   "include": "Include",
   "macros": "Nutrition per portion",
@@ -25,5 +25,26 @@
     "optional": "optional",
     "shoppingTitle": "Shopping list",
     "minutes": "{{count}} min"
+  },
+  "pdf": {
+    "title": "PDF",
+    "theme": {
+      "label": "Look",
+      "classic": "Classic",
+      "modern": "Modern",
+      "rustic": "Rustic"
+    },
+    "colorLabel": "Colour",
+    "colorOption": "Colour {{index}}",
+    "colorDefault": "Colour of the look",
+    "font": {
+      "label": "Font",
+      "themeDefault": "Of the look",
+      "serif": "With serifs",
+      "sans": "Plain"
+    },
+    "photo": "Cover photo",
+    "create": "Create PDF",
+    "failed": "The PDF could not be created."
   }
 }

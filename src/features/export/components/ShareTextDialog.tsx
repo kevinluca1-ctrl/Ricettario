@@ -1,8 +1,8 @@
 // "Share as text": the recipe in a chat-friendly layout, in the language and with the
 // optional blocks the user picks, handed to the system share sheet.
 import { useMemo, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, Portal, Switch, Text } from 'react-native-paper';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Button, Chip, Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { FamilyView } from '@/db/repositories/families';
@@ -17,6 +17,14 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 
 import { buildRecipeExport } from '../buildExport';
+import { coverFor, renderPdf, sharePdf } from '../pdf';
+import {
+  PDF_THEMES,
+  recipeToHtml,
+  type PdfFont,
+  type PdfStyle,
+  type PdfTheme,
+} from '../recipeHtml';
 import { exportLabels, exportRecipeWords } from '../labels';
 import { recipeToText } from '../recipeText';
 
@@ -29,7 +37,19 @@ type Props = {
   onDismiss: () => void;
   /** Replaces the system share sheet (tests). */
   share?: (message: string) => Promise<unknown>;
+  /** Replaces PDF creation and sharing (tests); gets the page and the recipe title. */
+  makePdf?: (html: string, title: string) => Promise<void>;
 };
+
+const FONT_CHOICES: readonly (PdfFont | null)[] = [null, 'serif', 'sans'];
+const ACCENTS: readonly (string | null)[] = [
+  null,
+  '#8a3b12',
+  '#0b6e6e',
+  '#a4452c',
+  '#3d5a80',
+  '#5b4b8a',
+];
 
 export function ShareTextDialog({
   visible,
@@ -39,6 +59,7 @@ export function ShareTextDialog({
   family,
   onDismiss,
   share = (message) => Share.share({ message }),
+  makePdf,
 }: Props) {
   const { t } = useTranslation('export');
   const { t: tc } = useTranslation();
@@ -49,12 +70,20 @@ export function ShareTextDialog({
   const [macros, setMacros] = useState(true);
   const [origin, setOrigin] = useState(true);
   const [aka, setAka] = useState(true);
+  const [pdfStyle, setPdfStyle] = useState<PdfStyle>({
+    theme: 'classic',
+    accent: null,
+    font: null,
+  });
+  const [withPhoto, setWithPhoto] = useState(true);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
-  const text = useMemo(() => {
+  const exported = useMemo(() => {
     const words = exportRecipeWords(language);
     const primary = detail.origins.find((o) => o.role === 'primary') ?? detail.origins[0];
     const place = primary ? places.byId.get(primary.placeId) : undefined;
-    const exported = buildRecipeExport(detail, {
+    return buildRecipeExport(detail, {
       language,
       servings,
       unitSystem,
@@ -66,7 +95,6 @@ export function ShareTextDialog({
       originName: place ? localizedName(place.names, language) : null,
       alsoKnownAsNames: family ? familyNames(family, detail.recipe) : [],
     });
-    return recipeToText(exported, exportLabels(language, detail.recipe.difficulty));
   }, [
     aka,
     detail,
@@ -80,47 +108,133 @@ export function ShareTextDialog({
     unitSystem,
   ]);
 
+  const labels = exportLabels(language, detail.recipe.difficulty);
+  const text = recipeToText(exported, labels);
+
+  const createPdf = async () => {
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const cover = withPhoto ? await coverFor(detail) : null;
+      const html = recipeToHtml(exported, labels, pdfStyle, cover);
+      if (makePdf) await makePdf(html, detail.recipe.title);
+      else await sharePdf(await renderPdf(html), detail.recipe.title);
+      onDismiss();
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onDismiss}>
         <Dialog.Title>{t('title')}</Dialog.Title>
-        <Dialog.Content style={styles.content}>
-          <Text variant="labelMedium">{t('language')}</Text>
-          <View style={styles.chips}>
-            {SUPPORTED_LANGUAGES.map((code) => (
-              <Chip
-                key={code}
-                selected={language === code}
-                showSelectedOverlay
-                onPress={() => setLanguage(code)}
-                testID={`share-language-${code}`}
-              >
-                {tc(`language.${code}`)}
-              </Chip>
-            ))}
-          </View>
-          <Text variant="labelMedium">{t('include')}</Text>
-          <IncludeRow
-            label={t('macros')}
-            value={macros}
-            onChange={setMacros}
-            testID="share-include-macros"
-          />
-          <IncludeRow
-            label={t('origin')}
-            value={origin}
-            onChange={setOrigin}
-            testID="share-include-origin"
-          />
-          <IncludeRow
-            label={t('alsoKnownAs')}
-            value={aka}
-            onChange={setAka}
-            testID="share-include-aka"
-          />
-          <Text variant="bodySmall">{t('copyHint')}</Text>
-        </Dialog.Content>
+        <Dialog.ScrollArea style={styles.scroll}>
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text variant="labelMedium">{t('language')}</Text>
+            <View style={styles.chips}>
+              {SUPPORTED_LANGUAGES.map((code) => (
+                <Chip
+                  key={code}
+                  selected={language === code}
+                  showSelectedOverlay
+                  onPress={() => setLanguage(code)}
+                  testID={`share-language-${code}`}
+                >
+                  {tc(`language.${code}`)}
+                </Chip>
+              ))}
+            </View>
+            <Text variant="labelMedium">{t('include')}</Text>
+            <IncludeRow
+              label={t('macros')}
+              value={macros}
+              onChange={setMacros}
+              testID="share-include-macros"
+            />
+            <IncludeRow
+              label={t('origin')}
+              value={origin}
+              onChange={setOrigin}
+              testID="share-include-origin"
+            />
+            <IncludeRow
+              label={t('alsoKnownAs')}
+              value={aka}
+              onChange={setAka}
+              testID="share-include-aka"
+            />
+            <Text variant="bodySmall">{t('copyHint')}</Text>
+
+            <Text variant="titleSmall">{t('pdf.title')}</Text>
+            <Text variant="labelMedium">{t('pdf.theme.label')}</Text>
+            <View style={styles.chips}>
+              {PDF_THEMES.map((theme: PdfTheme) => (
+                <Chip
+                  key={theme}
+                  selected={pdfStyle.theme === theme}
+                  showSelectedOverlay
+                  onPress={() => setPdfStyle((current) => ({ ...current, theme }))}
+                  testID={`pdf-theme-${theme}`}
+                >
+                  {t(`pdf.theme.${theme}`)}
+                </Chip>
+              ))}
+            </View>
+            <Text variant="labelMedium">{t('pdf.colorLabel')}</Text>
+            <View style={styles.chips}>
+              {ACCENTS.map((accent, index) => (
+                <Pressable
+                  key={accent ?? 'theme'}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    accent ? t('pdf.colorOption', { index }) : t('pdf.colorDefault')
+                  }
+                  accessibilityState={{ selected: pdfStyle.accent === accent }}
+                  onPress={() => setPdfStyle((current) => ({ ...current, accent }))}
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: accent ?? '#ffffff' },
+                    pdfStyle.accent === accent && styles.swatchSelected,
+                  ]}
+                  testID={`pdf-color-${index}`}
+                />
+              ))}
+            </View>
+            <Text variant="labelMedium">{t('pdf.font.label')}</Text>
+            <View style={styles.chips}>
+              {FONT_CHOICES.map((font) => (
+                <Chip
+                  key={font ?? 'theme'}
+                  selected={pdfStyle.font === font}
+                  showSelectedOverlay
+                  onPress={() => setPdfStyle((current) => ({ ...current, font }))}
+                  testID={`pdf-font-${font ?? 'theme'}`}
+                >
+                  {font ? t(`pdf.font.${font}`) : t('pdf.font.themeDefault')}
+                </Chip>
+              ))}
+            </View>
+            <IncludeRow
+              label={t('pdf.photo')}
+              value={withPhoto}
+              onChange={setWithPhoto}
+              testID="pdf-photo"
+            />
+            {pdfFailed ? <HelperText type="error">{t('pdf.failed')}</HelperText> : null}
+          </ScrollView>
+        </Dialog.ScrollArea>
         <Dialog.Actions>
+          <Button
+            onPress={() => void createPdf()}
+            loading={pdfBusy}
+            disabled={pdfBusy}
+            testID="share-pdf"
+          >
+            {t('pdf.create')}
+          </Button>
           <Button
             onPress={() => {
               void share(text);
@@ -137,7 +251,10 @@ export function ShareTextDialog({
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.sm },
+  scroll: { paddingHorizontal: 0, maxHeight: 460 },
+  content: { gap: spacing.sm, padding: spacing.md },
+  swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
+  swatchSelected: { borderWidth: 3, borderColor: '#000' },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switchLabel: { flex: 1 },

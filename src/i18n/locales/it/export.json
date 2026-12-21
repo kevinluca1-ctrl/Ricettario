@@ -1,6 +1,6 @@
 {
-  "menu": "Condividi come testo",
-  "title": "Condividi come testo",
+  "menu": "Condividi o esporta",
+  "title": "Condividi o esporta",
   "language": "Lingua del testo",
   "include": "Includi",
   "macros": "Valori nutrizionali per porzione",
@@ -25,5 +25,26 @@
     "optional": "facoltativo",
     "shoppingTitle": "Lista della spesa",
     "minutes": "{{count}} min"
+  },
+  "pdf": {
+    "title": "PDF",
+    "theme": {
+      "label": "Aspetto",
+      "classic": "Classico",
+      "modern": "Moderno",
+      "rustic": "Rustico"
+    },
+    "colorLabel": "Colore",
+    "colorOption": "Colore {{index}}",
+    "colorDefault": "Colore dell'aspetto",
+    "font": {
+      "label": "Carattere",
+      "themeDefault": "Dell'aspetto",
+      "serif": "Con grazie",
+      "sans": "Semplice"
+    },
+    "photo": "Foto di copertina",
+    "create": "Crea PDF",
+    "failed": "Non è stato possibile creare il PDF."
   }
 }

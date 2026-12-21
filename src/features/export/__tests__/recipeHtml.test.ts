@@ -1,0 +1,91 @@
+/** @jest-environment node */
+import { escapeHtml, isHexColor, recipeToHtml, type PdfStyle } from '../recipeHtml';
+import type { ExportLabels, RecipeExport } from '../recipeText';
+
+const labels: ExportLabels = {
+  servings: (n) => `${n} servings`,
+  minutes: (m) => `${m} min`,
+  difficulty: 'Easy',
+  ingredients: 'Ingredients',
+  method: 'Method',
+  tip: 'Tip',
+  createdWith: 'Made with Ricettario',
+  perPortion: 'Per portion',
+  kcal: 'kcal',
+  protein: 'protein',
+  carbs: 'carbs',
+  fat: 'fat',
+  source: 'Source',
+  alsoKnownAs: 'Also known as',
+  optional: 'optional',
+  shoppingTitle: 'Shopping list',
+};
+const recipe: RecipeExport = {
+  title: 'Mac & <Cheese>',
+  servings: 4,
+  totalMin: 30,
+  origin: 'USA',
+  alsoKnownAs: ['Mac and cheese'],
+  macros: { kcal: 500, proteinG: 20, carbsG: 60, fatG: 20 },
+  lines: [
+    { amount: '200 g', name: 'Macaroni', notes: ['dry'], groupLabel: 'Pasta' },
+    { amount: null, name: 'Salt', notes: [], groupLabel: 'Pasta' },
+  ],
+  steps: [{ text: 'Boil "al dente".', temperatureC: null, durationSec: 480 }],
+  tip: 'Add mustard.',
+  source: 'Grandma',
+};
+const style = (extra: Partial<PdfStyle> = {}): PdfStyle => ({
+  theme: 'classic',
+  accent: null,
+  font: null,
+  ...extra,
+});
+
+describe('recipe as html', () => {
+  it('escapes everything it writes', () => {
+    const html = recipeToHtml(recipe, labels);
+    expect(html).toContain('Mac &amp; &lt;Cheese&gt;');
+    expect(html).toContain('Boil &quot;al dente&quot;.');
+    expect(html).not.toContain('<Cheese>');
+    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
+    );
+  });
+
+  it('writes the content in order, with a group heading once', () => {
+    const html = recipeToHtml(recipe, labels);
+    expect(html.indexOf('Ingredients')).toBeLessThan(html.indexOf('Method'));
+    expect(html.match(/class="group"/g)).toHaveLength(1);
+    expect(html).toContain('<span class="amount">200 g</span> Macaroni');
+    expect(html).toContain('(8 min)');
+    expect(html).toContain('Per portion: 500 kcal');
+    expect(html).toContain('Source: Grandma');
+  });
+
+  it('has three themes and takes a colour and a font, ignoring a bad colour', () => {
+    const classic = recipeToHtml(recipe, labels, style());
+    const modern = recipeToHtml(recipe, labels, style({ theme: 'modern' }));
+    expect(classic).not.toEqual(modern);
+    expect(modern).toContain('#0b6e6e');
+    expect(recipeToHtml(recipe, labels, style({ accent: '#112233' }))).toContain('color: #112233');
+    expect(recipeToHtml(recipe, labels, style({ accent: 'red; x' }))).not.toContain('red; x');
+    expect(recipeToHtml(recipe, labels, style({ font: 'sans' }))).toContain('Helvetica');
+    expect(isHexColor('#a1B2c3')).toBe(true);
+    expect(isHexColor('#abc')).toBe(false);
+  });
+
+  it('adds the cover photo with its credit, and no photo block without one', () => {
+    const withPhoto = recipeToHtml(recipe, labels, style(), {
+      dataUri: 'data:image/jpeg;base64,AAAA',
+      credit: 'Jane Doe, CC BY-SA 4.0',
+    });
+    expect(withPhoto).toContain('<img src="data:image/jpeg;base64,AAAA"');
+    expect(withPhoto).toContain('Jane Doe, CC BY-SA 4.0');
+    expect(recipeToHtml(recipe, labels)).not.toContain('<img');
+  });
+
+  it('has no em dash', () => {
+    expect(recipeToHtml(recipe, labels)).not.toContain('\u2014');
+  });
+});

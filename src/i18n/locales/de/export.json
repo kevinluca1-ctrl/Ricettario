@@ -1,6 +1,6 @@
 {
-  "menu": "Als Text teilen",
-  "title": "Als Text teilen",
+  "menu": "Teilen oder exportieren",
+  "title": "Teilen oder exportieren",
   "language": "Sprache des Textes",
   "include": "Enthalten",
   "macros": "Nährwerte pro Portion",
@@ -25,5 +25,26 @@
     "optional": "optional",
     "shoppingTitle": "Einkaufsliste",
     "minutes": "{{count}} Min."
+  },
+  "pdf": {
+    "title": "PDF",
+    "theme": {
+      "label": "Aussehen",
+      "classic": "Klassisch",
+      "modern": "Modern",
+      "rustic": "Rustikal"
+    },
+    "colorLabel": "Farbe",
+    "colorOption": "Farbe {{index}}",
+    "colorDefault": "Farbe des Aussehens",
+    "font": {
+      "label": "Schrift",
+      "themeDefault": "Des Aussehens",
+      "serif": "Mit Serifen",
+      "sans": "Schlicht"
+    },
+    "photo": "Titelfoto",
+    "create": "PDF erstellen",
+    "failed": "Das PDF konnte nicht erstellt werden."
   }
 }
