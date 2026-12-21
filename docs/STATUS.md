@@ -414,7 +414,19 @@ Last updated: 2026-12-19 (session 5)
   Under the recipes a card "In the app" lists matching settings, actions (new, import,
   recognise, random, nutrition filter) and library entries (ingredient, origin, theme). A
   diet word filters by the stored diet facts, so a recipe not yet classified will not show.
-  Phone check 30 in docs/AUDIT.md.
+  Phone check 30 in docs/AUDIT.md (passed).
+
+- Pantry and shopping list, first part of Phases 5 and 6 (2026-12-21): new tab "Pantry" with
+  "At home" (sections fridge, freezer, pantry, spices; "Use soon" on top for items that
+  expire within 7 days) and "Shopping list". Add or edit an item with autocomplete from the
+  ingredient library (unmatched names are kept as typed). Recipe menu "Check pantry": every
+  line is at home, partly at home ("200 g still missing"), missing, or cannot be compared;
+  "Add missing to the shopping list" merges into open lines; "Cooked it" takes the amounts
+  from the stock (item that expires first used first) with Undo. All amounts are pure
+  functions in `src/features/pantry/stock.ts` (500 g needed, 0.3 kg at home gives 200 g to
+  buy). New tables `inventory_items` and `shopping_items` (migration 0011), part of the
+  backup. Not built yet: barcode scan, photo of the fridge (needs an Edge Function and a new
+  APK), the Spelling table of ADR-0008. Phone check 31 in docs/AUDIT.md.
 
 ## Waiting for the user
 

@@ -29,6 +29,7 @@ import type {
   RecipeAppliance,
   ScalingRule,
   SourceType,
+  StorageLocation,
   TermKind,
   ThemeType,
   VariantType,
@@ -412,6 +413,51 @@ export const recipeDiets = sqliteTable(
     userOverride: bool('user_override').notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.recipeId, t.dietId] })],
+);
+
+// ---------- Pantry and shopping (Phase 5 and 6) ----------
+
+/** What is at home. The text is kept as written; `ingredientId` is the library food it was placed on. */
+export const inventoryItems = sqliteTable(
+  'inventory_items',
+  {
+    id: text('id').primaryKey(),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    /** Null means "some, amount not noted". */
+    quantity: real('quantity'),
+    unit: text('unit'),
+    location: text('location').$type<StorageLocation>().notNull().default('pantry'),
+    /** ISO date, yyyy-mm-dd. */
+    expiresOn: text('expires_on'),
+    note: text('note'),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [index('inventory_items_ingredient_idx').on(t.ingredientId)],
+);
+
+/** The shopping list: one row per food to buy, merged across recipes. */
+export const shoppingItems = sqliteTable(
+  'shopping_items',
+  {
+    id: text('id').primaryKey(),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    quantity: real('quantity'),
+    unit: text('unit'),
+    checked: bool('checked').notNull().default(false),
+    /** Recipes this line was added for. */
+    recipeIds: json<string[]>('recipe_ids')
+      .notNull()
+      .default(sql`'[]'`),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (t) => [index('shopping_items_ingredient_idx').on(t.ingredientId)],
 );
 
 // ---------- App bookkeeping ----------

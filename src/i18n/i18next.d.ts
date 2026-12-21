@@ -1,6 +1,7 @@
 import 'i18next';
 import type enAtlas from './locales/en/atlas.json';
 import type enCommon from './locales/en/common.json';
+import type enPantry from './locales/en/pantry.json';
 import type enRecipes from './locales/en/recipes.json';
 
 // English is the reference locale: t() keys are type-checked against it.
@@ -11,6 +12,7 @@ declare module 'i18next' {
       common: typeof enCommon;
       recipes: typeof enRecipes;
       atlas: typeof enAtlas;
+      pantry: typeof enPantry;
     };
   }
 }

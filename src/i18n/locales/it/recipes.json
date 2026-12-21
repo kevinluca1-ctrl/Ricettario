@@ -776,7 +776,9 @@
       "importWeb": "Importa una ricetta",
       "recognize": "Riconosci un piatto da una foto",
       "random": "Ricetta a caso",
-      "nutritionFilter": "Filtra per valori nutrizionali"
+      "nutritionFilter": "Filtra per valori nutrizionali",
+      "pantry": "Dispensa (cosa c'è in casa)",
+      "shopping": "Lista della spesa"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   }

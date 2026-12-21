@@ -776,7 +776,9 @@
       "importWeb": "Rezept importieren",
       "recognize": "Gericht auf einem Foto erkennen",
       "random": "Zufallsrezept",
-      "nutritionFilter": "Nach Nährwerten filtern"
+      "nutritionFilter": "Nach Nährwerten filtern",
+      "pantry": "Vorrat (was zuhause ist)",
+      "shopping": "Einkaufsliste"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   }

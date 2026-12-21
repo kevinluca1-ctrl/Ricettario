@@ -6,7 +6,12 @@ import { scoreFields, wordsOf } from './text';
 export type AppTarget =
   | {
       type: 'route';
-      href: '/(tabs)/settings' | '/recipe/new' | '/recipe/import' | '/recipe/recognize';
+      href:
+        | '/(tabs)/settings'
+        | '/(tabs)/pantry'
+        | '/recipe/new'
+        | '/recipe/import'
+        | '/recipe/recognize';
     }
   | { type: 'random' }
   | { type: 'nutritionFilter' }
@@ -181,6 +186,52 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'hilfe',
       'help',
       'aiuto',
+    ],
+  },
+  {
+    id: 'pantry',
+    kind: 'action',
+    icon: 'fridge-outline',
+    target: { type: 'route', href: '/(tabs)/pantry' },
+    keywords: [
+      'vorrat',
+      'pantry',
+      'dispensa',
+      'kuhlschrank',
+      'fridge',
+      'frigorifero',
+      'zuhause',
+      'at home',
+      'in casa',
+      'haltbar',
+      'ablauf',
+      'expiry',
+      'expires',
+      'scadenza',
+      'inventar',
+      'inventory',
+      'inventario',
+    ],
+  },
+  {
+    id: 'shopping',
+    kind: 'action',
+    icon: 'cart-outline',
+    target: { type: 'route', href: '/(tabs)/pantry' },
+    keywords: [
+      'einkauf',
+      'einkaufsliste',
+      'einkaufen',
+      'shopping',
+      'shopping list',
+      'spesa',
+      'lista della spesa',
+      'groceries',
+      'supermarkt',
+      'supermarket',
+      'kaufen',
+      'buy',
+      'comprare',
     ],
   },
   {

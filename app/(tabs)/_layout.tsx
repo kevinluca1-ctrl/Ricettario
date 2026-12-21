@@ -31,6 +31,10 @@ export default function TabsLayout() {
         options={{ title: t('tabs.recipes'), tabBarIcon: tabIcon('book-open-variant') }}
       />
       <Tabs.Screen
+        name="pantry"
+        options={{ title: t('tabs.pantry'), tabBarIcon: tabIcon('fridge-outline') }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{ title: t('tabs.settings'), tabBarIcon: tabIcon('cog-outline') }}
       />

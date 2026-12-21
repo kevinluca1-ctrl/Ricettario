@@ -1,0 +1,75 @@
+{
+  "title": "Dispensa",
+  "segments": {
+    "stock": "In casa",
+    "shopping": "Lista della spesa"
+  },
+  "locations": {
+    "fridge": "Frigorifero",
+    "freezer": "Congelatore",
+    "pantry": "Dispensa",
+    "spices": "Spezie"
+  },
+  "expiring": {
+    "title": "Da usare presto",
+    "today": "Scade oggi",
+    "inDays_one": "Scade tra {{count}} giorno",
+    "inDays_other": "Scade tra {{count}} giorni",
+    "expired_one": "Scaduto da {{count}} giorno",
+    "expired_other": "Scaduto da {{count}} giorni"
+  },
+  "empty": {
+    "stock": "Non hai ancora annotato nulla. Aggiungi quello che hai in casa e una ricetta ti dirà cosa manca.",
+    "shopping": "La lista è vuota. Apri una ricetta, scegli Controlla dispensa e aggiungi ciò che manca."
+  },
+  "add": "Aggiungi articolo",
+  "someAmount": "un po'",
+  "dialog": {
+    "addTitle": "Aggiungi alla dispensa",
+    "editTitle": "Modifica articolo",
+    "name": "Nome",
+    "quantity": "Quantità",
+    "unit": "Unità",
+    "noUnit": "Nessuna unità",
+    "location": "Conservato in",
+    "expires": "Da consumare entro (aaaa-mm-gg)",
+    "invalidDate": "Usa il formato aaaa-mm-gg, per esempio 2027-03-31.",
+    "save": "Salva",
+    "delete": "Rimuovi",
+    "cancel": "Annulla",
+    "linked": "Associato a un alimento noto.",
+    "notLinked": "Non associato a un alimento noto. Resta come lo hai scritto."
+  },
+  "shopping": {
+    "addLabel": "Aggiungi alla lista",
+    "moveBought": "Sposta gli acquistati nella dispensa",
+    "moved_one": "{{count}} articolo spostato nella dispensa",
+    "moved_other": "{{count}} articoli spostati nella dispensa",
+    "clearChecked": "Rimuovi i spuntati",
+    "fromRecipes_one": "Per {{count}} ricetta",
+    "fromRecipes_other": "Per {{count}} ricette"
+  },
+  "check": {
+    "menu": "Controlla dispensa",
+    "title": "Controllo dispensa",
+    "forServings": "Per {{count}} porzioni",
+    "status": {
+      "have": "In casa",
+      "partial": "Mancano ancora {{amount}}",
+      "missing": "Manca",
+      "check": "In casa, ma la quantità non è confrontabile",
+      "unmatched": "Non si può cercare"
+    },
+    "optional": "facoltativo",
+    "allHave": "Hai tutto.",
+    "toBuy_one": "{{count}} articolo da comprare",
+    "toBuy_other": "{{count}} articoli da comprare",
+    "addMissing": "Aggiungi i mancanti alla lista",
+    "added": "Aggiunto alla lista della spesa.",
+    "cooked": "Cucinato: scala dalla dispensa",
+    "taken": "Scalato dalla dispensa.",
+    "nothingTaken": "Nulla nella dispensa corrispondeva a questa ricetta.",
+    "undo": "Annulla",
+    "noIngredients": "Questa ricetta non ha ingredienti."
+  }
+}

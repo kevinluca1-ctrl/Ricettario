@@ -61,6 +61,7 @@ function RootLayout() {
 
 function AppStack() {
   const { t } = useTranslation('recipes');
+  const { t: tp } = useTranslation('pantry');
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
@@ -84,6 +85,7 @@ function AppStack() {
         <Stack.Screen name="recipe/[id]/illustrate" options={{ title: t('illustrate.title') }} />
         <Stack.Screen name="recipe/[id]/diet" options={{ title: t('dietVariant.title') }} />
         <Stack.Screen name="recipe/[id]/family" options={{ title: t('family.title') }} />
+        <Stack.Screen name="recipe/[id]/pantry" options={{ title: tp('check.title') }} />
         <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
       </Stack>
     </>

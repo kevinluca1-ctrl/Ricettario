@@ -776,7 +776,9 @@
       "importWeb": "Import a recipe",
       "recognize": "Recognize a dish from a photo",
       "random": "Random recipe",
-      "nutritionFilter": "Filter by nutrition"
+      "nutritionFilter": "Filter by nutrition",
+      "pantry": "Pantry (what is at home)",
+      "shopping": "Shopping list"
     },
     "hint": "Try fewer words, or check the spelling."
   }

@@ -1,0 +1,75 @@
+{
+  "title": "Pantry",
+  "segments": {
+    "stock": "At home",
+    "shopping": "Shopping list"
+  },
+  "locations": {
+    "fridge": "Fridge",
+    "freezer": "Freezer",
+    "pantry": "Pantry",
+    "spices": "Spices"
+  },
+  "expiring": {
+    "title": "Use soon",
+    "today": "Expires today",
+    "inDays_one": "Expires in {{count}} day",
+    "inDays_other": "Expires in {{count}} days",
+    "expired_one": "Expired {{count}} day ago",
+    "expired_other": "Expired {{count}} days ago"
+  },
+  "empty": {
+    "stock": "Nothing noted at home yet. Add what you have, and a recipe can tell you what it still needs.",
+    "shopping": "The list is empty. Open a recipe, choose Check pantry, and add what is missing."
+  },
+  "add": "Add item",
+  "someAmount": "some",
+  "dialog": {
+    "addTitle": "Add to the pantry",
+    "editTitle": "Edit item",
+    "name": "Name",
+    "quantity": "Amount",
+    "unit": "Unit",
+    "noUnit": "No unit",
+    "location": "Stored in",
+    "expires": "Best before (yyyy-mm-dd)",
+    "invalidDate": "Use the form yyyy-mm-dd, for example 2027-03-31.",
+    "save": "Save",
+    "delete": "Remove",
+    "cancel": "Cancel",
+    "linked": "Matched to a known food.",
+    "notLinked": "Not matched to a known food. It is kept as you typed it."
+  },
+  "shopping": {
+    "addLabel": "Add to the list",
+    "moveBought": "Move bought items to the pantry",
+    "moved_one": "{{count}} item moved to the pantry",
+    "moved_other": "{{count}} items moved to the pantry",
+    "clearChecked": "Remove checked items",
+    "fromRecipes_one": "For {{count}} recipe",
+    "fromRecipes_other": "For {{count}} recipes"
+  },
+  "check": {
+    "menu": "Check pantry",
+    "title": "Pantry check",
+    "forServings": "For {{count}} servings",
+    "status": {
+      "have": "At home",
+      "partial": "{{amount}} still missing",
+      "missing": "Missing",
+      "check": "At home, but the amount cannot be compared",
+      "unmatched": "Cannot be looked up"
+    },
+    "optional": "optional",
+    "allHave": "You have everything.",
+    "toBuy_one": "{{count}} item to buy",
+    "toBuy_other": "{{count}} items to buy",
+    "addMissing": "Add missing to the shopping list",
+    "added": "Added to the shopping list.",
+    "cooked": "Cooked it: take from the pantry",
+    "taken": "Taken from the pantry.",
+    "nothingTaken": "Nothing in the pantry matched this recipe.",
+    "undo": "Undo",
+    "noIngredients": "This recipe has no ingredients."
+  }
+}

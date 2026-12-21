@@ -30,6 +30,7 @@ import { ConfirmDialog, Section } from '@/ui';
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
+  const { t: tp } = useTranslation('pantry');
   const theme = useTheme();
   const { language } = useLanguage();
   const mutate = useDbMutation();
@@ -117,6 +118,18 @@ export default function RecipeDetailScreen() {
                     router.push({ pathname: '/recipe/[id]/optimize', params: { id: recipe.id } });
                   }}
                   testID="menu-optimize"
+                />
+                <Menu.Item
+                  leadingIcon="fridge-outline"
+                  title={tp('check.menu')}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.push({
+                      pathname: '/recipe/[id]/pantry',
+                      params: { id: recipe.id, servings: String(servings) },
+                    });
+                  }}
+                  testID="menu-pantry"
                 />
                 {hasGaps ? (
                   <Menu.Item

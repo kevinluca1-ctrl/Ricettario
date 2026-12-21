@@ -1,0 +1,75 @@
+{
+  "title": "Vorrat",
+  "segments": {
+    "stock": "Zuhause",
+    "shopping": "Einkaufsliste"
+  },
+  "locations": {
+    "fridge": "Kühlschrank",
+    "freezer": "Gefrierfach",
+    "pantry": "Vorratsschrank",
+    "spices": "Gewürze"
+  },
+  "expiring": {
+    "title": "Bald verbrauchen",
+    "today": "Läuft heute ab",
+    "inDays_one": "Läuft in {{count}} Tag ab",
+    "inDays_other": "Läuft in {{count}} Tagen ab",
+    "expired_one": "Seit {{count}} Tag abgelaufen",
+    "expired_other": "Seit {{count}} Tagen abgelaufen"
+  },
+  "empty": {
+    "stock": "Noch nichts notiert. Trag ein, was du zuhause hast, dann sagt dir ein Rezept, was noch fehlt.",
+    "shopping": "Die Liste ist leer. Öffne ein Rezept, wähle Vorrat prüfen und füge hinzu, was fehlt."
+  },
+  "add": "Artikel hinzufügen",
+  "someAmount": "etwas",
+  "dialog": {
+    "addTitle": "Zum Vorrat hinzufügen",
+    "editTitle": "Artikel bearbeiten",
+    "name": "Name",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "noUnit": "Keine Einheit",
+    "location": "Aufbewahrt in",
+    "expires": "Mindestens haltbar bis (jjjj-mm-tt)",
+    "invalidDate": "Bitte im Format jjjj-mm-tt eingeben, zum Beispiel 2027-03-31.",
+    "save": "Speichern",
+    "delete": "Entfernen",
+    "cancel": "Abbrechen",
+    "linked": "Einem bekannten Lebensmittel zugeordnet.",
+    "notLinked": "Keinem bekannten Lebensmittel zugeordnet. Es bleibt so, wie du es getippt hast."
+  },
+  "shopping": {
+    "addLabel": "Zur Liste hinzufügen",
+    "moveBought": "Gekaufte in den Vorrat verschieben",
+    "moved_one": "{{count}} Artikel in den Vorrat verschoben",
+    "moved_other": "{{count}} Artikel in den Vorrat verschoben",
+    "clearChecked": "Abgehakte entfernen",
+    "fromRecipes_one": "Für {{count}} Rezept",
+    "fromRecipes_other": "Für {{count}} Rezepte"
+  },
+  "check": {
+    "menu": "Vorrat prüfen",
+    "title": "Vorratsprüfung",
+    "forServings": "Für {{count}} Portionen",
+    "status": {
+      "have": "Zuhause",
+      "partial": "Es fehlen noch {{amount}}",
+      "missing": "Fehlt",
+      "check": "Zuhause, aber die Menge lässt sich nicht vergleichen",
+      "unmatched": "Kann nicht nachgeschlagen werden"
+    },
+    "optional": "optional",
+    "allHave": "Du hast alles da.",
+    "toBuy_one": "{{count}} Artikel einzukaufen",
+    "toBuy_other": "{{count}} Artikel einzukaufen",
+    "addMissing": "Fehlendes zur Einkaufsliste",
+    "added": "Zur Einkaufsliste hinzugefügt.",
+    "cooked": "Gekocht: aus dem Vorrat abziehen",
+    "taken": "Aus dem Vorrat abgezogen.",
+    "nothingTaken": "Nichts im Vorrat passte zu diesem Rezept.",
+    "undo": "Rückgängig",
+    "noIngredients": "Dieses Rezept hat keine Zutaten."
+  }
+}
