@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Recipes",
-    "search": "Search recipes or ingredients",
+    "search": "Search recipes, ingredients, settings",
     "emptyTitle": "Your recipe book is empty",
     "emptyBody": "Add your first recipe with the + button.",
     "noResults": "No recipe matches your search or filters.",
@@ -728,5 +728,56 @@
     "nothing": "The AI found nothing to add.",
     "retry": "Try again",
     "back": "Back"
+  },
+  "search": {
+    "placeholder": "Search recipes, ingredients, settings",
+    "sort": {
+      "label": "Sort",
+      "favorites": "Favorites first",
+      "title": "Title A to Z",
+      "recent": "Recently added",
+      "edited": "Recently edited",
+      "quickest": "Quickest",
+      "relevance": "Best match"
+    },
+    "quick": {
+      "favorite": "Favorites",
+      "fast": "Up to 30 min",
+      "photo": "With photo"
+    },
+    "intent": {
+      "time": "Up to {{time}}",
+      "favorite": "Favorites",
+      "photo": "With photo",
+      "remove": "Remove {{label}}",
+      "understood": "Understood"
+    },
+    "app": {
+      "title": "In the app",
+      "kind": {
+        "setting": "Setting",
+        "action": "Action",
+        "ingredient": "Ingredient",
+        "place": "Origin",
+        "theme": "Theme"
+      }
+    },
+    "entry": {
+      "language": "Language",
+      "units": "Units (metric or imperial)",
+      "wwPoints": "Weight Watchers points",
+      "onlineSuggestions": "Online suggestions",
+      "aiOnImport": "AI details on import",
+      "account": "Account and sign in",
+      "backup": "Backup and restore",
+      "photoHealth": "Photo repair",
+      "about": "About and version",
+      "newRecipe": "New recipe",
+      "importWeb": "Import a recipe",
+      "recognize": "Recognize a dish from a photo",
+      "random": "Random recipe",
+      "nutritionFilter": "Filter by nutrition"
+    },
+    "hint": "Try fewer words, or check the spelling."
   }
 }

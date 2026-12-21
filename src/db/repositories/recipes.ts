@@ -79,6 +79,8 @@ export type RecipeSummary = Pick<
   | 'isFavorite'
   | 'parentRecipeId'
   | 'variantType'
+  | 'createdAt'
+  | 'updatedAt'
 > & {
   /** Title of the recipe this one is a variant of; null for an original. */
   parentTitle: string | null;
@@ -434,6 +436,8 @@ export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary
       isFavorite: recipes.isFavorite,
       parentRecipeId: recipes.parentRecipeId,
       variantType: recipes.variantType,
+      createdAt: recipes.createdAt,
+      updatedAt: recipes.updatedAt,
       parentTitle: sql<
         string | null
       >`(SELECT p.title FROM recipes p WHERE p.id = ${recipes.parentRecipeId})`,

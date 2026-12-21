@@ -100,9 +100,9 @@ describe('recipe list screen', () => {
 
     // A search that only matches the variant shows it, saying what it is a variant of.
     await act(async () => {
-      fireEvent.changeText(screen.getByTestId('recipe-search'), 'vegan');
+      fireEvent.changeText(screen.getByTestId('recipe-search'), 'mine');
     });
-    expect(screen.getByText('Lasagne (vegan)')).toBeTruthy();
+    expect(screen.getByText('Lasagne (mine)')).toBeTruthy();
     expect(screen.getByText('Variant of Lasagne')).toBeTruthy();
   });
 
@@ -163,5 +163,68 @@ describe('recipe list screen', () => {
     expect(screen.queryByText('Carbonara')).toBeNull();
     expect(screen.getByText('Steak')).toBeTruthy();
     expect(screen.getByText('Nutrition (1 limit)')).toBeTruthy();
+  });
+
+  describe('smart search', () => {
+    const type = async (text: string) => {
+      await act(async () => {
+        fireEvent.changeText(screen.getByTestId('recipe-search'), text);
+      });
+    };
+
+    it('finds a recipe despite a typo, umlauts typed as ae, and by ingredient', async () => {
+      createRecipe(db, {
+        title: 'Käsespätzle',
+        ingredients: [{ rawText: 'Bergkäse', quantity: 200, unit: 'g' }],
+      });
+      createRecipe(db, { title: 'Carbonara' });
+      await renderList(db);
+      await type('Kaesespaetzle');
+      expect(screen.getByText('Käsespätzle')).toBeTruthy();
+      expect(screen.queryByText('Carbonara')).toBeNull();
+      await type('carbonra');
+      expect(screen.getByText('Carbonara')).toBeTruthy();
+      await type('bergkase');
+      expect(screen.getByText('Käsespätzle')).toBeTruthy();
+    });
+
+    it('turns a cuisine word and a time limit into removable chips', async () => {
+      createRecipe(db, { title: 'Lasagne', cuisine: 'cuisine.italian', cookMin: 20 });
+      createRecipe(db, { title: 'Roast', cuisine: 'cuisine.italian', cookMin: 90 });
+      createRecipe(db, { title: 'Schnitzel', cuisine: 'cuisine.german', cookMin: 20 });
+      await renderList(db);
+      await type('italian under 30 min');
+      expect(screen.getByText('Lasagne')).toBeTruthy();
+      expect(screen.queryByText('Roast')).toBeNull();
+      expect(screen.queryByText('Schnitzel')).toBeNull();
+      expect(screen.getByTestId('intent-time')).toBeTruthy();
+      expect(screen.getByTestId('intent-cuisine:cuisine.italian')).toBeTruthy();
+    });
+
+    it('lists matching settings and actions under the recipes', async () => {
+      createRecipe(db, { title: 'Pasta' });
+      await renderList(db);
+      await type('backup');
+      expect(screen.getByTestId('app-result-backup')).toBeTruthy();
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('app-result-backup'));
+      });
+      expect(router.push).toHaveBeenCalledWith('/(tabs)/settings');
+    });
+
+    it('sorts by quickest and filters favourites with the quick chips', async () => {
+      createRecipe(db, { title: 'Slow', cookMin: 120 });
+      createRecipe(db, { title: 'Fast', cookMin: 5 });
+      await renderList(db);
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('quick-fast'));
+      });
+      expect(screen.getByText('Fast')).toBeTruthy();
+      expect(screen.queryByText('Slow')).toBeNull();
+      await act(async () => {
+        fireEvent.press(screen.getByTestId('quick-favorite'));
+      });
+      expect(screen.queryByText('Fast')).toBeNull();
+    });
   });
 });

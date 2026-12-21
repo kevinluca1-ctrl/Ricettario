@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Rezepte",
-    "search": "Rezepte oder Zutaten suchen",
+    "search": "Rezepte, Zutaten, Einstellungen suchen",
     "emptyTitle": "Dein Rezeptbuch ist leer",
     "emptyBody": "Lege mit dem + Button dein erstes Rezept an.",
     "noResults": "Kein Rezept passt zu deiner Suche oder deinen Filtern.",
@@ -728,5 +728,56 @@
     "nothing": "Die KI hat nichts zu ergänzen gefunden.",
     "retry": "Nochmal versuchen",
     "back": "Zurück"
+  },
+  "search": {
+    "placeholder": "Rezepte, Zutaten, Einstellungen suchen",
+    "sort": {
+      "label": "Sortieren",
+      "favorites": "Favoriten zuerst",
+      "title": "Titel A bis Z",
+      "recent": "Zuletzt hinzugefügt",
+      "edited": "Zuletzt bearbeitet",
+      "quickest": "Am schnellsten",
+      "relevance": "Beste Treffer"
+    },
+    "quick": {
+      "favorite": "Favoriten",
+      "fast": "Bis 30 Min.",
+      "photo": "Mit Foto"
+    },
+    "intent": {
+      "time": "Bis {{time}}",
+      "favorite": "Favoriten",
+      "photo": "Mit Foto",
+      "remove": "{{label}} entfernen",
+      "understood": "Verstanden"
+    },
+    "app": {
+      "title": "In der App",
+      "kind": {
+        "setting": "Einstellung",
+        "action": "Aktion",
+        "ingredient": "Zutat",
+        "place": "Herkunft",
+        "theme": "Thema"
+      }
+    },
+    "entry": {
+      "language": "Sprache",
+      "units": "Einheiten (metrisch oder imperial)",
+      "wwPoints": "Weight-Watchers-Punkte",
+      "onlineSuggestions": "Online-Vorschläge",
+      "aiOnImport": "KI-Angaben beim Import",
+      "account": "Konto und Anmeldung",
+      "backup": "Sicherung und Wiederherstellung",
+      "photoHealth": "Foto-Reparatur",
+      "about": "Info und Version",
+      "newRecipe": "Neues Rezept",
+      "importWeb": "Rezept importieren",
+      "recognize": "Gericht auf einem Foto erkennen",
+      "random": "Zufallsrezept",
+      "nutritionFilter": "Nach Nährwerten filtern"
+    },
+    "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   }
 }

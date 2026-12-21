@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Ricette",
-    "search": "Cerca ricette o ingredienti",
+    "search": "Cerca ricette, ingredienti, impostazioni",
     "emptyTitle": "Il tuo ricettario è vuoto",
     "emptyBody": "Aggiungi la tua prima ricetta con il pulsante +.",
     "noResults": "Nessuna ricetta corrisponde alla ricerca o ai filtri.",
@@ -728,5 +728,56 @@
     "nothing": "L'IA non ha trovato nulla da aggiungere.",
     "retry": "Riprova",
     "back": "Indietro"
+  },
+  "search": {
+    "placeholder": "Cerca ricette, ingredienti, impostazioni",
+    "sort": {
+      "label": "Ordina",
+      "favorites": "Prima i preferiti",
+      "title": "Titolo A-Z",
+      "recent": "Aggiunte di recente",
+      "edited": "Modificate di recente",
+      "quickest": "Più veloci",
+      "relevance": "Migliore corrispondenza"
+    },
+    "quick": {
+      "favorite": "Preferiti",
+      "fast": "Fino a 30 min",
+      "photo": "Con foto"
+    },
+    "intent": {
+      "time": "Fino a {{time}}",
+      "favorite": "Preferiti",
+      "photo": "Con foto",
+      "remove": "Rimuovi {{label}}",
+      "understood": "Capito"
+    },
+    "app": {
+      "title": "Nell'app",
+      "kind": {
+        "setting": "Impostazione",
+        "action": "Azione",
+        "ingredient": "Ingrediente",
+        "place": "Origine",
+        "theme": "Tema"
+      }
+    },
+    "entry": {
+      "language": "Lingua",
+      "units": "Unità (metriche o imperiali)",
+      "wwPoints": "Punti Weight Watchers",
+      "onlineSuggestions": "Suggerimenti online",
+      "aiOnImport": "Dettagli IA all'importazione",
+      "account": "Account e accesso",
+      "backup": "Backup e ripristino",
+      "photoHealth": "Riparazione foto",
+      "about": "Info e versione",
+      "newRecipe": "Nuova ricetta",
+      "importWeb": "Importa una ricetta",
+      "recognize": "Riconosci un piatto da una foto",
+      "random": "Ricetta a caso",
+      "nutritionFilter": "Filtra per valori nutrizionali"
+    },
+    "hint": "Prova con meno parole o controlla l'ortografia."
   }
 }

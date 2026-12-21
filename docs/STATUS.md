@@ -404,6 +404,18 @@ Last updated: 2026-12-19 (session 5)
   screen as marked suggestions, nothing saved before Save. New setting "AI details on import"
   (default on). ADR-0009 accepted. Phone check 29 in docs/AUDIT.md.
 
+- Smart search (2026-12-21): one search bar for the app, offline and without AI limits
+  (`src/features/search`). Recipes are matched on folded words (accents, umlauts as ae/oe/ue,
+  typos, plurals, end of compound words) in title, local name, ingredient lines and library
+  names in all languages, cuisine, course, tags, themes, origin places, notes and steps, ranked
+  title over ingredient over step text. Diet, cuisine, course, "under 30 min", favourites and
+  "with photo" words become removable chips. Sort menu (best match, favourites, title,
+  recently added or edited, quickest) and quick chips (favourites, up to 30 min, with photo).
+  Under the recipes a card "In the app" lists matching settings, actions (new, import,
+  recognise, random, nutrition filter) and library entries (ingredient, origin, theme). A
+  diet word filters by the stored diet facts, so a recipe not yet classified will not show.
+  Phone check 30 in docs/AUDIT.md.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:
