@@ -76,14 +76,18 @@
     "allHave": "You have everything.",
     "toBuy_one": "{{count}} item to buy",
     "toBuy_other": "{{count}} items to buy",
-    "addMissing": "Add missing to the shopping list",
+    "addMissing": "Add to list",
     "added": "Added to the shopping list.",
-    "cooked": "Cooked it: take from the pantry",
+    "cooked": "Cooked it",
     "taken": "Taken from the pantry.",
     "nothingTaken": "Nothing in the pantry matched this recipe.",
     "undo": "Undo",
     "noIngredients": "This recipe has no ingredients.",
-    "instead": "At home instead: {{name}}"
+    "instead": "At home instead: {{name}}",
+    "swap": "At home as a swap: {{names}}",
+    "swapAmount": "{{name}} (different amount)",
+    "missingTitle": "Still missing",
+    "haveTitle": "At home"
   },
   "price": {
     "title": "Note the price",

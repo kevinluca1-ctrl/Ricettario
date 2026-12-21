@@ -1,20 +1,23 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, List, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   addToShopping,
   applyDeduction,
   ingredientFacts,
   listInventory,
   recipeNeedLines,
+  swapRules,
   toStockItem,
   undoDeduction,
   type InventoryRow,
 } from '@/db/repositories/pantry';
+import { listIngredients, localizedName } from '@/db/repositories/ingredients';
+import { swapsAtHome } from '@/features/pantry/substitutes';
 import { priceStatsByIngredient } from '@/db/repositories/prices';
 import { getRecipe } from '@/db/repositories/recipes';
 import { estimateCost, formatMoney, type PriceMode } from '@/features/prices/prices';
@@ -28,8 +31,9 @@ import {
 } from '@/features/pantry/stock';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { BottomBar, CardGroup, Chip } from '@/ui';
 
 const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
 
@@ -54,6 +58,8 @@ export default function RecipePantryScreen() {
   const { language, unitLabel } = useRecipeFormat();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
   const stock = useDbQuery(listInventory);
+  const foods = useCatalogQuery('ingredients', listIngredients);
+  const { language: uiLanguage } = useLanguage();
   const [priceMode, setPriceMode] = useState<PriceMode>('latest');
   const priceStats = useDbQuery(priceStatsByIngredient);
   const [message, setMessage] = useState<{ text: string; undo?: InventoryRow[] } | null>(null);
@@ -72,6 +78,18 @@ export default function RecipePantryScreen() {
     () => checkNeeds(needs, stockItems, factsOf),
     [needs, stockItems, factsOf],
   );
+  const swaps = useMemo(() => {
+    const rules = swapRules(db, id);
+    const atHome = new Set(stockItems.flatMap((item) => item.ingredientId ?? []));
+    return new Map(
+      checks
+        .filter((check) => check.status === 'missing' && check.need.ingredientId && !check.instead)
+        .map((check) => [
+          check.need.key,
+          swapsAtHome(check.need.ingredientId ?? '', atHome, rules).slice(0, 3),
+        ]),
+    );
+  }, [db, id, checks, stockItems]);
   const servingsNow = Math.round(base * factor * 100) / 100;
   const cost = useMemo(
     () =>
@@ -90,6 +108,62 @@ export default function RecipePantryScreen() {
       ? t('check.status.partial', { amount: amountText(check.missing, check.need.unit) })
       : t(`check.status.${check.status}`);
 
+  const foodName = (foodId: string) => {
+    const food = foods.find((item) => item.id === foodId);
+    return food ? localizedName(food.names, uiLanguage) : foodId;
+  };
+  const swapText = (check: NeedCheck) => {
+    const found = swaps.get(check.need.key) ?? [];
+    if (found.length === 0) return null;
+    return t('check.swap', {
+      names: found
+        .map((swap) =>
+          swap.sameAmount
+            ? foodName(swap.ingredientId)
+            : t('check.swapAmount', { name: foodName(swap.ingredientId) }),
+        )
+        .join(', '),
+    });
+  };
+  const color: Record<NeedStatus, string> = {
+    have: theme.colors.secondary,
+    partial: theme.colors.tertiary,
+    missing: theme.colors.error,
+    check: theme.colors.onSurfaceVariant,
+    unmatched: theme.colors.onSurfaceVariant,
+  };
+  const row = (check: NeedCheck, index: number) => {
+    const note = [
+      statusText(check),
+      check.instead ? t('check.instead', { name: check.instead.name }) : swapText(check),
+      check.need.optional ? t('check.optional') : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      <View
+        key={`${check.need.key}-${check.need.unit}`}
+        style={[
+          styles.row,
+          index > 0 && styles.divider,
+          { borderTopColor: theme.colors.outlineVariant },
+        ]}
+        testID={`need-${check.need.key}`}
+      >
+        <Icon source={ICON[check.status]} size={22} color={color[check.status]} />
+        <View style={styles.text}>
+          <Text variant="bodyLarge">{check.need.name}</Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {note}
+          </Text>
+        </View>
+        <Text variant="labelLarge">{amountText(check.need.quantity, check.need.unit)}</Text>
+      </View>
+    );
+  };
+  const open = checks.filter((check) => check.status !== 'have');
+  const have = checks.filter((check) => check.status === 'have');
+
   const addMissing = () => {
     addToShopping(db, buy);
     setMessage({ text: t('check.added') });
@@ -107,35 +181,26 @@ export default function RecipePantryScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
       <Stack.Screen options={{ title: t('check.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="titleMedium">{detail.recipe.title}</Text>
-        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          {t('check.forServings', { count: Math.round(base * factor * 100) / 100 })}
-        </Text>
+        <View>
+          <Text variant="titleLarge">{detail.recipe.title}</Text>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('check.forServings', { count: servingsNow })}
+          </Text>
+        </View>
         {checks.length === 0 ? (
-          <Text style={styles.gap}>{t('check.noIngredients')}</Text>
+          <Text>{t('check.noIngredients')}</Text>
         ) : (
-          <Text variant="bodyMedium" style={styles.gap} testID="pantry-summary">
+          <Text variant="titleMedium" testID="pantry-summary">
             {buy.length === 0 ? t('check.allHave') : t('check.toBuy', { count: buy.length })}
           </Text>
         )}
-        {checks.map((check) => (
-          <List.Item
-            key={`${check.need.key}-${check.need.unit}`}
-            title={check.need.name}
-            description={[
-              amountText(check.need.quantity, check.need.unit),
-              statusText(check),
-              check.instead ? t('check.instead', { name: check.instead.name }) : null,
-              check.need.optional ? t('check.optional') : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            left={(props) => <List.Icon {...props} icon={ICON[check.status]} />}
-            testID={`need-${check.need.key}`}
-          />
-        ))}
-        <View style={styles.cost} testID="cost-card">
-          <Text variant="titleSmall">{t('cost.title')}</Text>
+        {open.length > 0 ? (
+          <CardGroup title={t('check.missingTitle')}>{open.map(row)}</CardGroup>
+        ) : null}
+        {have.length > 0 ? (
+          <CardGroup title={t('check.haveTitle')}>{have.map(row)}</CardGroup>
+        ) : null}
+        <CardGroup title={t('cost.title')} padded testID="cost-card">
           {cost.lines.some((line) => line.cost !== null) ? (
             <>
               <Text variant="titleMedium" testID="cost-total">
@@ -186,22 +251,31 @@ export default function RecipePantryScreen() {
               {t('cost.none')}
             </Text>
           )}
-        </View>
-        <View style={styles.actions}>
-          <Button
-            mode="contained"
-            icon="cart-plus"
-            disabled={buy.length === 0}
-            onPress={addMissing}
-            testID="pantry-add-missing"
-          >
-            {t('check.addMissing')}
-          </Button>
-          <Button mode="outlined" icon="pot-steam-outline" onPress={cooked} testID="pantry-cooked">
-            {t('check.cooked')}
-          </Button>
-        </View>
+        </CardGroup>
       </ScrollView>
+      <BottomBar>
+        <Button
+          mode="outlined"
+          icon="pot-steam-outline"
+          onPress={cooked}
+          style={styles.action}
+          contentStyle={styles.actionContent}
+          testID="pantry-cooked"
+        >
+          {t('check.cooked')}
+        </Button>
+        <Button
+          mode="contained"
+          icon="cart-plus"
+          disabled={buy.length === 0}
+          onPress={addMissing}
+          style={styles.action}
+          contentStyle={styles.actionContent}
+          testID="pantry-add-missing"
+        >
+          {t('check.addMissing')}
+        </Button>
+      </BottomBar>
       <Snackbar
         visible={message !== null}
         onDismiss={() => setMessage(null)}
@@ -225,9 +299,18 @@ export default function RecipePantryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: spacing.md, gap: spacing.xs, paddingBottom: spacing.xl },
-  gap: { marginTop: spacing.sm },
-  actions: { marginTop: spacing.lg, gap: spacing.sm },
-  cost: { marginTop: spacing.lg, gap: spacing.xs },
+  content: { padding: spacing.md, gap: 20, paddingBottom: spacing.xl },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    minHeight: 56,
+  },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth },
+  text: { flex: 1 },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  action: { flex: 1 },
+  actionContent: { height: 48 },
 });

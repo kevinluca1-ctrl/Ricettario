@@ -10,11 +10,19 @@ import {
   type StockItem,
 } from '@/features/pantry/stock';
 import { newId } from '@/lib/id';
+import type { SwapRules } from '@/features/pantry/substitutes';
 import { guessPlace } from '@/features/ingredients/guessPlace';
 import { defaultLocation } from '@/features/pantry/aisles';
 import { fold } from '@/features/search/text';
 
-import { ingredients, inventoryItems, recipeIngredients, shoppingItems } from '../schema/tables';
+import {
+  dietDefinitions,
+  ingredients,
+  inventoryItems,
+  recipeDiets,
+  recipeIngredients,
+  shoppingItems,
+} from '../schema/tables';
 import type { ItemKind, StorageLocation } from '../schema/types';
 import { recordPrice } from './prices';
 import type { AppDb } from '../types';
@@ -512,4 +520,44 @@ export function linkKnownFoods(db: AppDb, resolve: (name: string) => string | nu
     }
   });
   return linked;
+}
+
+/**
+ * What a swap must respect in this recipe: the diets it fits (or might fit, while lines are
+ * unknown) and the allergens it has anyway.
+ */
+export function swapRules(db: AppDb, recipeId: string): SwapRules {
+  const traits = new Map(
+    db
+      .select({
+        id: ingredients.id,
+        flags: ingredients.dietFlags,
+        allergens: ingredients.allergens,
+      })
+      .from(ingredients)
+      .all()
+      .map((row) => [row.id, row]),
+  );
+  const broken = new Set(
+    db
+      .select({ dietId: recipeDiets.dietId })
+      .from(recipeDiets)
+      .where(and(eq(recipeDiets.recipeId, recipeId), eq(recipeDiets.status, 'not_compliant')))
+      .all()
+      .map((row) => row.dietId),
+  );
+  const excludedFlags = new Set<string>(
+    db
+      .select({ id: dietDefinitions.id, flags: dietDefinitions.excludedFlags })
+      .from(dietDefinitions)
+      .all()
+      .filter((diet) => !broken.has(diet.id))
+      .flatMap((diet) => diet.flags),
+  );
+  const allergens = new Set<string>(
+    recipeNeedLines(db, recipeId).flatMap(
+      (line) => traits.get(line.ingredientId ?? '')?.allergens ?? [],
+    ),
+  );
+  return { excludedFlags, allergens, traitsOf: (id) => traits.get(id) ?? null };
 }

@@ -76,14 +76,18 @@
     "allHave": "Hai tutto.",
     "toBuy_one": "{{count}} articolo da comprare",
     "toBuy_other": "{{count}} articoli da comprare",
-    "addMissing": "Aggiungi i mancanti alla lista",
+    "addMissing": "Alla lista",
     "added": "Aggiunto alla lista della spesa.",
-    "cooked": "Cucinato: scala dalla dispensa",
+    "cooked": "Cucinato",
     "taken": "Scalato dalla dispensa.",
     "nothingTaken": "Nulla nella dispensa corrispondeva a questa ricetta.",
     "undo": "Annulla",
     "noIngredients": "Questa ricetta non ha ingredienti.",
-    "instead": "In casa al suo posto: {{name}}"
+    "instead": "In casa al suo posto: {{name}}",
+    "swap": "In casa come sostituto: {{names}}",
+    "swapAmount": "{{name}} (quantità diversa)",
+    "missingTitle": "Manca ancora",
+    "haveTitle": "In casa"
   },
   "price": {
     "title": "Annota il prezzo",

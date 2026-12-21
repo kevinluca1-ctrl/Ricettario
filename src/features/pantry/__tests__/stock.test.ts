@@ -227,6 +227,41 @@ describe('expiry', () => {
   });
 });
 
+describe('general foods and their kinds', () => {
+  const onion = (extra: Partial<NeedLine>) =>
+    line({ ingredientId: 'onion', name: 'Onion', unit: 'pc', quantity: 2, ...extra });
+  const red = stock({
+    id: 'r',
+    ingredientId: 'red_onion',
+    name: 'Red onion',
+    unit: 'pc',
+    quantity: 3,
+  });
+
+  it('a red onion at home is an onion, and is used once', () => {
+    const checks = checkNeeds(
+      mergeNeeds([onion({}), onion({ ingredientId: 'red_onion', name: 'Red onion' })]),
+      [red],
+    );
+    expect(checks[0]).toMatchObject({ status: 'have' });
+    expect(checks[1]).toMatchObject({ status: 'partial', have: 1, missing: 1 });
+  });
+
+  it('a plain onion is only offered instead of a red one', () => {
+    const plain = stock({ id: 'o', ingredientId: 'onion', name: 'Onion', unit: 'pc', quantity: 3 });
+    const [check] = checkNeeds(mergeNeeds([onion({ ingredientId: 'red_onion' })]), [plain]);
+    expect(check).toMatchObject({ status: 'missing', instead: { ingredientId: 'onion' } });
+  });
+
+  it('cooking uses the food itself before one of its kinds', () => {
+    const plain = stock({ id: 'o', ingredientId: 'onion', unit: 'pc', quantity: 1 });
+    expect(planDeduction(mergeNeeds([onion({})]), [red, plain])).toEqual([
+      { id: 'o', before: 1, after: 0 },
+      { id: 'r', before: 3, after: 2 },
+    ]);
+  });
+});
+
 describe('cookability', () => {
   it('counts the lines that are not at home, leaving optional lines out', () => {
     const lines = [

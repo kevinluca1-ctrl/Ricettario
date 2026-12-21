@@ -76,14 +76,18 @@
     "allHave": "Du hast alles da.",
     "toBuy_one": "{{count}} Artikel einzukaufen",
     "toBuy_other": "{{count}} Artikel einzukaufen",
-    "addMissing": "Fehlendes zur Einkaufsliste",
+    "addMissing": "Auf die Liste",
     "added": "Zur Einkaufsliste hinzugefügt.",
-    "cooked": "Gekocht: aus dem Vorrat abziehen",
+    "cooked": "Gekocht",
     "taken": "Aus dem Vorrat abgezogen.",
     "nothingTaken": "Nichts im Vorrat passte zu diesem Rezept.",
     "undo": "Rückgängig",
     "noIngredients": "Dieses Rezept hat keine Zutaten.",
-    "instead": "Zuhause stattdessen: {{name}}"
+    "instead": "Zuhause stattdessen: {{name}}",
+    "swap": "Zu Hause als Ersatz: {{names}}",
+    "swapAmount": "{{name}} (andere Menge)",
+    "missingTitle": "Fehlt noch",
+    "haveTitle": "Zu Hause"
   },
   "price": {
     "title": "Preis notieren",

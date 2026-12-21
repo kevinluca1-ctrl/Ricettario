@@ -43,7 +43,7 @@ export function RecipeCard({ entry, onPress }: Props) {
       accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
     >
       <View>
-        <View style={styles.photo}>
+        <View style={[styles.photo, { backgroundColor: theme.colors.surfaceVariant }]}>
           {recipe.coverUri ? (
             <CroppedImage
               uri={resolvePhotoUri(recipe.coverThumbUri ?? recipe.coverUri)}

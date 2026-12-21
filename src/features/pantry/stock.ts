@@ -3,6 +3,7 @@
 // the ingredient's density and average piece weight when those are known.
 import { convert, dimensionOf, toGrams } from '@/features/scaling/units';
 
+import { childrenOf, INGREDIENT_PARENTS } from '@/db/seed/parents';
 import { fold } from '@/features/search/text';
 
 export type IngredientFacts = { densityGPerMl?: number | null; avgUnitWeightG?: number | null };
@@ -131,25 +132,15 @@ export type NeedCheck = {
 
 const EPSILON = 1e-6;
 
-/** How much of an ingredient is at home, in `unit`; counts items with no amount as present. */
-function stockIn(
-  items: readonly StockItem[],
-  unit: string | null,
-  facts: IngredientFacts,
-): { amount: number; comparable: boolean; present: boolean } {
-  let amount = 0;
-  let comparable = false;
-  let present = false;
-  for (const item of items) {
-    present = true;
-    if (item.quantity === null) continue;
-    const converted = convertAmount(item.quantity, item.unit, unit, facts);
-    if (converted !== null) {
-      amount += converted;
-      comparable = true;
-    }
-  }
-  return { amount, comparable, present };
+/** Items that count for a food: the food itself first, then its kinds (red onion for onion). */
+function itemsFor(ingredientId: string, stock: readonly StockItem[]): StockItem[] {
+  const kinds = childrenOf(ingredientId);
+  const own = stock.filter((item) => item.ingredientId === ingredientId);
+  if (kinds.length === 0) return own;
+  return [
+    ...own,
+    ...stock.filter((item) => item.ingredientId !== null && kinds.includes(item.ingredientId)),
+  ];
 }
 
 /** Compares merged needs with the stock. */
@@ -158,45 +149,52 @@ export function checkNeeds(
   stock: readonly StockItem[],
   factsOf: (id: string) => IngredientFacts = () => ({}),
 ): NeedCheck[] {
-  const byIngredient = new Map<string, StockItem[]>();
-  for (const item of stock) {
-    if (!item.ingredientId) continue;
-    const list = byIngredient.get(item.ingredientId) ?? [];
-    list.push(item);
-    byIngredient.set(item.ingredientId, list);
-  }
-  // Several needs of one food (a pinch and 200 g) share the same stock once, in order.
-  const used = new Map<string, number>();
+  // Several needs share the same stock once, in order: what one line takes is gone for the next.
+  const left = new Map(stock.map((item) => [item.id, item.quantity]));
   const atHome = new Set(stock.map((item) => item.ingredientId).filter(Boolean));
   const withInstead = (check: NeedCheck): NeedCheck => {
     if (check.status !== 'missing' && check.status !== 'partial') return check;
     const alt = check.need.alternatives.find(
       (option) => option.ingredientId && atHome.has(option.ingredientId),
     );
-    return alt?.ingredientId
-      ? { ...check, instead: { ingredientId: alt.ingredientId, name: alt.name } }
+    if (alt?.ingredientId) {
+      return { ...check, instead: { ingredientId: alt.ingredientId, name: alt.name } };
+    }
+    // The recipe wants red onion and there is a plain one.
+    const general = check.need.ingredientId && INGREDIENT_PARENTS.get(check.need.ingredientId);
+    const plain = general ? stock.find((item) => item.ingredientId === general) : undefined;
+    return general && plain
+      ? { ...check, instead: { ingredientId: general, name: plain.name } }
       : check;
   };
   return needs.map((need) => withInstead(checkOne(need)));
   function checkOne(need: Need): NeedCheck {
     if (!need.ingredientId) return { need, status: 'unmatched', have: null, missing: null };
-    const items = byIngredient.get(need.ingredientId) ?? [];
+    const items = itemsFor(need.ingredientId, stock);
     if (items.length === 0) {
       return { need, status: 'missing', have: 0, missing: need.quantity };
     }
-    const facts = factsOf(need.ingredientId);
     if (need.quantity === null) return { need, status: 'have', have: null, missing: null };
-    const found = stockIn(items, need.unit, facts);
     // A listed item without an amount counts as enough: the user said they have it.
     const anyUnmeasured = items.some((item) => item.quantity === null);
-    if (!found.comparable) {
+    let available = 0;
+    let comparable = false;
+    for (const item of items) {
+      const quantity = left.get(item.id) ?? null;
+      if (quantity === null) continue;
+      const facts = factsOf(item.ingredientId ?? need.ingredientId);
+      const inNeedUnit = convertAmount(quantity, item.unit, need.unit, facts);
+      if (inNeedUnit === null) continue;
+      comparable = true;
+      const take = Math.min(inNeedUnit, Math.max(0, need.quantity - available));
+      available += inNeedUnit;
+      if (take > 0) left.set(item.id, quantity * (1 - take / inNeedUnit));
+    }
+    if (!comparable) {
       return anyUnmeasured
         ? { need, status: 'have', have: null, missing: null }
         : { need, status: 'check', have: null, missing: null };
     }
-    const already = used.get(need.ingredientId) ?? 0;
-    const available = Math.max(0, found.amount - already);
-    used.set(need.ingredientId, already + Math.min(available, need.quantity));
     if (available + EPSILON >= need.quantity || anyUnmeasured) {
       return { need, status: 'have', have: available, missing: 0 };
     }
@@ -255,13 +253,16 @@ export function planDeduction(
     (a.expiresOn ?? '9999-12-31').localeCompare(b.expiresOn ?? '9999-12-31');
   for (const need of needs) {
     if (!need.ingredientId || need.quantity === null || need.optional) continue;
-    const facts = factsOf(need.ingredientId);
     let left = need.quantity;
-    const items = stock.filter((item) => item.ingredientId === need.ingredientId).sort(order);
+    const own = need.ingredientId;
+    const items = itemsFor(own, stock).sort(
+      (a, b) => Number(b.ingredientId === own) - Number(a.ingredientId === own) || order(a, b),
+    );
     for (const item of items) {
       if (left <= EPSILON) break;
       const have = remaining.get(item.id);
       if (have === null || have === undefined || have <= 0) continue;
+      const facts = factsOf(item.ingredientId ?? own);
       const itemUnit = unitOf.get(item.id) ?? null;
       const haveInNeedUnit = convertAmount(have, itemUnit, need.unit, facts);
       if (haveInNeedUnit === null) continue;
