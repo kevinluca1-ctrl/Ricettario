@@ -2,6 +2,7 @@
 import {
   checkNeeds,
   cookability,
+  isoDateIn,
   convertAmount,
   daysUntil,
   mergeNeeds,
@@ -239,5 +240,13 @@ describe('cookability', () => {
       missing: 2,
     });
     expect(cookability([], [])).toEqual({ total: 0, missing: 0 });
+  });
+});
+
+describe('isoDateIn', () => {
+  it('adds days across month and year ends', () => {
+    expect(isoDateIn(0, new Date(2026, 11, 21))).toBe('2026-12-21');
+    expect(isoDateIn(7, new Date(2026, 11, 28))).toBe('2027-01-04');
+    expect(isoDateIn(30, new Date(2027, 0, 31))).toBe('2027-03-02');
   });
 });

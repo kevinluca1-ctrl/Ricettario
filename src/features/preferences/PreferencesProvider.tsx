@@ -1,3 +1,4 @@
+import { DEFAULT_REGION, LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
 import {
   createContext,
   useCallback,
@@ -25,6 +26,8 @@ export type Preferences = {
   aiOnImport: boolean;
   /** Offer to enter the price when an item is checked off the shopping list (Phase 8). */
   askPriceOnCheck: boolean;
+  /** Region the barcode lookup prefers names from. The code itself means the same everywhere. */
+  scanRegion: LookupRegion;
 };
 
 const DEFAULTS: Preferences = {
@@ -34,6 +37,7 @@ const DEFAULTS: Preferences = {
   onlineNoticeSeen: false,
   aiOnImport: true,
   askPriceOnCheck: true,
+  scanRegion: DEFAULT_REGION,
 };
 
 type ContextValue = Preferences & {
@@ -49,6 +53,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
+  scanRegion: SETTING_KEYS.scanRegion,
 };
 
 const BOOLEAN_KEYS = [
@@ -67,14 +72,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     let active = true;
     void Promise.all([
       readSetting(STORAGE.unitSystem),
+      readSetting(STORAGE.scanRegion),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, ...flags]) => {
+    ]).then(([units, region, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
         const value = flags[index];
         if (value !== null && value !== undefined) stored[key] = value === 'true';
       });
+      const known = LOOKUP_REGIONS.find((r) => r === region);
+      if (known) stored.scanRegion = known;
       if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
       setPrefs((p) => ({ ...p, ...stored }));
     });

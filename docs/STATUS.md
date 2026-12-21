@@ -454,6 +454,18 @@ Last updated: 2026-12-19 (session 5)
   "I have it all" chip and a sort "Most at home", from the pantry stock (pure `cookability`).
   Phone check 36 in docs/AUDIT.md.
 
+- Pantry and shopping overhaul, barcode scan (2026-12-21): the "Bought" sheet saves pack,
+  price and store on the shopping line itself (tick = saved at once, row tap = details, errors
+  shown next to the field, a price alone is saved as a price per piece); the pantry gets what
+  was bought (pack, price, store, barcode), tops up stock of the same food, and puts food in
+  the fridge or pantry by category. New design: progress and trip total, aisle cards, stock
+  cards with search and place filter, expiry words and colour, price per item. Barcode scan
+  (`app/pantry/scan.tsx`, expo-camera, needs a new development APK): EAN-13, EAN-8, UPC-A,
+  UPC-E with check digit, any country, typed number as fallback, torch, region chips with
+  Germany preselected (ADR-0012), Open Food Facts lookup, food guess, remembered offline in
+  `barcode_products`, ticks off the matching list line or adds to the pantry, scanning stays on
+  for the next pack. Migration 0013. Phone check 37.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

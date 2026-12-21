@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 import type { ReactNode } from 'react';
 
@@ -181,48 +181,90 @@ describe('pantry screens', () => {
     expect(screen.getByText(/100 g still missing/)).toBeTruthy();
   });
 
-  it('notes a price when checking off: 1.29 for 500 g gives 2.58 per kg, and a typed store is kept', async () => {
-    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Spaghetti', quantity: 500, unit: 'g' }]);
+  const press = async (id: string) => {
+    await waitFor(() => expect(screen.getByTestId(id)).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(id));
+    });
+  };
+  const type = async (id: string, text: string) => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId(id), text);
+    });
+  };
+  const openShopping = async () => {
     await wrap(db, <PantryScreen />);
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('segment-shopping'));
-    });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId(`shopping-check-${listShopping(db)[0]!.id}`));
-    });
-    await act(async () => {
-      fireEvent.changeText(screen.getByTestId('price-amount'), '1,29');
-    });
-    await act(async () => {
-      fireEvent.changeText(screen.getByTestId('price-store'), 'Wochenmarkt Heidelberg');
-    });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('price-store-new'));
-    });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('price-save'));
-    });
-    const record = listPriceRecords(db, 'spaghetti')[0]!;
-    expect(record).toMatchObject({ priceCents: 129, packQuantity: 500, packUnit: 'g' });
-    expect(listStores(db).some((s) => s.name === 'Wochenmarkt Heidelberg')).toBe(true);
+    await press('segment-shopping');
+  };
+
+  it('saves what was bought: 1.29 for 500 g, a typed store, and it all lands in the pantry', async () => {
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Spaghetti', quantity: 250, unit: 'g' }]);
+    await openShopping();
+    await press(`shopping-check-${listShopping(db)[0]!.id}`);
+    // The tick is saved at once; the sheet asks for pack and price.
     expect(listShopping(db)[0]?.checked).toBe(true);
-    expect(listShopping(db)[0]).toMatchObject({ quantity: 500, unit: 'g' });
+    await type('bought-quantity', '500');
+    await type('bought-price', '1,29');
+    expect(screen.getByTestId('bought-unit-price').props.children).toContain('2.58');
+    await type('bought-store-text', 'Wochenmarkt Heidelberg');
+    await press('bought-save');
+    expect(listShopping(db)[0]).toMatchObject({
+      checked: true,
+      boughtQuantity: 500,
+      boughtUnit: 'g',
+      priceCents: 129,
+    });
+    expect(listPriceRecords(db, 'spaghetti')[0]).toMatchObject({
+      priceCents: 129,
+      packQuantity: 500,
+      packUnit: 'g',
+    });
+    expect(listStores(db).some((s) => s.name === 'Wochenmarkt Heidelberg')).toBe(true);
+    // The list shows what was noted, and the total.
+    expect(screen.getByTestId(`shopping-bought-${listShopping(db)[0]!.id}`)).toBeTruthy();
+    expect(screen.getByTestId('shopping-spent')).toBeTruthy();
+    await press('shopping-move');
+    expect(listInventory(db)[0]).toMatchObject({
+      name: 'Spaghetti',
+      quantity: 500,
+      unit: 'g',
+      priceCents: 129,
+    });
+    expect(listShopping(db)).toEqual([]);
   });
 
-  it('skipping the price never blocks checking off', async () => {
+  it('a wrong price is shown next to the field and nothing is lost silently', async () => {
     addToShopping(db, [{ ingredientId: null, name: 'Milk', quantity: 1, unit: 'l' }]);
-    await wrap(db, <PantryScreen />);
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('segment-shopping'));
+    await openShopping();
+    await press(`shopping-${listShopping(db)[0]!.id}`);
+    await type('bought-price', 'abc');
+    await press('bought-save');
+    expect(screen.getByTestId('bought-unit-price')).toBeTruthy();
+    expect(screen.getByText(/Enter the price as a number/)).toBeTruthy();
+    expect(listShopping(db)[0]?.priceCents).toBeNull();
+    await type('bought-price', '1,09');
+    await press('bought-save');
+    expect(listShopping(db)[0]).toMatchObject({
+      checked: true,
+      priceCents: 109,
+      boughtQuantity: 1,
+      boughtUnit: 'l',
     });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId(`shopping-check-${listShopping(db)[0]!.id}`));
-    });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('price-skip'));
-    });
+  });
+
+  it('a price alone is saved without a pack, and skipping never blocks the tick', async () => {
+    addToShopping(db, [{ ingredientId: null, name: 'Bread', quantity: null, unit: null }]);
+    await openShopping();
+    await press(`shopping-check-${listShopping(db)[0]!.id}`);
+    await type('bought-price', '2,49');
+    await press('bought-save');
+    expect(listShopping(db)[0]).toMatchObject({ checked: true, priceCents: 249 });
+    await press(`shopping-check-${listShopping(db)[0]!.id}`);
+    expect(listShopping(db)[0]).toMatchObject({ checked: false, priceCents: null });
+    await press(`shopping-check-${listShopping(db)[0]!.id}`);
+    await press('bought-cancel');
     expect(listShopping(db)[0]?.checked).toBe(true);
-    expect(screen.queryByTestId('price-amount')).toBeNull();
+    expect(screen.queryByTestId('bought-price')).toBeNull();
   });
 
   it('shows the cost of a recipe from the prices, and what has none yet', async () => {
@@ -261,5 +303,36 @@ describe('pantry screens', () => {
     expect(screen.getByTestId('shopping-aisle-produce')).toBeTruthy();
     expect(screen.getByTestId('shopping-aisle-dairy')).toBeTruthy();
     expect(screen.queryByTestId('shopping-aisle-done')).toBeNull();
+  });
+
+  it('keeps the price typed for an item at home', async () => {
+    await wrap(db, <PantryScreen />);
+    await press('stock-add');
+    await type('pantry-name', 'Olive oil');
+    await type('pantry-quantity', '750');
+    await type('pantry-price', '7,99');
+    await press('pantry-save');
+    expect(listInventory(db)[0]).toMatchObject({
+      name: 'Olive oil',
+      quantity: 750,
+      priceCents: 799,
+    });
+    await press(`stock-${listInventory(db)[0]!.id}`);
+    expect(screen.getByTestId('pantry-price').props.value).toBe('7.99');
+  });
+
+  it('searches and filters what is at home', async () => {
+    addInventoryItem(db, { name: 'Milk', quantity: 1, unit: 'l', location: 'fridge' });
+    addInventoryItem(db, { name: 'Rice', quantity: 500, unit: 'g', location: 'pantry' });
+    await wrap(db, <PantryScreen />);
+    await type('stock-search', 'ric');
+    expect(screen.queryByText('Milk')).toBeNull();
+    expect(screen.getByText('Rice')).toBeTruthy();
+    await type('stock-search', 'zzz');
+    expect(screen.getByTestId('stock-no-match')).toBeTruthy();
+    await type('stock-search', '');
+    await press('stock-place-fridge');
+    expect(screen.getByText('Milk')).toBeTruthy();
+    expect(screen.queryByText('Rice')).toBeNull();
   });
 });

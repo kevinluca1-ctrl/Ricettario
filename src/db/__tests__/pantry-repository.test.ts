@@ -9,13 +9,14 @@ import {
   listInventory,
   listShopping,
   moveCheckedToInventory,
-  setShoppingBought,
+  markBought,
   recipeNeedLines,
   setShoppingChecked,
   toStockItem,
   undoDeduction,
   updateInventoryItem,
 } from '../repositories/pantry';
+import { listPriceRecords } from '../repositories/prices';
 import { createRecipe } from '../repositories/recipes';
 import { runSeed } from '../seed';
 import { createTestDb } from '../testing/testDb';
@@ -114,20 +115,104 @@ describe('pantry repository', () => {
     expect(listShopping(db)).toEqual([]);
   });
 
-  it('what was bought (the pack size) is what lands in the stock, also for lines without an amount', () => {
+  it('what was bought lands in the stock: pack, price and store, also for lines without an amount', () => {
     addToShopping(db, [
       { ingredientId: 'spaghetti', name: 'Pasta', quantity: null, unit: null },
       { ingredientId: 'milk', name: 'Milch', quantity: 2, unit: 'pc' },
+      { ingredientId: null, name: 'Brot', quantity: null, unit: null },
     ]);
-    for (const row of listShopping(db)) {
-      setShoppingChecked(db, row.id, true);
-      if (row.name === 'Pasta') setShoppingBought(db, row.id, 500, 'g');
-      if (row.name === 'Milch') setShoppingBought(db, row.id, 1, 'l');
-    }
+    const byName = (n: string) => listShopping(db).find((r) => r.name === n)!;
+    markBought(db, byName('Pasta').id, {
+      quantity: 500,
+      unit: 'g',
+      priceCents: 129,
+      storeId: 'aldi',
+    });
+    markBought(db, byName('Milch').id, { quantity: 1, unit: 'l', priceCents: 109 });
+    markBought(db, byName('Brot').id, { priceCents: 249 });
     moveCheckedToInventory(db);
     const stock = listInventory(db);
-    expect(stock.find((r) => r.name === 'Pasta')).toMatchObject({ quantity: 500, unit: 'g' });
-    expect(stock.find((r) => r.name === 'Milch')).toMatchObject({ quantity: 1, unit: 'l' });
+    expect(stock.find((r) => r.name === 'Pasta')).toMatchObject({
+      quantity: 500,
+      unit: 'g',
+      priceCents: 129,
+      storeId: 'aldi',
+      location: 'pantry',
+    });
+    expect(stock.find((r) => r.name === 'Milch')).toMatchObject({
+      quantity: 1,
+      unit: 'l',
+      priceCents: 109,
+      location: 'fridge',
+    });
+    expect(stock.find((r) => r.name === 'Brot')).toMatchObject({ quantity: null, priceCents: 249 });
+    expect(listShopping(db)).toEqual([]);
+  });
+
+  it('a price goes to the price history: 1.29 for 500 g is 2.58 per kg, a bare price is per piece', () => {
+    addToShopping(db, [
+      { ingredientId: 'spaghetti', name: 'Pasta', quantity: 250, unit: 'g' },
+      { ingredientId: 'milk', name: 'Milch', quantity: null, unit: null },
+    ]);
+    const byName = (n: string) => listShopping(db).find((r) => r.name === n)!;
+    markBought(db, byName('Pasta').id, { quantity: 500, unit: 'g', priceCents: 129 });
+    markBought(db, byName('Milch').id, { priceCents: 119 });
+    expect(listPriceRecords(db, 'spaghetti')[0]).toMatchObject({
+      priceCents: 129,
+      packQuantity: 500,
+      packUnit: 'g',
+    });
+    expect(listPriceRecords(db, 'milk')[0]).toMatchObject({
+      priceCents: 119,
+      packQuantity: 1,
+      packUnit: 'pc',
+    });
+  });
+
+  it('no price is fine, and unticking forgets what was noted', () => {
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Pasta', quantity: 250, unit: 'g' }]);
+    const id = listShopping(db)[0]!.id;
+    markBought(db, id, { quantity: 500, unit: 'g', priceCents: 129, storeId: 'aldi' });
+    expect(listShopping(db)[0]).toMatchObject({
+      checked: true,
+      boughtQuantity: 500,
+      priceCents: 129,
+    });
+    setShoppingChecked(db, id, false);
+    expect(listShopping(db)[0]).toMatchObject({
+      checked: false,
+      quantity: 250,
+      boughtQuantity: null,
+      priceCents: null,
+      storeId: null,
+    });
+    markBought(db, id);
+    moveCheckedToInventory(db);
+    expect(listInventory(db)[0]).toMatchObject({ quantity: 250, unit: 'g', priceCents: null });
+  });
+
+  it('tops up stock of the same food, place and unit instead of listing it twice', () => {
+    addInventoryItem(db, {
+      name: 'Pasta',
+      ingredientId: 'spaghetti',
+      quantity: 200,
+      unit: 'g',
+      location: 'pantry',
+    });
+    addToShopping(db, [{ ingredientId: 'spaghetti', name: 'Pasta', quantity: 250, unit: 'g' }]);
+    markBought(db, listShopping(db)[0]!.id, {
+      quantity: 500,
+      unit: 'g',
+      priceCents: 129,
+      barcode: '8076809513722',
+    });
+    moveCheckedToInventory(db);
+    expect(listInventory(db)).toHaveLength(1);
+    expect(listInventory(db)[0]).toMatchObject({
+      quantity: 700,
+      priceCents: 129,
+      barcode: '8076809513722',
+    });
   });
 
   it('cooking takes from the stock and undo puts everything back, also used-up items', () => {

@@ -33,6 +33,13 @@
       "expo-image",
       "expo-sharing",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera scans barcodes on food packs. Nothing is recorded or uploaded.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-share-intent",
         {
           "disableIOS": true,

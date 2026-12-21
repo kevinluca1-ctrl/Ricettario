@@ -46,3 +46,23 @@ export function groupByAisle<T extends { category: string | null; checked: boole
   groups.push({ aisle: 'done', items: items.filter((item) => item.checked) });
   return groups.filter((group) => group.items.length > 0);
 }
+
+export type Place = 'fridge' | 'freezer' | 'pantry' | 'spices';
+
+/** Where a food usually lives when it comes home; the user can change it per item. */
+export function defaultLocation(category: string | null): Place {
+  switch (category) {
+    case 'dairy':
+    case 'egg':
+    case 'meat':
+    case 'cured_meat':
+    case 'fish':
+    case 'vegetable':
+    case 'herb':
+      return 'fridge';
+    case 'spice':
+      return 'spices';
+    default:
+      return 'pantry';
+  }
+}

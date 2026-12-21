@@ -39,7 +39,8 @@
     "about": {
       "title": "Über die App und Quellen",
       "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "barcodes": "Produktdaten zu Barcodes: Open Food Facts, offene Daten unter der Open Database License (ODbL)."
     },
     "display": {
       "title": "Anzeige",
@@ -86,7 +87,9 @@
     "shopping": {
       "title": "Einkaufen",
       "askPrice": "Beim Abhaken nach dem Preis fragen",
-      "askPriceDescription": "Nach dem Abhaken eines Artikels kannst du Preis und Laden notieren. Du kannst es jedes Mal überspringen. Die Preise bleiben auf deinem Handy und ergeben Kostenschätzungen für deine Rezepte."
+      "askPriceDescription": "Nach dem Abhaken eines Artikels kannst du Preis und Laden notieren. Du kannst es jedes Mal überspringen. Die Preise bleiben auf deinem Handy und ergeben Kostenschätzungen für deine Rezepte.",
+      "region": "Barcode-Region",
+      "regionDescription": "Welche Produktnamen der Scanner bevorzugt. Ein Barcode ist in jedem Land derselbe, du kannst also jede Packung scannen."
     }
   },
   "language": {

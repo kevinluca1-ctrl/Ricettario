@@ -99,6 +99,10 @@ attribution fields are done (3b.5).
 
 Source of the third photo option "Browse web". API: `https://api.openverse.org/v1/images/`, no key. Only the recipe title (plus the word "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA photographs, https only. A photo is downloaded only after a tap and saved with license, author and source link (photo source `import`). Google image search is not used: its results carry no reliable license.
 
+## Open Food Facts (barcode scan)
+
+Source of the product behind a scanned barcode. API: `https://world.openfoodfacts.org/api/v2/product/<gtin>.json`, no key, open data under the ODbL (attribution shown in Settings, About). Only the barcode, a region country code and the UI language are sent; no account, no email, a generic client name. The answer is a draft the user confirms, and it is stored locally in `barcode_products` so the next scan of the same code needs no network. The region setting only changes which names are preferred. See ADR-0012.
+
 ## Norish (ideas only)
 
 Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glossary and

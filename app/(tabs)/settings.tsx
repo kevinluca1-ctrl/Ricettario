@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
-import { ScrollView, StyleSheet } from 'react-native';
-import { List, RadioButton, Switch } from 'react-native-paper';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Chip, List, RadioButton, Switch } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -9,6 +9,7 @@ import {
   isLanguagePreference,
   LANGUAGE_PREFERENCES,
 } from '@/i18n';
+import { LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
 import { AccountSection } from '@/features/account/AccountSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
@@ -25,6 +26,7 @@ export default function SettingsScreen() {
     onlineSuggestions,
     aiOnImport,
     askPriceOnCheck,
+    scanRegion,
     setPreference,
   } = usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
@@ -144,6 +146,16 @@ export default function SettingsScreen() {
             />
           )}
         />
+        <List.Item
+          title={t('settings.shopping.region')}
+          description={t('settings.shopping.regionDescription')}
+          descriptionNumberOfLines={5}
+          left={(props) => <List.Icon {...props} icon="earth" />}
+        />
+        <RegionChips
+          value={scanRegion}
+          onChange={(region) => setPreference('scanRegion', region)}
+        />
       </List.Section>
       <AccountSection />
       <BackupSection />
@@ -155,6 +167,12 @@ export default function SettingsScreen() {
           titleNumberOfLines={8}
           titleStyle={styles.description}
           left={(props) => <List.Icon {...props} icon="database-outline" />}
+        />
+        <List.Item
+          title={t('settings.about.barcodes')}
+          titleNumberOfLines={4}
+          titleStyle={styles.description}
+          left={(props) => <List.Icon {...props} icon="barcode" />}
         />
         <List.Item
           title={t('settings.about.version', { version: Constants.expoConfig?.version ?? '' })}
@@ -171,5 +189,40 @@ const styles = StyleSheet.create({
   },
   description: {
     opacity: 0.75,
+  },
+});
+
+function RegionChips({
+  value,
+  onChange,
+}: {
+  value: LookupRegion;
+  onChange: (region: LookupRegion) => void;
+}) {
+  const { t } = useTranslation('pantry');
+  return (
+    <View style={regionStyles.chips}>
+      {LOOKUP_REGIONS.map((region) => (
+        <Chip
+          key={region}
+          selected={value === region}
+          showSelectedOverlay
+          onPress={() => onChange(region)}
+          testID={`settings-region-${region}`}
+        >
+          {t(`regions.${region}`)}
+        </Chip>
+      ))}
+    </View>
+  );
+}
+
+const regionStyles = StyleSheet.create({
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
   },
 });

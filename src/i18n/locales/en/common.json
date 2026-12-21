@@ -39,7 +39,8 @@
     "about": {
       "title": "About and sources",
       "nutrition": "Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table. Both licensed CC BY 4.0. Values were matched to the app's ingredients; some are close substitutes.",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "barcodes": "Product data for barcodes: Open Food Facts, open data under the Open Database License (ODbL)."
     },
     "display": {
       "title": "Display",
@@ -86,7 +87,9 @@
     "shopping": {
       "title": "Shopping",
       "askPrice": "Ask for the price when checking off",
-      "askPriceDescription": "After you check off an item, a small sheet offers to note the price and the store. You can skip it every time. The prices stay on your phone and give you cost estimates for your recipes."
+      "askPriceDescription": "After you check off an item, a small sheet offers to note the price and the store. You can skip it every time. The prices stay on your phone and give you cost estimates for your recipes.",
+      "region": "Barcode region",
+      "regionDescription": "Which product names the scanner prefers. A barcode is the same in every country, so any pack can be scanned."
     }
   },
   "language": {

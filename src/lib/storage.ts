@@ -29,5 +29,6 @@ export const SETTING_KEYS = {
   onlineNoticeSeen: 'settings.onlineNoticeSeen',
   aiOnImport: 'settings.aiOnImport',
   askPriceOnCheck: 'settings.askPriceOnCheck',
+  scanRegion: 'settings.scanRegion',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

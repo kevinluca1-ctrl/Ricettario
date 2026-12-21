@@ -39,7 +39,8 @@
     "about": {
       "title": "Informazioni e fonti",
       "nutrition": "Valori nutrizionali: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, e ANSES (2020), tabella di composizione CIQUAL. Entrambi con licenza CC BY 4.0. I valori sono stati associati agli ingredienti dell'app; alcuni sono sostituti vicini.",
-      "version": "Versione {{version}}"
+      "version": "Versione {{version}}",
+      "barcodes": "Dati dei prodotti per i codici a barre: Open Food Facts, dati aperti con licenza Open Database License (ODbL)."
     },
     "display": {
       "title": "Visualizzazione",
@@ -86,7 +87,9 @@
     "shopping": {
       "title": "Spesa",
       "askPrice": "Chiedi il prezzo quando spunti",
-      "askPriceDescription": "Dopo aver spuntato un articolo, un piccolo foglio permette di annotare prezzo e negozio. Puoi saltarlo ogni volta. I prezzi restano sul telefono e danno stime di costo per le tue ricette."
+      "askPriceDescription": "Dopo aver spuntato un articolo, un piccolo foglio permette di annotare prezzo e negozio. Puoi saltarlo ogni volta. I prezzi restano sul telefono e danno stime di costo per le tue ricette.",
+      "region": "Regione dei codici a barre",
+      "regionDescription": "Quali nomi di prodotto preferisce lo scanner. Un codice a barre è uguale in ogni paese, quindi puoi scansionare qualsiasi confezione."
     }
   },
   "language": {

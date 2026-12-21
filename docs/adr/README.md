@@ -15,3 +15,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0009 | [Ai after saving fills gaps on a saved recipe](0009-ai-after-saving-fills-gaps-on-a-saved-recipe.md)                                       | Accepted |
 | 0010 | [Basic AI modes run on a free provider chosen per mode](0010-basic-ai-modes-run-on-a-free-provider-chosen-per-mode.md)                     | Proposed |
 | 0011 | [Step illustrations are labelled drawings from the same function](0011-step-illustrations-are-labelled-drawings-from-the-same-function.md) | Accepted |
+| 0012 | [Barcodes are global and are looked up in Open Food Facts](0012-barcodes-are-global-and-looked-up-in-open-food-facts.md)                   | Accepted |

@@ -20,6 +20,7 @@ import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
 import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
+import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { UNIT_GROUPS } from '@/features/recipes/units';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -74,18 +75,23 @@ function Content({
   const [unit, setUnit] = useState<string | null>(item?.unit ?? null);
   const [location, setLocation] = useState<StorageLocation>(item?.location ?? defaultLocation);
   const [expires, setExpires] = useState(item?.expiresOn ?? '');
+  const [price, setPrice] = useState(
+    item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
+  );
   const [unitOpen, setUnitOpen] = useState(false);
   const [suggest, setSuggest] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const parsed = parseOptionalNumber(quantity);
   const dateBad = expires.trim() !== '' && !isIsoDate(expires.trim());
+  const priceCents = parsePriceCents(price);
+  const priceBad = priceCents === undefined;
   const nameBad = submitted && name.trim() === '';
   const suggestions = suggest ? matchIngredients(all, name, language, 5) : [];
 
   const save = () => {
     setSubmitted(true);
-    if (name.trim() === '' || !parsed.ok || dateBad) return;
+    if (name.trim() === '' || !parsed.ok || dateBad || priceBad) return;
     onSave({
       name,
       ingredientId,
@@ -93,6 +99,7 @@ function Content({
       unit: parsed.value === null ? null : unit,
       location,
       expiresOn: expires.trim() === '' ? null : expires.trim(),
+      priceCents: priceCents ?? null,
     });
   };
 
@@ -215,6 +222,18 @@ function Content({
               onChangeText={setExpires}
             />
             {dateBad ? <HelperText type="error">{t('dialog.invalidDate')}</HelperText> : null}
+
+            <StableTextInput
+              mode="outlined"
+              label={t('bought.price')}
+              value={price}
+              keyboardType="decimal-pad"
+              error={priceBad}
+              right={<StableTextInput.Affix text="EUR" />}
+              testID="pantry-price"
+              onChangeText={setPrice}
+            />
+            {priceBad ? <HelperText type="error">{t('bought.invalidPrice')}</HelperText> : null}
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

@@ -434,6 +434,12 @@ export const inventoryItems = sqliteTable(
     /** ISO date, yyyy-mm-dd. */
     expiresOn: text('expires_on'),
     note: text('note'),
+    /** What was paid for this pack, euro cents; null when not noted. */
+    priceCents: integer('price_cents'),
+    /** Where it was bought. */
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    /** The GTIN it was scanned from. */
+    barcode: text('barcode'),
     createdAt: timestamp('created_at').notNull(),
     updatedAt: timestamp('updated_at').notNull(),
   },
@@ -452,6 +458,12 @@ export const shoppingItems = sqliteTable(
     quantity: real('quantity'),
     unit: text('unit'),
     checked: bool('checked').notNull().default(false),
+    /** What was actually bought when the line was checked off: the pack, not the need. */
+    boughtQuantity: real('bought_quantity'),
+    boughtUnit: text('bought_unit'),
+    priceCents: integer('price_cents'),
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    barcode: text('barcode'),
     /** Recipes this line was added for. */
     recipeIds: json<string[]>('recipe_ids')
       .notNull()
@@ -460,6 +472,25 @@ export const shoppingItems = sqliteTable(
   },
   (t) => [index('shopping_items_ingredient_idx').on(t.ingredientId)],
 );
+
+// ---------- Barcodes ----------
+
+/**
+ * Products the user scanned: the answer of the product database kept for offline use, or what
+ * the user typed for a code the database does not know. The user's choice of food wins.
+ */
+export const barcodeProducts = sqliteTable('barcode_products', {
+  /** GTIN as 13 digits (14 for GTIN-14, 8 for EAN-8). */
+  gtin: text('gtin').primaryKey(),
+  name: text('name').notNull(),
+  brand: text('brand'),
+  ingredientId: text('ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
+  packQuantity: real('pack_quantity'),
+  packUnit: text('pack_unit'),
+  /** 'off' from Open Food Facts, 'user' typed by the user. */
+  source: text('source').notNull().default('user'),
+  updatedAt: timestamp('updated_at').notNull(),
+});
 
 // ---------- Stores and prices (Phase 8) ----------
 

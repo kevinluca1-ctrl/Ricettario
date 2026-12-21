@@ -11,7 +11,8 @@ export type AppTarget =
         | '/(tabs)/pantry'
         | '/recipe/new'
         | '/recipe/import'
-        | '/recipe/recognize';
+        | '/recipe/recognize'
+        | '/pantry/scan';
     }
   | { type: 'random' }
   | { type: 'nutritionFilter' }
@@ -232,6 +233,24 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'kaufen',
       'buy',
       'comprare',
+    ],
+  },
+  {
+    id: 'scanBarcode',
+    kind: 'action',
+    icon: 'barcode-scan',
+    target: { type: 'route', href: '/pantry/scan' },
+    keywords: [
+      'barcode',
+      'scan',
+      'scanner',
+      'scannen',
+      'strichcode',
+      'ean',
+      'codice a barre',
+      'scansiona',
+      'kamera',
+      'camera',
     ],
   },
   {

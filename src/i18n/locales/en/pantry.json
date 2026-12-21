@@ -2,7 +2,9 @@
   "title": "Pantry",
   "segments": {
     "stock": "At home",
-    "shopping": "Shopping list"
+    "shopping": "Shopping list",
+    "stockCount": "At home ({{count}})",
+    "shoppingCount": "To buy ({{count}})"
   },
   "locations": {
     "fridge": "Fridge",
@@ -16,11 +18,15 @@
     "inDays_one": "Expires in {{count}} day",
     "inDays_other": "Expires in {{count}} days",
     "expired_one": "Expired {{count}} day ago",
-    "expired_other": "Expired {{count}} days ago"
+    "expired_other": "Expired {{count}} days ago",
+    "summary_one": "{{count}} item to use soon",
+    "summary_other": "{{count}} items to use soon"
   },
   "empty": {
     "stock": "Nothing noted at home yet. Add what you have, and a recipe can tell you what it still needs.",
-    "shopping": "The list is empty. Open a recipe, choose Check pantry, and add what is missing."
+    "shopping": "The list is empty. Open a recipe, choose Check pantry, and add what is missing.",
+    "stockTitle": "Your pantry is empty",
+    "shoppingTitle": "Nothing to buy"
   },
   "add": "Add item",
   "someAmount": "some",
@@ -42,13 +48,16 @@
   },
   "shopping": {
     "addLabel": "Add to the list",
-    "moveBought": "Move bought items to the pantry",
+    "moveBought": "Move {{count}} bought to the pantry",
     "moved_one": "{{count}} item moved to the pantry",
     "moved_other": "{{count}} items moved to the pantry",
     "clearChecked": "Remove checked items",
     "fromRecipes_one": "For {{count}} recipe",
     "fromRecipes_other": "For {{count}} recipes",
-    "share": "Share the list"
+    "share": "Share the list",
+    "progress": "{{done}} of {{total}} in the cart",
+    "spent": "{{value}} EUR so far",
+    "boughtLine": "Bought: {{text}}"
   },
   "check": {
     "menu": "Check pantry",
@@ -111,5 +120,69 @@
     "drinks": "Drinks",
     "other": "Other",
     "done": "In the basket"
+  },
+  "searchStock": "Search what is at home",
+  "allPlaces": "All",
+  "noMatch": "Nothing matches.",
+  "priceTag": "{{value}} EUR",
+  "bought": {
+    "planned": "On the list: {{amount}}",
+    "quantity": "Pack size",
+    "price": "Price paid",
+    "priceHint": "Optional. The price of the whole pack.",
+    "invalidQuantity": "Enter a number greater than 0, for example 500.",
+    "invalidPrice": "Enter the price as a number, for example 1,29.",
+    "unbuy": "Not bought",
+    "done": "In the cart",
+    "skip": "Skip"
+  },
+  "scan": {
+    "title": "Scan barcode",
+    "open": "Scan a barcode",
+    "issuedIn": "Number issued in {{country}}",
+    "issuer": {
+      "store": "In-store code",
+      "coupon": "Coupon or voucher code",
+      "gs1": "GS1 code",
+      "periodical": "Periodical",
+      "book": "Book",
+      "unknown": "Issuer unknown"
+    },
+    "newProduct": "New product",
+    "found": "Product found",
+    "offline": "No connection, so the product database could not be asked. Type the name once and the app remembers it.",
+    "unknown": "The product database does not know this code. Type the name once and the app remembers it.",
+    "food": "Food in your library",
+    "tickLine": "Tick off \"{{name}}\"",
+    "addStock": "Add to the pantry",
+    "keeps": "Keeps for about",
+    "keepsDays_one": "{{count}} day",
+    "keepsDays_other": "{{count}} days",
+    "saveList": "Tick off",
+    "saveStock": "Add to the pantry",
+    "permissionTitle": "Camera access",
+    "permissionBody": "The camera is only used to read barcodes on packs. Nothing is recorded or uploaded. You can also type the number below.",
+    "permissionButton": "Allow the camera",
+    "torch": "Torch",
+    "hintShopping": "Point the camera at a barcode to tick off a line or add what you bought.",
+    "hintStock": "Point the camera at a barcode to put the pack in your pantry.",
+    "manual": "Type the barcode number",
+    "look": "Look up",
+    "region": "Region: {{region}}",
+    "regionHint": "A barcode is the same in every country. The region only decides which product names are preferred.",
+    "invalid": "That is not a valid barcode number.",
+    "tickedLine": "Ticked off: {{name}}",
+    "added": "Added: {{name}}"
+  },
+  "regions": {
+    "de": "Germany",
+    "eu": "European Union",
+    "europe": "Rest of Europe",
+    "northAmerica": "North America",
+    "latinAmerica": "Latin America",
+    "asia": "Asia",
+    "middleEast": "Middle East",
+    "africa": "Africa",
+    "oceania": "Oceania"
   }
 }

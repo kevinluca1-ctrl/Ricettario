@@ -791,7 +791,8 @@
       "random": "Random recipe",
       "nutritionFilter": "Filter by nutrition",
       "pantry": "Pantry (what is at home)",
-      "shopping": "Shopping list"
+      "shopping": "Shopping list",
+      "scanBarcode": "Scan a barcode"
     },
     "hint": "Try fewer words, or check the spelling."
   }

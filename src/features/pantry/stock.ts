@@ -312,3 +312,10 @@ export function cookability(
     missing: checks.filter((check) => check.status !== 'have' && check.status !== 'check').length,
   };
 }
+
+/** The ISO date `days` after `from`, in local time. Used for "keeps about a week". */
+export function isoDateIn(days: number, from: Date): string {
+  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

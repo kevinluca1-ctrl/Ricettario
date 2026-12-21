@@ -2,7 +2,9 @@
   "title": "Vorrat",
   "segments": {
     "stock": "Zuhause",
-    "shopping": "Einkaufsliste"
+    "shopping": "Einkaufsliste",
+    "stockCount": "Zuhause ({{count}})",
+    "shoppingCount": "Einkaufen ({{count}})"
   },
   "locations": {
     "fridge": "Kühlschrank",
@@ -16,11 +18,15 @@
     "inDays_one": "Läuft in {{count}} Tag ab",
     "inDays_other": "Läuft in {{count}} Tagen ab",
     "expired_one": "Seit {{count}} Tag abgelaufen",
-    "expired_other": "Seit {{count}} Tagen abgelaufen"
+    "expired_other": "Seit {{count}} Tagen abgelaufen",
+    "summary_one": "{{count}} Artikel bald verbrauchen",
+    "summary_other": "{{count}} Artikel bald verbrauchen"
   },
   "empty": {
     "stock": "Noch nichts notiert. Trag ein, was du zuhause hast, dann sagt dir ein Rezept, was noch fehlt.",
-    "shopping": "Die Liste ist leer. Öffne ein Rezept, wähle Vorrat prüfen und füge hinzu, was fehlt."
+    "shopping": "Die Liste ist leer. Öffne ein Rezept, wähle Vorrat prüfen und füge hinzu, was fehlt.",
+    "stockTitle": "Dein Vorrat ist leer",
+    "shoppingTitle": "Nichts zu kaufen"
   },
   "add": "Artikel hinzufügen",
   "someAmount": "etwas",
@@ -42,13 +48,16 @@
   },
   "shopping": {
     "addLabel": "Zur Liste hinzufügen",
-    "moveBought": "Gekaufte in den Vorrat verschieben",
+    "moveBought": "{{count}} Gekauftes in den Vorrat legen",
     "moved_one": "{{count}} Artikel in den Vorrat verschoben",
     "moved_other": "{{count}} Artikel in den Vorrat verschoben",
     "clearChecked": "Abgehakte entfernen",
     "fromRecipes_one": "Für {{count}} Rezept",
     "fromRecipes_other": "Für {{count}} Rezepte",
-    "share": "Liste teilen"
+    "share": "Liste teilen",
+    "progress": "{{done}} von {{total}} im Korb",
+    "spent": "{{value}} EUR bisher",
+    "boughtLine": "Gekauft: {{text}}"
   },
   "check": {
     "menu": "Vorrat prüfen",
@@ -111,5 +120,69 @@
     "drinks": "Getränke",
     "other": "Sonstiges",
     "done": "Im Korb"
+  },
+  "searchStock": "Im Vorrat suchen",
+  "allPlaces": "Alle",
+  "noMatch": "Nichts passt.",
+  "priceTag": "{{value}} EUR",
+  "bought": {
+    "planned": "Auf der Liste: {{amount}}",
+    "quantity": "Packungsgröße",
+    "price": "Bezahlter Preis",
+    "priceHint": "Optional. Der Preis der ganzen Packung.",
+    "invalidQuantity": "Gib eine Zahl größer als 0 ein, zum Beispiel 500.",
+    "invalidPrice": "Gib den Preis als Zahl ein, zum Beispiel 1,29.",
+    "unbuy": "Nicht gekauft",
+    "done": "Im Korb",
+    "skip": "Überspringen"
+  },
+  "scan": {
+    "title": "Barcode scannen",
+    "open": "Barcode scannen",
+    "issuedIn": "Nummer vergeben in {{country}}",
+    "issuer": {
+      "store": "Ladeninterner Code",
+      "coupon": "Gutschein- oder Couponcode",
+      "gs1": "GS1-Code",
+      "periodical": "Zeitschrift",
+      "book": "Buch",
+      "unknown": "Herkunft der Nummer unbekannt"
+    },
+    "newProduct": "Neues Produkt",
+    "found": "Produkt gefunden",
+    "offline": "Keine Verbindung, die Produktdatenbank konnte nicht gefragt werden. Gib den Namen einmal ein, die App merkt ihn sich.",
+    "unknown": "Die Produktdatenbank kennt diesen Code nicht. Gib den Namen einmal ein, die App merkt ihn sich.",
+    "food": "Lebensmittel in deiner Bibliothek",
+    "tickLine": "\"{{name}}\" abhaken",
+    "addStock": "In den Vorrat",
+    "keeps": "Hält ungefähr",
+    "keepsDays_one": "{{count}} Tag",
+    "keepsDays_other": "{{count}} Tage",
+    "saveList": "Abhaken",
+    "saveStock": "In den Vorrat",
+    "permissionTitle": "Kamerazugriff",
+    "permissionBody": "Die Kamera liest nur Barcodes auf Packungen. Es wird nichts aufgenommen oder hochgeladen. Du kannst die Nummer auch unten eintippen.",
+    "permissionButton": "Kamera erlauben",
+    "torch": "Taschenlampe",
+    "hintShopping": "Halte die Kamera auf einen Barcode, um eine Zeile abzuhaken oder Gekauftes hinzuzufügen.",
+    "hintStock": "Halte die Kamera auf einen Barcode, um die Packung in den Vorrat zu legen.",
+    "manual": "Barcode-Nummer eintippen",
+    "look": "Suchen",
+    "region": "Region: {{region}}",
+    "regionHint": "Ein Barcode ist in jedem Land derselbe. Die Region bestimmt nur, welche Produktnamen bevorzugt werden.",
+    "invalid": "Das ist keine gültige Barcode-Nummer.",
+    "tickedLine": "Abgehakt: {{name}}",
+    "added": "Hinzugefügt: {{name}}"
+  },
+  "regions": {
+    "de": "Deutschland",
+    "eu": "Europäische Union",
+    "europe": "Übriges Europa",
+    "northAmerica": "Nordamerika",
+    "latinAmerica": "Lateinamerika",
+    "asia": "Asien",
+    "middleEast": "Naher Osten",
+    "africa": "Afrika",
+    "oceania": "Ozeanien"
   }
 }
