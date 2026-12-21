@@ -31,7 +31,12 @@
       "apply": "Apply",
       "clear": "No limits"
     },
-    "import": "Import from a website"
+    "import": "Import from a website",
+    "variantCount_one": "{{count}} variant",
+    "variantCount_other": "{{count}} variants",
+    "variantOf": "Variant of {{title}}",
+    "count_one": "{{count}} recipe",
+    "count_other": "{{count}} recipes"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -314,7 +319,10 @@
       "failed": "This photo could not be saved. Try another one.",
       "use": "Use this photo",
       "close": "Close"
-    }
+    },
+    "reorder": "Reorder photos",
+    "reorderHint": "The first photo is the cover.",
+    "item": "Photo {{index}}"
   },
   "variant": {
     "create": "Create variant",

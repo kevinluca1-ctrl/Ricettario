@@ -4,6 +4,7 @@ import { PaperProvider } from 'react-native-paper';
 import RecipeListScreen from '../../app/(tabs)/index';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { createRecipe } from '@/db/repositories/recipes';
+import { createVariant } from '@/db/repositories/variants';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -61,7 +62,9 @@ describe('recipe list screen', () => {
     await renderList(db);
 
     expect(screen.getByText('Culurgiones')).toBeTruthy();
-    expect(screen.getByText('Italian · First course (pasta, risotto) · 1 h 30 min')).toBeTruthy();
+    expect(screen.getByText('Italian · First course (pasta, risotto)')).toBeTruthy();
+    expect(screen.getByText('1 h 30 min')).toBeTruthy();
+    expect(screen.getByText('2 recipes')).toBeTruthy();
     expect(screen.getByText('Stollen')).toBeTruthy();
 
     await act(async () => {
@@ -74,6 +77,33 @@ describe('recipe list screen', () => {
       fireEvent.changeText(screen.getByTestId('recipe-search'), 'nothing like this');
     });
     expect(screen.getByText('No recipe matches your search or filters.')).toBeTruthy();
+  });
+
+  it('shows a variant as a pill on its original, not as a second card', async () => {
+    const parent = createRecipe(db, { title: 'Lasagne', cuisine: 'cuisine.italian' });
+    const child = createVariant(db, parent, {
+      variantType: 'dietary',
+      title: 'Lasagne (vegan)',
+      variantSummary: null,
+    });
+    createVariant(db, parent, {
+      variantType: 'personal',
+      title: 'Lasagne (mine)',
+      variantSummary: null,
+    });
+    await renderList(db);
+    expect(screen.getByText('Lasagne')).toBeTruthy();
+    expect(screen.queryByText('Lasagne (vegan)')).toBeNull();
+    expect(screen.queryByTestId(`recipe-${child}`)).toBeNull();
+    expect(screen.getByText('2 variants')).toBeTruthy();
+    expect(screen.getByText('1 recipe')).toBeTruthy();
+
+    // A search that only matches the variant shows it, saying what it is a variant of.
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('recipe-search'), 'vegan');
+    });
+    expect(screen.getByText('Lasagne (vegan)')).toBeTruthy();
+    expect(screen.getByText('Variant of Lasagne')).toBeTruthy();
   });
 
   it('opens a random recipe that matches the current search', async () => {

@@ -347,6 +347,22 @@ export function matchIngredientName(
 
 /** Site words for courses that are no term name ("Primi piatti", "Backen", "Main dish"). */
 const COURSE_WORDS: Readonly<Record<string, string>> = {
+  'first course': 'first_course',
+  'first courses': 'first_course',
+  'pasta course': 'first_course',
+  'primo piatto': 'first_course',
+  'erster gang': 'first_course',
+  'second course': 'main_course',
+  'secondo piatto': 'main_course',
+  'main meal': 'main_course',
+  'main entree': 'main_course',
+  'zweiter gang': 'main_course',
+  antipasto: 'starter',
+  starter: 'starter',
+  'side dishes': 'side_dish',
+  contorno: 'side_dish',
+  'piatto unico': 'one_dish_meal',
+  eintopf: 'one_dish_meal',
   'primi piatti': 'first_course',
   primi: 'first_course',
   'secondi piatti': 'main_course',
@@ -423,9 +439,13 @@ function sameStem(a: string, b: string): boolean {
 }
 
 function termNames(term: CatalogTerm): string[] {
-  return Object.values(term.names)
-    .filter((name): name is string => !!name)
-    .map(normalizeName);
+  const names = Object.values(term.names).filter((name): name is string => !!name);
+  // "First course (pasta, risotto)" is also known as "First course": the explanation in
+  // brackets is for the picker, a source never writes it (found on the phone: empty course).
+  const plain = names
+    .map((name) => name.replace(/\s*\([^)]*\)/g, ''))
+    .filter((name) => name.trim() !== '' && !names.includes(name));
+  return [...names, ...plain].map(normalizeName);
 }
 
 /** First part of the source text ("Dinner, Main course") that names a term of this kind. */

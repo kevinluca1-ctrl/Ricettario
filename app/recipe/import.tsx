@@ -43,7 +43,8 @@ import {
   type PickedDocument,
 } from '@/features/import/filePrep';
 import { enrichWithAi } from '@/features/import/ai/aiClient';
-import { mergeEnrichment } from '@/features/import/enrichMerge';
+import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
+import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
@@ -66,8 +67,21 @@ type Stage =
       /** Visible text of a page that loaded but had no recipe data: input for the AI reader. */
       pageText: string | null;
     }
-  | { step: 'questions'; draft: DraftRecipe; catalog: Catalog; mapped: MappedDraft }
-  | { step: 'review'; draft: DraftRecipe; mapped: MappedDraft; values: RecipeFormValues };
+  | {
+      step: 'questions';
+      draft: DraftRecipe;
+      catalog: Catalog;
+      mapped: MappedDraft;
+      aiFields: SuggestibleField[];
+    }
+  | {
+      step: 'review';
+      draft: DraftRecipe;
+      mapped: MappedDraft;
+      values: RecipeFormValues;
+      /** Fields the AI filled in: shown as unconfirmed suggestions. */
+      aiFields: SuggestibleField[];
+    };
 
 /** Website import: link, then the open questions, then the normal form to check and save. */
 export default function ImportRecipeScreen() {
@@ -196,7 +210,12 @@ export default function ImportRecipeScreen() {
     });
     setMealState({ loading: false, error: null });
     // A failed enrichment never blocks the import: the plain database recipe goes on.
-    proceed(result.ok ? mergeEnrichment(mapped, result.data) : mapped);
+    if (result.ok) {
+      const merged = mergeEnrichment(mapped, result.data);
+      proceed(merged, aiFilledFields(mapped, merged));
+    } else {
+      proceed(mapped);
+    }
   };
 
   const readFiles = async () => {
@@ -257,7 +276,7 @@ export default function ImportRecipeScreen() {
     setTranslation({ status: 'done', error: null });
   };
 
-  const proceed = (draft: DraftRecipe) => {
+  const proceed = (draft: DraftRecipe, aiFields: SuggestibleField[] = []) => {
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
     setUseStepPhotos(false);
@@ -269,10 +288,16 @@ export default function ImportRecipeScreen() {
     };
     const mapped = mapDraft(draft, catalog);
     if (questionsToAsk(mapped.questions).length > 0) {
-      setStage({ step: 'questions', draft, catalog, mapped });
+      setStage({ step: 'questions', draft, catalog, mapped, aiFields });
     } else {
       const input = applyAnswers(mapped, emptyAnswers(mapped.questions));
-      setStage({ step: 'review', draft, mapped, values: toFormValues(input, language) });
+      setStage({
+        step: 'review',
+        draft,
+        mapped,
+        values: toFormValues(input, language),
+        aiFields,
+      });
     }
   };
 
@@ -437,12 +462,13 @@ export default function ImportRecipeScreen() {
     );
   }
   if (stage.step === 'questions') {
-    const { draft, catalog, mapped } = stage;
+    const { draft, catalog, mapped, aiFields } = stage;
     const done = (answers: ImportAnswers) =>
       setStage({
         step: 'review',
         draft,
         mapped,
+        aiFields,
         values: toFormValues(applyAnswers(mapped, answers), language),
       });
     return (
@@ -459,6 +485,7 @@ export default function ImportRecipeScreen() {
       <RecipeForm
         key={formVersion}
         initialValues={stage.values}
+        initialSuggested={aiSuggestions(stage.values, stage.aiFields)}
         onSubmit={onSubmit}
         unsaved
         header={

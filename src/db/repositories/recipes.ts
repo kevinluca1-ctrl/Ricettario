@@ -80,6 +80,8 @@ export type RecipeSummary = Pick<
   | 'parentRecipeId'
   | 'variantType'
 > & {
+  /** Title of the recipe this one is a variant of; null for an original. */
+  parentTitle: string | null;
   coverUri: string | null;
   /** Small copy of the cover for lists; null until it is made. */
   coverThumbUri: string | null;
@@ -432,6 +434,9 @@ export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary
       isFavorite: recipes.isFavorite,
       parentRecipeId: recipes.parentRecipeId,
       variantType: recipes.variantType,
+      parentTitle: sql<
+        string | null
+      >`(SELECT p.title FROM recipes p WHERE p.id = ${recipes.parentRecipeId})`,
       coverUri: photos.uriLocal,
       coverThumbUri: photos.thumbUri,
       coverWidth: photos.width,

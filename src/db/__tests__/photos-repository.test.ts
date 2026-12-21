@@ -51,6 +51,15 @@ describe('photos repository', () => {
     expect(() => setCoverPhoto(db, recipeId, foreign ?? '')).toThrow(/does not belong/);
   });
 
+  it('puts a chosen cover first and keeps the others in order (found on the phone)', () => {
+    const [, , c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c'), file('d')]);
+    setCoverPhoto(db, recipeId, c ?? '');
+    expect(cover()).toBe(c);
+    expect(photoPaths()).toEqual(['photos/c.jpg', 'photos/a.jpg', 'photos/b.jpg', 'photos/d.jpg']);
+    setCoverPhoto(db, recipeId, c ?? '');
+    expect(photoPaths()?.slice(0, 1)).toEqual(['photos/c.jpg']);
+  });
+
   it('moves the cover to the next photo when the cover is deleted', () => {
     const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
     expect(deleteRecipePhoto(db, a ?? '')).toBe('photos/a.jpg');
@@ -66,6 +75,15 @@ describe('photos repository', () => {
     const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
     reorderRecipePhotos(db, recipeId, [c ?? '', a ?? '', b ?? '']);
     expect(photoPaths()).toEqual(['photos/c.jpg', 'photos/a.jpg', 'photos/b.jpg']);
+    expect(cover()).toBe(c);
+  });
+
+  it('ignores unknown and repeated ids when reordering and keeps photos left out', () => {
+    const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
+    reorderRecipePhotos(db, recipeId, ['nope', b ?? '', b ?? '']);
+    expect(photoPaths()).toEqual(['photos/b.jpg', 'photos/a.jpg', 'photos/c.jpg']);
+    expect(cover()).toBe(b);
+    expect([a, c]).toHaveLength(2);
   });
 
   it('returns photo files when the recipe is deleted', () => {

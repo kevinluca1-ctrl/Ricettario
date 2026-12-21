@@ -1,4 +1,8 @@
 import type { DraftRecipe } from './draft';
+import type { RecipeFormValues } from '@/features/recipes/form';
+import type { SuggestibleField } from '@/features/suggestions/candidates';
+import type { SuggestedBy } from '@/features/suggestions/useFormSuggestions';
+
 import type { Enrichment } from './ai/enrich';
 
 function union(first: readonly string[], second: readonly string[], max: number): string[] {
@@ -46,4 +50,34 @@ export function mergeEnrichment(draft: DraftRecipe, enrichment: Enrichment): Dra
         ? { value: enrichment.servings, confidence: 'medium' }
         : draft.servings,
   };
+}
+
+/** The form fields the AI filled in: empty in the source, set after the merge. */
+export function aiFilledFields(before: DraftRecipe, after: DraftRecipe): SuggestibleField[] {
+  const fields: SuggestibleField[] = [];
+  if (!before.cuisine && after.cuisine) fields.push('cuisine');
+  if (!before.course && after.course) fields.push('course');
+  if (before.difficulty === null && after.difficulty !== null) fields.push('difficulty');
+  if (before.prepMin === null && after.prepMin !== null) fields.push('prepMin');
+  if (before.cookMin === null && after.cookMin !== null) fields.push('cookMin');
+  if (!before.localDishName && after.localDishName) fields.push('dishLocalName');
+  if (!before.origin && after.origin) fields.push('origins');
+  if (after.themes.length > before.themes.length) fields.push('themeIds');
+  return fields;
+}
+
+const isFilled = (value: unknown): boolean =>
+  Array.isArray(value) ? value.length > 0 : value !== null && value !== undefined && value !== '';
+
+/**
+ * Marks the AI's fields as suggestions in the review form, but only those that really hold a
+ * value there: a word the app could not place stays a hint and is not marked.
+ */
+export function aiSuggestions(
+  values: RecipeFormValues,
+  fields: readonly SuggestibleField[],
+): SuggestedBy {
+  const marked: SuggestedBy = {};
+  for (const field of fields) if (isFilled(values[field])) marked[field] = 'ai';
+  return marked;
 }

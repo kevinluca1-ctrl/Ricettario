@@ -19,6 +19,7 @@ import {
   deleteRecipePhoto,
   addRecipePhotos,
   photoCrop,
+  reorderRecipePhotos,
   setCoverPhoto,
   setPhotoCrop,
 } from '@/db/repositories/photos';
@@ -30,6 +31,7 @@ import { CroppedImage } from '@/features/photos/CroppedImage';
 import { SuggestedPhotoCard } from '@/features/suggestions/components/SuggestedPhotoCard';
 import { WebPhotoDialog } from '@/features/photos/WebPhotoDialog';
 import type { WebPhoto } from '@/features/photos/webPhotos';
+import { ReorderSheet } from './ReorderSheet';
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSuggestion';
@@ -87,9 +89,12 @@ export function RecipePhotos({
     onAdded(ids);
   };
   const [viewing, setViewing] = useState<number | null>(null);
+  const [reordering, setReordering] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
 
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? null;
+  // The cover is always first; older recipes may still have it further back.
+  const ordered = cover ? [cover, ...photos.filter((photo) => photo.id !== cover.id)] : photos;
   const pick = (source: () => Promise<void>) => {
     setMenuOpen(false);
     void source();
@@ -134,7 +139,7 @@ export function RecipePhotos({
       ) : null}
       {cover ? (
         <Pressable
-          onPress={() => setViewing(photos.indexOf(cover))}
+          onPress={() => setViewing(0)}
           accessibilityLabel={t('photos.open', { index: 1 })}
         >
           <CroppedImage
@@ -165,7 +170,7 @@ export function RecipePhotos({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.strip}
         >
-          {photos.map((photo, index) => (
+          {ordered.map((photo, index) => (
             <Pressable
               key={photo.id}
               onPress={() => setViewing(index)}
@@ -194,6 +199,16 @@ export function RecipePhotos({
               <Icon source="plus" size={24} color={theme.colors.onSurfaceVariant} />
             </Pressable>,
           )}
+          {ordered.length > 1 ? (
+            <Pressable
+              onPress={() => setReordering(true)}
+              style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
+              accessibilityLabel={t('photos.reorder')}
+              testID="reorder-photos"
+            >
+              <Icon source="swap-horizontal" size={24} color={theme.colors.onSurfaceVariant} />
+            </Pressable>
+          ) : null}
         </ScrollView>
       ) : null}
 
@@ -205,15 +220,15 @@ export function RecipePhotos({
       ) : null}
 
       <PhotoViewer
-        photos={photos.map((photo) => ({ key: photo.id, uri: resolvePhotoUri(photo.uriLocal) }))}
+        photos={ordered.map((photo) => ({ key: photo.id, uri: resolvePhotoUri(photo.uriLocal) }))}
         index={viewing}
         onClose={() => setViewing(null)}
         renderFooter={(index) => {
-          const shown = photos[index];
+          const shown = ordered[index];
           return shown ? <PhotoCreditLine photo={shown} /> : null;
         }}
         renderActions={(index) => {
-          const shown = photos[index];
+          const shown = ordered[index];
           if (!shown) return null;
           return (
             <>
@@ -255,6 +270,37 @@ export function RecipePhotos({
           );
         }}
       />
+
+      {reordering ? (
+        <ReorderSheet
+          title={`${t('photos.reorder')}: ${t('photos.reorderHint')}`}
+          items={ordered}
+          keyOf={(photo) => photo.id}
+          renderLabel={(photo, index) => (
+            <View style={styles.reorderRow}>
+              <Image
+                source={{ uri: resolvePhotoUri(photo.thumbUri ?? photo.uriLocal) }}
+                style={styles.thumb}
+                contentFit="cover"
+              />
+              <Text variant="bodyLarge">
+                {index === 0 ? t('photos.isCover') : t('photos.item', { index: index + 1 })}
+              </Text>
+            </View>
+          )}
+          onCancel={() => setReordering(false)}
+          onDone={(next) => {
+            mutate((db) =>
+              reorderRecipePhotos(
+                db,
+                recipeId,
+                next.map((photo) => photo.id),
+              ),
+            );
+            setReordering(false);
+          }}
+        />
+      ) : null}
 
       {cropping && cropping.width && cropping.height ? (
         <CropEditor
@@ -341,6 +387,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  reorderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   importing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
   viewerLabel: { color: palette.white, paddingHorizontal: spacing.md },
   credit: { position: 'absolute', bottom: spacing.xl, left: spacing.md, right: spacing.md },

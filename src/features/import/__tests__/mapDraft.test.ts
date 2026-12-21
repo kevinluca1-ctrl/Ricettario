@@ -143,6 +143,23 @@ describe('fitting a draft into the app', () => {
     expect(tagged.unplaced.tags).toEqual(['Lieblingsrezept']);
   });
 
+  it('places a course by the name without its bracket note (found on the phone: empty course)', () => {
+    for (const [word, id] of [
+      ['First course', 'course.first_course'],
+      ['first course', 'course.first_course'],
+      ['Pasta course', 'course.first_course'],
+      ['Primo piatto', 'course.first_course'],
+      ['Erster Gang', 'course.first_course'],
+      ['Main course', 'course.main_course'],
+      ['Starter', 'course.starter'],
+      ['Side dish', 'course.side_dish'],
+      ['One-dish meal', 'course.one_dish_meal'],
+    ] as const) {
+      expect(mapDraft(draftOf({ course: word }), catalog).recipe.course).toBe(id);
+    }
+    expect(mapDraft(draftOf({ course: 'Pork' }), catalog).recipe.course).toBeNull();
+  });
+
   it('turns reader uncertainties, unknown servings, origin and themes into questions', () => {
     const christmas = catalog.themes.find((theme) => theme.names.en === 'Christmas');
     const draft = draftOf({

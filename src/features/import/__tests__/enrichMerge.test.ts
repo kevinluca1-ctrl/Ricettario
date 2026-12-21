@@ -1,7 +1,8 @@
 /** @jest-environment node */
 import { enrichmentSchema } from '../ai/enrich';
 import { parseDraft } from '../draft';
-import { mergeEnrichment } from '../enrichMerge';
+import { aiFilledFields, aiSuggestions, mergeEnrichment } from '../enrichMerge';
+import { toFormValues } from '@/features/recipes/form';
 
 function draft(extra: object = {}) {
   const result = parseDraft({
@@ -55,5 +56,33 @@ describe('merging AI suggestions into a draft', () => {
       enrichment,
     );
     expect(known.servings).toEqual({ value: 2, confidence: 'high' });
+  });
+});
+
+describe('marking what the AI filled in', () => {
+  it('lists only fields that were empty in the source', () => {
+    const before = draft();
+    const after = mergeEnrichment(before, enrichment);
+    expect(aiFilledFields(before, after).sort()).toEqual(
+      ['course', 'cookMin', 'difficulty', 'dishLocalName', 'origins', 'prepMin', 'themeIds'].sort(),
+    );
+    // The cuisine was in the source, so it is not marked.
+    expect(aiFilledFields(before, after)).not.toContain('cuisine');
+    expect(aiFilledFields(before, before)).toEqual([]);
+  });
+
+  it('marks a field only when the form really holds a value for it', () => {
+    const values = toFormValues(null, 'en');
+    expect(aiSuggestions(values, ['course', 'prepMin'])).toEqual({});
+    expect(
+      aiSuggestions({ ...values, course: 'course.main_course', prepMin: '10' }, [
+        'course',
+        'prepMin',
+        'cookMin',
+      ]),
+    ).toEqual({
+      course: 'ai',
+      prepMin: 'ai',
+    });
   });
 });

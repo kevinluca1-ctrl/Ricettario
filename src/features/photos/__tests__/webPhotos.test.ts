@@ -1,6 +1,12 @@
 /** @jest-environment node */
 import { searchWebPhotos } from '../webPhotosClient';
-import { licenseLabel, parseWebPhotos, webPhotoSearchUrl } from '../webPhotos';
+import {
+  licenseLabel,
+  mergeWebPhotos,
+  parseWebPhotos,
+  webPhotoQueries,
+  webPhotoSearchUrl,
+} from '../webPhotos';
 
 const good = {
   id: 'a1',
@@ -14,13 +20,48 @@ const good = {
 };
 
 describe('browse web photos', () => {
-  it('searches by the title only, free licenses, photographs, no mature content', () => {
-    const url = new URL(webPhotoSearchUrl('  Spaghetti   alla Carbonara '));
+  it('searches by words only, free licenses, no mature content, photographs on request', () => {
+    const url = new URL(webPhotoSearchUrl('  Spaghetti   alla Carbonara food '));
     expect(url.searchParams.get('q')).toBe('Spaghetti alla Carbonara food');
     expect(url.searchParams.get('license')).toBe('cc0,pdm,by,by-sa');
     expect(url.searchParams.get('mature')).toBe('false');
     expect(url.searchParams.get('category')).toBe('photograph');
+    expect(
+      new URL(webPhotoSearchUrl('Carbonara', { category: false })).searchParams.has('category'),
+    ).toBe(false);
+    expect(Number(url.searchParams.get('page_size'))).toBeGreaterThanOrEqual(20);
     expect(() => webPhotoSearchUrl(' a ')).toThrow();
+  });
+
+  it('turns an odd title into several searches (found on the phone: too few photos)', () => {
+    const queries = webPhotoQueries('Braised Pork Belly (Hong Shao Rou/红烧肉) (optimized)');
+    expect(queries.map((query) => query.q)).toEqual([
+      'Braised Pork Belly food',
+      'Braised Pork Belly',
+      'Hong Shao Rou food',
+      'Pork Belly food',
+    ]);
+    expect(queries[0]?.category).toBe(true);
+    expect(webPhotoQueries('Spaghetti "carbonara"').map((query) => query.q)).toEqual([
+      'Spaghetti carbonara food',
+      'Spaghetti carbonara',
+    ]);
+    expect(webPhotoQueries('红烧肉')).toEqual([]);
+    expect(webPhotoQueries('Lasagne bolognese (variant)')[0]?.q).toBe('Lasagne bolognese food');
+  });
+
+  it('merges lists with the best first and no photo twice', () => {
+    const photo = (id: string, url = `https://example.org/${id}.jpg`) => ({
+      id,
+      thumbUrl: url,
+      downloadUrl: url,
+      attribution: {} as never,
+    });
+    const merged = mergeWebPhotos([
+      [photo('a'), photo('b')],
+      [photo('b'), photo('c'), photo('d', 'https://example.org/a.jpg')],
+    ]);
+    expect(merged.map((item) => item.id)).toEqual(['a', 'b', 'c']);
   });
 
   it('turns results into photos with their credit', () => {
@@ -59,9 +100,29 @@ describe('browse web photos', () => {
     expect(licenseLabel('by', '2.0')).toBe('CC BY 2.0');
   });
 
-  it('fetches, and fails loudly on an error status', async () => {
-    const ok = jest.fn(async () => new Response(JSON.stringify({ results: [good] })));
-    expect(await searchWebPhotos('Carbonara', ok as unknown as typeof fetch)).toHaveLength(1);
+  it('runs every search and merges the answers', async () => {
+    const other = { ...good, id: 'a2', url: 'https://example.org/other.jpg' };
+    const seen: string[] = [];
+    const fetcher = jest.fn(async (url: string) => {
+      seen.push(new URL(url).searchParams.get('q') ?? '');
+      return new Response(JSON.stringify({ results: seen.length === 1 ? [good] : [good, other] }));
+    });
+    const photos = await searchWebPhotos(
+      'Pork Belly (Hong Shao Rou)',
+      fetcher as unknown as typeof fetch,
+    );
+    expect(photos.map((photo) => photo.id)).toEqual(['a1', 'a2']);
+    expect(seen.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps going when one search fails, and fails loudly only when all do', async () => {
+    let n = 0;
+    const half = jest.fn(async () =>
+      ++n === 1
+        ? new Response('x', { status: 429 })
+        : new Response(JSON.stringify({ results: [good] })),
+    );
+    expect(await searchWebPhotos('Carbonara', half as unknown as typeof fetch)).toHaveLength(1);
     const bad = jest.fn(async () => new Response('x', { status: 429 }));
     await expect(searchWebPhotos('Carbonara', bad as unknown as typeof fetch)).rejects.toThrow(
       '429',

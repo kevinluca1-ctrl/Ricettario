@@ -31,7 +31,12 @@
       "apply": "Anwenden",
       "clear": "Keine Grenzen"
     },
-    "import": "Von einer Website importieren"
+    "import": "Von einer Website importieren",
+    "variantCount_one": "{{count}} Variante",
+    "variantCount_other": "{{count}} Varianten",
+    "variantOf": "Variante von {{title}}",
+    "count_one": "{{count}} Rezept",
+    "count_other": "{{count}} Rezepte"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -314,7 +319,10 @@
       "failed": "Dieses Foto konnte nicht gespeichert werden. Probiere ein anderes.",
       "use": "Dieses Foto verwenden",
       "close": "Schließen"
-    }
+    },
+    "reorder": "Fotos anordnen",
+    "reorderHint": "Das erste Foto ist das Titelbild.",
+    "item": "Foto {{index}}"
   },
   "variant": {
     "create": "Variante erstellen",

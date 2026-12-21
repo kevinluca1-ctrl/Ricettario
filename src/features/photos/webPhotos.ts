@@ -8,18 +8,78 @@ import type { PhotoAttribution } from '@/db/repositories/photos';
 const API = 'https://api.openverse.org/v1/images/';
 /** Public domain, CC0, CC BY and CC BY-SA: reuse with credit, as for Commons photos. */
 const LICENSES = 'cc0,pdm,by,by-sa';
-export const WEB_PHOTO_LIMIT = 12;
+/** Per search; several searches are merged, so the dialog shows up to `WEB_PHOTO_MAX`. */
+export const WEB_PHOTO_PAGE_SIZE = 20;
+export const WEB_PHOTO_MAX = 40;
 
-export function webPhotoSearchUrl(title: string): string {
-  const query = title.trim().replace(/\s+/g, ' ').slice(0, 100);
-  if (query.length < 2) throw new Error('Search text too short');
+/** Words that mark a copy of a recipe, not the dish: left out of what is searched. */
+const COPY_MARKS = new Set([
+  'optimized',
+  'optimised',
+  'optimiert',
+  'ottimizzato',
+  'variant',
+  'variante',
+  'copy',
+  'kopie',
+  'copia',
+  'recipe',
+  'rezept',
+  'ricetta',
+]);
+
+/** Letters of the Latin script only: a search engine for photos does not need "红烧肉". */
+function latinOnly(text: string): string {
+  return text
+    .replace(/[^\p{Script=Latin}\p{N}\s'’-]/gu, ' ')
+    .split(/\s+/)
+    .filter((word) => word.length > 0 && !COPY_MARKS.has(word.toLowerCase()))
+    .join(' ');
+}
+
+/**
+ * What to search for, best first. A title such as `Braised Pork Belly (Hong Shao Rou/红烧肉)
+ * (optimized)` becomes the plain dish, its local name and a shorter version, so one odd title
+ * does not leave the dialog empty. Pure; the same words are never searched twice.
+ */
+export function webPhotoQueries(title: string): { q: string; category: boolean }[] {
+  const brackets = [...title.matchAll(/[(\[]([^)\]]*)[)\]]/g)].map((match) => match[1] ?? '');
+  const main = latinOnly(title.replace(/[(\[][^)\]]*[)\]]/g, ' '));
+  const words = main.split(' ').filter(Boolean);
+  const queries: { q: string; category: boolean }[] = [];
+  const add = (q: string, category: boolean) => {
+    const text = q.trim().replace(/\s+/g, ' ').slice(0, 100);
+    if (
+      text.length >= 2 &&
+      !queries.some((query) => query.q.toLowerCase() === text.toLowerCase())
+    ) {
+      queries.push({ q: text, category });
+    }
+  };
+  if (main.length >= 2) {
+    add(`${main} food`, true);
+    add(main, false);
+  }
+  for (const inside of brackets) {
+    const local = latinOnly(inside.split('/')[0] ?? '');
+    if (local.split(' ').filter(Boolean).length >= 1) add(`${local} food`, false);
+  }
+  // The last words name the food ("Pork Belly"); the first ones often only describe it.
+  if (words.length > 2) add(`${words.slice(-2).join(' ')} food`, false);
+  return queries.slice(0, 5);
+}
+
+/** The address of one search. `category` limits it to photographs (fewer, better results). */
+export function webPhotoSearchUrl(query: string, options: { category?: boolean } = {}): string {
+  const text = query.trim().replace(/\s+/g, ' ').slice(0, 100);
+  if (text.length < 2) throw new Error('Search text too short');
   const params = new URLSearchParams({
-    q: `${query} food`,
+    q: text,
     license: LICENSES,
-    category: 'photograph',
     mature: 'false',
-    page_size: String(WEB_PHOTO_LIMIT),
+    page_size: String(WEB_PHOTO_PAGE_SIZE),
   });
+  if (options.category ?? true) params.set('category', 'photograph');
   return `${API}?${params.toString()}`;
 }
 
@@ -81,4 +141,19 @@ export function parseWebPhotos(json: unknown): WebPhoto[] {
     });
   }
   return photos;
+}
+
+/** Several answers in one list: the best query first, a photo never twice. */
+export function mergeWebPhotos(lists: readonly (readonly WebPhoto[])[]): WebPhoto[] {
+  const seen = new Set<string>();
+  const merged: WebPhoto[] = [];
+  for (const list of lists) {
+    for (const photo of list) {
+      if (seen.has(photo.id) || seen.has(photo.downloadUrl)) continue;
+      seen.add(photo.id);
+      seen.add(photo.downloadUrl);
+      merged.push(photo);
+    }
+  }
+  return merged.slice(0, WEB_PHOTO_MAX);
 }

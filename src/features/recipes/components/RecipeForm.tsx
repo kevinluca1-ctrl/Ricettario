@@ -13,7 +13,7 @@ import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { SuggestedField } from '@/features/suggestions/components/SuggestedField';
 import { SuggestionBar } from '@/features/suggestions/components/SuggestionBar';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
-import { useFormSuggestions } from '@/features/suggestions/useFormSuggestions';
+import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
 import { ConfirmDialog } from '@/ui';
 import { parseQuantity } from '../format';
@@ -35,6 +35,8 @@ type Props = {
   unsaved?: boolean;
   /** Shown above the fields, e.g. the source of an import. */
   header?: ReactNode;
+  /** Fields that start out as unconfirmed suggestions, e.g. what the AI filled in on import. */
+  initialSuggested?: SuggestedBy;
 };
 
 /** Translated error text for an error key from the form conversion. */
@@ -46,7 +48,13 @@ function useErrorText() {
       : undefined;
 }
 
-export function RecipeForm({ initialValues, onSubmit, unsaved = false, header }: Props) {
+export function RecipeForm({
+  initialValues,
+  onSubmit,
+  unsaved = false,
+  header,
+  initialSuggested,
+}: Props) {
   const { t } = useTranslation('recipes');
   const { t: tAtlas } = useTranslation('atlas');
   const theme = useTheme();
@@ -63,7 +71,7 @@ export function RecipeForm({ initialValues, onSubmit, unsaved = false, header }:
     clearErrors,
     formState: { errors, isDirty },
   } = form;
-  const suggestions = useFormSuggestions(form);
+  const suggestions = useFormSuggestions(form, initialSuggested);
   const title = useWatch({ control, name: 'title' });
   const servingsText = useWatch({ control, name: 'servings' });
   const stepRows = useWatch({ control, name: 'steps' });

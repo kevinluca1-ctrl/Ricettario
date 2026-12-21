@@ -139,6 +139,13 @@ describe('start from a known recipe (TheMealDB)', () => {
       expect.objectContaining({ title: 'Sample Carbonara', area: 'Italian', category: 'Pasta' }),
     );
     await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+    await press('import-continue');
+    // What the AI filled in is marked as a suggestion; what the database said is not.
+    expect(screen.getByTestId('suggested-difficulty')).toBeTruthy();
+    expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
+    expect(screen.getByTestId('suggested-cookMin')).toBeTruthy();
+    expect(screen.queryByTestId('suggested-title')).toBeNull();
+    expect(screen.getAllByText('Suggested from: AI draft').length).toBeGreaterThanOrEqual(3);
   });
 
   it('still imports the plain recipe when the AI step fails', async () => {

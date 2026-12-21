@@ -387,6 +387,18 @@ Last updated: 2026-12-19 (session 5)
   Add. Already present foods are dropped by the app. Needs migration
   `20261222000000_ai_usage_free_mode_names.sql` (SQL Editor) and a redeploy. Phone check to add.
 
+- Overview redesign (2026-12-21): recipes show as a two-column (three on wide screens) grid of
+  photo cards with time and favorite badges; a variant is no longer a second card but a pill
+  "N variants" on its original (`groupVariants.ts`). A variant that a search or filter shows
+  without its original appears on its own with "Variant of X". Empty state has two buttons.
+- Cover photos (2026-12-21): the cover is always the first photo (choosing a cover moves it to
+  the front); a reorder tile in the photo strip opens the drag sheet and the first photo becomes
+  the cover. Web photo search now runs up to five searches (plain dish, local name, last words,
+  with and without the photograph filter), 20 results each, merged without duplicates.
+- Empty course (2026-12-21): course terms are also matched without their bracket note
+  ("First course" finds "First course (pasta, risotto)") and more course words were added. AI
+  filled import fields now show "Suggested from: AI draft" in the review form.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

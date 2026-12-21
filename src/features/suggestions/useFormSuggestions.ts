@@ -53,8 +53,11 @@ function suggestedOf(states: FieldStates<SuggestibleValues>): SuggestedBy {
  * Suggested values in the recipe form (docs/PLAN.md 6.10): which fields hold an
  * unconfirmed suggestion and from where. Typing in such a field confirms it.
  */
-export function useFormSuggestions(form: UseFormReturn<RecipeFormValues>) {
-  const [suggested, setSuggested] = useState<SuggestedBy>({});
+export function useFormSuggestions(
+  form: UseFormReturn<RecipeFormValues>,
+  initial: SuggestedBy = {},
+) {
+  const [suggested, setSuggested] = useState<SuggestedBy>(initial);
 
   useEffect(() => {
     return form.subscribe({

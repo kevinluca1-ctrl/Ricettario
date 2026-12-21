@@ -166,16 +166,20 @@ export function addStepPhotos(
   });
 }
 
+/**
+ * Makes a photo the cover and moves it to the front, so the cover is always the first photo
+ * (found on the phone: the chosen cover stayed at its old place in the strip). The others keep
+ * their order.
+ */
 export function setCoverPhoto(db: AppDb, recipeId: string, photoId: string): void {
-  const photo = db
-    .select({ id: photos.id })
-    .from(photos)
-    .where(
-      and(eq(photos.id, photoId), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)),
-    )
-    .get();
-  if (!photo) throw new Error(`Photo ${photoId} does not belong to recipe ${recipeId}`);
-  db.update(recipes).set({ coverPhotoId: photoId }).where(eq(recipes.id, recipeId)).run();
+  db.transaction((tx) => {
+    const all = recipePhotos(tx, recipeId);
+    if (!all.some((photo) => photo.id === photoId)) {
+      throw new Error(`Photo ${photoId} does not belong to recipe ${recipeId}`);
+    }
+    const ordered = [photoId, ...all.map((photo) => photo.id).filter((id) => id !== photoId)];
+    reorderRecipePhotos(tx, recipeId, ordered);
+  });
 }
 
 /**
@@ -202,19 +206,31 @@ export function deleteRecipePhoto(db: AppDb, photoId: string): string | null {
   });
 }
 
-/** New order for a recipe's photos, given as the full list of ids. */
+/**
+ * New order for a recipe's photos, given as the full list of ids. The first one becomes the
+ * cover: the cover is always the first photo. Photos missing from the list keep their relative
+ * order after the listed ones.
+ */
 export function reorderRecipePhotos(
   db: AppDb,
   recipeId: string,
   orderedIds: readonly string[],
 ): void {
   db.transaction((tx) => {
-    orderedIds.forEach((id, index) => {
+    const known = recipePhotos(tx, recipeId).map((photo) => photo.id);
+    const listed = orderedIds.filter(
+      (id, index) => known.includes(id) && orderedIds.indexOf(id) === index,
+    );
+    const ids = [...listed, ...known.filter((id) => !listed.includes(id))];
+    ids.forEach((id, index) => {
       tx.update(photos)
         .set({ orderIndex: index })
         .where(and(eq(photos.id, id), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)))
         .run();
     });
+    const first = ids[0];
+    if (first)
+      tx.update(recipes).set({ coverPhotoId: first }).where(eq(recipes.id, recipeId)).run();
   });
 }
 

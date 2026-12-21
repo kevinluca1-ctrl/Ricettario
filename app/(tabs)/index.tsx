@@ -1,11 +1,12 @@
 import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   Button,
   Chip,
   FAB,
+  Icon,
   IconButton,
   Searchbar,
   Snackbar,
@@ -30,9 +31,10 @@ import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/di
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterMenu } from '@/features/recipes/components/FilterMenu';
-import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
+import { RecipeCard } from '@/features/recipes/components/RecipeCard';
+import { groupVariants } from '@/features/recipes/groupVariants';
 import { useTerms } from '@/features/recipes/useTerms';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
@@ -66,6 +68,9 @@ export default function RecipeListScreen() {
     [filters, deferredSearch, factFilter],
   );
   const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
+  const entries = useMemo(() => groupVariants(recipes), [recipes]);
+  const { width } = useWindowDimensions();
+  const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
@@ -105,6 +110,8 @@ export default function RecipeListScreen() {
           <Searchbar
             placeholder={t('list.search')}
             value={search}
+            elevation={0}
+            style={[styles.search, { backgroundColor: theme.colors.surfaceVariant }]}
             onChangeText={setSearch}
             testID="recipe-search"
           />
@@ -181,23 +188,63 @@ export default function RecipeListScreen() {
       ) : null}
 
       <FlashList
-        data={recipes}
-        keyExtractor={(item) => item.id}
+        key={columns}
+        data={entries}
+        numColumns={columns}
+        keyExtractor={(item) => item.recipe.id}
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={
+          entries.length > 0 ? (
+            <Text
+              variant="labelMedium"
+              style={[styles.count, { color: theme.colors.onSurfaceVariant }]}
+              testID="recipe-count"
+            >
+              {t('list.count', { count: entries.length })}
+            </Text>
+          ) : null
+        }
         renderItem={({ item }) => (
-          <RecipeListItem
-            recipe={item}
-            onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: item.id } })}
+          <RecipeCard
+            entry={item}
+            onPress={() =>
+              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } })
+            }
           />
         )}
         ListEmptyComponent={
           isEmptyArchive ? (
             <View style={styles.empty}>
+              <Icon
+                source="book-open-page-variant-outline"
+                size={56}
+                color={theme.colors.primary}
+              />
               <Text variant="titleMedium">{t('list.emptyTitle')}</Text>
-              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              <Text
+                variant="bodyMedium"
+                style={[styles.emptyBody, { color: theme.colors.onSurfaceVariant }]}
+              >
                 {t('list.emptyBody')}
               </Text>
+              <View style={styles.emptyActions}>
+                <Button
+                  mode="contained"
+                  icon="plus"
+                  onPress={() => router.push('/recipe/new')}
+                  testID="empty-add"
+                >
+                  {t('list.add')}
+                </Button>
+                <Button
+                  mode="outlined"
+                  icon="link-variant"
+                  onPress={() => router.push('/recipe/import')}
+                  testID="empty-import"
+                >
+                  {t('list.import')}
+                </Button>
+              </View>
             </View>
           ) : (
             <View style={styles.empty}>
@@ -265,16 +312,20 @@ export default function RecipeListScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
+  search: { borderRadius: radius.lg },
   chips: { gap: spacing.sm, paddingBottom: spacing.xs },
-  // FlashList positions rows itself, so the gap comes from a separator, not `gap`.
-  list: { padding: spacing.md, paddingBottom: 152 },
-  separator: { height: spacing.sm },
-  empty: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
+  // FlashList positions the cards itself; each card has its own margin.
+  list: { paddingHorizontal: spacing.sm, paddingBottom: 152 },
+  count: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+  empty: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.lg,
+  },
+  emptyBody: { textAlign: 'center' },
+  emptyActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
   // Centred above the 56 px add button.
   importFab: { position: 'absolute', right: spacing.md + 8, bottom: spacing.md + 56 + spacing.md },
 });
-
-function RowGap() {
-  return <View style={styles.separator} />;
-}
