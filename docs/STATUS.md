@@ -448,6 +448,12 @@ Last updated: 2026-12-19 (session 5)
   price history chart per ingredient, aisles per store, in-store mode (screen awake, grouped
   by category). Phone check 35 in docs/AUDIT.md.
 
+- Shopping aisles and "what is at home" (2026-12-21): the shopping list is grouped by aisle in
+  walking order (fruit and vegetables, dairy, meat and fish, dry goods, spices, drinks, other),
+  checked items last, and the screen stays awake while the list is open. The overview has an
+  "I have it all" chip and a sort "Most at home", from the pantry stock (pure `cookability`).
+  Phone check 36 in docs/AUDIT.md.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

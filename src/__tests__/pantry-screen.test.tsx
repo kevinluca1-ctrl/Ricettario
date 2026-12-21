@@ -21,6 +21,10 @@ import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
+jest.mock('expo-keep-awake', () => ({
+  activateKeepAwakeAsync: jest.fn().mockResolvedValue(undefined),
+  deactivateKeepAwake: jest.fn(),
+}));
 const mockParams: { id: string; servings?: string } = { id: '' };
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
@@ -242,5 +246,19 @@ describe('pantry screens', () => {
     await wrap(db, <RecipePantryScreen />);
     expect(screen.getByTestId('cost-total').props.children.join('')).toContain('0.65 EUR');
     expect(screen.getByTestId('cost-missing')).toBeTruthy();
+  });
+
+  it('groups the shopping list by aisle and keeps checked items at the bottom', async () => {
+    addToShopping(db, [
+      { ingredientId: 'milk', name: 'Milk', quantity: 1, unit: 'l' },
+      { ingredientId: 'tomato', name: 'Tomatoes', quantity: 500, unit: 'g' },
+    ]);
+    await wrap(db, <PantryScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('segment-shopping'));
+    });
+    expect(screen.getByTestId('shopping-aisle-produce')).toBeTruthy();
+    expect(screen.getByTestId('shopping-aisle-dairy')).toBeTruthy();
+    expect(screen.queryByTestId('shopping-aisle-done')).toBeNull();
   });
 });

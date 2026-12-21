@@ -1,7 +1,13 @@
 /** @jest-environment node */
 import type { RecipeSummary } from '@/db/repositories/recipes';
 
-import { applyQuickFilter, NO_QUICK_FILTER, sortRecipes, totalMinutes } from '../sortRecipes';
+import {
+  applyQuickFilter,
+  NO_QUICK_FILTER,
+  sortRecipes,
+  totalMinutes,
+  type CookMap,
+} from '../sortRecipes';
 
 const recipe = (id: string, extra: Partial<RecipeSummary> = {}): RecipeSummary => ({
   id,
@@ -78,5 +84,22 @@ describe('quick filters', () => {
     expect(ids(applyQuickFilter(list, { ...NO_QUICK_FILTER, favorite: true }))).toEqual(['fav']);
     expect(ids(applyQuickFilter(list, { ...NO_QUICK_FILTER, photo: true }))).toEqual(['photo']);
     expect(ids(applyQuickFilter(list, { ...NO_QUICK_FILTER, maxMinutes: 30 }))).toEqual(['fav']);
+  });
+});
+
+describe('what is at home', () => {
+  const list = [recipe('a'), recipe('b'), recipe('c'), recipe('d')];
+  const cook: CookMap = new Map([
+    ['a', { total: 4, missing: 2 }],
+    ['b', { total: 3, missing: 0 }],
+    ['c', { total: 5, missing: 1 }],
+    ['d', { total: 0, missing: 0 }],
+  ]);
+  it('sorts the recipes with the least missing first, empty ones last', () => {
+    expect(ids(sortRecipes(list, 'athome', null, cook))).toEqual(['b', 'c', 'a', 'd']);
+  });
+  it('filters to recipes with everything at home', () => {
+    expect(ids(applyQuickFilter(list, { ...NO_QUICK_FILTER, atHome: true }, cook))).toEqual(['b']);
+    expect(ids(applyQuickFilter(list, { ...NO_QUICK_FILTER, atHome: true }))).toEqual([]);
   });
 });

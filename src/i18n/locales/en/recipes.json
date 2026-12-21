@@ -749,12 +749,14 @@
       "recent": "Recently added",
       "edited": "Recently edited",
       "quickest": "Quickest",
-      "relevance": "Best match"
+      "relevance": "Best match",
+      "athome": "Most at home"
     },
     "quick": {
       "favorite": "Favorites",
       "fast": "Up to 30 min",
-      "photo": "With photo"
+      "photo": "With photo",
+      "atHome": "I have it all"
     },
     "intent": {
       "time": "Up to {{time}}",

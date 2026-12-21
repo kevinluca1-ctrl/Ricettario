@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { FAB, SegmentedButtons, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +40,12 @@ export default function PantryScreen() {
   const items = useDbQuery(listInventory);
   const shopping = useDbQuery(listShopping);
   const { askPriceOnCheck } = usePreferences();
+  // In the shop the screen stays on while the list is open.
+  useEffect(() => {
+    if (segment !== 'shopping') return;
+    void activateKeepAwakeAsync('shopping');
+    return () => void deactivateKeepAwake('shopping');
+  }, [segment]);
   const stores = useDbQuery(listStores);
   const [pricing, setPricing] = useState<ShoppingRow | undefined>(undefined);
   const toggle = (item: ShoppingRow) => {

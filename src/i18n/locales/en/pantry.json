@@ -101,5 +101,15 @@
     "missing": "No price yet for: {{names}}",
     "mismatch": "Cannot be compared with the pack: {{names}}",
     "none": "Note prices while shopping and this recipe gets a cost estimate."
+  },
+  "aisles": {
+    "produce": "Fruit and vegetables",
+    "dairy": "Dairy and eggs",
+    "meatFish": "Meat and fish",
+    "pantry": "Dry goods and cans",
+    "spices": "Spices",
+    "drinks": "Drinks",
+    "other": "Other",
+    "done": "In the basket"
   }
 }

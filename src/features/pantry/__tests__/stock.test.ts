@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   checkNeeds,
+  cookability,
   convertAmount,
   daysUntil,
   mergeNeeds,
@@ -222,5 +223,21 @@ describe('expiry', () => {
     expect(daysUntil('2027-01-08', today)).toBe(-2);
     expect(daysUntil(null, today)).toBeNull();
     expect(daysUntil('soon', today)).toBeNull();
+  });
+});
+
+describe('cookability', () => {
+  it('counts the lines that are not at home, leaving optional lines out', () => {
+    const lines = [
+      line({ quantity: 200 }),
+      line({ ingredientId: 'butter', name: 'Butter', quantity: 50 }),
+      line({ ingredientId: null, name: 'Mystery', quantity: 1, unit: 'pc' }),
+      line({ ingredientId: 'oil', name: 'Oil', quantity: 1, unit: 'tbsp', optional: true }),
+    ];
+    expect(cookability(lines, [stock({ id: 'a', quantity: 500 })])).toEqual({
+      total: 3,
+      missing: 2,
+    });
+    expect(cookability([], [])).toEqual({ total: 0, missing: 0 });
   });
 });

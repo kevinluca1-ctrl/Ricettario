@@ -749,12 +749,14 @@
       "recent": "Aggiunte di recente",
       "edited": "Modificate di recente",
       "quickest": "Più veloci",
-      "relevance": "Migliore corrispondenza"
+      "relevance": "Migliore corrispondenza",
+      "athome": "Più ingredienti in casa"
     },
     "quick": {
       "favorite": "Preferiti",
       "fast": "Fino a 30 min",
-      "photo": "Con foto"
+      "photo": "Con foto",
+      "atHome": "Ho tutto"
     },
     "intent": {
       "time": "Fino a {{time}}",

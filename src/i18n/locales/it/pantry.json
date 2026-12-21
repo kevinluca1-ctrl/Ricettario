@@ -101,5 +101,15 @@
     "missing": "Ancora nessun prezzo per: {{names}}",
     "mismatch": "Non confrontabile con il formato: {{names}}",
     "none": "Annota i prezzi mentre fai la spesa e questa ricetta avrà una stima del costo."
+  },
+  "aisles": {
+    "produce": "Frutta e verdura",
+    "dairy": "Latticini e uova",
+    "meatFish": "Carne e pesce",
+    "pantry": "Dispensa e conserve",
+    "spices": "Spezie",
+    "drinks": "Bevande",
+    "other": "Altro",
+    "done": "Nel carrello"
   }
 }

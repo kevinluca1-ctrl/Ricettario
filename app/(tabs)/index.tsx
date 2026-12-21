@@ -15,7 +15,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
@@ -25,6 +25,13 @@ import {
   type RecipeFilter,
 } from '@/db/repositories/recipes';
 import { listRecipeTexts } from '@/db/repositories/search';
+import {
+  allRecipeNeedLines,
+  ingredientFacts,
+  listInventory,
+  toStockItem,
+} from '@/db/repositories/pantry';
+import { cookability } from '@/features/pantry/stock';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
@@ -65,6 +72,7 @@ import { radius, spacing } from '@/theme';
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
 export default function RecipeListScreen() {
+  const db = useDb();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const [search, setSearch] = useState('');
@@ -127,6 +135,7 @@ export default function RecipeListScreen() {
     () => ({
       favorite: quick.favorite || intents.some((intent) => intent.kind === 'favorite'),
       photo: quick.photo || intents.some((intent) => intent.kind === 'photo'),
+      atHome: quick.atHome,
       maxMinutes:
         intentTime && 'maxMinutes' in intentTime
           ? Math.min(intentTime.maxMinutes, quick.maxMinutes ?? Infinity)
@@ -151,6 +160,21 @@ export default function RecipeListScreen() {
   );
   const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
   const texts = useDbQuery(listRecipeTexts);
+  // What is at home, for the "I have it all" chip and the sort by what is at home.
+  const needsByRecipe = useDbQuery(allRecipeNeedLines);
+  const stockRows = useDbQuery(listInventory);
+  const cook = useMemo(() => {
+    const stock = stockRows.map(toStockItem);
+    const facts = ingredientFacts(db);
+    const map = new Map<string, { total: number; missing: number }>();
+    for (const [id, lines] of needsByRecipe) {
+      map.set(
+        id,
+        cookability(lines, stock, (key) => facts.get(key) ?? {}),
+      );
+    }
+    return map;
+  }, [db, needsByRecipe, stockRows]);
   const docs = useMemo(() => texts.map(buildRecipeDoc), [texts]);
   const rank = useMemo(
     () => (understood.rest ? rankRecipes(docs, understood.rest) : null),
@@ -171,8 +195,8 @@ export default function RecipeListScreen() {
       const found = new Set(rank);
       list = list.filter((recipe) => found.has(recipe.id));
     }
-    return sortRecipes(applyQuickFilter(list, effectiveQuick), sortKey, rank);
-  }, [recipes, rank, effectiveQuick, sortKey]);
+    return sortRecipes(applyQuickFilter(list, effectiveQuick, cook), sortKey, rank, cook);
+  }, [recipes, rank, effectiveQuick, sortKey, cook]);
   const entries = useMemo(() => groupVariants(visible), [visible]);
   const width = useWindowDimensions().width;
   const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
@@ -318,6 +342,15 @@ export default function RecipeListScreen() {
               testID="quick-fast"
             >
               {t('search.quick.fast')}
+            </Chip>
+            <Chip
+              selected={quick.atHome}
+              showSelectedOverlay
+              icon="fridge-outline"
+              onPress={() => setQuick((current) => ({ ...current, atHome: !current.atHome }))}
+              testID="quick-athome"
+            >
+              {t('search.quick.atHome')}
             </Chip>
             <Chip
               selected={quick.photo}

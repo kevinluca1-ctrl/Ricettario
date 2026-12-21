@@ -7,6 +7,7 @@ export const SORT_KEYS = [
   'recent',
   'edited',
   'quickest',
+  'athome',
   'relevance',
 ] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
@@ -16,12 +17,22 @@ export type QuickFilter = {
   photo: boolean;
   /** Longest total time in minutes; recipes without a time never pass it. */
   maxMinutes: number | null;
+  /** Only recipes with everything at home (needs the pantry). */
+  atHome: boolean;
 };
 
-export const NO_QUICK_FILTER: QuickFilter = { favorite: false, photo: false, maxMinutes: null };
+/** How much of each recipe is at home: lines that count, and how many are missing. */
+export type CookMap = ReadonlyMap<string, { total: number; missing: number }>;
+
+export const NO_QUICK_FILTER: QuickFilter = {
+  favorite: false,
+  photo: false,
+  maxMinutes: null,
+  atHome: false,
+};
 
 export const hasQuickFilter = (quick: QuickFilter) =>
-  quick.favorite || quick.photo || quick.maxMinutes !== null;
+  quick.favorite || quick.photo || quick.atHome || quick.maxMinutes !== null;
 
 /** Preparation, cooking and resting time together; null when none is known. */
 export function totalMinutes(
@@ -35,10 +46,15 @@ export function totalMinutes(
 export function applyQuickFilter(
   list: readonly RecipeSummary[],
   quick: QuickFilter,
+  cook: CookMap = new Map(),
 ): RecipeSummary[] {
   return list.filter((recipe) => {
     if (quick.favorite && !recipe.isFavorite) return false;
     if (quick.photo && !recipe.coverUri) return false;
+    if (quick.atHome) {
+      const known = cook.get(recipe.id);
+      if (!known || known.total === 0 || known.missing > 0) return false;
+    }
     if (quick.maxMinutes !== null) {
       const total = totalMinutes(recipe);
       if (total === null || total > quick.maxMinutes) return false;
@@ -58,6 +74,7 @@ export function sortRecipes(
   list: readonly RecipeSummary[],
   key: SortKey,
   rank: readonly string[] | null = null,
+  cook: CookMap = new Map(),
 ): RecipeSummary[] {
   const items = [...list];
   switch (key) {
@@ -68,6 +85,14 @@ export function sortRecipes(
         (a, b) => (position.get(a.id) ?? rank.length) - (position.get(b.id) ?? rank.length),
       );
     }
+    case 'athome':
+      return items.sort((a, b) => {
+        const x = cook.get(a.id);
+        const y = cook.get(b.id);
+        // Recipes with no lines (nothing to check) go last; then fewest missing, then most lines at home.
+        const rank = (c: typeof x) => (!c || c.total === 0 ? Infinity : c.missing / c.total);
+        return rank(x) - rank(y) || (x?.missing ?? 0) - (y?.missing ?? 0) || byTitle(a, b);
+      });
     case 'title':
       return items.sort(byTitle);
     case 'recent':

@@ -290,3 +290,25 @@ export function daysUntil(expiresOn: string | null, today: Date): number | null 
   const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.round((target - start) / 86_400_000);
 }
+
+export type Cookability = {
+  /** Lines that count (not optional). */
+  total: number;
+  /** How many of them are not fully at home. */
+  missing: number;
+};
+
+/** How much of a recipe is at home, for "what can I cook now". Lines of unknown foods count as missing. */
+export function cookability(
+  lines: readonly NeedLine[],
+  stock: readonly StockItem[],
+  factsOf: (id: string) => IngredientFacts = () => ({}),
+): Cookability {
+  const checks = checkNeeds(mergeNeeds(lines, factsOf), stock, factsOf).filter(
+    (check) => !check.need.optional,
+  );
+  return {
+    total: checks.length,
+    missing: checks.filter((check) => check.status !== 'have' && check.status !== 'check').length,
+  };
+}

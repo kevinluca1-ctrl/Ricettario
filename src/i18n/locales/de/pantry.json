@@ -101,5 +101,15 @@
     "missing": "Noch kein Preis für: {{names}}",
     "mismatch": "Lässt sich nicht mit der Packung vergleichen: {{names}}",
     "none": "Notiere Preise beim Einkaufen, dann bekommt dieses Rezept eine Kostenschätzung."
+  },
+  "aisles": {
+    "produce": "Obst und Gemüse",
+    "dairy": "Milchprodukte und Eier",
+    "meatFish": "Fleisch und Fisch",
+    "pantry": "Trockenware und Konserven",
+    "spices": "Gewürze",
+    "drinks": "Getränke",
+    "other": "Sonstiges",
+    "done": "Im Korb"
   }
 }

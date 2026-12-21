@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Checkbox, List } from 'react-native-paper';
+import { Button, Checkbox, List, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -8,6 +8,8 @@ import type { ShoppingRow } from '@/db/repositories/pantry';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+
+import { groupByAisle } from '../aisles';
 
 type Props = {
   items: readonly ShoppingRow[];
@@ -55,32 +57,39 @@ export function ShoppingListView({
           right={<StableTextInput.Icon icon="plus" onPress={submit} testID="shopping-add-button" />}
         />
       </View>
-      {items.map((item) => {
-        const amount = amountOf(item);
-        const recipes = item.recipeIds.length;
-        return (
-          <List.Item
-            key={item.id}
-            title={item.name}
-            titleStyle={item.checked ? styles.done : undefined}
-            description={[
-              amount,
-              recipes > 0 ? t('shopping.fromRecipes', { count: recipes }) : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            left={() => (
-              <Checkbox
-                status={item.checked ? 'checked' : 'unchecked'}
+      {groupByAisle(items).map((group) => (
+        <View key={group.aisle} testID={`shopping-aisle-${group.aisle}`}>
+          <Text variant="titleSmall" style={styles.aisle}>
+            {t(`aisles.${group.aisle}`)}
+          </Text>
+          {group.items.map((item) => {
+            const amount = amountOf(item);
+            const recipes = item.recipeIds.length;
+            return (
+              <List.Item
+                key={item.id}
+                title={item.name}
+                titleStyle={item.checked ? styles.done : undefined}
+                description={[
+                  amount,
+                  recipes > 0 ? t('shopping.fromRecipes', { count: recipes }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                left={() => (
+                  <Checkbox
+                    status={item.checked ? 'checked' : 'unchecked'}
+                    onPress={() => onToggle(item)}
+                    testID={`shopping-check-${item.id}`}
+                  />
+                )}
                 onPress={() => onToggle(item)}
-                testID={`shopping-check-${item.id}`}
+                testID={`shopping-${item.id}`}
               />
-            )}
-            onPress={() => onToggle(item)}
-            testID={`shopping-${item.id}`}
-          />
-        );
-      })}
+            );
+          })}
+        </View>
+      ))}
       {items.some((item) => !item.checked) ? (
         <View style={styles.actions}>
           <Button
@@ -121,5 +130,6 @@ const styles = StyleSheet.create({
   add: { padding: spacing.md },
   addInput: {},
   actions: { padding: spacing.md, gap: spacing.sm },
+  aisle: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   done: { textDecorationLine: 'line-through', opacity: 0.6 },
 });

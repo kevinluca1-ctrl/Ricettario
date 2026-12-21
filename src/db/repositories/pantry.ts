@@ -1,6 +1,6 @@
 // Inventory and shopping list (Phase 5 and 6). The merging and comparing is pure
 // (features/pantry/stock.ts); this file reads and writes the rows.
-import { asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq, getTableColumns, inArray } from 'drizzle-orm';
 
 import {
   mergeNeeds,
@@ -16,7 +16,7 @@ import type { StorageLocation } from '../schema/types';
 import type { AppDb } from '../types';
 
 export type InventoryRow = typeof inventoryItems.$inferSelect;
-export type ShoppingRow = typeof shoppingItems.$inferSelect;
+export type ShoppingRow = typeof shoppingItems.$inferSelect & { category: string | null };
 
 export type InventoryInput = {
   ingredientId?: string | null;
@@ -130,6 +130,23 @@ export function recipeNeedLines(db: AppDb, recipeId: string, factor = 1): NeedLi
     }));
 }
 
+/** The lines of every recipe at once, for "what can I cook now". */
+export function allRecipeNeedLines(db: AppDb): Map<string, NeedLine[]> {
+  const byRecipe = new Map<string, NeedLine[]>();
+  for (const row of db.select().from(recipeIngredients).all()) {
+    const list = byRecipe.get(row.recipeId) ?? [];
+    list.push({
+      ingredientId: row.ingredientId,
+      name: row.rawText,
+      quantity: row.scalingRule === 'to_taste' ? null : row.quantity,
+      unit: row.unit,
+      optional: row.optional,
+    });
+    byRecipe.set(row.recipeId, list);
+  }
+  return byRecipe;
+}
+
 // ---------- Cooking takes from the stock ----------
 
 /** Applies the planned changes; returns what is needed to undo them. */
@@ -180,8 +197,9 @@ export function undoDeduction(db: AppDb, before: readonly InventoryRow[]): void 
 
 export function listShopping(db: AppDb): ShoppingRow[] {
   return db
-    .select()
+    .select({ ...getTableColumns(shoppingItems), category: ingredients.category })
     .from(shoppingItems)
+    .leftJoin(ingredients, eq(ingredients.id, shoppingItems.ingredientId))
     .orderBy(asc(shoppingItems.checked), asc(shoppingItems.name))
     .all();
 }
