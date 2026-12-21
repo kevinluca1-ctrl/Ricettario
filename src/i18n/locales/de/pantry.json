@@ -225,5 +225,14 @@
     "another": "Weiteren Bon lesen",
     "noRows": "Nichts zu speichern.",
     "currency": "Dieser Bon ist nicht in Euro, daher werden keine Preise gespeichert."
+  },
+  "prices": {
+    "title": "Preise und Geschäfte",
+    "foods": "Preise nach Lebensmittel",
+    "empty": "Noch keine Preise. Notiere sie beim Abhaken oder importiere einen Kassenbon.",
+    "summary": "Zuletzt {{last}} · am niedrigsten {{lowest}} · {{count}} notiert",
+    "delete": "Diesen Preis löschen",
+    "stores": "Geschäfte",
+    "storesHint": "Ausgeblendete Geschäfte werden beim Notieren eines Preises nicht angeboten."
   }
 }

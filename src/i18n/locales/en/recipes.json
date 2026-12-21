@@ -793,7 +793,9 @@
       "nutritionFilter": "Filter by nutrition",
       "pantry": "Pantry (what is at home)",
       "shopping": "Shopping list",
-      "scanBarcode": "Scan a barcode"
+      "scanBarcode": "Scan a barcode",
+      "importReceipt": "Import a receipt",
+      "prices": "Prices and stores"
     },
     "hint": "Try fewer words, or check the spelling."
   }

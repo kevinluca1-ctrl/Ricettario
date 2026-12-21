@@ -793,7 +793,9 @@
       "nutritionFilter": "Filtra per valori nutrizionali",
       "pantry": "Dispensa (cosa c'è in casa)",
       "shopping": "Lista della spesa",
-      "scanBarcode": "Scansiona un codice a barre"
+      "scanBarcode": "Scansiona un codice a barre",
+      "importReceipt": "Importa uno scontrino",
+      "prices": "Prezzi e negozi"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   }

@@ -474,6 +474,8 @@ Last updated: 2026-12-19 (session 5)
 - Receipt import (`app/pantry/receipt.tsx`, function mode `receipt`, ADR-0013): photos, AI copy,
   total check, editable lines, shop match, save to stock with prices and price history.
   Needs: new development APK, function redeploy. AUDIT row 38.
+- Prices and stores screen (`app/pantry/prices.tsx`, from Settings): history per food with
+  delete, show/hide stores. AUDIT row 39.
 
 ## Waiting for the user
 

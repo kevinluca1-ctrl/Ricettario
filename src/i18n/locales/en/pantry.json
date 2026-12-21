@@ -225,5 +225,14 @@
     "another": "Read another receipt",
     "noRows": "Nothing to save.",
     "currency": "This receipt is not in euro, so prices are not saved."
+  },
+  "prices": {
+    "title": "Prices and stores",
+    "foods": "Prices by food",
+    "empty": "No prices yet. Note them when you tick items off, or import a receipt.",
+    "summary": "Last {{last}} · lowest {{lowest}} · {{count}} noted",
+    "delete": "Delete this price",
+    "stores": "Stores",
+    "storesHint": "Hidden stores are not offered when you note a price."
   }
 }

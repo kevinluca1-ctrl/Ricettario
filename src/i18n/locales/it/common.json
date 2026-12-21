@@ -91,7 +91,9 @@
       "region": "Regione dei codici a barre",
       "regionDescription": "Quali nomi di prodotto preferisce lo scanner. Un codice a barre è uguale in ogni paese, quindi puoi scansionare qualsiasi confezione.",
       "household": "Tieni traccia degli articoli per la casa",
-      "householdDescription": "Detersivi, carta igienica e altri articoli di consumo non alimentari. Appaiono in una sezione separata. I beni durevoli come gli attrezzi sono sempre ignorati."
+      "householdDescription": "Detersivi, carta igienica e altri articoli di consumo non alimentari. Appaiono in una sezione separata. I beni durevoli come gli attrezzi sono sempre ignorati.",
+      "prices": "Prezzi e negozi",
+      "pricesDescription": "Tutto ciò che è stato annotato e quali negozi vengono proposti"
     }
   },
   "language": {

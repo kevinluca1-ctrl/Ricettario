@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Chip, List, RadioButton, Switch } from 'react-native-paper';
@@ -159,6 +160,14 @@ export default function SettingsScreen() {
               testID="toggle-household"
             />
           )}
+        />
+        <List.Item
+          title={t('settings.shopping.prices')}
+          description={t('settings.shopping.pricesDescription')}
+          left={(props) => <List.Icon {...props} icon="tag-multiple-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push('/pantry/prices')}
+          testID="settings-prices"
         />
         <List.Item
           title={t('settings.shopping.region')}

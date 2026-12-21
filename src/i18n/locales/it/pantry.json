@@ -225,5 +225,14 @@
     "another": "Leggi un altro scontrino",
     "noRows": "Niente da salvare.",
     "currency": "Questo scontrino non è in euro, quindi i prezzi non vengono salvati."
+  },
+  "prices": {
+    "title": "Prezzi e negozi",
+    "foods": "Prezzi per alimento",
+    "empty": "Ancora nessun prezzo. Annotali quando spunti gli articoli o importa uno scontrino.",
+    "summary": "Ultimo {{last}} · minimo {{lowest}} · {{count}} annotati",
+    "delete": "Elimina questo prezzo",
+    "stores": "Negozi",
+    "storesHint": "I negozi nascosti non vengono proposti quando annoti un prezzo."
   }
 }

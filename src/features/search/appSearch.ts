@@ -13,7 +13,8 @@ export type AppTarget =
         | '/recipe/import'
         | '/recipe/recognize'
         | '/pantry/scan'
-        | '/pantry/receipt';
+        | '/pantry/receipt'
+        | '/pantry/prices';
     }
   | { type: 'random' }
   | { type: 'nutritionFilter' }
@@ -272,6 +273,13 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'prices',
       'prezzi',
     ],
+  },
+  {
+    id: 'prices',
+    kind: 'action',
+    icon: 'tag-multiple-outline',
+    target: { type: 'route', href: '/pantry/prices' },
+    keywords: ['preise', 'prices', 'prezzi', 'geschäfte', 'stores', 'negozi', 'price history'],
   },
   {
     id: 'newRecipe',

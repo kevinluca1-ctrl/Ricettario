@@ -793,7 +793,9 @@
       "nutritionFilter": "Nach Nährwerten filtern",
       "pantry": "Vorrat (was zuhause ist)",
       "shopping": "Einkaufsliste",
-      "scanBarcode": "Barcode scannen"
+      "scanBarcode": "Barcode scannen",
+      "importReceipt": "Kassenbon importieren",
+      "prices": "Preise und Geschäfte"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   }
