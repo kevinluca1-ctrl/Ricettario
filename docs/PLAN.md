@@ -56,6 +56,11 @@ Rule of thumb: **never ask Claude Code to build two phases at once.** Small, ver
 - Medical diet guidance (e.g. for diabetes or kidney disease); the app shows data, not advice
 - Online grocery ordering / checkout
 
+**Parked ideas (from the Norish review, 2026-12-21, not scheduled):** links from a step to
+the ingredient lines it uses (with a share, "half the water"); cookbooks as user-made
+collections (Phase 9 has themed collections first); household sharing (see D15);
+cooking-timer widgets; AI-drawn ingredient icons.
+
 ---
 
 ## 2. Feature catalogue (prioritized)
@@ -124,6 +129,9 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F58 | Smart entry | Suggestions learn from the user's own archive (usual cuisines, tags, servings, own spellings) and rank those first | C | Local only, no data leaves the phone |
 | F59 | Capture | Multi-page scans: several photos of one handwritten or printed recipe (e.g. front and back of a card) become one draft; the original scans stay attached to the recipe | M | Extends F04 |
 | F60 | Capture | Share into the app: share a web page, PDF, DOCX or photo from another app (browser, WhatsApp, Files) straight into the import flow | S | Needs a development build (Expo Go cannot register share targets) |
+| F61 | Capture | "Fill in details with AI" on a saved recipe: only empty fields, shown as marked suggestions | S | Phase 4b; ADR-0009; same enrich mode, no import-time cost |
+| F62 | Capture | Import from other recipe apps (Mealie, Tandoor, Paprika, Mela exports) into the normal review flow | C | Phase 7; ideas from the Norish review |
+| F63 | Ingredients | Ingredient identity: many spellings point at one ingredient, with parent foods ("onion" of "red onion") | M | Phase 5 starts with it; ADR-0008 |
 
 ---
 
@@ -696,11 +704,28 @@ Function at a time.
 
 ---
 
+### Phase 4b: AI after saving (from the Norish review)
+- [ ] Done
+
+**Goal:** Fill the gaps of a saved recipe on demand, so imports stay cheap and fast.
+**Tasks:**
+- Recipe menu entry "Fill in details with AI" (F61, ADR-0009), only for recipes with empty fields
+- Reuses the `enrich` mode; fills only empty fields and joins lists (ADR-0005); results appear as marked suggestions on the edit screen, kept or removed one by one
+- Import-time enrichment becomes a setting (default on) and is skipped when the hourly limit is low
+- Mark the AI-added values in the import review as suggestions (open gap from check 13)
+- Diagnose why the course stays empty after the TheMealDB import (log the model's answer once, then remove the log)
+
+**Acceptance:** A saved recipe with no cuisine, course, times or origin gets them as marked suggestions; nothing is changed without a tap; an import never needs an AI call to succeed.
+
+---
+
 ### Phase 5: Inventory
 - [ ] Done
 
 **Goal:** Know what is at home.
 **Tasks:**
+- **First, ingredient identity (F63, ADR-0008):** a Spelling table pointing at Ingredients, parent foods, one resolver (clean the text, find the Spelling by its words, never by a contained word, never ask an AI), unknown names become flagged new Ingredients, AI changes to the catalogue are listed and undoable
+- Recipe lines, inventory and shopping store the text as written plus the Spelling it resolved to
 - Inventory screens by location (fridge, freezer, pantry, spices)
 - Manual quick-add with autocomplete from canonical ingredients
 - Barcode scan via Open Food Facts
@@ -736,6 +761,7 @@ Function at a time.
 - DOCX export with the same theme tokens
 - Export in any of the 3 UI languages
 - Optional blocks in every export: macros per portion, diet badges, origin line, "also known as"
+- Import from other recipe apps (F62): Mealie, Tandoor, Paprika and Mela exports read into the normal review flow (nothing saved before confirmation); our own backup keeps its `formatVersion`
 - Photo credit in every export for photos that are not the user's own (author, license, source; `photoCredit` in `src/features/photos/credit.ts`), as decided in docs/SOURCES.md (Q2)
 
 **Acceptance:** Same recipe exports to all 3 formats; PDF includes cover photo and looks good on print preview.
@@ -751,8 +777,9 @@ Function at a time.
 2. **In-store shopping mode (F18):** open a list, items grouped by category, big tap targets, offline, screen stays awake, checked items move to the bottom, undo
 3. **Optional price entry (F48):** when checking off an item, a small inline sheet: price, package size, store (defaults to the list's store or the last used one); "skip" is the default action; unit price computed (€/kg, €/l, €/piece)
 4. **Price history (F49):** per ingredient: last, average, lowest price, per store, simple trend chart
-5. **Cost estimate (F19):** per recipe and per portion, scales with servings, uses latest unit price (setting: latest / average / lowest), shows which ingredients have no price yet
-6. **"Bought" → inventory (F51):** finishing a list offers to add checked items to inventory
+5. **Aisle per ingredient per store:** an aisle is a fact about an Ingredient at one store (a child food with no aisle uses its parent's), so the list groups correctly in each shop
+6. **Cost estimate (F19), as pack arithmetic:** the unit price comes from the pack the shop presents (price and size), not from guessing the amount used; per recipe and per portion, scales with servings, uses latest unit price (setting: latest / average / lowest), shows which ingredients have no price yet
+7. **"Bought" → inventory (F51):** finishing a list offers to add checked items to inventory
 
 **Acceptance:** A list can be shopped fully offline; a new store typed via "Other..." is available in the dropdown afterwards; entering 1.29 € for 500 g pasta stores 2.58 €/kg and updates the cost estimate of every recipe using pasta; skipping price entry never blocks checking off.
 
@@ -788,7 +815,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 - [ ] Done
 
 **Tasks:**
-- Cloud sync (last-write-wins with version field to start; conflict view later)
+- Cloud sync as replay with parked conflicts (ADR-0007): ids minted on the device, an operation id per queued change so a replay is harmless, newer server state wins and the dropped change is parked in a visible conflicts list to re-apply, never discarded silently
 - Accessibility pass (font scaling, contrast, screen reader labels)
 - E2E tests with Maestro on Android
 - EAS Build: APK for sideloading, AAB for Play Store
@@ -838,6 +865,8 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |
 | D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | **Decided 2026-12-07:** become a supporter before daily use, after reading their terms page |
 | D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend |
+| D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? Raised by the Norish review | Phase 10 | One person; household sharing stays a parked idea |
+| D16 | Which other recipe apps to import from first (Mealie, Tandoor, Paprika, Mela)? | Phase 7 | Paprika and Mealie exports, the ones with open formats |
 
 ---
 

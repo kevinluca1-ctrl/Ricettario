@@ -170,3 +170,18 @@ checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
 
 On the phone (release build): list scroll at 60 fps with 300 recipes, recipe opens in under
 300 ms, keyboard input never drops characters.
+
+## Definition of done
+
+A change is done when all of these pass, and the commit says so only after they have:
+
+1. `npm run lint`, `npm run typecheck`, `npm run format:check`.
+2. `node scripts/sync-functions.mjs` leaves no diff (shared AI files copied to the function).
+3. `npm test`, with a test for every new behaviour and a regression test for every bug found on the phone.
+4. `npx expo export --platform android` builds.
+5. New UI text exists in de, en and it, without an em dash.
+6. New words are in `CONTEXT.md`; a decision that someone could later question is a record in `docs/adr/`.
+7. `docs/STATUS.md` is updated at the end of the session.
+
+Boundaries the linter enforces: no `any`, no literal UI strings, and the AI Edge Function is
+called only from `src/features/import/ai/aiClient.ts` and `mealDbClient.ts` (ADR-0002).

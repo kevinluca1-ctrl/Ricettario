@@ -1,0 +1,108 @@
+# Ricettario glossary
+
+One place for what our words mean. When code, docs, UI copy or a chat use a word from the
+"Avoid" lines, fix the word. New terms go in here in the same commit that introduces them.
+Decisions behind the rules are in `docs/adr/`.
+
+## Recipes
+
+**Recipe**:
+What the user owns and edits. Always stored in local SQLite first; it never depends on a
+network call to exist.
+_Avoid_: Entry, Item.
+
+**Draft**:
+A recipe that is not saved yet: imported, read by the AI, or started from a database. It is
+shown in the review screen and becomes a Recipe only when the user taps Save.
+_Avoid_: Preview, Import (an import is the process, a Draft is its result).
+
+**Variant**:
+A new Recipe linked to a parent (regional, dietary or personal). Made by copying, then
+changing the copy. The parent is never edited.
+_Avoid_: Version (suggests an edit history), Fork.
+
+**Supplied data**:
+What the user typed, what the source page or file said, or what an open database holds.
+It always outranks a Suggestion for exactly what it covers.
+_Avoid_: Real data, Original data.
+
+**Suggestion**:
+A value an engine proposes (dictionary, archive habits, Wikidata, AI). It is marked until
+the user keeps it, and it only ever fills an empty field.
+_Avoid_: Autofill, Prediction.
+
+**Enrichment**:
+AI filling the empty fields of a Draft or Recipe (tags, themes, times, origin, local name).
+A kind of Suggestion; never replaces Supplied data.
+_Avoid_: Auto-complete, Enhancement.
+
+## Classification
+
+**Course**:
+When or how a dish is served: starter, main course, dessert, side. A short curated list in
+the term catalogue. A source's "category" is not a Course: TheMealDB categories such as
+Pork, Pasta or Vegan name a main ingredient or a diet, so they become Tags.
+_Avoid_: Category (the word means different things per source), Meal type.
+
+**Cuisine**:
+A culinary style (Italian, Spanish) from the curated term catalogue.
+_Avoid_: Tag, Region (that is a place).
+
+**Tag**:
+An open keyword. Matched to a catalogue Tag by name when the app has it; otherwise kept as
+an unplaced hint, never silently created.
+_Avoid_: Label, Keyword.
+
+**Theme**:
+A cultural, historical or seasonal frame (cucina povera, Christmas, Roman cuisine). Many to
+many with recipes.
+_Avoid_: Collection (that would be a user-made list, not a fact about the dish).
+
+**Origin**:
+The place a dish comes from, as a hierarchy from country down to town. A disputed origin
+shows several claims instead of picking a winner.
+_Avoid_: Cuisine (a style, not a place), Source (where the Recipe text came from).
+
+**Dish family**:
+Soft links between the same dish under different names or places (börek, burek, byrek). Shown
+as one "Also known as" line; the detail is one tap deeper.
+_Avoid_: Variant (that is a Recipe made from another Recipe).
+
+## Ingredients
+
+**Ingredient**:
+One food in the catalogue, with nutrition per 100 g, density and flags.
+_Avoid_: Product (that is what a shop sells).
+
+**Ingredient line**:
+One row of a Recipe: the text as written, with quantity, unit, preparation and the
+Ingredient it points at.
+_Avoid_: Ingredient name (a name is one spelling of an Ingredient).
+
+**Spelling**:
+A clean name that points at an Ingredient: plurals, translations, brand names. A text with
+an amount, preparation or brackets is reduced to its clean spelling first. Matching never
+guesses by a contained word ("salt" is never "salted butter").
+_Avoid_: Synonym, Alias (used in code for the table, see ADR-0008).
+
+## AI
+
+**Mode**:
+One kind of request to the single Edge Function (read, translate, dish, themealdb, enrich,
+recognize, optimize, variant, family). Each has a cost in the usage limits.
+_Avoid_: Endpoint, Function (there is one function).
+
+**Usage cost**:
+The weight a Mode adds to the hourly and daily limits (40 per hour, 150 per day).
+_Avoid_: Tokens, Credits.
+
+**AI boundary**:
+Everything that talks to a model: the Edge Function, the shared pure logic under
+`src/features/import/ai/`, and `aiClient.ts` as the only client. Nothing else in the app
+may call the function.
+_Avoid_: AI service.
+
+**Final number**:
+A scaled amount, unit conversion, nutrition value, diet verdict, inventory difference or
+cost. Always computed by a pure function with tests, never taken from a model.
+_Avoid_: AI result (a model result is a Suggestion).

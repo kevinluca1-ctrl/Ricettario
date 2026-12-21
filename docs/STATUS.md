@@ -351,6 +351,15 @@ Last updated: 2026-12-19 (session 5)
   and their usage weights; share bridge tests. 843 tests. The function needs a redeploy for
   the null-body fix.
 
+- Norish review (2026-12-21, docs and lint only, no app code): `CONTEXT.md` glossary, nine
+  decision records in `docs/adr/` (0006 is the TheMealDB course bug, 0007 to 0009 are
+  proposed), a Definition of done in ENGINEERING.md, an ESLint rule that only
+  `aiClient.ts` and `mealDbClient.ts` may call the Edge Function, and PLAN changes: new
+  Phase 4b (AI after saving), ingredient identity first in Phase 5, aisle per store and pack
+  arithmetic in Phase 8, other-app import in Phase 7, sync as replay with parked conflicts in
+  Phase 10, F61 to F63, D15 and D16. Norish is AGPL-3.0: ideas only, no code copied. Check 13
+  is still open (course empty, offline half not done); your AI limit was used up.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

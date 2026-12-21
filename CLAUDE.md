@@ -22,6 +22,8 @@ Full plan: docs/PLAN.md. Work only on the phase I name.
 ## Engineering
 
 - Current status and open items: docs/STATUS.md (read first, update at session end).
+- Words and their meaning: CONTEXT.md. Decisions and why: docs/adr/ (a new questionable decision gets a record).
+- Definition of done: docs/ENGINEERING.md, section Definition of done.
 - How we build and the performance budgets: docs/ENGINEERING.md.
 - Recurring tasks have project skills in .claude/skills: verify, db-change, ui-text, phone-check.
 - Text fields use StableTextInput; never Paper TextInput directly.

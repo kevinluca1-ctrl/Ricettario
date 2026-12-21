@@ -98,3 +98,10 @@ attribution fields are done (3b.5).
 ## Openverse (Browse web photos)
 
 Source of the third photo option "Browse web". API: `https://api.openverse.org/v1/images/`, no key. Only the recipe title (plus the word "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA photographs, https only. A photo is downloaded only after a tap and saved with license, author and source link (photo source `import`). Google image search is not used: its results carry no reliable license.
+
+## Norish (ideas only)
+
+Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glossary and
+decision records). It is licensed AGPL-3.0, so no code, prompt or text is copied into
+Ricettario; only ideas were taken and written in our own words (ADR-0006 to ADR-0009,
+`CONTEXT.md`, and the Phase 4b, 5, 7, 8 and 10 notes in `docs/PLAN.md`).

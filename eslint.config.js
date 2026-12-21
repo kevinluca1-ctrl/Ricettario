@@ -17,6 +17,26 @@ module.exports = defineConfig([
     },
   },
   {
+    // The AI boundary (docs/adr/0002): only the two clients may call the Edge Function.
+    files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/features/import/ai/aiClient.ts',
+      'src/features/import/ai/mealDbClient.ts',
+      '**/__tests__/**',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='invoke'][callee.object.property.name='functions']",
+          message:
+            'Call the AI function only through src/features/import/ai/aiClient.ts (ADR-0002).',
+        },
+      ],
+    },
+  },
+  {
     // No hardcoded UI strings: every visible text goes through t().
     files: ['app/**/*.tsx', 'src/**/*.tsx'],
     ignores: ['**/*.test.tsx', '**/__tests__/**'],

@@ -1,0 +1,15 @@
+# Decision records
+
+Numbered globally, one file per decision. Status: Accepted, Proposed or Superseded. To reverse a decision, add a new record that says so; do not edit history.
+
+| #    | Decision                                                                                                                           | Status   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 0001 | [Local sqlite is the source of truth](0001-local-sqlite-is-the-source-of-truth.md)                                                 | Accepted |
+| 0002 | [Ai only through one edge function and one client](0002-ai-only-through-one-edge-function-and-one-client.md)                       | Accepted |
+| 0003 | [Ai never produces final numbers](0003-ai-never-produces-final-numbers.md)                                                         | Accepted |
+| 0004 | [Variants are new linked recipes](0004-variants-are-new-linked-recipes.md)                                                         | Accepted |
+| 0005 | [Supplied data wins enrichment fills gaps](0005-supplied-data-wins-enrichment-fills-gaps.md)                                       | Accepted |
+| 0006 | [A source category is not a course](0006-a-source-category-is-not-a-course.md)                                                     | Accepted |
+| 0007 | [Sync is replay with parked conflicts](0007-sync-is-replay-with-parked-conflicts.md)                                               | Proposed |
+| 0008 | [Ingredient identity is a spelling pointing at an ingredient](0008-ingredient-identity-is-a-spelling-pointing-at-an-ingredient.md) | Proposed |
+| 0009 | [Ai after saving fills gaps on a saved recipe](0009-ai-after-saving-fills-gaps-on-a-saved-recipe.md)                               | Proposed |
