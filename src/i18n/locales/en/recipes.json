@@ -532,14 +532,14 @@
       "too_large": "This page is too large to read.",
       "no_recipe": "No recipe data was found on this page.",
       "ai_unavailable": "AI reading is not available right now.",
-      "ai_sign_in": "Sign in under Settings to read with AI.",
+      "ai_sign_in": "Sign in under Settings to use the AI.",
       "ai_not_a_recipe": "The AI found no recipe in this text.",
       "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
       "ai_busy": "The AI reader is busy. Try again in a moment.",
       "ai_offline": "No connection to the AI reader. Check your connection and try again.",
       "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
       "ai_not_a_dish": "That does not look like the name of a dish.",
-      "ai_limit": "You have used up your AI reading for now. It becomes available again within a day."
+      "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",
@@ -719,5 +719,14 @@
     "none": "Nothing to add: no ingredient seems to be missing.",
     "add": "Add {{count}}",
     "close": "Close"
+  },
+  "fillAi": {
+    "menu": "Fill in details with AI",
+    "title": "Fill in details",
+    "asking": "The AI is looking at your recipe...",
+    "note": "Only empty fields are filled, and each is marked as a suggestion. Nothing is saved until you tap Save.",
+    "nothing": "The AI found nothing to add.",
+    "retry": "Try again",
+    "back": "Back"
   }
 }

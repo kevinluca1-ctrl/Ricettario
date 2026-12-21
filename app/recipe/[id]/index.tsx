@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
-import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { deleteRecipe, getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
 import { getRecipeFamily } from '@/db/repositories/families';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
@@ -22,12 +22,16 @@ import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
+import { emptyFields } from '@/features/recipes/fillWithAi';
+import { toFormValues } from '@/features/recipes/form';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { ConfirmDialog, Section } from '@/ui';
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
+  const { language } = useLanguage();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
@@ -51,6 +55,8 @@ export default function RecipeDetailScreen() {
   }
 
   const { recipe } = detail;
+  // Offered only when there is something the AI could fill in.
+  const hasGaps = emptyFields(toFormValues(toRecipeInput(detail), language)).length > 0;
   const servings = chosenServings ?? recipe.servingsBase;
 
   const onDelete = () => {
@@ -112,6 +118,20 @@ export default function RecipeDetailScreen() {
                   }}
                   testID="menu-optimize"
                 />
+                {hasGaps ? (
+                  <Menu.Item
+                    leadingIcon="creation-outline"
+                    title={t('fillAi.menu')}
+                    onPress={() => {
+                      setMenuOpen(false);
+                      router.push({
+                        pathname: '/recipe/[id]/edit',
+                        params: { id: recipe.id, ai: '1' },
+                      });
+                    }}
+                    testID="menu-fill-ai"
+                  />
+                ) : null}
                 <Menu.Item
                   leadingIcon="palette-outline"
                   title={t('illustrate.menu')}

@@ -25,6 +25,18 @@ jest.mock('@/features/account/useAccount', () => ({
 jest.mock('@/features/import/ai/mealDbClient', () => ({
   searchMeals: (...args: unknown[]) => mockSearch(...args),
 }));
+let mockAiOnImport = true;
+jest.mock('@/features/preferences/PreferencesProvider', () => ({
+  ...jest.requireActual('@/features/preferences/PreferencesProvider'),
+  usePreferences: () => ({
+    showWwPoints: false,
+    unitSystem: 'metric',
+    onlineSuggestions: false,
+    onlineNoticeSeen: true,
+    aiOnImport: mockAiOnImport,
+    setPreference: () => undefined,
+  }),
+}));
 jest.mock('@/features/import/ai/aiClient', () => ({
   enrichWithAi: (...args: unknown[]) => mockEnrich(...args),
 }));
@@ -146,6 +158,20 @@ describe('start from a known recipe (TheMealDB)', () => {
     expect(screen.getByTestId('suggested-cookMin')).toBeTruthy();
     expect(screen.queryByTestId('suggested-title')).toBeNull();
     expect(screen.getAllByText('Suggested from: AI draft').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('asks the AI nothing on import when the setting is off', async () => {
+    mockAiOnImport = false;
+    try {
+      await open(db);
+      await search('carbonara');
+      await waitFor(() => expect(screen.getByTestId('import-meal-52000')).toBeTruthy());
+      await press('import-meal-52000');
+      await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+      expect(mockEnrich).not.toHaveBeenCalled();
+    } finally {
+      mockAiOnImport = true;
+    }
   });
 
   it('still imports the plain recipe when the AI step fails', async () => {

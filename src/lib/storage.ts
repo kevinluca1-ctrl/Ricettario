@@ -27,5 +27,6 @@ export const SETTING_KEYS = {
   unitSystem: 'settings.unitSystem',
   onlineSuggestions: 'settings.onlineSuggestions',
   onlineNoticeSeen: 'settings.onlineNoticeSeen',
+  aiOnImport: 'settings.aiOnImport',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

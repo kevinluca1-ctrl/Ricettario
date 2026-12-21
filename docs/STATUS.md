@@ -399,6 +399,11 @@ Last updated: 2026-12-19 (session 5)
   ("First course" finds "First course (pasta, risotto)") and more course words were added. AI
   filled import fields now show "Suggested from: AI draft" in the review form.
 
+- Phase 4b built (2026-12-21): recipe menu "Fill in details with AI" (only for recipes with
+  empty cuisine, course, difficulty, times, local name, origin or themes), result on the edit
+  screen as marked suggestions, nothing saved before Save. New setting "AI details on import"
+  (default on). ADR-0009 accepted. Phone check 29 in docs/AUDIT.md.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

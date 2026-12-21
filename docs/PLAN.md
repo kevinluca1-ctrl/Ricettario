@@ -731,13 +731,13 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 4b: AI after saving (from the Norish review)
-- [ ] Done
+- [x] Done (2026-12-21, phone check 29 open)
 
 **Goal:** Fill the gaps of a saved recipe on demand, so imports stay cheap and fast.
 **Tasks:**
 - Recipe menu entry "Fill in details with AI" (F61, ADR-0009), only for recipes with empty fields
 - Reuses the `enrich` mode; fills only empty fields and joins lists (ADR-0005); results appear as marked suggestions on the edit screen, kept or removed one by one
-- Import-time enrichment becomes a setting (default on) and is skipped when the hourly limit is low
+- Import-time enrichment becomes a setting (default on). The limit cannot be read on the phone; a refused or failed AI call already lets the plain import go on
 - Mark the AI-added values in the import review as suggestions (open gap from check 13)
 - Diagnose why the course stays empty after the TheMealDB import (log the model's answer once, then remove the log)
 

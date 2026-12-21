@@ -12,7 +12,6 @@ import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
 import { getStepsWithPhotos } from '@/db/repositories/steps';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTerms } from '@/db/repositories/terms';
-import type { I18nText } from '@/db/schema/types';
 import {
   applyAnswers,
   emptyAnswers,
@@ -43,6 +42,7 @@ import {
   type PickedDocument,
 } from '@/features/import/filePrep';
 import { enrichWithAi } from '@/features/import/ai/aiClient';
+import { enrichCatalog } from '@/features/import/enrichCatalog';
 import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
@@ -52,6 +52,7 @@ import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { documentFromFile } from '@/features/import/filePrep';
@@ -90,6 +91,7 @@ export default function ImportRecipeScreen() {
   const db = useDb();
   const mutate = useDbMutation();
   const { email } = useAccount();
+  const { aiOnImport } = usePreferences();
   const [useCover, setUseCover] = useState(false);
   const [useStepPhotos, setUseStepPhotos] = useState(false);
   const [translation, setTranslation] = useState<{
@@ -186,10 +188,13 @@ export default function ImportRecipeScreen() {
       return;
     }
     // TheMealDB is the source; the AI only fills what it leaves empty (themes, history, times).
+    // The setting can switch this off: the plain recipe then goes on, and the recipe menu can
+    // fill the gaps later.
+    if (!aiOnImport) {
+      proceed(mapped);
+      return;
+    }
     setMealState({ loading: true, error: null });
-    const names = (items: readonly { names: I18nText }[]) =>
-      items.map((item) => item.names[language] ?? item.names.en ?? '').filter(Boolean);
-    const terms = listTerms(db);
     const result = await enrichWithAi({
       title: mapped.title.value,
       area: meal.strArea?.trim() || null,
@@ -201,12 +206,7 @@ export default function ImportRecipeScreen() {
         .join(' ')
         .slice(0, 3000),
       uiLanguage: language,
-      catalog: {
-        themes: names(listThemes(db)),
-        tags: names(terms.filter((term) => term.kind === 'tag')),
-        cuisines: names(terms.filter((term) => term.kind === 'cuisine')),
-        courses: names(terms.filter((term) => term.kind === 'course')),
-      },
+      catalog: enrichCatalog(db, language),
     });
     setMealState({ loading: false, error: null });
     // A failed enrichment never blocks the import: the plain database recipe goes on.

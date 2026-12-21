@@ -21,6 +21,8 @@ export type Preferences = {
   onlineSuggestions: boolean;
   /** The one-time notice about online suggestions was answered. Nothing is sent before. */
   onlineNoticeSeen: boolean;
+  /** Let the AI fill gaps while a TheMealDB recipe is imported (Phase 4b). On by default. */
+  aiOnImport: boolean;
 };
 
 const DEFAULTS: Preferences = {
@@ -28,6 +30,7 @@ const DEFAULTS: Preferences = {
   unitSystem: 'metric',
   onlineSuggestions: true,
   onlineNoticeSeen: false,
+  aiOnImport: true,
 };
 
 type ContextValue = Preferences & {
@@ -41,9 +44,15 @@ const STORAGE: Record<keyof Preferences, string> = {
   unitSystem: SETTING_KEYS.unitSystem,
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
+  aiOnImport: SETTING_KEYS.aiOnImport,
 };
 
-const BOOLEAN_KEYS = ['showWwPoints', 'onlineSuggestions', 'onlineNoticeSeen'] as const;
+const BOOLEAN_KEYS = [
+  'showWwPoints',
+  'onlineSuggestions',
+  'onlineNoticeSeen',
+  'aiOnImport',
+] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */
 export function PreferencesProvider({ children }: { children: ReactNode }) {

@@ -532,14 +532,14 @@
       "too_large": "Diese Seite ist zu groß zum Lesen.",
       "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden.",
       "ai_unavailable": "Das Lesen mit KI ist gerade nicht verfügbar.",
-      "ai_sign_in": "Melde dich unter Einstellungen an, um mit KI zu lesen.",
+      "ai_sign_in": "Melde dich unter Einstellungen an, um die KI zu nutzen.",
       "ai_not_a_recipe": "Die KI hat in diesem Text kein Rezept gefunden.",
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
       "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
       "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
-      "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Es ist innerhalb eines Tages wieder verfügbar."
+      "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",
@@ -719,5 +719,14 @@
     "none": "Nichts hinzuzufügen: Es scheint keine Zutat zu fehlen.",
     "add": "{{count}} hinzufügen",
     "close": "Schließen"
+  },
+  "fillAi": {
+    "menu": "Angaben mit KI ergänzen",
+    "title": "Angaben ergänzen",
+    "asking": "Die KI sieht sich dein Rezept an...",
+    "note": "Nur leere Felder werden ergänzt, jedes als Vorschlag markiert. Gespeichert wird erst, wenn du auf Speichern tippst.",
+    "nothing": "Die KI hat nichts zu ergänzen gefunden.",
+    "retry": "Nochmal versuchen",
+    "back": "Zurück"
   }
 }

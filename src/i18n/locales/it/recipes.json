@@ -532,14 +532,14 @@
       "too_large": "Questa pagina è troppo grande per essere letta.",
       "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta.",
       "ai_unavailable": "La lettura con l'IA non è disponibile al momento.",
-      "ai_sign_in": "Accedi nelle Impostazioni per leggere con l'IA.",
+      "ai_sign_in": "Accedi nelle Impostazioni per usare l'IA.",
       "ai_not_a_recipe": "L'IA non ha trovato nessuna ricetta in questo testo.",
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
       "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
       "ai_not_a_dish": "Non sembra il nome di un piatto.",
-      "ai_limit": "Hai esaurito per ora le letture con l'IA. Tornano disponibili entro un giorno."
+      "ai_limit": "Hai esaurito per ora la quota IA. Torna disponibile al più tardi entro un giorno."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",
@@ -719,5 +719,14 @@
     "none": "Niente da aggiungere: sembra che non manchi nessun ingrediente.",
     "add": "Aggiungi {{count}}",
     "close": "Chiudi"
+  },
+  "fillAi": {
+    "menu": "Completa i dettagli con l'IA",
+    "title": "Completa i dettagli",
+    "asking": "L'IA sta guardando la tua ricetta...",
+    "note": "Vengono compilati solo i campi vuoti, ognuno segnato come suggerimento. Non viene salvato nulla finché non tocchi Salva.",
+    "nothing": "L'IA non ha trovato nulla da aggiungere.",
+    "retry": "Riprova",
+    "back": "Indietro"
   }
 }

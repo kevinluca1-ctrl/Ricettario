@@ -52,7 +52,9 @@
     "online": {
       "title": "Online",
       "suggestions": "Online suggestions",
-      "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else."
+      "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
+      "aiOnImport": "AI details on import",
+      "aiOnImportDescription": "When you import a recipe from TheMealDB, the AI fills in cuisine, course, times and origin as suggestions. This uses part of your AI allowance. Off: import stays plain and you can do it later from the recipe menu."
     },
     "account": {
       "title": "Account (optional)",

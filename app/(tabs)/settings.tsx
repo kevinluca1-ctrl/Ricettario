@@ -19,7 +19,8 @@ import { spacing } from '@/theme';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { preference, setPreference: setLanguagePreference } = useLanguage();
-  const { showWwPoints, unitSystem, onlineSuggestions, setPreference } = usePreferences();
+  const { showWwPoints, unitSystem, onlineSuggestions, aiOnImport, setPreference } =
+    usePreferences();
   const systemLanguage = detectLanguage(deviceLanguageTags());
 
   return (
@@ -105,6 +106,19 @@ export default function SettingsScreen() {
                 setPreference('onlineNoticeSeen', true);
               }}
               testID="toggle-online-suggestions"
+            />
+          )}
+        />
+        <List.Item
+          title={t('settings.online.aiOnImport')}
+          description={t('settings.online.aiOnImportDescription')}
+          descriptionNumberOfLines={6}
+          left={(props) => <List.Icon {...props} icon="creation-outline" />}
+          right={() => (
+            <Switch
+              value={aiOnImport}
+              onValueChange={(value) => setPreference('aiOnImport', value)}
+              testID="toggle-ai-on-import"
             />
           )}
         />

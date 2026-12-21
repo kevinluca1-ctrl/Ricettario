@@ -52,7 +52,9 @@
     "online": {
       "title": "Online",
       "suggestions": "Suggerimenti online",
-      "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro."
+      "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
+      "aiOnImport": "Dettagli IA all'importazione",
+      "aiOnImportDescription": "Quando importi una ricetta da TheMealDB, l'IA aggiunge cucina, portata, tempi e origine come suggerimenti. Usa una parte della tua quota IA. Disattivato: l'importazione resta semplice e puoi farlo dopo dal menu della ricetta."
     },
     "account": {
       "title": "Account (facoltativo)",

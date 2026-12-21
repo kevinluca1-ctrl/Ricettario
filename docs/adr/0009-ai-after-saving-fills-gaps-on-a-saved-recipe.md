@@ -1,6 +1,6 @@
 # Ai after saving fills gaps on a saved recipe
 
-Status: Proposed. Date: 2026-12-21 (from the Norish review, Phase 4b).
+Status: Accepted (built 2026-12-21). Date: 2026-12-21 (from the Norish review, Phase 4b).
 
 ## Context
 
@@ -18,3 +18,10 @@ off when the limit is low.
 
 - No new Mode and no new Edge Function code, only a new entry point in the app.
 - The review of import-time suggestions stays as is until this lands.
+
+## Built
+
+Menu entry "Fill in details with AI" on the recipe screen (only when a fillable field is empty)
+opens the edit screen with `ai=1`. `fillWithAi.ts` places the enrich answer with the import's
+own mapping and fills only empty fields; they show as "Suggested from: AI draft" until kept.
+Setting "AI details on import" (default on) turns the import-time call off.
