@@ -64,6 +64,7 @@ function RootLayout() {
 function AppStack() {
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
+  const { t: tc } = useTranslation();
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
@@ -92,6 +93,7 @@ function AppStack() {
         <Stack.Screen name="recipe/[id]/pantry" options={{ title: tp('check.title') }} />
         <Stack.Screen name="pantry/scan" options={{ title: tp('scan.title') }} />
         <Stack.Screen name="pantry/prices" options={{ title: tp('prices.title') }} />
+        <Stack.Screen name="privacy" options={{ title: tc('privacy.title') }} />
         <Stack.Screen name="pantry/shelf" options={{ title: tp('shelf.title') }} />
         <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />
         <Stack.Screen name="discover/dish/[id]" options={{ title: '' }} />

@@ -435,5 +435,5 @@ const styles = StyleSheet.create({
   lineText: { flex: 1 },
   leftOutHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
   save: { flex: 1 },
-  saveContent: { height: 48 },
+  saveContent: { minHeight: 48 },
 });

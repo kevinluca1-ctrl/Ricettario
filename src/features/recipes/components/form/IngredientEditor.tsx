@@ -112,6 +112,7 @@ export function IngredientEditor({
         rows.map((item, index) => (
           <Pressable
             key={item.key}
+            accessibilityRole="button"
             onPress={() =>
               setEditing(
                 item.kind === 'group'

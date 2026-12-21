@@ -312,5 +312,5 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   action: { flex: 1 },
-  actionContent: { height: 48 },
+  actionContent: { minHeight: 48 },
 });

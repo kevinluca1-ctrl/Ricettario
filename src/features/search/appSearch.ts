@@ -11,6 +11,7 @@ export type AppTarget =
         | '/(tabs)/pantry'
         | '/(tabs)/discover'
         | '/pantry/shelf'
+        | '/privacy'
         | '/recipe/new'
         | '/recipe/import'
         | '/recipe/recognize'
@@ -192,6 +193,13 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'help',
       'aiuto',
     ],
+  },
+  {
+    id: 'privacy',
+    kind: 'setting',
+    icon: 'shield-lock-outline',
+    target: { type: 'route', href: '/privacy' },
+    keywords: ['datenschutz', 'daten', 'privacy', 'data', 'dati', 'riservatezza'],
   },
   {
     id: 'dietProfile',

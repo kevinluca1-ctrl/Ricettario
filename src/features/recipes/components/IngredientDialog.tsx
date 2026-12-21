@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   quantity: { flex: 1 },
   unitButton: { flex: 1, borderRadius: 4 },
-  unitButtonContent: { flexDirection: 'row-reverse', height: 48 },
+  unitButtonContent: { flexDirection: 'row-reverse', minHeight: 48 },
   unitMenu: { maxHeight: 380 },
   unitGroup: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, opacity: 0.7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },

@@ -145,6 +145,7 @@ export function RecipePhotos({
       ) : null}
       {cover ? (
         <Pressable
+          accessibilityRole="button"
           onPress={() => setViewing(0)}
           accessibilityLabel={t('photos.open', { index: 1 })}
         >
@@ -195,6 +196,7 @@ export function RecipePhotos({
           {ordered.map((photo, index) => (
             <Pressable
               key={photo.id}
+              accessibilityRole="button"
               onPress={() => setViewing(index)}
               accessibilityLabel={t('photos.open', { index: index + 1 })}
             >
@@ -212,6 +214,7 @@ export function RecipePhotos({
             </Pressable>
           ))}
           <Pressable
+            accessibilityRole="button"
             onPress={openMenu}
             style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
             accessibilityLabel={t('photos.add')}
@@ -221,6 +224,7 @@ export function RecipePhotos({
           </Pressable>
           {ordered.length > 1 ? (
             <Pressable
+              accessibilityRole="button"
               onPress={() => setReordering(true)}
               style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
               accessibilityLabel={t('photos.reorder')}

@@ -370,6 +370,6 @@ const styles = StyleSheet.create({
   search: { paddingHorizontal: spacing.md },
   chips: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: 12 },
   move: { flex: 1 },
-  moveContent: { height: 48 },
+  moveContent: { minHeight: 48 },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });

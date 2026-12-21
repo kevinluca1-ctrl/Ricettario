@@ -46,6 +46,8 @@ export default function TabsLayout() {
         },
         tabBarIconStyle: styles.icon,
         tabBarLabelStyle: styles.label,
+        // The bar has a fixed height; a very large system font would cut the words off.
+        tabBarAllowFontScaling: false,
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: theme.colors.onSurface,
         tabBarInactiveTintColor: theme.colors.onSurfaceVariant,

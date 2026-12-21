@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },
   timerButtons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
   navButton: { flex: 1 },
-  navContent: { height: 52 },
+  navContent: { minHeight: 52 },
   iconRight: { flexDirection: 'row-reverse' },
   dialog: { maxHeight: '85%' },
   dialogContent: { paddingVertical: spacing.sm },

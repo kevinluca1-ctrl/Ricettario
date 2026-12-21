@@ -19,7 +19,7 @@ import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { CardGroup, ChoiceSheet, ListRow, Segmented, SwitchRow } from '@/ui';
+import { Card, CardGroup, ChoiceSheet, ListRow, Segmented, SwitchRow } from '@/ui';
 
 type Sheet = 'language' | 'region' | null;
 
@@ -156,6 +156,16 @@ export default function SettingsScreen() {
           <BackupSection />
           <PhotoHealthSection />
         </CardGroup>
+
+        <Card>
+          <ListRow
+            icon="shield-lock-outline"
+            title={t('privacy.title')}
+            description={t('privacy.entry')}
+            onPress={() => router.push('/privacy')}
+            testID="settings-privacy"
+          />
+        </Card>
 
         <CardGroup title={t('settings.about.title')} padded>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>

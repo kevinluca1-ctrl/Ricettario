@@ -119,5 +119,34 @@
     "settings": "Impostazioni",
     "pantry": "Dispensa",
     "discover": "Scopri"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "entry": "Cosa resta sul telefono e cosa no",
+    "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
+    "phone": {
+      "title": "Sul tuo telefono",
+      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup esiste solo se lo crei tu. Se il backup di Android è attivo, può includere anche i dati di questa app."
+    },
+    "account": {
+      "title": "Accesso (facoltativo)",
+      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email e un conteggio delle chiamate IA (tipo e ora, nessun contenuto)."
+    },
+    "ai": {
+      "title": "Funzioni IA",
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione."
+    },
+    "lookups": {
+      "title": "Ricerche online",
+      "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
+    },
+    "crash": {
+      "title": "Segnalazioni di errori",
+      "body": "Solo nelle versioni in cui Sentry è configurato: dettagli tecnici dell'errore, senza nomi, ricette o schermate."
+    },
+    "control": {
+      "title": "Decidi tu",
+      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. L'account viene eliminato da chi ti ha dato l'app."
+    }
   }
 }

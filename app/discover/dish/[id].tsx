@@ -153,5 +153,5 @@ const styles = StyleSheet.create({
   start: { alignSelf: 'flex-start' },
   home: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   action: { flex: 1 },
-  actionContent: { height: 48 },
+  actionContent: { minHeight: 48 },
 });

@@ -119,5 +119,34 @@
     "settings": "Settings",
     "pantry": "Pantry",
     "discover": "Discover"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "entry": "What stays on the phone and what does not",
+    "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
+    "phone": {
+      "title": "On your phone",
+      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one. If Android's own backup is on, it can include data of this app."
+    },
+    "account": {
+      "title": "Sign-in (optional)",
+      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address and a count of AI calls (kind and time, no content)."
+    },
+    "ai": {
+      "title": "AI features",
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import."
+    },
+    "lookups": {
+      "title": "Looking things up online",
+      "body": "Wikidata and Wikimedia Commons get the dish name you type, Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
+    },
+    "crash": {
+      "title": "Crash reports",
+      "body": "Only in versions where Sentry is set up: technical details of the error, without names, recipes or screenshots."
+    },
+    "control": {
+      "title": "You decide",
+      "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. The account is deleted by the person who gave you the app."
+    }
   }
 }

@@ -98,6 +98,8 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
       ) : null}
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
         onPress={() => setExpanded((value) => !value)}
         style={styles.toggle}
         testID="nutrition-more"

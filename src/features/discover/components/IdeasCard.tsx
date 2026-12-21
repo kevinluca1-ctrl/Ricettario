@@ -127,6 +127,6 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
 }
 
 const styles = StyleSheet.create({
-  button: { height: 48 },
+  button: { minHeight: 48 },
   hint: { paddingHorizontal: spacing.md, paddingBottom: 12, textAlign: 'center' },
 });

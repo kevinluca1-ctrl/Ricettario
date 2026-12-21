@@ -404,5 +404,5 @@ const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
   headerButton: { margin: 2 },
   cookButton: { flex: 1 },
-  cookContent: { height: 48 },
+  cookContent: { minHeight: 48 },
 });

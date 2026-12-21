@@ -119,5 +119,34 @@
     "settings": "Einstellungen",
     "pantry": "Vorrat",
     "discover": "Entdecken"
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "entry": "Was auf dem Handy bleibt und was nicht",
+    "intro": "Ricettario ist eine private App ohne Werbung und ohne Tracking. Deine Rezepte liegen auf deinem Handy.",
+    "phone": {
+      "title": "Auf deinem Handy",
+      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du sie erstellst. Ist die Sicherung von Android eingeschaltet, kann sie auch Daten dieser App enthalten."
+    },
+    "account": {
+      "title": "Anmeldung (freiwillig)",
+      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt liegen dann deine E-Mail-Adresse und eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt)."
+    },
+    "ai": {
+      "title": "KI-Funktionen",
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit."
+    },
+    "lookups": {
+      "title": "Nachschlagen im Internet",
+      "body": "Wikidata und Wikimedia Commons bekommen den getippten Gerichtnamen, Openverse den Suchbegriff für Fotos, Open Food Facts die Nummer eines Strichcodes, TheMealDB das Suchwort. Beim Import wird die Rezeptseite direkt geladen. Diese Dienste sehen dabei deine IP-Adresse, TheMealDB nicht, weil unser Server fragt; Bilder von dort lädt dein Handy selbst."
+    },
+    "crash": {
+      "title": "Fehlerberichte",
+      "body": "Nur in Versionen, in denen Sentry eingerichtet ist: technische Angaben zum Fehler, ohne Namen, Rezepte oder Bildschirmfotos."
+    },
+    "control": {
+      "title": "Du entscheidest",
+      "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Das Konto löscht die Person, die dir die App gegeben hat."
+    }
   }
 }

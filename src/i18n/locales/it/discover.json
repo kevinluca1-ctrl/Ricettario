@@ -24,8 +24,8 @@
     "noStock": "Serve qualcosa in dispensa."
   },
   "random": {
-    "own": "Dalle mie",
-    "new": "Qualcosa di nuovo",
+    "own": "A caso: mie",
+    "new": "A caso: nuovo",
     "nothing": "Nessun risultato adatto."
   },
   "season": {

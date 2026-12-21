@@ -32,6 +32,7 @@ export function StepPhotos({ photos }: { photos: PhotoRow[] }) {
           {photos.map((photo, index) => (
             <Pressable
               key={photo.id}
+              accessibilityRole="button"
               onPress={() => setViewing(index)}
               accessibilityLabel={t('photos.open', { index: index + 1 })}
               testID={`cook-step-photo-${index}`}

@@ -270,5 +270,5 @@ const styles = StyleSheet.create({
   lineText: { flex: 1, gap: 2 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.sm },
   save: { flex: 1 },
-  saveContent: { height: 48 },
+  saveContent: { minHeight: 48 },
 });

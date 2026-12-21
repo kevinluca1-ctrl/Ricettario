@@ -24,8 +24,8 @@
     "noStock": "Dafür muss etwas im Vorrat stehen."
   },
   "random": {
-    "own": "Aus meinen",
-    "new": "Etwas Neues",
+    "own": "Zufall: meine",
+    "new": "Zufall: neu",
     "nothing": "Nichts Passendes gefunden."
   },
   "season": {

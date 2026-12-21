@@ -23,7 +23,9 @@ const DIFFICULTY_ICONS = {
 
 function TermGlyph({ icon, size, color }: { icon: TermIcon; size: number; color: string }) {
   if (icon.kind === 'emoji')
-    return <Text style={{ fontSize: size - 2, lineHeight: size + 2 }}>{icon.value}</Text>;
+    return (
+      <Text style={{ fontSize: size - 2, lineHeight: size + 2, marginRight: 2 }}>{icon.value}</Text>
+    );
   return <Icon source={icon.name} size={size} color={color} />;
 }
 
