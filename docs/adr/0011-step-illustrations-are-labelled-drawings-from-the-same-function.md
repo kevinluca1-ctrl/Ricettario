@@ -1,6 +1,6 @@
 # Step illustrations are labelled drawings from the same function
 
-Status: Proposed. Date: 2026-12-21.
+Status: Accepted. Date: 2026-12-21.
 
 ## Context
 

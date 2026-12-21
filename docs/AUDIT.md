@@ -72,6 +72,26 @@ except 12 needs an account.
 | 19  | Dish families (börek and burek) | Create "Börek", menu, "Dish family", "Find the family with AI", review, Save. Create "Burek", ask again or tap the existing family chip. The card shows one line "Also known as: ..." only, origin shows "disputed" with the claims one tap deeper on the family screen.                                                                                                        |
 | 20  | Limits                          | Run several optimize or variant calls in a row: after the hourly limit the app says the AI is used up for now (not an error page).                                                                                                                                                                                                                                              |
 
+## Phase 4c: free provider and step drawings (2026-12-21)
+
+Before starting: run `supabase/migrations/20261221000000_ai_usage_illustrate.sql` in the SQL
+Editor, then redeploy `ai-extract-recipe`. The secrets `CF_ACCOUNT_ID` and `CF_API_TOKEN` are
+set. In the Cloudflare dashboard, Workers AI, you can watch the requests and the Neurons used.
+
+| #   | Check                      | Steps and expected result                                                                                                                                                                                                                                                                       |
+| --- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21  | Basic modes on the free AI | Import, search "carbonara", pick a meal (enrich). Then optimize a chicken recipe, make a keto variant, ask for a dish family. All work. The Cloudflare dashboard shows the requests; the Anthropic usage page shows none for these.                                                             |
+| 22  | Quality against Anthropic  | Repeat checks 13, 17, 18 and 19 and note what is worse. If one mode is clearly worse, set its secret to `anthropic` (for example `AI_PROVIDER_ENRICH=anthropic`) and compare again. Tell me which modes should stay free.                                                                       |
+| 23  | Photos and reading         | Recognize a dish from a photo (free vision model). Reading handwritten pages, PDFs and scans still uses Anthropic: one real handwritten page still reads well. If recognize is poor, set `AI_PROVIDER_RECOGNIZE=anthropic`.                                                                     |
+| 24  | Draw steps                 | Recipe with 4 or more steps, menu, "Draw steps with AI", "Draw all steps". One drawing per step appears labelled "Drawn by AI"; nothing is saved yet. Keep two, discard the rest. The kept ones show on their step, the viewer says it is an AI illustration, and the cover photo is unchanged. |
+| 25  | Free allowance             | Draw many steps in a row. When the free allowance or the drawing cap is reached the app says the AI is used up for now (no error page) and the recipe is unchanged. No bill appears on the Anthropic side.                                                                                      |
+
+Judge in this audit:
+
+- Are the drawings useful at all for steps (hands and objects are often wrong), or only for a few kinds of step?
+- Does the free text model keep our numbers and safety rules intact (they are rechecked by our own code, so the question is only the quality of suggestions)?
+- Is `Drawn by AI` clear enough, and should drawings be hidden by default in the cooking view?
+
 Judge in this audit:
 
 - Do the AI suggestions in 13, 16, 17, 18, 19 read as drafts (nothing saved before you tap)?

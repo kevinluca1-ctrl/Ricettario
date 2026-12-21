@@ -14,4 +14,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0008 | [Ingredient identity is a spelling pointing at an ingredient](0008-ingredient-identity-is-a-spelling-pointing-at-an-ingredient.md)         | Proposed |
 | 0009 | [Ai after saving fills gaps on a saved recipe](0009-ai-after-saving-fills-gaps-on-a-saved-recipe.md)                                       | Proposed |
 | 0010 | [Basic AI modes run on a free provider chosen per mode](0010-basic-ai-modes-run-on-a-free-provider-chosen-per-mode.md)                     | Proposed |
-| 0011 | [Step illustrations are labelled drawings from the same function](0011-step-illustrations-are-labelled-drawings-from-the-same-function.md) | Proposed |
+| 0011 | [Step illustrations are labelled drawings from the same function](0011-step-illustrations-are-labelled-drawings-from-the-same-function.md) | Accepted |

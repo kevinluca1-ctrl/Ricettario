@@ -679,5 +679,22 @@
     "search": "Cerca invece una ricetta nota",
     "note": "La foto viene inviata solo per questa domanda e non viene conservata. Un'ipotesi da una foto può essere sbagliata; non vengono date quantità né valori nutrizionali.",
     "sourceName": "Riconoscimento da foto"
+  },
+  "illustrate": {
+    "menu": "Disegna i passaggi con l'IA",
+    "title": "Disegna i passaggi",
+    "body": "L'IA disegna un'immagine semplice per ogni passaggio. Ogni immagine è una bozza: la tieni o la scarti. Le immagini tenute sono indicate come disegnate dall'IA e non vengono mai mostrate come foto vere.",
+    "costNote": "Ogni immagine conta {{cost}} sul tuo limite IA e usa una quota giornaliera gratuita.",
+    "drawAll": "Disegna tutti i passaggi ({{count}} immagini)",
+    "draw": "Disegna",
+    "drawAgain": "Disegna di nuovo",
+    "working": "Disegno",
+    "label": "Disegnato dall'IA",
+    "keep": "Tieni",
+    "discard": "Scarta",
+    "kept": "Salvata con il passaggio",
+    "noSteps": "Questa ricetta non ha passaggi da disegnare.",
+    "saveFailed": "Non è stato possibile salvare l'immagine.",
+    "step": "Passaggio {{number}}"
   }
 }

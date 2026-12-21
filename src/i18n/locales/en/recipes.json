@@ -679,5 +679,22 @@
     "search": "Look for a known recipe instead",
     "note": "The photo is sent for this one question and is not kept. A guess from a picture can be wrong, and no amounts or nutrition are given.",
     "sourceName": "Photo recognition"
+  },
+  "illustrate": {
+    "menu": "Draw steps with AI",
+    "title": "Draw steps",
+    "body": "The AI draws one simple picture per step. Each picture is a draft: you keep or discard it. Kept pictures are labelled as drawn by AI and are never shown as real photos.",
+    "costNote": "Each picture counts {{cost}} against your AI limit and uses a free daily allowance.",
+    "drawAll": "Draw all steps ({{count}} pictures)",
+    "draw": "Draw",
+    "drawAgain": "Draw again",
+    "working": "Drawing",
+    "label": "Drawn by AI",
+    "keep": "Keep",
+    "discard": "Discard",
+    "kept": "Saved with the step",
+    "noSteps": "This recipe has no steps to draw.",
+    "saveFailed": "The picture could not be saved.",
+    "step": "Step {{number}}"
   }
 }

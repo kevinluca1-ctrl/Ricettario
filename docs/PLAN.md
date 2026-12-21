@@ -707,12 +707,12 @@ Function at a time.
 ---
 
 ### Phase 4c: Free AI providers and step illustrations
-- [ ] Done
+- [x] Done (built 2026-12-21, phone audit open: docs/AUDIT.md section Phase 4c)
 
 **Goal:** Basic AI features run on a free provider, and every step can get a labelled drawing.
 **Tasks:**
 - Provider table: one place maps each mode to a provider; `callModel` takes the provider (ADR-0010); Cloudflare Workers AI first (secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, set by the owner in the dashboard)
-- A comparison run: the same saved inputs (a link, a PDF, a screenshot, a printed card, two handwritten pages, a pasted text, a TheMealDB meal) through Anthropic and the free provider, differences printed; the result decides which modes move
+- The comparison is a phone check (AUDIT 21 to 23): one secret per mode (`AI_PROVIDER_<MODE>`) flips it between the free and the paid provider without a deploy of new code, so the same input can be tried on both; the result decides which modes stay free
 - Move the basic modes first (`dish`, `translate`, `enrich`, `family`, `optimize`, `variant`); `recognize` after a vision comparison; reading pages and handwriting stays on Anthropic unless the comparison says otherwise
 - Per-mode share of the free daily allowance in the usage table; the "AI is used up for now" message for an exhausted free allowance; paid fallback only with `AI_FALLBACK_TO_ANTHROPIC=1`
 - New mode `illustrate` (ADR-0011): request and answer schema, fixed prompt parts, cost and daily cap, handler test

@@ -1,6 +1,6 @@
 # Basic AI modes run on a free provider chosen per mode
 
-Status: Proposed. Date: 2026-12-21.
+Status: Accepted. Date: 2026-12-21.
 
 ## Context
 
@@ -49,3 +49,12 @@ weaker model changes quality, not safety.
   prints the differences, run through the function so no key leaves it.
 - Free-tier terms change: SOURCES.md records the date each was read; re-read before a Play
   Store release (D1).
+
+## Amendment, 2026-12-21 (built)
+
+The comparison script was dropped: a script would need a signed-in session and the keys
+stay in the function. Instead `AI_PROVIDER_<MODE>` secrets flip one mode between providers,
+and the phone checks 21 to 23 in `docs/AUDIT.md` compare them on real inputs. The usage table
+keeps the day cap for drawings (`MODE_DAY_LIMITS`). `AI_FALLBACK_TO_ANTHROPIC` was not built:
+an exhausted or failing free provider ends in the "used up for now" message (D17: no paid
+fallback).

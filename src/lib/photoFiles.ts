@@ -53,6 +53,25 @@ export async function importPhoto(
 }
 
 /**
+ * Stores a JPEG that arrives as base64 text (an AI drawing) like any imported photo: re-encoded
+ * into the photo folder with a thumbnail. The temporary file is always removed.
+ */
+export async function importPhotoFromBase64(data: string): Promise<StoredPhoto> {
+  const temp = new File(Paths.cache, `${newId()}.jpg`);
+  try {
+    temp.create({ intermediates: true, overwrite: true });
+    await temp.write(data, { encoding: 'base64' });
+    return await importPhoto(temp.uri);
+  } finally {
+    try {
+      temp.delete();
+    } catch {
+      // Nothing left to clean up.
+    }
+  }
+}
+
+/**
  * Writes the small list copy of a stored photo next to it and returns its path.
  * Lists decode this instead of the full photo.
  */

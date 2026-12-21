@@ -366,6 +366,17 @@ Last updated: 2026-12-19 (session 5)
   can be built: a Cloudflare account and an API token set as the secrets `CF_ACCOUNT_ID`
   and `CF_API_TOKEN`.
 
+- Phase 4c built (2026-12-21): `ai/providers.ts` is the one provider table (free Cloudflare
+  Workers AI for the basic modes, Anthropic for reading scans and PDFs, `AI_PROVIDER_<MODE>`
+  secrets to flip one mode), the function talks to Cloudflare's chat and image endpoints,
+  an exhausted allowance answers "used up for now", and the new mode `illustrate` draws one
+  step (FLUX.1 schnell). In the app: recipe menu "Draw steps with AI", drafts kept only on a
+  tap, saved as step photos with source `ai_illustration` and never as cover. Drawings have
+  their own day cap. 870 tests. Not run against the real Cloudflare API yet: request shapes
+  follow Cloudflare's docs and are covered by fakes, so the phone checks 21 to 25 in
+  docs/AUDIT.md are the first real test. Before them: run
+  `supabase/migrations/20261221000000_ai_usage_illustrate.sql`, redeploy the function.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

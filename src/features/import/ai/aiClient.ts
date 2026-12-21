@@ -8,6 +8,7 @@ import { getSupabase } from '@/features/account/supabaseClient';
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
+import { illustrationSchema, type Illustration } from './illustrate';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
@@ -250,4 +251,12 @@ export async function recognizeDishWithAi(
 ): Promise<CallResult<Recognition>> {
   const result = await callMode({ mode: 'recognize', ...input }, recognizeAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.recognition } : result;
+}
+
+/** Asks for one drawing of one step. A draft: the caller keeps it only on a tap. Never throws. */
+export function illustrateWithAi(
+  input: { title: string; step: string },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Illustration>> {
+  return callMode({ mode: 'illustrate', ...input }, illustrationSchema, client);
 }

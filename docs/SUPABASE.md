@@ -64,6 +64,7 @@ in the table `ai_usage` (user id, kind of call, weight, time: no recipe text or 
 3. Your Anthropic monthly spending limit stays the last safety net.
 4. For the later AI modes (enrich, recognize, optimize, variant, family) run once, before
    deploying the function that has them: `supabase/migrations/20261220000000_ai_usage_modes.sql`
+   and for step drawings `supabase/migrations/20261221000000_ai_usage_illustrate.sql`
    (it widens the allowed kinds of call). Costs: enrich 3, recognize 6, optimize 6, variant 8
    (up to 16 when the retry runs), family 4.
 
@@ -107,26 +108,30 @@ which needs internet access but opens no server).
 ## Secrets of the function
 
 - `ANTHROPIC_API_KEY`: the key for the AI reader, translator and dish fallback.
-- Planned (Phase 4c, not set up yet): `CF_ACCOUNT_ID` and `CF_API_TOKEN` for Cloudflare
-  Workers AI, and optionally `AI_FALLBACK_TO_ANTHROPIC=1`. You set them in the dashboard;
-  never paste them into chat or the repository.
+- `CF_ACCOUNT_ID` and `CF_API_TOKEN`: Cloudflare Workers AI, the free provider for the basic
+  modes and the step drawings (docs/adr/0010). Set in the dashboard; never paste them into
+  chat or the repository. The token needs the Workers AI permission.
+- `AI_PROVIDER_<MODE>` (optional, for example `AI_PROVIDER_ENRICH=anthropic`): moves one mode
+  to the paid provider without a code change. `read` and `read_files` always start on Anthropic.
+  There is no automatic paid fallback: when the free allowance is gone the app says so.
 - `THEMEALDB_KEY`: the TheMealDB supporter key for "Start from a known recipe". Set it in
   the dashboard under Edge Functions, Secrets (never in the app or the repository). Without
   it the function uses the free test key, which is for development only.
 
 ## What the function does (modes of `ai-extract-recipe`)
 
-| Request       | Sent                                                                              | Answer                                                               |
-| ------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language         | a draft, checked with Zod                                            |
-| `translate`   | the words of the review form (no amounts or units)                                | the same number of texts, every number unchanged                     |
-| `dish`        | the dish name                                                                     | a suggestion for cuisine, course, difficulty, times, origin, themes  |
-| `themealdb`   | a search word                                                                     | TheMealDB's answer                                                   |
-| `enrich`      | title, area, category, tags, ingredient names, start of the method, library names | cuisine, course, tags, themes, times, origin (suggestions)           |
-| `recognize`   | one photo                                                                         | up to 3 dish candidates, likely ingredients, up to 3 questions       |
-| `optimize`    | ingredient lines and steps                                                        | reordered steps with temperatures, times and reasons, safety-checked |
-| `variant`     | ingredient lines, the chosen diet's rule                                          | which lines to replace or remove (the app recalculates the result)   |
-| `family`      | title, local name, cuisine, ingredient names, names of the user's families        | dish family, local names, places, origin status and claims           |
+| Request       | Sent                                                                              | Answer                                                                |
+| ------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| read a recipe | page or pasted text, or scans, a PDF or a Word file, and the app language         | a draft, checked with Zod                                             |
+| `translate`   | the words of the review form (no amounts or units)                                | the same number of texts, every number unchanged                      |
+| `dish`        | the dish name                                                                     | a suggestion for cuisine, course, difficulty, times, origin, themes   |
+| `themealdb`   | a search word                                                                     | TheMealDB's answer                                                    |
+| `enrich`      | title, area, category, tags, ingredient names, start of the method, library names | cuisine, course, tags, themes, times, origin (suggestions)            |
+| `recognize`   | one photo                                                                         | up to 3 dish candidates, likely ingredients, up to 3 questions        |
+| `optimize`    | ingredient lines and steps                                                        | reordered steps with temperatures, times and reasons, safety-checked  |
+| `variant`     | ingredient lines, the chosen diet's rule                                          | which lines to replace or remove (the app recalculates the result)    |
+| `illustrate`  | dish title and one step's text                                                    | one image (JPEG, base64), always a draft the app labels "Drawn by AI" |
+| `family`      | title, local name, cuisine, ingredient names, names of the user's families        | dish family, local names, places, origin status and claims            |
 
 All modes need a signed-in user. Nothing is stored or logged.
 
@@ -134,7 +139,11 @@ All modes need a signed-in user. Nothing is stored or logged.
 
 - Supabase free plan: enough for personal use. A free project may pause after a week
   without use; the first AI import after a pause takes a little longer while it wakes.
-- Anthropic: pay per use, capped by your spending limit.
+- Anthropic: pay per use, capped by your spending limit. Only reading photos, scans and PDFs
+  starts there now.
+- Cloudflare Workers AI: 10,000 Neurons a day free for everything else, shared by all modes
+  and users of this project (a drawing is about 43 Neurons). Drawings also have a day cap of
+  their own so they cannot use up what the text modes need.
 
 ## Privacy
 

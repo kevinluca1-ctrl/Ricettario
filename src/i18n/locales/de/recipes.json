@@ -679,5 +679,22 @@
     "search": "Stattdessen ein bekanntes Rezept suchen",
     "note": "Das Foto wird nur für diese eine Frage gesendet und nicht gespeichert. Eine Vermutung nach einem Bild kann falsch sein; Mengen und Nährwerte gibt es nicht.",
     "sourceName": "Fotoerkennung"
+  },
+  "illustrate": {
+    "menu": "Schritte mit KI zeichnen",
+    "title": "Schritte zeichnen",
+    "body": "Die KI zeichnet pro Schritt ein einfaches Bild. Jedes Bild ist ein Entwurf: Du behältst es oder verwirfst es. Behaltene Bilder sind als von der KI gezeichnet gekennzeichnet und werden nie als echte Fotos gezeigt.",
+    "costNote": "Jedes Bild zählt {{cost}} auf dein KI-Limit und nutzt ein kostenloses Tageskontingent.",
+    "drawAll": "Alle Schritte zeichnen ({{count}} Bilder)",
+    "draw": "Zeichnen",
+    "drawAgain": "Neu zeichnen",
+    "working": "Zeichne",
+    "label": "Von der KI gezeichnet",
+    "keep": "Behalten",
+    "discard": "Verwerfen",
+    "kept": "Beim Schritt gespeichert",
+    "noSteps": "Dieses Rezept hat keine Schritte zum Zeichnen.",
+    "saveFailed": "Das Bild konnte nicht gespeichert werden.",
+    "step": "Schritt {{number}}"
   }
 }

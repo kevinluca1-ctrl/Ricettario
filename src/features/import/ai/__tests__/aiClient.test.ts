@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   aiErrorFrom,
   enrichWithAi,
+  illustrateWithAi,
   readFilesWithAi,
   readWithAi,
   suggestDishWithAi,
@@ -202,5 +203,32 @@ describe('enrichWithAi', () => {
       error: 'ai_offline',
     });
     expect(await enrichWithAi(body, null)).toEqual({ ok: false, error: 'ai_unavailable' });
+  });
+});
+
+describe('illustrateWithAi', () => {
+  const drawing = {
+    image: { mediaType: 'image/jpeg', data: 'A'.repeat(200) },
+    promptVersion: 'illustrate-1',
+    model: 'flux',
+  };
+
+  it('sends the title and step and returns the checked drawing', async () => {
+    const invoke = jest.fn().mockResolvedValue({ data: drawing, error: null });
+    const result = await illustrateWithAi({ title: 'Cake', step: 'Bake it.' }, {
+      functions: { invoke },
+    } as unknown as SupabaseClient);
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { mode: 'illustrate', title: 'Cake', step: 'Bake it.' },
+    });
+    expect(result.ok && result.data.image.mediaType).toBe('image/jpeg');
+  });
+
+  it('calls an answer without an image invalid', async () => {
+    const invoke = jest.fn().mockResolvedValue({ data: { image: { data: 'x' } }, error: null });
+    const result = await illustrateWithAi({ title: 'Cake', step: 'Bake it.' }, {
+      functions: { invoke },
+    } as unknown as SupabaseClient);
+    expect(result).toEqual({ ok: false, error: 'ai_invalid' });
   });
 });
