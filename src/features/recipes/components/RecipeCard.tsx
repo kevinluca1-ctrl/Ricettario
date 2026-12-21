@@ -35,7 +35,13 @@ export function RecipeCard({ entry, onPress }: Props) {
           : null;
 
   return (
-    <Pressable onPress={onPress} testID={`recipe-${recipe.id}`} style={styles.pressable}>
+    <Pressable
+      onPress={onPress}
+      testID={`recipe-${recipe.id}`}
+      style={styles.pressable}
+      accessibilityRole="button"
+      accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
+    >
       <Surface style={styles.card} elevation={1}>
         <View>
           {recipe.coverUri ? (
