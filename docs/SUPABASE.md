@@ -107,6 +107,9 @@ which needs internet access but opens no server).
 ## Secrets of the function
 
 - `ANTHROPIC_API_KEY`: the key for the AI reader, translator and dish fallback.
+- Planned (Phase 4c, not set up yet): `CF_ACCOUNT_ID` and `CF_API_TOKEN` for Cloudflare
+  Workers AI, and optionally `AI_FALLBACK_TO_ANTHROPIC=1`. You set them in the dashboard;
+  never paste them into chat or the repository.
 - `THEMEALDB_KEY`: the TheMealDB supporter key for "Start from a known recipe". Set it in
   the dashboard under Edge Functions, Secrets (never in the app or the repository). Without
   it the function uses the free test key, which is for development only.

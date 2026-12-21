@@ -102,6 +102,16 @@ Everything that talks to a model: the Edge Function, the shared pure logic under
 may call the function.
 _Avoid_: AI service.
 
+**Provider**:
+The service that answers a Mode: Cloudflare Workers AI (free) or Anthropic (paid). The
+provider table in the function is the only place that names one (ADR-0010).
+_Avoid_: Model (a provider offers several).
+
+**Step illustration**:
+A drawing made by an image model for one step, labelled "Drawn by AI" and kept only on a tap.
+Never a photo, never a cover, never contains numbers or text (ADR-0011).
+_Avoid_: Step photo (that is the user's own photo or one from an import).
+
 **Final number**:
 A scaled amount, unit conversion, nutrition value, diet verdict, inventory difference or
 cost. Always computed by a pure function with tests, never taken from a model.

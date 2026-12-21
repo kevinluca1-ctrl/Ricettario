@@ -123,13 +123,15 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F52 | Smart entry | Title suggestions with the canonical name and spelling while typing ("creme brulee" offers "Crème brûlée"), in DE/EN/IT | S | Local dish dictionary offline, Wikidata labels online (6.10) |
 | F53 | Smart entry | Choosing a suggested dish prefills cuisine, course, origin, typical themes, difficulty and time estimates; every prefilled field is visibly marked as a suggestion until confirmed or edited | S | "Accept all" and per-field undo; never overwrites what the user typed |
 | F54 | Smart entry | Cover photo suggestions from free-licensed sources (Wikimedia Commons), with license and attribution stored and shown | S | Own photos always rank first; nothing is saved without a tap |
-| F55 | Smart entry | Step photo suggestions where a source provides them (e.g. step images in an imported web recipe) | C | No open source has step photos for arbitrary dishes; optional AI illustrations only if D14 says yes, always labeled |
+| F55 | Smart entry | Step photo suggestions where a source provides them (e.g. step images in an imported web recipe) | C | No open source has step photos for arbitrary dishes; optional AI illustrations (D14: yes), see F65 and Phase 4c, always labeled |
 | F56 | Smart entry | "Start from a known recipe": search open recipe sources and import a result as a draft into the normal review flow | S | TheMealDB first (license, D13); same draft and questionnaire as Phase 3 |
 | F57 | Smart entry | Smart ingredient rows: default unit, typical amount per serving and common preparations suggested per canonical ingredient | S | Unit default exists since Phase 1; amounts come from the dish dictionary and the user's own archive |
 | F58 | Smart entry | Suggestions learn from the user's own archive (usual cuisines, tags, servings, own spellings) and rank those first | C | Local only, no data leaves the phone |
 | F59 | Capture | Multi-page scans: several photos of one handwritten or printed recipe (e.g. front and back of a card) become one draft; the original scans stay attached to the recipe | M | Extends F04 |
 | F60 | Capture | Share into the app: share a web page, PDF, DOCX or photo from another app (browser, WhatsApp, Files) straight into the import flow | S | Needs a development build (Expo Go cannot register share targets) |
 | F61 | Capture | "Fill in details with AI" on a saved recipe: only empty fields, shown as marked suggestions | S | Phase 4b; ADR-0009; same enrich mode, no import-time cost |
+| F64 | Capture | Free AI providers: basic modes run on a free provider chosen per mode; paid fallback only if switched on | S | Phase 4c; ADR-0010 |
+| F65 | Capture | Step illustrations: one labelled "Drawn by AI" image per step, per step or for all steps, kept only on a tap | S | Phase 4c; ADR-0011; extends F55 and D14 |
 | F62 | Capture | Import from other recipe apps (Mealie, Tandoor, Paprika, Mela exports) into the normal review flow | C | Phase 7; ideas from the Norish review |
 | F63 | Ingredients | Ingredient identity: many spellings point at one ingredient, with parent foods ("onion" of "red onion") | M | Phase 5 starts with it; ADR-0008 |
 
@@ -704,6 +706,30 @@ Function at a time.
 
 ---
 
+### Phase 4c: Free AI providers and step illustrations
+- [ ] Done
+
+**Goal:** Basic AI features run on a free provider, and every step can get a labelled drawing.
+**Tasks:**
+- Provider table: one place maps each mode to a provider; `callModel` takes the provider (ADR-0010); Cloudflare Workers AI first (secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, set by the owner in the dashboard)
+- A comparison run: the same saved inputs (a link, a PDF, a screenshot, a printed card, two handwritten pages, a pasted text, a TheMealDB meal) through Anthropic and the free provider, differences printed; the result decides which modes move
+- Move the basic modes first (`dish`, `translate`, `enrich`, `family`, `optimize`, `variant`); `recognize` after a vision comparison; reading pages and handwriting stays on Anthropic unless the comparison says otherwise
+- Per-mode share of the free daily allowance in the usage table; the "AI is used up for now" message for an exhausted free allowance; paid fallback only with `AI_FALLBACK_TO_ANTHROPIC=1`
+- New mode `illustrate` (ADR-0011): request and answer schema, fixed prompt parts, cost and daily cap, handler test
+- UI: illustrate per step and for all steps with the cost shown first; review each image, keep or discard; saved as step photo with source `ai_illustration`, model credit and the "Drawn by AI" label in the viewer and in PDF, DOCX and WhatsApp exports
+- Regression: a failed or refused image never leaves a half-saved photo; an image never becomes the cover on its own
+
+**Acceptance:** With Anthropic's key removed from the function, dish, enrich, optimize, variant and family still work on the free provider and every number is still recomputed by our own engines; "Illustrate all steps" on a 6-step recipe shows 6 drafts, keeps the ones you tap, and the saved ones show the label; when the free allowance is gone the app says so and nothing is billed.
+
+**Prompt:**
+```
+Implement Phase 4c from docs/PLAN.md (ADR-0010 and ADR-0011). Keys only as Edge Function
+secrets. AI output stays a draft and numbers stay with our pure functions. Start with the
+provider table and the comparison run, plan first, then implement one mode at a time.
+```
+
+---
+
 ### Phase 4b: AI after saving (from the Norish review)
 - [ ] Done
 
@@ -864,9 +890,10 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |
 | D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | **Decided 2026-12-07:** become a supporter before daily use, after reading their terms page |
-| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend |
+| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend; to be built in Phase 4c on a free provider |
 | D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? Raised by the Norish review | Phase 10 | One person; household sharing stays a parked idea |
 | D16 | Which other recipe apps to import from first (Mealie, Tandoor, Paprika, Mela)? | Phase 7 | Paprika and Mealie exports, the ones with open formats |
+| D17 | Allow a paid fallback (Anthropic) when the free provider fails or is used up? | Phase 4c | No: free only, a clear message instead; switch with `AI_FALLBACK_TO_ANTHROPIC=1` |
 
 ---
 

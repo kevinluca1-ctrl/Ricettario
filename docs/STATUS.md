@@ -360,6 +360,12 @@ Last updated: 2026-12-19 (session 5)
   Phase 10, F61 to F63, D15 and D16. Norish is AGPL-3.0: ideas only, no code copied. Check 13
   is still open (course empty, offline half not done); your AI limit was used up.
 
+- Free providers and step images, planned only (2026-12-21): Phase 4c in PLAN.md, ADR-0010
+  and ADR-0011 (Proposed), F64, F65, D17, and the provider findings in SOURCES.md. Cloudflare
+  Workers AI first; Gemini's free tier is not usable in the EU. Needs from you before it
+  can be built: a Cloudflare account and an API token set as the secrets `CF_ACCOUNT_ID`
+  and `CF_API_TOKEN`.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

@@ -105,3 +105,19 @@ Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glo
 decision records). It is licensed AGPL-3.0, so no code, prompt or text is copied into
 Ricettario; only ideas were taken and written in our own words (ADR-0006 to ADR-0009,
 `CONTEXT.md`, and the Phase 4b, 5, 7, 8 and 10 notes in `docs/PLAN.md`).
+
+## Free AI providers (read 2026-12-21, from the providers' own pages)
+
+Candidates came from the public list `OuterSpacee/free-ai-apis`; the list is a pointer, every
+claim below was checked on the provider's page. Re-read before a Play Store release.
+
+- **Google AI Studio, free tier:** not used. The Gemini API terms allow only Paid Services
+  for API clients made available to users in the EEA, Switzerland or the UK; unpaid use lets
+  Google improve its products with the prompts, with human review.
+- **Cloudflare Workers AI:** chosen first. 10,000 Neurons per day free, reset 00:00 UTC; the
+  data-usage page says Customer Content is not used to train models. Text, vision (Mistral
+  Small 3.1) and image (FLUX.1 schnell) models. Model licences to be checked per model before
+  use; Llama 3.2 Vision is not used because its licence excludes EU-based users.
+- **Not used:** OpenRouter free models (50 calls a day), Z.ai (servers in China), NVIDIA NIM
+  (prototyping only), Stability and Leonardo (small or one-time allowances), Hugging Face
+  (pay-as-you-go credits).
