@@ -1,8 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { Button, List, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@/theme';
+import { Card, CardGroup, ListRow } from '@/ui';
 
 import type { DraftRecipe } from '../draft';
 
@@ -23,20 +24,16 @@ export function ImportAppsSection({ drafts, skipped, problem, busy, onPickFile, 
   const muted = { color: theme.colors.onSurfaceVariant };
   return (
     <View style={styles.section} testID="import-apps">
-      <Text variant="titleSmall">{t('import.apps.title')}</Text>
-      <Text variant="bodySmall" style={muted}>
-        {t('import.apps.body')}
-      </Text>
-      <Button
-        mode="outlined"
-        icon="file-import-outline"
-        loading={busy}
-        disabled={busy}
-        onPress={onPickFile}
-        testID="import-apps-pick"
-      >
-        {t('import.apps.pick')}
-      </Button>
+      <CardGroup title={t('import.apps.title')}>
+        <ListRow
+          icon="file-import-outline"
+          title={t('import.apps.pick')}
+          description={t('import.apps.body')}
+          disabled={busy}
+          onPress={onPickFile}
+          testID="import-apps-pick"
+        />
+      </CardGroup>
       {problem ? (
         <Text variant="bodySmall" style={{ color: theme.colors.error }} testID="import-apps-error">
           {t('import.apps.unreadable')}
@@ -53,15 +50,18 @@ export function ImportAppsSection({ drafts, skipped, problem, busy, onPickFile, 
             {t('import.apps.found', { count: drafts.length })}
             {skipped > 0 ? ` ${t('import.apps.skipped', { count: skipped })}` : ''}
           </Text>
-          {drafts.slice(0, 50).map((draft, index) => (
-            <List.Item
-              key={`${draft.title.value}-${index}`}
-              title={draft.title.value}
-              left={(props) => <List.Icon {...props} icon="book-open-variant" />}
-              onPress={() => onPick(index)}
-              testID={`import-apps-item-${index}`}
-            />
-          ))}
+          <Card>
+            {drafts.slice(0, 50).map((draft, index) => (
+              <ListRow
+                key={`${draft.title.value}-${index}`}
+                divider={index > 0}
+                icon="book-open-variant"
+                title={draft.title.value}
+                onPress={() => onPick(index)}
+                testID={`import-apps-item-${index}`}
+              />
+            ))}
+          </Card>
         </>
       ) : null}
     </View>

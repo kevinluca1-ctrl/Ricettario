@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
 import { radius, spacing } from '@/theme';
+import { CardGroup, StableTextInput } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import type { MealSummary } from '../mealDb';
@@ -37,8 +37,7 @@ export function ImportMealSection({
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (
-    <View style={styles.section} testID="import-meals">
-      <Text variant="titleSmall">{t('import.meals.title')}</Text>
+    <CardGroup title={t('import.meals.title')} padded testID="import-meals">
       <Text variant="bodySmall" style={muted}>
         {t('import.meals.body')}
       </Text>
@@ -111,12 +110,11 @@ export function ImportMealSection({
           {t('import.meals.credit')}
         </Text>
       ) : null}
-    </View>
+    </CardGroup>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.sm, marginTop: spacing.lg },
   result: {
     flexDirection: 'row',
     alignItems: 'center',

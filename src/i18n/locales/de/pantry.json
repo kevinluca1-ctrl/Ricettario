@@ -245,7 +245,8 @@
     "summary": "Zuletzt {{last}} · am niedrigsten {{lowest}} · {{count}} notiert",
     "delete": "Diesen Preis löschen",
     "stores": "Geschäfte",
-    "storesHint": "Ausgeblendete Geschäfte werden beim Notieren eines Preises nicht angeboten."
+    "storesHint": "Ausgeblendete Geschäfte werden beim Notieren eines Preises nicht angeboten.",
+    "emptyTitle": "Noch keine Preise"
   },
   "addMenu": {
     "title": "Zum Vorrat hinzufügen",

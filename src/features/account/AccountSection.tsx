@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, HelperText, List, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
-import { spacing } from '@/theme';
+import { CardGroup, ListRow, StableTextInput } from '@/ui';
 
 import { sendLoginLink, signOut, verifyLoginCode, type LoginError } from './account';
 import { useAccount } from './useAccount';
@@ -41,92 +39,92 @@ export function AccountSection() {
     if (!ok) setCodeWrong(true);
   };
 
+  if (signedIn) {
+    return (
+      <CardGroup title={t('settings.account.title')}>
+        <ListRow
+          icon="account-circle-outline"
+          title={t('settings.account.signedIn', { email: signedIn })}
+          testID="account-email"
+        />
+        <ListRow
+          plain
+          divider
+          icon="logout"
+          title={t('settings.account.signOut')}
+          onPress={() => void signOut()}
+          testID="sign-out"
+        />
+      </CardGroup>
+    );
+  }
+
   return (
-    <List.Section>
-      <List.Subheader>{t('settings.account.title')}</List.Subheader>
-      <View style={styles.body}>
-        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {t('settings.account.description')}
-        </Text>
-        {signedIn ? (
-          <>
-            <Text variant="bodyLarge" testID="account-email">
-              {t('settings.account.signedIn', { email: signedIn })}
-            </Text>
-            <Button mode="outlined" icon="logout" onPress={() => void signOut()} testID="sign-out">
-              {t('settings.account.signOut')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <StableTextInput
-              mode="outlined"
-              label={t('settings.account.email')}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              error={!!error}
-              disabled={busy}
-              testID="account-email-input"
-            />
-            {error ? (
-              <HelperText type="error" testID="account-error">
-                {t(`settings.account.errors.${error}`)}
-              </HelperText>
-            ) : null}
-            {sent ? (
-              <HelperText type="info" testID="account-sent">
-                {t('settings.account.sent')}
-              </HelperText>
-            ) : null}
-            {sent ? (
-              <>
-                <StableTextInput
-                  mode="outlined"
-                  label={t('settings.account.code')}
-                  value={code}
-                  onChangeText={setCode}
-                  keyboardType="number-pad"
-                  autoCorrect={false}
-                  error={codeWrong}
-                  disabled={busy}
-                  testID="account-code-input"
-                />
-                {codeWrong ? (
-                  <HelperText type="error" testID="account-code-error">
-                    {t('settings.account.codeWrong')}
-                  </HelperText>
-                ) : null}
-                <Button
-                  mode="contained-tonal"
-                  icon="key-outline"
-                  disabled={busy || code.replace(/\s/g, '').length < 6}
-                  onPress={() => void onVerify()}
-                  testID="verify-login-code"
-                >
-                  {t('settings.account.verify')}
-                </Button>
-              </>
-            ) : null}
-            <Button
-              mode="contained"
-              icon="email-fast-outline"
-              loading={busy}
-              disabled={busy || email.trim() === ''}
-              onPress={() => void onSend()}
-              testID="send-login-link"
-            >
-              {t('settings.account.send')}
-            </Button>
-          </>
-        )}
-      </View>
-    </List.Section>
+    <CardGroup title={t('settings.account.title')} padded>
+      <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+        {t('settings.account.description')}
+      </Text>
+      <StableTextInput
+        mode="outlined"
+        label={t('settings.account.email')}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        error={!!error}
+        disabled={busy}
+        testID="account-email-input"
+      />
+      {error ? (
+        <HelperText type="error" testID="account-error">
+          {t(`settings.account.errors.${error}`)}
+        </HelperText>
+      ) : null}
+      {sent ? (
+        <HelperText type="info" testID="account-sent">
+          {t('settings.account.sent')}
+        </HelperText>
+      ) : null}
+      {sent ? (
+        <>
+          <StableTextInput
+            mode="outlined"
+            label={t('settings.account.code')}
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            autoCorrect={false}
+            error={codeWrong}
+            disabled={busy}
+            testID="account-code-input"
+          />
+          {codeWrong ? (
+            <HelperText type="error" testID="account-code-error">
+              {t('settings.account.codeWrong')}
+            </HelperText>
+          ) : null}
+          <Button
+            mode="contained-tonal"
+            icon="key-outline"
+            disabled={busy || code.replace(/\s/g, '').length < 6}
+            onPress={() => void onVerify()}
+            testID="verify-login-code"
+          >
+            {t('settings.account.verify')}
+          </Button>
+        </>
+      ) : null}
+      <Button
+        mode="contained"
+        icon="email-fast-outline"
+        loading={busy}
+        disabled={busy || email.trim() === ''}
+        onPress={() => void onSend()}
+        testID="send-login-link"
+      >
+        {t('settings.account.send')}
+      </Button>
+    </CardGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  body: { paddingHorizontal: spacing.md, gap: spacing.sm },
-});

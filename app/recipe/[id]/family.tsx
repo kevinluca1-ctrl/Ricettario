@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Divider, HelperText, Text, useTheme } from 'react-native-paper';
+import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -14,7 +14,7 @@ import type { FamilySuggestion } from '@/features/import/ai/family';
 import { matchPlace } from '@/features/import/mapDraft';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Card, Chip } from '@/ui';
 
 /**
  * Dish family (docs/PLAN.md 6.4): see the family of this recipe, ask the AI for one, or
@@ -117,34 +117,32 @@ export default function FamilyScreen() {
       </Text>
 
       {family ? (
-        <Card testID="family-current">
-          <Card.Content style={styles.card}>
-            <Text variant="titleMedium">{family.canonicalLabel}</Text>
-            {family.descriptionI18n ? (
-              <Text variant="bodyMedium">
-                {family.descriptionI18n[language] ?? Object.values(family.descriptionI18n)[0]}
-              </Text>
-            ) : null}
-            <Text variant="labelLarge" testID="family-origin-status">
-              {`${t('family.originTitle')}: ${originText(family.originStatus)}`}
+        <Card padded testID="family-current">
+          <Text variant="titleMedium">{family.canonicalLabel}</Text>
+          {family.descriptionI18n ? (
+            <Text variant="bodyMedium">
+              {family.descriptionI18n[language] ?? Object.values(family.descriptionI18n)[0]}
             </Text>
-            {family.originNotesI18n ? (
-              <Text variant="bodySmall" style={muted}>
-                {family.originNotesI18n[language] ?? Object.values(family.originNotesI18n)[0]}
-              </Text>
-            ) : null}
-            <Divider />
-            {family.members.map((member) => (
-              <View key={member.id} testID={`family-member-${member.localName}`}>
-                <Text variant="bodyLarge">{member.localName}</Text>
-                {member.keyDifferencesI18n.map((diff, i) => (
-                  <Text key={i} variant="bodySmall" style={muted}>
-                    {`• ${diff[language] ?? Object.values(diff)[0] ?? ''}`}
-                  </Text>
-                ))}
-              </View>
-            ))}
-          </Card.Content>
+          ) : null}
+          <Text variant="labelLarge" testID="family-origin-status">
+            {`${t('family.originTitle')}: ${originText(family.originStatus)}`}
+          </Text>
+          {family.originNotesI18n ? (
+            <Text variant="bodySmall" style={muted}>
+              {family.originNotesI18n[language] ?? Object.values(family.originNotesI18n)[0]}
+            </Text>
+          ) : null}
+          <Divider />
+          {family.members.map((member) => (
+            <View key={member.id} testID={`family-member-${member.localName}`}>
+              <Text variant="bodyLarge">{member.localName}</Text>
+              {member.keyDifferencesI18n.map((diff, i) => (
+                <Text key={i} variant="bodySmall" style={muted}>
+                  {`• ${diff[language] ?? Object.values(diff)[0] ?? ''}`}
+                </Text>
+              ))}
+            </View>
+          ))}
         </Card>
       ) : (
         <Text style={muted} testID="family-none">
@@ -174,46 +172,44 @@ export default function FamilyScreen() {
       ) : null}
 
       {draft ? (
-        <Card testID="family-draft">
-          <Card.Content style={styles.card}>
-            <Text variant="labelLarge" style={muted}>
-              {t('family.draftNote')}
+        <Card padded testID="family-draft">
+          <Text variant="labelLarge" style={muted}>
+            {t('family.draftNote')}
+          </Text>
+          <Text variant="titleMedium">{draft.familyLabel}</Text>
+          {draft.description ? <Text variant="bodyMedium">{draft.description}</Text> : null}
+          <Text variant="labelLarge" testID="family-draft-origin">
+            {`${t('family.originTitle')}: ${originText(draft.originStatus)}`}
+          </Text>
+          {draft.originNote ? (
+            <Text variant="bodySmall" style={muted}>
+              {draft.originNote}
             </Text>
-            <Text variant="titleMedium">{draft.familyLabel}</Text>
-            {draft.description ? <Text variant="bodyMedium">{draft.description}</Text> : null}
-            <Text variant="labelLarge" testID="family-draft-origin">
-              {`${t('family.originTitle')}: ${originText(draft.originStatus)}`}
+          ) : null}
+          {draft.claims.map((claim, i) => (
+            <Text key={i} variant="bodySmall" style={muted}>
+              {`${claim.placeName}: ${claim.note}`}
             </Text>
-            {draft.originNote ? (
-              <Text variant="bodySmall" style={muted}>
-                {draft.originNote}
+          ))}
+          <Divider />
+          {draft.members.map((member, i) => (
+            <View key={i}>
+              <Text variant="bodyLarge">
+                {[member.localName, member.placeName].filter(Boolean).join(', ')}
               </Text>
-            ) : null}
-            {draft.claims.map((claim, i) => (
-              <Text key={i} variant="bodySmall" style={muted}>
-                {`${claim.placeName}: ${claim.note}`}
-              </Text>
-            ))}
-            <Divider />
-            {draft.members.map((member, i) => (
-              <View key={i}>
-                <Text variant="bodyLarge">
-                  {[member.localName, member.placeName].filter(Boolean).join(', ')}
+              {member.keyDifferences.map((diff, j) => (
+                <Text key={j} variant="bodySmall" style={muted}>
+                  {`• ${diff}`}
                 </Text>
-                {member.keyDifferences.map((diff, j) => (
-                  <Text key={j} variant="bodySmall" style={muted}>
-                    {`• ${diff}`}
-                  </Text>
-                ))}
-              </View>
-            ))}
-            <Button mode="contained" onPress={saveDraft} testID="family-save">
-              {t('family.save')}
-            </Button>
-            <Button onPress={() => setDraft(null)} testID="family-discard">
-              {t('family.discard')}
-            </Button>
-          </Card.Content>
+              ))}
+            </View>
+          ))}
+          <Button mode="contained" onPress={saveDraft} testID="family-save">
+            {t('family.save')}
+          </Button>
+          <Button onPress={() => setDraft(null)} testID="family-discard">
+            {t('family.discard')}
+          </Button>
         </Card>
       ) : null}
 
@@ -240,7 +236,7 @@ export default function FamilyScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   card: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -71,8 +71,10 @@ function AppStack() {
       <ShareIntentBridge />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: theme.colors.surface },
+          headerStyle: { backgroundColor: theme.colors.background },
           headerTintColor: theme.colors.onSurface,
+          headerShadowVisible: false,
+          headerTitleStyle: { fontWeight: '600', fontSize: 18 },
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       >

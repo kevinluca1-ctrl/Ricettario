@@ -7,13 +7,10 @@
     "title": "Settings",
     "language": {
       "title": "Language",
-      "description": "Choose the language of the app. System follows your phone.",
-      "system": "System language",
-      "systemCurrent": "System language ({{language}})"
+      "systemCurrent": "System ({{language}})"
     },
     "backup": {
-      "title": "Backup",
-      "description": "Save all recipes, photos and your own entries in one ZIP file, e.g. to Google Drive or your computer. Restoring replaces the whole archive.",
+      "description": "All recipes, photos and your own entries in one ZIP file, e.g. for Google Drive or your computer.",
       "export": "Create backup",
       "exporting": "Creating backup…",
       "exported": "Backup created: {{recipes}} recipes, {{photos}} photos.",
@@ -34,7 +31,9 @@
         "damaged": "The backup is damaged. Nothing was changed.",
         "missingImage": "A photo is missing. Nothing was changed.",
         "unknown": "Something went wrong. Nothing was changed."
-      }
+      },
+      "dataTitle": "Your data",
+      "restoreHint": "Replaces everything now in the app. You are asked first."
     },
     "about": {
       "title": "About and sources",
@@ -48,14 +47,14 @@
       "wwPointsDescription": "Adds an estimate of WW points (SmartPoints formula) to the nutrition values of each recipe.",
       "units": "Units",
       "metric": "Metric (g, ml)",
-      "imperial": "Imperial (oz, lb, fl oz, cups)"
+      "imperial": "Imperial (oz, cups)"
     },
     "online": {
       "title": "Online",
       "suggestions": "Online suggestions",
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
       "aiOnImport": "AI details on import",
-      "aiOnImportDescription": "When you import a recipe from TheMealDB, the AI fills in cuisine, course, times and origin as suggestions. This uses part of your AI allowance. Off: import stays plain and you can do it later from the recipe menu."
+      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance."
     },
     "account": {
       "title": "Account (optional)",
@@ -78,16 +77,17 @@
       "verify": "Sign in with the code"
     },
     "photos": {
-      "title": "Photos",
       "summary": "{{total}} photos. Waiting for a list thumbnail: {{pending}}. Thumbnail file missing: {{thumbs}}. Photo file missing: {{photos}}.",
-      "check": "Check again",
+      "check": "Check photos",
       "repair": "Repair thumbnails",
-      "repaired": "Done. Missing thumbnails are made again in the background."
+      "repaired": "Done. Missing thumbnails are made again in the background.",
+      "fine_one": "{{count}} photo, all fine.",
+      "fine_other": "{{count}} photos, all fine."
     },
     "shopping": {
       "title": "Shopping",
       "askPrice": "Ask for the price when checking off",
-      "askPriceDescription": "After you check off an item, a small sheet offers to note the price and the store. You can skip it every time. The prices stay on your phone and give you cost estimates for your recipes.",
+      "askPriceDescription": "When you check something off you can note price and store, or skip it. This gives you the cost of your recipes.",
       "region": "Barcode region",
       "regionDescription": "Which product names the scanner prefers. A barcode is the same in every country, so any pack can be scanned.",
       "household": "Track household items",

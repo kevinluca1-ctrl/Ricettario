@@ -445,6 +445,23 @@ export default function ImportRecipeScreen() {
         onTypeInstead={() => router.replace('/recipe/new')}
         footer={
           <>
+            <ImportFilesSection
+              pages={pages}
+              documentName={document?.name ?? null}
+              busy={picker.importing > 0}
+              loading={stage.loading}
+              signedIn={email !== null}
+              problem={fileProblem ?? picker.error}
+              onCamera={() => void picker.fromCamera()}
+              onGallery={() => void picker.fromGallery()}
+              onPickDocument={() => void choosePdfOrWord()}
+              onMovePage={movePage}
+              onRemovePage={removePage}
+              onClearDocument={() => setDocument(null)}
+              onRead={() => void readFiles()}
+              onRecognize={() => router.push('/recipe/recognize')}
+              onOpenSettings={() => router.push('/settings')}
+            />
             <ImportMealSection
               loading={mealState.loading}
               signedIn={email !== null}
@@ -464,30 +481,6 @@ export default function ImportRecipeScreen() {
                 const draft = fromApps?.drafts[index];
                 if (draft) proceed(draft);
               }}
-            />
-            <Button
-              mode="outlined"
-              icon="camera-iris"
-              onPress={() => router.push('/recipe/recognize')}
-              testID="import-recognize"
-            >
-              {t('recognize.entry')}
-            </Button>
-            <ImportFilesSection
-              pages={pages}
-              documentName={document?.name ?? null}
-              busy={picker.importing > 0}
-              loading={stage.loading}
-              signedIn={email !== null}
-              problem={fileProblem ?? picker.error}
-              onCamera={() => void picker.fromCamera()}
-              onGallery={() => void picker.fromGallery()}
-              onPickDocument={() => void choosePdfOrWord()}
-              onMovePage={movePage}
-              onRemovePage={removePage}
-              onClearDocument={() => setDocument(null)}
-              onRead={() => void readFiles()}
-              onOpenSettings={() => router.push('/settings')}
             />
           </>
         }

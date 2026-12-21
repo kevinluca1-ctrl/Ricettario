@@ -245,7 +245,8 @@
     "summary": "Ultimo {{last}} · minimo {{lowest}} · {{count}} annotati",
     "delete": "Elimina questo prezzo",
     "stores": "Negozi",
-    "storesHint": "I negozi nascosti non vengono proposti quando annoti un prezzo."
+    "storesHint": "I negozi nascosti non vengono proposti quando annoti un prezzo.",
+    "emptyTitle": "Ancora nessun prezzo"
   },
   "addMenu": {
     "title": "Aggiungi alla dispensa",

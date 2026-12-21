@@ -245,7 +245,8 @@
     "summary": "Last {{last}} · lowest {{lowest}} · {{count}} noted",
     "delete": "Delete this price",
     "stores": "Stores",
-    "storesHint": "Hidden stores are not offered when you note a price."
+    "storesHint": "Hidden stores are not offered when you note a price.",
+    "emptyTitle": "No prices yet"
   },
   "addMenu": {
     "title": "Add to your stock",

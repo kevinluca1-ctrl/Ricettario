@@ -1,11 +1,12 @@
 import { Image as PageImage } from 'expo-image';
 import { useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, HelperText, Surface, Switch, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
+import { Card } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import type { CoverCandidate } from '../coverPhoto';
@@ -63,7 +64,7 @@ export function ImportSourcePanel({
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (
-    <Surface elevation={1} style={styles.panel} testID="import-source">
+    <Card padded testID="import-source">
       <Text variant="titleSmall">{t('import.review.title')}</Text>
       <Text variant="bodySmall" style={muted}>
         {t('import.review.body')}
@@ -224,12 +225,11 @@ export function ImportSourcePanel({
           </Button>
         ) : null}
       </View>
-    </Surface>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.md },
   original: { gap: spacing.xs },
   translate: { gap: spacing.xs },
   scans: { gap: spacing.sm },

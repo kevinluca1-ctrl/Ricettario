@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { CardGroup, Chip, ListRow } from '@/ui';
 
 import { MAX_FILES } from '../ai/extract';
 import type { DocumentError } from '../filePrep';
@@ -27,6 +27,7 @@ type Props = {
   onClearDocument: () => void;
   onRead: () => void;
   onOpenSettings: () => void;
+  onRecognize: () => void;
 };
 
 /**
@@ -48,6 +49,7 @@ export function ImportFilesSection({
   onClearDocument,
   onRead,
   onOpenSettings,
+  onRecognize,
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -65,39 +67,40 @@ export function ImportFilesSection({
 
   return (
     <View style={styles.section} testID="import-files">
-      <Text variant="titleSmall">{t('import.files.title')}</Text>
-      <Text variant="bodySmall" style={muted}>
-        {t('import.files.body', { count: MAX_FILES })}
-      </Text>
-      <View style={styles.row}>
-        <Button
-          mode="outlined"
+      <CardGroup title={t('import.files.title')}>
+        <ListRow
           icon="camera-outline"
+          title={t('photos.camera')}
+          description={t('import.files.body', { count: MAX_FILES })}
           disabled={photosOff}
           onPress={onCamera}
           testID="import-files-camera"
-        >
-          {t('photos.camera')}
-        </Button>
-        <Button
-          mode="outlined"
+        />
+        <ListRow
+          divider
           icon="image-multiple-outline"
+          title={t('photos.gallery')}
           disabled={photosOff}
           onPress={onGallery}
           testID="import-files-gallery"
-        >
-          {t('photos.gallery')}
-        </Button>
-        <Button
-          mode="outlined"
+        />
+        <ListRow
+          divider
           icon="file-document-outline"
+          title={t('import.files.document')}
           disabled={documentOff}
           onPress={onPickDocument}
           testID="import-files-document"
-        >
-          {t('import.files.document')}
-        </Button>
-      </View>
+        />
+        <ListRow
+          divider
+          icon="camera-iris"
+          title={t('recognize.entry')}
+          description={t('recognize.entryHint')}
+          onPress={onRecognize}
+          testID="import-recognize"
+        />
+      </CardGroup>
       {problem ? (
         <HelperText type="error" testID="import-files-problem">
           {problemText[problem]}
@@ -175,8 +178,7 @@ export function ImportFilesSection({
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.sm, marginTop: spacing.md },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  section: { gap: spacing.sm },
   strip: { gap: spacing.sm },
   page: { alignItems: 'center', gap: spacing.xs },
   thumb: { width: 84, height: 112, borderRadius: radius.sm },

@@ -17,6 +17,10 @@ type Props = {
   plain?: boolean;
   destructive?: boolean;
   disabled?: boolean;
+  /** The row opens and closes what is below it. */
+  expanded?: boolean;
+  /** One of several choices: read out as chosen or not. */
+  selected?: boolean;
   /** Draws a line above; off for the first row of a card. */
   divider?: boolean;
   testID?: string;
@@ -33,6 +37,8 @@ export function ListRow({
   plain = false,
   destructive = false,
   disabled = false,
+  expanded,
+  selected,
   divider = false,
   testID,
 }: Props) {
@@ -62,7 +68,12 @@ export function ListRow({
         </Text>
       ) : null}
       {end}
-      {onPress && !plain ? <Icon source="chevron-right" size={22} color={muted} /> : null}
+      {expanded !== undefined ? (
+        <Icon source={expanded ? 'chevron-up' : 'chevron-down'} size={22} color={muted} />
+      ) : null}
+      {onPress && !plain && expanded === undefined ? (
+        <Icon source="chevron-right" size={22} color={muted} />
+      ) : null}
     </View>
   );
   return (
@@ -77,7 +88,10 @@ export function ListRow({
         <TouchableRipple
           onPress={onPress}
           disabled={disabled}
-          accessibilityRole="button"
+          accessibilityRole={selected === undefined ? 'button' : 'radio'}
+          accessibilityState={
+            selected === undefined ? { disabled, expanded } : { checked: selected }
+          }
           testID={testID}
         >
           {row}

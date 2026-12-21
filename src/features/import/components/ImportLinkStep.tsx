@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
 import { spacing } from '@/theme';
+import { CardGroup, StableTextInput } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import { findUrl, type UrlImportError } from '../urlImport';
@@ -53,76 +53,78 @@ export function ImportLinkStep({
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-      <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-        {t('import.link.body')}
-      </Text>
-      <StableTextInput
-        mode="outlined"
-        label={t('import.link.label')}
-        value={text}
-        onChangeText={setText}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        error={!!error}
-        disabled={loading}
-        testID="import-url"
-      />
-      {error ? (
-        <HelperText type="error" testID="import-error">
-          {t(`import.errors.${error}`)}
-        </HelperText>
-      ) : null}
-      {aiText !== null ? (
-        signedIn ? (
-          <Button
-            mode={error ? 'contained' : 'outlined'}
-            icon="creation-outline"
-            loading={loading}
-            disabled={loading}
-            onPress={() => onReadWithAi(aiText, pasted)}
-            testID="import-read-ai"
-          >
-            {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
-          </Button>
-        ) : (
+      <CardGroup title={t('import.link.title')} padded>
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+          {t('import.link.body')}
+        </Text>
+        <StableTextInput
+          mode="outlined"
+          label={t('import.link.label')}
+          value={text}
+          onChangeText={setText}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          error={!!error}
+          disabled={loading}
+          testID="import-url"
+        />
+        {error ? (
+          <HelperText type="error" testID="import-error">
+            {t(`import.errors.${error}`)}
+          </HelperText>
+        ) : null}
+        {aiText !== null ? (
+          signedIn ? (
+            <Button
+              mode={error ? 'contained' : 'outlined'}
+              icon="creation-outline"
+              loading={loading}
+              disabled={loading}
+              onPress={() => onReadWithAi(aiText, pasted)}
+              testID="import-read-ai"
+            >
+              {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
+            </Button>
+          ) : (
+            <>
+              <HelperText type="info" testID="import-sign-in-hint">
+                {t('import.link.signInHint')}
+              </HelperText>
+              <Button icon="cog-outline" onPress={onOpenSettings} testID="import-open-settings">
+                {t('import.link.openSettings')}
+              </Button>
+            </>
+          )
+        ) : null}
+        <Button
+          mode="contained"
+          icon="download"
+          loading={loading}
+          disabled={loading || text.trim() === ''}
+          onPress={() => onRead(text)}
+          testID="import-read"
+        >
+          {loading ? t('import.link.reading') : t('import.link.read')}
+        </Button>
+        {error ? (
           <>
-            <HelperText type="info" testID="import-sign-in-hint">
-              {t('import.link.signInHint')}
-            </HelperText>
-            <Button icon="cog-outline" onPress={onOpenSettings} testID="import-open-settings">
-              {t('import.link.openSettings')}
+            {aiText === null ? (
+              <HelperText type="info" testID="import-ai-hint">
+                {t('import.link.aiHint')}
+              </HelperText>
+            ) : null}
+            <Button icon="pencil-outline" onPress={onTypeInstead} testID="import-type-instead">
+              {t('import.link.typeInstead')}
             </Button>
           </>
-        )
-      ) : null}
-      <Button
-        mode="contained"
-        icon="download"
-        loading={loading}
-        disabled={loading || text.trim() === ''}
-        onPress={() => onRead(text)}
-        testID="import-read"
-      >
-        {loading ? t('import.link.reading') : t('import.link.read')}
-      </Button>
-      {error ? (
-        <>
-          {aiText === null ? (
-            <HelperText type="info" testID="import-ai-hint">
-              {t('import.link.aiHint')}
-            </HelperText>
-          ) : null}
-          <Button icon="pencil-outline" onPress={onTypeInstead} testID="import-type-instead">
-            {t('import.link.typeInstead')}
-          </Button>
-        </>
-      ) : null}
+        ) : null}
+      </CardGroup>
       {footer}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.md, gap: spacing.md },
+  content: { padding: spacing.md, gap: 20, paddingBottom: spacing.xl * 2 },
 });

@@ -1,26 +1,31 @@
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { List, RadioButton, Switch } from 'react-native-paper';
+import { Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import {
   detectLanguage,
   deviceLanguageTags,
-  isLanguagePreference,
   LANGUAGE_PREFERENCES,
+  type LanguagePreference,
 } from '@/i18n';
-import { LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
+import { LOOKUP_REGIONS } from '@/features/barcode/regions';
 import { AccountSection } from '@/features/account/AccountSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { CardGroup, ChoiceSheet, ListRow, Segmented, SwitchRow } from '@/ui';
+
+type Sheet = 'language' | 'region' | null;
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const { t: tp } = useTranslation('pantry');
+  const theme = useTheme();
   const { preference, setPreference: setLanguagePreference } = useLanguage();
   const {
     showWwPoints,
@@ -32,220 +37,170 @@ export default function SettingsScreen() {
     householdItems,
     setPreference,
   } = usePreferences();
-  const systemLanguage = detectLanguage(deviceLanguageTags());
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const languageLabel = (option: LanguagePreference) =>
+    option === 'system'
+      ? t('settings.language.systemCurrent', {
+          language: t(`language.${detectLanguage(deviceLanguageTags())}`),
+        })
+      : t(`language.${option}`);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <List.Section>
-        <List.Subheader>{t('settings.language.title')}</List.Subheader>
-        <List.Item
-          title={t('settings.language.description')}
-          titleNumberOfLines={3}
-          titleStyle={styles.description}
-        />
-        <RadioButton.Group
-          value={preference}
-          onValueChange={(value) => {
-            if (isLanguagePreference(value)) void setLanguagePreference(value);
-          }}
-        >
-          {LANGUAGE_PREFERENCES.map((option) => (
-            <RadioButton.Item
-              key={option}
-              value={option}
-              testID={`language-${option}`}
-              label={
-                option === 'system'
-                  ? t('settings.language.systemCurrent', {
-                      language: t(`language.${systemLanguage}`),
-                    })
-                  : t(`language.${option}`)
-              }
-            />
-          ))}
-        </RadioButton.Group>
-      </List.Section>
-      <List.Section>
-        <List.Subheader>{t('settings.display.title')}</List.Subheader>
-        <List.Item
-          title={t('settings.display.units')}
-          left={(props) => <List.Icon {...props} icon="scale" />}
-        />
-        <RadioButton.Group
-          value={unitSystem}
-          onValueChange={(value) => {
-            if (value === 'metric' || value === 'imperial') setPreference('unitSystem', value);
-          }}
-        >
-          <RadioButton.Item
-            label={t('settings.display.metric')}
-            value="metric"
-            testID="units-metric"
+    <>
+      <ScrollView contentContainerStyle={styles.container}>
+        <CardGroup title={t('settings.display.title')}>
+          <ListRow
+            icon="translate"
+            title={t('settings.language.title')}
+            value={languageLabel(preference)}
+            onPress={() => setSheet('language')}
+            testID="settings-language"
           />
-          <RadioButton.Item
-            label={t('settings.display.imperial')}
-            value="imperial"
-            testID="units-imperial"
+          <View style={[styles.units, { borderTopColor: theme.colors.outlineVariant }]}>
+            <View style={styles.unitsTitle}>
+              <Icon source="scale" size={22} color={theme.colors.onSurfaceVariant} />
+              <Text variant="bodyLarge" style={styles.medium}>
+                {t('settings.display.units')}
+              </Text>
+            </View>
+            <Segmented
+              value={unitSystem}
+              onChange={(value) => setPreference('unitSystem', value)}
+              options={[
+                { value: 'metric', label: t('settings.display.metric'), testID: 'units-metric' },
+                {
+                  value: 'imperial',
+                  label: t('settings.display.imperial'),
+                  testID: 'units-imperial',
+                },
+              ]}
+            />
+          </View>
+          <SwitchRow
+            divider
+            icon="scale-bathroom"
+            title={t('settings.display.wwPoints')}
+            description={t('settings.display.wwPointsDescription')}
+            value={showWwPoints}
+            onChange={(value) => setPreference('showWwPoints', value)}
+            testID="toggle-ww-points"
           />
-        </RadioButton.Group>
-        <List.Item
-          title={t('settings.display.wwPoints')}
-          description={t('settings.display.wwPointsDescription')}
-          descriptionNumberOfLines={6}
-          left={(props) => <List.Icon {...props} icon="scale-bathroom" />}
-          right={() => (
-            <Switch
-              value={showWwPoints}
-              onValueChange={(value) => setPreference('showWwPoints', value)}
-              testID="toggle-ww-points"
-            />
-          )}
-        />
-      </List.Section>
-      <List.Section>
-        <List.Subheader>{t('settings.online.title')}</List.Subheader>
-        <List.Item
-          title={t('settings.online.suggestions')}
-          description={t('settings.online.suggestionsDescription')}
-          descriptionNumberOfLines={6}
-          left={(props) => <List.Icon {...props} icon="web" />}
-          right={() => (
-            <Switch
-              value={onlineSuggestions}
-              onValueChange={(value) => {
-                setPreference('onlineSuggestions', value);
-                setPreference('onlineNoticeSeen', true);
-              }}
-              testID="toggle-online-suggestions"
-            />
-          )}
-        />
-        <List.Item
-          title={t('settings.online.aiOnImport')}
-          description={t('settings.online.aiOnImportDescription')}
-          descriptionNumberOfLines={6}
-          left={(props) => <List.Icon {...props} icon="creation-outline" />}
-          right={() => (
-            <Switch
-              value={aiOnImport}
-              onValueChange={(value) => setPreference('aiOnImport', value)}
-              testID="toggle-ai-on-import"
-            />
-          )}
-        />
-      </List.Section>
-      <List.Section>
-        <List.Subheader>{t('settings.shopping.title')}</List.Subheader>
-        <List.Item
-          title={t('settings.shopping.askPrice')}
-          description={t('settings.shopping.askPriceDescription')}
-          descriptionNumberOfLines={5}
-          left={(props) => <List.Icon {...props} icon="tag-outline" />}
-          right={() => (
-            <Switch
-              value={askPriceOnCheck}
-              onValueChange={(value) => setPreference('askPriceOnCheck', value)}
-              testID="toggle-ask-price"
-            />
-          )}
-        />
-        <List.Item
-          title={t('settings.shopping.household')}
-          description={t('settings.shopping.householdDescription')}
-          descriptionNumberOfLines={6}
-          left={(props) => <List.Icon {...props} icon="spray-bottle" />}
-          right={() => (
-            <Switch
-              value={householdItems === 'on'}
-              onValueChange={(value) => setPreference('householdItems', value ? 'on' : 'off')}
-              testID="toggle-household"
-            />
-          )}
-        />
-        <List.Item
-          title={t('settings.shopping.prices')}
-          description={t('settings.shopping.pricesDescription')}
-          left={(props) => <List.Icon {...props} icon="tag-multiple-outline" />}
-          right={(props) => <List.Icon {...props} icon="chevron-right" />}
-          onPress={() => router.push('/pantry/prices')}
-          testID="settings-prices"
-        />
-        <List.Item
-          title={t('settings.shopping.region')}
-          description={t('settings.shopping.regionDescription')}
-          descriptionNumberOfLines={5}
-          left={(props) => <List.Icon {...props} icon="earth" />}
-        />
-        <RegionChips
-          value={scanRegion}
-          onChange={(region) => setPreference('scanRegion', region)}
-        />
-      </List.Section>
-      <AccountSection />
-      <BackupSection />
-      <PhotoHealthSection />
-      <List.Section>
-        <List.Subheader>{t('settings.about.title')}</List.Subheader>
-        <List.Item
-          title={t('settings.about.nutrition')}
-          titleNumberOfLines={8}
-          titleStyle={styles.description}
-          left={(props) => <List.Icon {...props} icon="database-outline" />}
-        />
-        <List.Item
-          title={t('settings.about.barcodes')}
-          titleNumberOfLines={4}
-          titleStyle={styles.description}
-          left={(props) => <List.Icon {...props} icon="barcode" />}
-        />
-        <List.Item
-          title={t('settings.about.version', { version: Constants.expoConfig?.version ?? '' })}
-          left={(props) => <List.Icon {...props} icon="information-outline" />}
-        />
-      </List.Section>
-    </ScrollView>
+        </CardGroup>
+
+        <CardGroup title={t('settings.shopping.title')}>
+          <ListRow
+            icon="tag-multiple-outline"
+            title={t('settings.shopping.prices')}
+            description={t('settings.shopping.pricesDescription')}
+            onPress={() => router.push('/pantry/prices')}
+            testID="settings-prices"
+          />
+          <SwitchRow
+            divider
+            icon="tag-outline"
+            title={t('settings.shopping.askPrice')}
+            description={t('settings.shopping.askPriceDescription')}
+            value={askPriceOnCheck}
+            onChange={(value) => setPreference('askPriceOnCheck', value)}
+            testID="toggle-ask-price"
+          />
+          <SwitchRow
+            divider
+            icon="spray-bottle"
+            title={t('settings.shopping.household')}
+            description={t('settings.shopping.householdDescription')}
+            value={householdItems === 'on'}
+            onChange={(value) => setPreference('householdItems', value ? 'on' : 'off')}
+            testID="toggle-household"
+          />
+          <ListRow
+            divider
+            icon="barcode-scan"
+            title={t('settings.shopping.region')}
+            description={t('settings.shopping.regionDescription')}
+            value={tp(`regions.${scanRegion}`)}
+            onPress={() => setSheet('region')}
+            testID="settings-region"
+          />
+        </CardGroup>
+
+        <CardGroup title={t('settings.online.title')}>
+          <SwitchRow
+            icon="web"
+            title={t('settings.online.suggestions')}
+            description={t('settings.online.suggestionsDescription')}
+            value={onlineSuggestions}
+            onChange={(value) => {
+              setPreference('onlineSuggestions', value);
+              setPreference('onlineNoticeSeen', true);
+            }}
+            testID="toggle-online-suggestions"
+          />
+          <SwitchRow
+            divider
+            icon="creation-outline"
+            title={t('settings.online.aiOnImport')}
+            description={t('settings.online.aiOnImportDescription')}
+            value={aiOnImport}
+            onChange={(value) => setPreference('aiOnImport', value)}
+            testID="toggle-ai-on-import"
+          />
+        </CardGroup>
+
+        <AccountSection />
+
+        <CardGroup title={t('settings.backup.dataTitle')}>
+          <BackupSection />
+          <PhotoHealthSection />
+        </CardGroup>
+
+        <CardGroup title={t('settings.about.title')} padded>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('settings.about.nutrition')}
+          </Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('settings.about.barcodes')}
+          </Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('settings.about.version', { version: Constants.expoConfig?.version ?? '' })}
+          </Text>
+        </CardGroup>
+      </ScrollView>
+      <ChoiceSheet
+        visible={sheet === 'language'}
+        title={t('settings.language.title')}
+        value={preference}
+        options={LANGUAGE_PREFERENCES.map((option) => ({
+          value: option,
+          label: languageLabel(option),
+          testID: `language-${option}`,
+        }))}
+        onChange={(value) => void setLanguagePreference(value)}
+        onDismiss={() => setSheet(null)}
+      />
+      <ChoiceSheet
+        visible={sheet === 'region'}
+        title={t('settings.shopping.region')}
+        value={scanRegion}
+        options={LOOKUP_REGIONS.map((region) => ({
+          value: region,
+          label: tp(`regions.${region}`),
+          testID: `settings-region-${region}`,
+        }))}
+        onChange={(region) => setPreference('scanRegion', region)}
+        onDismiss={() => setSheet(null)}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: spacing.sm,
+  container: { padding: spacing.md, gap: 20, paddingBottom: spacing.xl },
+  units: {
+    padding: spacing.md,
+    gap: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  description: {
-    opacity: 0.75,
-  },
-});
-
-function RegionChips({
-  value,
-  onChange,
-}: {
-  value: LookupRegion;
-  onChange: (region: LookupRegion) => void;
-}) {
-  const { t } = useTranslation('pantry');
-  return (
-    <View style={regionStyles.chips}>
-      {LOOKUP_REGIONS.map((region) => (
-        <Chip
-          key={region}
-          selected={value === region}
-          onPress={() => onChange(region)}
-          testID={`settings-region-${region}`}
-        >
-          {t(`regions.${region}`)}
-        </Chip>
-      ))}
-    </View>
-  );
-}
-
-const regionStyles = StyleSheet.create({
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
+  unitsTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  medium: { fontWeight: '500' },
 });

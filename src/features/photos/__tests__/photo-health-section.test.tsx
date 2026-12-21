@@ -29,9 +29,11 @@ it('shows the photo counts and makes lost thumbnails available again on repair',
       </StaticDatabaseProvider>
     </PaperProvider>,
   );
-  expect(screen.getByTestId('photo-health-summary').props.children).toBe(
-    '2 photos. Waiting for a list thumbnail: 1. Thumbnail file missing: 1. Photo file missing: 0.',
-  );
+  expect(
+    screen.getByText(
+      '2 photos. Waiting for a list thumbnail: 1. Thumbnail file missing: 1. Photo file missing: 0.',
+    ),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByTestId('photo-health-repair'));
   expect(screen.getByText(/Missing thumbnails are made again/)).toBeTruthy();
   expect(
@@ -41,7 +43,7 @@ it('shows the photo counts and makes lost thumbnails available again on repair',
       .all()
       .every((row) => row.thumbUri === null),
   ).toBe(true);
-  expect(screen.getByTestId('photo-health-summary').props.children).toContain(
-    'Waiting for a list thumbnail: 2. Thumbnail file missing: 0.',
-  );
+  expect(
+    screen.getByText(/Waiting for a list thumbnail: 2\. Thumbnail file missing: 0\./),
+  ).toBeTruthy();
 });

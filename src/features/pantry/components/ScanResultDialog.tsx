@@ -3,16 +3,7 @@
 // and remembered. Saving never needs a price.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Dialog,
-  HelperText,
-  List,
-  Portal,
-  SegmentedButtons,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -27,6 +18,7 @@ import type { ScanDraft } from '@/features/barcode/resolve';
 import { displayUnitPrice, formatMoney, unitPriceOf } from '@/features/prices/prices';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
 import { Chip } from '@/ui';
 
@@ -200,20 +192,17 @@ function Content({
               }}
               right={ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined}
             />
-            {suggestions.map((suggestion) => (
-              <List.Item
-                key={suggestion.id}
-                title={localizedName(suggestion.names, language)}
-                left={(p) => <List.Icon {...p} icon="link-variant" />}
-                testID={`scan-food-${suggestion.id}`}
-                onPress={() => {
-                  setFoodText(localizedName(suggestion.names, language));
-                  setIngredientId(suggestion.id);
-                  setLocation(defaultLocation(suggestion.category));
-                  setSuggest(false);
-                }}
-              />
-            ))}
+            <FoodSuggestionList
+              foods={suggestions}
+              language={language}
+              testID="scan-food"
+              onPick={(food, foodName) => {
+                setFoodText(foodName);
+                setIngredientId(food.id);
+                setLocation(defaultLocation(food.category));
+                setSuggest(false);
+              }}
+            />
 
             <AmountFields
               label={t('bought.quantity')}
@@ -242,18 +231,22 @@ function Content({
             <StorePicker stores={stores} value={store} onChange={setStore} testID="scan-store" />
 
             {line ? (
-              <SegmentedButtons
-                value={destination}
-                onValueChange={(value) => setDestination(value === 'list' ? 'list' : 'stock')}
-                buttons={[
-                  {
-                    value: 'list',
-                    label: t('scan.tickLine', { name: line.name }),
-                    testID: 'scan-dest-list',
-                  },
-                  { value: 'stock', label: t('scan.addStock'), testID: 'scan-dest-stock' },
-                ]}
-              />
+              <View style={styles.chips}>
+                <Chip
+                  selected={destination === 'list'}
+                  onPress={() => setDestination('list')}
+                  testID="scan-dest-list"
+                >
+                  {t('scan.tickLine', { name: line.name })}
+                </Chip>
+                <Chip
+                  selected={destination === 'stock'}
+                  onPress={() => setDestination('stock')}
+                  testID="scan-dest-stock"
+                >
+                  {t('scan.addStock')}
+                </Chip>
+              </View>
             ) : null}
 
             {destination === 'stock' ? (

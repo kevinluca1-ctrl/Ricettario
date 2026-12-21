@@ -8,7 +8,6 @@ import {
   IconButton,
   Portal,
   ProgressBar,
-  Surface,
   Text,
   useTheme,
 } from 'react-native-paper';
@@ -30,8 +29,8 @@ import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
-import { radius, spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { spacing } from '@/theme';
+import { BottomBar, Card, Chip } from '@/ui';
 
 /** Vibration when a timer is done: three long pulses. */
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
@@ -139,11 +138,7 @@ export default function CookingModeScreen() {
         ) : null}
 
         {timer ? (
-          <Surface
-            mode="flat"
-            elevation={0}
-            style={[styles.timer, { backgroundColor: theme.colors.surfaceVariant }]}
-          >
+          <Card quiet style={styles.timer}>
             <Text
               style={[styles.clock, timer.status === 'done' && { color: theme.colors.primary }]}
               testID="cook-timer"
@@ -184,7 +179,7 @@ export default function CookingModeScreen() {
                 </Button>
               ) : null}
             </View>
-          </Surface>
+          </Card>
         ) : null}
 
         {runningElsewhere > 0 ? (
@@ -194,7 +189,7 @@ export default function CookingModeScreen() {
         ) : null}
       </ScrollView>
 
-      <View style={[styles.nav, { borderTopColor: theme.colors.outlineVariant }]}>
+      <BottomBar>
         <Button
           mode="outlined"
           icon="chevron-left"
@@ -216,7 +211,7 @@ export default function CookingModeScreen() {
         >
           {isLast ? t('cooking.finish') : t('cooking.next')}
         </Button>
-      </View>
+      </BottomBar>
 
       <Portal>
         <Dialog
@@ -251,15 +246,9 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   stepText: { fontSize: 26, lineHeight: 36 },
   chip: { alignSelf: 'flex-start' },
-  timer: { borderRadius: radius.md, padding: spacing.md, alignItems: 'center', gap: spacing.xs },
+  timer: { padding: spacing.md, alignItems: 'center', gap: spacing.xs },
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },
   timerButtons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
-  nav: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
   navButton: { flex: 1 },
   navContent: { height: 52 },
   iconRight: { flexDirection: 'row-reverse' },

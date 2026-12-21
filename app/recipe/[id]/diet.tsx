@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Divider, HelperText, Text, useTheme } from 'react-native-paper';
+import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -17,7 +17,7 @@ import { formatNumber } from '@/features/recipes/format';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Card, Chip } from '@/ui';
 
 const MACROS = ['kcal', 'proteinG', 'carbsG', 'fatG', 'sugarG'] as const;
 
@@ -183,33 +183,31 @@ export default function DietVariantScreen() {
             </Text>
           ) : null}
 
-          <Card>
-            <Card.Content style={styles.table}>
-              <View style={styles.row}>
-                <Text variant="labelSmall" style={styles.name}>
-                  {t('dietVariant.perPortion')}
+          <Card padded>
+            <View style={styles.row}>
+              <Text variant="labelSmall" style={styles.name}>
+                {t('dietVariant.perPortion')}
+              </Text>
+              <Text variant="labelSmall" style={styles.cell}>
+                {t('dietVariant.before')}
+              </Text>
+              <Text variant="labelSmall" style={styles.cell}>
+                {t('dietVariant.after')}
+              </Text>
+            </View>
+            {MACROS.map((key) => (
+              <View key={key} style={styles.row} testID={`diet-macro-${key}`}>
+                <Text variant="bodyMedium" style={styles.name}>
+                  {t(`dietVariant.macros.${key}`)}
                 </Text>
-                <Text variant="labelSmall" style={styles.cell}>
-                  {t('dietVariant.before')}
+                <Text variant="bodyMedium" style={styles.cell}>
+                  {num(outcome.before.nutrition[key])}
                 </Text>
-                <Text variant="labelSmall" style={styles.cell}>
-                  {t('dietVariant.after')}
+                <Text variant="bodyMedium" style={styles.cell}>
+                  {num(outcome.after.nutrition[key])}
                 </Text>
               </View>
-              {MACROS.map((key) => (
-                <View key={key} style={styles.row} testID={`diet-macro-${key}`}>
-                  <Text variant="bodyMedium" style={styles.name}>
-                    {t(`dietVariant.macros.${key}`)}
-                  </Text>
-                  <Text variant="bodyMedium" style={styles.cell}>
-                    {num(outcome.before.nutrition[key])}
-                  </Text>
-                  <Text variant="bodyMedium" style={styles.cell}>
-                    {num(outcome.after.nutrition[key])}
-                  </Text>
-                </View>
-              ))}
-            </Card.Content>
+            ))}
           </Card>
 
           <Text variant="titleSmall">{t('dietVariant.changes')}</Text>
@@ -261,9 +259,8 @@ export default function DietVariantScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  table: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center' },
   name: { flex: 2 },
   cell: { flex: 1, textAlign: 'right' },

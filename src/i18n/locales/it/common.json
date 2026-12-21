@@ -7,13 +7,10 @@
     "title": "Impostazioni",
     "language": {
       "title": "Lingua",
-      "description": "Scegli la lingua dell'app. Lingua di sistema segue il tuo telefono.",
-      "system": "Lingua di sistema",
-      "systemCurrent": "Lingua di sistema ({{language}})"
+      "systemCurrent": "Sistema ({{language}})"
     },
     "backup": {
-      "title": "Backup",
-      "description": "Salva tutte le ricette, le foto e le tue voci in un unico file ZIP, ad esempio su Google Drive o sul computer. Il ripristino sostituisce l'intero archivio.",
+      "description": "Tutte le ricette, le foto e le tue voci in un unico file ZIP, ad es. per Google Drive o il computer.",
       "export": "Crea backup",
       "exporting": "Creazione del backup…",
       "exported": "Backup creato: {{recipes}} ricette, {{photos}} foto.",
@@ -34,7 +31,9 @@
         "damaged": "Il backup è danneggiato. Non è stato modificato nulla.",
         "missingImage": "Manca una foto. Non è stato modificato nulla.",
         "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
-      }
+      },
+      "dataTitle": "I tuoi dati",
+      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto."
     },
     "about": {
       "title": "Informazioni e fonti",
@@ -48,14 +47,14 @@
       "wwPointsDescription": "Aggiunge ai valori nutrizionali di ogni ricetta una stima dei punti WW (formula SmartPoints).",
       "units": "Unità di misura",
       "metric": "Metrico (g, ml)",
-      "imperial": "Imperiale (oz, lb, fl oz, cup)"
+      "imperial": "Imperiale (oz, cups)"
     },
     "online": {
       "title": "Online",
       "suggestions": "Suggerimenti online",
       "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
       "aiOnImport": "Dettagli IA all'importazione",
-      "aiOnImportDescription": "Quando importi una ricetta da TheMealDB, l'IA aggiunge cucina, portata, tempi e origine come suggerimenti. Usa una parte della tua quota IA. Disattivato: l'importazione resta semplice e puoi farlo dopo dal menu della ricetta."
+      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Usa parte della tua quota IA."
     },
     "account": {
       "title": "Account (facoltativo)",
@@ -78,16 +77,17 @@
       "verify": "Accedi con il codice"
     },
     "photos": {
-      "title": "Foto",
       "summary": "{{total}} foto. In attesa dell'anteprima per l'elenco: {{pending}}. File anteprima mancante: {{thumbs}}. File foto mancante: {{photos}}.",
-      "check": "Controlla di nuovo",
+      "check": "Controlla le foto",
       "repair": "Ripara le anteprime",
-      "repaired": "Fatto. Le anteprime mancanti vengono rifatte in background."
+      "repaired": "Fatto. Le anteprime mancanti vengono rifatte in background.",
+      "fine_one": "{{count}} foto, tutto a posto.",
+      "fine_other": "{{count}} foto, tutto a posto."
     },
     "shopping": {
       "title": "Spesa",
       "askPrice": "Chiedi il prezzo quando spunti",
-      "askPriceDescription": "Dopo aver spuntato un articolo, un piccolo foglio permette di annotare prezzo e negozio. Puoi saltarlo ogni volta. I prezzi restano sul telefono e danno stime di costo per le tue ricette.",
+      "askPriceDescription": "Quando spunti un articolo puoi annotare prezzo e negozio, oppure saltare. Così ottieni il costo delle ricette.",
       "region": "Regione dei codici a barre",
       "regionDescription": "Quali nomi di prodotto preferisce lo scanner. Un codice a barre è uguale in ogni paese, quindi puoi scansionare qualsiasi confezione.",
       "household": "Tieni traccia degli articoli per la casa",

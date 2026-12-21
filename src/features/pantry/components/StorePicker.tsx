@@ -2,14 +2,14 @@
 // new one. A typed name becomes a store on the list for next time ("Other...").
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { List, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import type { StoreRow } from '@/db/repositories/prices';
 import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Card, Chip, ListRow } from '@/ui';
 
 /** An existing store, a typed name that becomes a new one, or neither. */
 export type StoreChoice = { storeId: string | null; newName: string | null };
@@ -77,19 +77,25 @@ export function StorePicker({ stores, value, onChange, testID }: Props) {
           );
         }}
       />
-      {matches.map((store) => (
-        <List.Item
-          key={store.id}
-          title={store.name}
-          left={(p) => <List.Icon {...p} icon="storefront-outline" />}
-          testID={`${testID}-option-${store.id}`}
-          onPress={() => {
-            onChange({ storeId: store.id, newName: null });
-            setText(store.name);
-            setTyping(false);
-          }}
-        />
-      ))}
+      {matches.length > 0 ? (
+        <Card quiet>
+          {matches.map((store, index) => (
+            <ListRow
+              key={store.id}
+              plain
+              divider={index > 0}
+              icon="storefront-outline"
+              title={store.name}
+              onPress={() => {
+                onChange({ storeId: store.id, newName: null });
+                setText(store.name);
+                setTyping(false);
+              }}
+              testID={`${testID}-option-${store.id}`}
+            />
+          ))}
+        </Card>
+      ) : null}
       {offerNew ? (
         <Text
           variant="bodySmall"

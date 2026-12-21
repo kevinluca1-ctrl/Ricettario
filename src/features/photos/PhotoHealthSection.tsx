@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, List, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { photoFileExists } from '@/lib/photoFiles';
-import { spacing } from '@/theme';
+import { ListRow } from '@/ui';
 import { photoFilesChanged } from './photoFilesRevision';
 import { photoHealth, repairThumbnails, type PhotoHealth } from './photoHealth';
 
@@ -27,32 +25,34 @@ export function PhotoHealthSection() {
   };
 
   return (
-    <List.Section>
-      <List.Subheader>{t('settings.photos.title')}</List.Subheader>
-      <View style={styles.body}>
-        <Text variant="bodyMedium" testID="photo-health-summary">
-          {t('settings.photos.summary', {
-            total: health.total,
-            pending: health.thumbnailPending,
-            thumbs: health.thumbnailFileMissing,
-            photos: health.photoMissing,
-          })}
-        </Text>
-        {repaired ? <Text variant="bodySmall">{t('settings.photos.repaired')}</Text> : null}
-        <View style={styles.buttons}>
-          <Button mode="outlined" onPress={check} testID="photo-health-check">
-            {t('settings.photos.check')}
-          </Button>
-          <Button mode="contained-tonal" onPress={repair} testID="photo-health-repair">
-            {t('settings.photos.repair')}
-          </Button>
-        </View>
-      </View>
-    </List.Section>
+    <>
+      <ListRow
+        divider
+        plain
+        icon="image-check-outline"
+        title={t('settings.photos.check')}
+        description={
+          health.thumbnailPending + health.thumbnailFileMissing + health.photoMissing === 0
+            ? t('settings.photos.fine', { count: health.total })
+            : t('settings.photos.summary', {
+                total: health.total,
+                pending: health.thumbnailPending,
+                thumbs: health.thumbnailFileMissing,
+                photos: health.photoMissing,
+              })
+        }
+        onPress={check}
+        testID="photo-health-check"
+      />
+      <ListRow
+        divider
+        plain
+        icon="image-refresh-outline"
+        title={t('settings.photos.repair')}
+        description={repaired ? t('settings.photos.repaired') : undefined}
+        onPress={repair}
+        testID="photo-health-repair"
+      />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  body: { paddingHorizontal: spacing.md, gap: spacing.sm },
-  buttons: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-});

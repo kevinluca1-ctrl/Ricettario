@@ -8,13 +8,13 @@ import { useTranslation } from 'react-i18next';
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
 import { STORAGE_LOCATIONS } from '@/db/schema/types';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
-import { foodIcon } from '@/features/pantry/foodIcons';
 import { AmountFields } from '@/features/pantry/components/AmountFields';
 import { parsePriceCents } from '@/features/pantry/components/BoughtDialog';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
-import { Card, Chip, ListRow, StableTextInput } from '@/ui';
+import { Chip, StableTextInput } from '@/ui';
 
 import type { ReceiptRow, RowKind } from '../receipt';
 
@@ -103,23 +103,16 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
               }}
               testID="receipt-line-name"
             />
-            {kind === 'food' && suggestions.length > 0 ? (
-              <Card quiet>
-                {suggestions.map((item, index) => (
-                  <ListRow
-                    key={item.id}
-                    plain
-                    divider={index > 0}
-                    icon={foodIcon(item.category)}
-                    title={localizedName(item.names, language)}
-                    onPress={() => {
-                      setPicked(item.id);
-                      setSuggest(false);
-                    }}
-                    testID={`receipt-line-food-${item.id}`}
-                  />
-                ))}
-              </Card>
+            {kind === 'food' ? (
+              <FoodSuggestionList
+                foods={suggestions}
+                language={language}
+                testID="receipt-line-food"
+                onPick={(item) => {
+                  setPicked(item.id);
+                  setSuggest(false);
+                }}
+              />
             ) : null}
             {kind === 'food' ? (
               <Text

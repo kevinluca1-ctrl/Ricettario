@@ -524,9 +524,9 @@
     }
   },
   "import": {
-    "title": "Import from a website",
+    "title": "Import a recipe",
     "link": {
-      "body": "Paste the link to a recipe. The app reads the page and fills in the recipe for you to check.",
+      "body": "Paste the link. You check the recipe before it is saved.",
       "label": "Link to the recipe",
       "read": "Read recipe",
       "reading": "Reading the page",
@@ -535,7 +535,8 @@
       "readingWithAi": "Reading with AI",
       "aiHint": "Paste the recipe text above to have the AI read it.",
       "signInHint": "Reading with AI needs a free account. Sign in under Settings.",
-      "openSettings": "Open settings"
+      "openSettings": "Open settings",
+      "title": "From a website"
     },
     "errors": {
       "invalid_url": "That is not a web address. It should start with https://",
@@ -594,8 +595,8 @@
       "keepScans": "Keep the scans with the recipe"
     },
     "files": {
-      "title": "Or read photos or a file",
-      "body": "Take or choose up to {{count}} photos of one recipe, in page order (for example front and back of a card), or choose a PDF or Word file. The AI reads them as one recipe.",
+      "title": "From photos or a file",
+      "body": "Up to {{count}} pages of one recipe, in order",
       "document": "PDF or Word file",
       "page": "Page {{index}}",
       "moveEarlier": "Move page earlier",
@@ -608,8 +609,8 @@
       "openPage": "Open page {{index}}"
     },
     "meals": {
-      "title": "Or start from a known recipe",
-      "body": "Search TheMealDB, an open recipe collection (English names). The recipe opens as a draft that you check and change before saving.",
+      "title": "From a known recipe",
+      "body": "Search TheMealDB, an open recipe collection with English names.",
       "label": "Dish name (English)",
       "search": "Search",
       "searching": "Searching",
@@ -618,7 +619,7 @@
     },
     "apps": {
       "title": "From another recipe app",
-      "body": "Read an export from Paprika (.paprikarecipes) or Mealie (.json or .zip). You review every recipe before it is saved.",
+      "body": "Paprika (.paprikarecipes) or Mealie (.json, .zip)",
       "pick": "Choose an export file",
       "none": "No recipes were found in this file.",
       "unreadable": "This file could not be read.",
@@ -712,7 +713,8 @@
     "continue": "Continue to review",
     "search": "Look for a known recipe instead",
     "note": "The photo is sent for this one question and is not kept. A guess from a picture can be wrong, and no amounts or nutrition are given.",
-    "sourceName": "Photo recognition"
+    "sourceName": "Photo recognition",
+    "entryHint": "The AI suggests which dish it is"
   },
   "illustrate": {
     "menu": "Draw steps with AI",

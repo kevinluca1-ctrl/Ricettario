@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Divider, HelperText, Switch, Text, useTheme } from 'react-native-paper';
+import { Button, Divider, HelperText, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
@@ -13,6 +13,7 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { buildSteps, isChange, type OriginalStep } from '@/features/optimize/applyOptimization';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
 import { spacing } from '@/theme';
+import { Card } from '@/ui';
 
 /**
  * AI method optimizer (docs/PLAN.md 6.8): shows the original next to the suggestion, step
@@ -134,51 +135,49 @@ export default function OptimizeScreen() {
             const original = step.from === null ? undefined : originals[step.from];
             const changed = isChange(step, original);
             return (
-              <Card key={index} style={styles.card} testID={`optimize-step-${index}`}>
-                <Card.Content style={styles.cardBody}>
-                  {changed && original ? (
-                    <>
-                      <Text variant="labelSmall" style={muted}>
-                        {t('optimize.original')}
-                      </Text>
-                      <Text variant="bodyMedium" style={muted}>
-                        {original.text}
-                      </Text>
-                      <Divider />
-                    </>
-                  ) : null}
-                  <Text variant="labelSmall" style={muted}>
-                    {changed ? t('optimize.suggested') : t('optimize.unchanged')}
-                  </Text>
-                  <Text variant="bodyMedium">{step.text}</Text>
-                  <Text variant="bodySmall" style={muted}>
-                    {[
-                      step.temperatureC !== null ? `${step.temperatureC} °C` : null,
-                      step.durationMin !== null
-                        ? t('optimize.minutes', { count: step.durationMin })
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(', ')}
-                  </Text>
-                  {step.reason ? (
-                    <Text variant="bodySmall" style={muted}>
-                      {step.reason}
+              <Card padded key={index} testID={`optimize-step-${index}`}>
+                {changed && original ? (
+                  <>
+                    <Text variant="labelSmall" style={muted}>
+                      {t('optimize.original')}
                     </Text>
-                  ) : null}
-                  {changed ? (
-                    <View style={styles.accept}>
-                      <Text variant="bodyMedium">{t('optimize.accept')}</Text>
-                      <Switch
-                        value={accepted[index] === true}
-                        onValueChange={(on) =>
-                          setAccepted(accepted.map((value, i) => (i === index ? on : value)))
-                        }
-                        testID={`optimize-accept-${index}`}
-                      />
-                    </View>
-                  ) : null}
-                </Card.Content>
+                    <Text variant="bodyMedium" style={muted}>
+                      {original.text}
+                    </Text>
+                    <Divider />
+                  </>
+                ) : null}
+                <Text variant="labelSmall" style={muted}>
+                  {changed ? t('optimize.suggested') : t('optimize.unchanged')}
+                </Text>
+                <Text variant="bodyMedium">{step.text}</Text>
+                <Text variant="bodySmall" style={muted}>
+                  {[
+                    step.temperatureC !== null ? `${step.temperatureC} °C` : null,
+                    step.durationMin !== null
+                      ? t('optimize.minutes', { count: step.durationMin })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </Text>
+                {step.reason ? (
+                  <Text variant="bodySmall" style={muted}>
+                    {step.reason}
+                  </Text>
+                ) : null}
+                {changed ? (
+                  <View style={styles.accept}>
+                    <Text variant="bodyMedium">{t('optimize.accept')}</Text>
+                    <Switch
+                      value={accepted[index] === true}
+                      onValueChange={(on) =>
+                        setAccepted(accepted.map((value, i) => (i === index ? on : value)))
+                      }
+                      testID={`optimize-accept-${index}`}
+                    />
+                  </View>
+                ) : null}
               </Card>
             );
           })}
@@ -207,8 +206,6 @@ export default function OptimizeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md },
-  card: { marginBottom: spacing.xs },
-  cardBody: { gap: spacing.xs },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   accept: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

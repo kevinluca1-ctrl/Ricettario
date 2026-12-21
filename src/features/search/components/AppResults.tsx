@@ -1,9 +1,10 @@
 // "In the app": settings, actions and library entries that match the search text.
 import { StyleSheet, View } from 'react-native';
-import { List, Surface, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { Card, ListRow } from '@/ui';
 
 import type { AppResult } from '../appSearch';
 
@@ -18,23 +19,23 @@ export function AppResults({ results, onPick }: Props) {
       <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
         {t('search.app.title')}
       </Text>
-      <Surface style={styles.card} elevation={1}>
-        {results.map((result) => (
-          <List.Item
+      <Card>
+        {results.map((result, index) => (
+          <ListRow
             key={result.id}
+            divider={index > 0}
+            icon={result.icon}
             title={result.label}
             description={t(`search.app.kind.${result.kind}`)}
-            left={(props) => <List.Icon {...props} icon={result.icon} />}
             onPress={() => onPick(result)}
             testID={`app-result-${result.id}`}
           />
         ))}
-      </Surface>
+      </Card>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.xs, paddingHorizontal: spacing.sm, paddingBottom: spacing.sm },
-  card: { borderRadius: radius.md, overflow: 'hidden' },
+  wrap: { gap: spacing.xs, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
 });

@@ -7,13 +7,10 @@
     "title": "Einstellungen",
     "language": {
       "title": "Sprache",
-      "description": "Wähle die Sprache der App. Systemsprache folgt deinem Handy.",
-      "system": "Systemsprache",
-      "systemCurrent": "Systemsprache ({{language}})"
+      "systemCurrent": "System ({{language}})"
     },
     "backup": {
-      "title": "Sicherung",
-      "description": "Speichere alle Rezepte, Fotos und eigenen Einträge in einer ZIP-Datei, z. B. in Google Drive oder auf deinem Computer. Beim Wiederherstellen wird das ganze Archiv ersetzt.",
+      "description": "Alle Rezepte, Fotos und eigenen Einträge in einer ZIP-Datei, z. B. für Google Drive oder deinen Computer.",
       "export": "Sicherung erstellen",
       "exporting": "Sicherung wird erstellt …",
       "exported": "Sicherung erstellt: {{recipes}} Rezepte, {{photos}} Fotos.",
@@ -34,7 +31,9 @@
         "damaged": "Die Sicherung ist beschädigt. Es wurde nichts verändert.",
         "missingImage": "Ein Foto fehlt. Es wurde nichts verändert.",
         "unknown": "Etwas ist schiefgegangen. Es wurde nichts verändert."
-      }
+      },
+      "dataTitle": "Deine Daten",
+      "restoreHint": "Ersetzt alles, was jetzt in der App ist. Du wirst vorher gefragt."
     },
     "about": {
       "title": "Über die App und Quellen",
@@ -48,14 +47,14 @@
       "wwPointsDescription": "Ergänzt die Nährwerte jedes Rezepts um eine Schätzung der WW-Punkte (SmartPoints-Formel).",
       "units": "Maßeinheiten",
       "metric": "Metrisch (g, ml)",
-      "imperial": "Imperial (oz, lb, fl oz, Cups)"
+      "imperial": "Imperial (oz, cups)"
     },
     "online": {
       "title": "Online",
       "suggestions": "Online-Vorschläge",
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts.",
       "aiOnImport": "KI-Angaben beim Import",
-      "aiOnImportDescription": "Beim Import aus TheMealDB ergänzt die KI Küche, Gang, Zeiten und Herkunft als Vorschläge. Das verbraucht einen Teil deines KI-Kontingents. Aus: Der Import bleibt schlicht und du kannst es später im Rezeptmenü tun."
+      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Das nutzt einen Teil deines KI-Kontingents."
     },
     "account": {
       "title": "Konto (optional)",
@@ -78,16 +77,17 @@
       "verify": "Mit dem Code anmelden"
     },
     "photos": {
-      "title": "Fotos",
       "summary": "{{total}} Fotos. Warten auf Listenvorschau: {{pending}}. Vorschaudatei fehlt: {{thumbs}}. Fotodatei fehlt: {{photos}}.",
-      "check": "Erneut prüfen",
+      "check": "Fotos prüfen",
       "repair": "Vorschaubilder reparieren",
-      "repaired": "Fertig. Fehlende Vorschaubilder werden im Hintergrund neu erstellt."
+      "repaired": "Fertig. Fehlende Vorschaubilder werden im Hintergrund neu erstellt.",
+      "fine_one": "{{count}} Foto, alles in Ordnung.",
+      "fine_other": "{{count}} Fotos, alles in Ordnung."
     },
     "shopping": {
       "title": "Einkaufen",
       "askPrice": "Beim Abhaken nach dem Preis fragen",
-      "askPriceDescription": "Nach dem Abhaken eines Artikels kannst du Preis und Laden notieren. Du kannst es jedes Mal überspringen. Die Preise bleiben auf deinem Handy und ergeben Kostenschätzungen für deine Rezepte.",
+      "askPriceDescription": "Beim Abhaken kannst du Preis und Laden notieren, oder es überspringen. Daraus entstehen die Kosten deiner Rezepte.",
       "region": "Barcode-Region",
       "regionDescription": "Welche Produktnamen der Scanner bevorzugt. Ein Barcode ist in jedem Land derselbe, du kannst also jede Packung scannen.",
       "household": "Haushaltsartikel erfassen",

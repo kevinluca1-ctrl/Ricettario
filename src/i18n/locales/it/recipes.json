@@ -524,9 +524,9 @@
     }
   },
   "import": {
-    "title": "Importa da un sito",
+    "title": "Importa una ricetta",
     "link": {
-      "body": "Incolla il link di una ricetta. L'app legge la pagina e compila la ricetta, così puoi controllarla.",
+      "body": "Incolla il link. Controlli la ricetta prima di salvarla.",
       "label": "Link della ricetta",
       "read": "Leggi la ricetta",
       "reading": "Lettura della pagina",
@@ -535,7 +535,8 @@
       "readingWithAi": "L'IA sta leggendo",
       "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
       "signInHint": "Leggere con l'IA richiede un account gratuito. Accedi nelle Impostazioni.",
-      "openSettings": "Apri le impostazioni"
+      "openSettings": "Apri le impostazioni",
+      "title": "Da un sito web"
     },
     "errors": {
       "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
@@ -594,8 +595,8 @@
       "keepScans": "Conserva le scansioni con la ricetta"
     },
     "files": {
-      "title": "Oppure leggi foto o un file",
-      "body": "Scatta o scegli fino a {{count}} foto di una ricetta, in ordine di pagina (per esempio fronte e retro di una scheda), oppure scegli un file PDF o Word. L'IA li legge come un'unica ricetta.",
+      "title": "Da foto o da un file",
+      "body": "Fino a {{count}} pagine di una ricetta, in ordine",
       "document": "File PDF o Word",
       "page": "Pagina {{index}}",
       "moveEarlier": "Sposta la pagina prima",
@@ -608,8 +609,8 @@
       "openPage": "Apri pagina {{index}}"
     },
     "meals": {
-      "title": "Oppure parti da una ricetta nota",
-      "body": "Cerca in TheMealDB, una raccolta aperta di ricette (nomi in inglese). La ricetta si apre come bozza da controllare e modificare prima di salvare.",
+      "title": "Da una ricetta nota",
+      "body": "Cerca in TheMealDB, una raccolta aperta con nomi in inglese.",
       "label": "Nome del piatto (inglese)",
       "search": "Cerca",
       "searching": "Ricerca in corso",
@@ -618,7 +619,7 @@
     },
     "apps": {
       "title": "Da un'altra app di ricette",
-      "body": "Leggi un'esportazione di Paprika (.paprikarecipes) o Mealie (.json o .zip). Controlli ogni ricetta prima che venga salvata.",
+      "body": "Paprika (.paprikarecipes) o Mealie (.json, .zip)",
       "pick": "Scegli un file di esportazione",
       "none": "Nessuna ricetta trovata in questo file.",
       "unreadable": "Non è stato possibile leggere questo file.",
@@ -712,7 +713,8 @@
     "continue": "Continua con la revisione",
     "search": "Cerca invece una ricetta nota",
     "note": "La foto viene inviata solo per questa domanda e non viene conservata. Un'ipotesi da una foto può essere sbagliata; non vengono date quantità né valori nutrizionali.",
-    "sourceName": "Riconoscimento da foto"
+    "sourceName": "Riconoscimento da foto",
+    "entryHint": "L'IA suggerisce di quale piatto si tratta"
   },
   "illustrate": {
     "menu": "Disegna i passaggi con l'IA",

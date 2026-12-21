@@ -2,40 +2,23 @@
 // matches nothing is kept exactly as typed.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Dialog,
-  HelperText,
-  List,
-  Menu,
-  Portal,
-  Switch,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import { useCatalogQuery } from '@/db/DatabaseProvider';
-import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
+import { listIngredients, matchIngredients } from '@/db/repositories/ingredients';
 import { foodResolver } from '@/db/repositories/spellings';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
+import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
-import { UNIT_GROUPS } from '@/features/recipes/units';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
 import { Chip } from '@/ui';
-
-/** Units that make sense for an amount at home. */
-const STOCK_UNITS = [
-  ...UNIT_GROUPS.weight,
-  ...UNIT_GROUPS.volume,
-  ...UNIT_GROUPS.spoons,
-  ...UNIT_GROUPS.pieces,
-] as const;
 
 export const isIsoDate = (text: string): boolean => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
@@ -80,7 +63,7 @@ function Content({
 }) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
-  const { language, unitLabel } = useRecipeFormat();
+  const { language } = useRecipeFormat();
   const [name, setName] = useState(item?.name ?? '');
   const [ingredientId, setIngredientId] = useState<string | null>(item?.ingredientId ?? null);
   const [quantity, setQuantity] = useState(numberToInput(item?.quantity ?? null, language));
@@ -91,7 +74,6 @@ function Content({
     item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
   );
   const [isHousehold, setIsHousehold] = useState(item?.kind === 'household');
-  const [unitOpen, setUnitOpen] = useState(false);
   const [suggest, setSuggest] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -142,24 +124,17 @@ function Content({
               }
             />
             {nameBad ? <HelperText type="error">{t('dialog.name')}</HelperText> : null}
-            {suggestions.length > 0 ? (
-              <View style={[styles.suggestions, { borderColor: theme.colors.outlineVariant }]}>
-                {suggestions.map((suggestion) => (
-                  <List.Item
-                    key={suggestion.id}
-                    title={localizedName(suggestion.names, language)}
-                    left={(props) => <List.Icon {...props} icon="link-variant" />}
-                    testID={`pantry-suggestion-${suggestion.id}`}
-                    onPress={() => {
-                      setName(localizedName(suggestion.names, language));
-                      setIngredientId(suggestion.id);
-                      if (unit === null && suggestion.defaultUnit) setUnit(suggestion.defaultUnit);
-                      setSuggest(false);
-                    }}
-                  />
-                ))}
-              </View>
-            ) : null}
+            <FoodSuggestionList
+              foods={suggestions}
+              language={language}
+              testID="pantry-suggestion"
+              onPick={(food, foodName) => {
+                setName(foodName);
+                setIngredientId(food.id);
+                if (unit === null && food.defaultUnit) setUnit(food.defaultUnit);
+                setSuggest(false);
+              }}
+            />
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {linkedId ? t('dialog.linked') : t('dialog.notLinked')}
             </Text>
@@ -176,57 +151,18 @@ function Content({
               </View>
             ) : null}
 
-            <View style={styles.row}>
-              <StableTextInput
-                mode="outlined"
-                label={t('dialog.quantity')}
-                value={quantity}
-                keyboardType="decimal-pad"
-                error={!parsed.ok}
-                style={styles.quantity}
-                testID="pantry-quantity"
-                onChangeText={setQuantity}
-                onFocus={() => setSuggest(false)}
-              />
-              <Menu
-                visible={unitOpen}
-                onDismiss={() => setUnitOpen(false)}
-                anchor={
-                  <Button
-                    mode="outlined"
-                    icon="chevron-down"
-                    onPress={() => setUnitOpen(true)}
-                    testID="pantry-unit"
-                  >
-                    {unit ? unitLabel(unit, 2) : t('dialog.unit')}
-                  </Button>
-                }
-              >
-                <ScrollView style={styles.unitMenu} keyboardShouldPersistTaps="handled">
-                  <Menu.Item
-                    title={t('dialog.noUnit')}
-                    onPress={() => {
-                      setUnit(null);
-                      setUnitOpen(false);
-                    }}
-                  />
-                  {STOCK_UNITS.map((code) => (
-                    <Menu.Item
-                      key={code}
-                      title={unitLabel(code, 2)}
-                      leadingIcon={unit === code ? 'check' : undefined}
-                      testID={`pantry-unit-${code}`}
-                      onPress={() => {
-                        setUnit(code);
-                        setUnitOpen(false);
-                      }}
-                    />
-                  ))}
-                </ScrollView>
-              </Menu>
-            </View>
+            <AmountFields
+              label={t('dialog.quantity')}
+              quantity={quantity}
+              onQuantity={setQuantity}
+              unit={unit}
+              onUnit={setUnit}
+              allowNone
+              error={!parsed.ok}
+              testID="pantry"
+            />
 
-            <Text variant="labelMedium">{t('dialog.location')}</Text>
+            <Text variant="labelLarge">{t('dialog.location')}</Text>
             <View style={styles.chips}>
               {STORAGE_LOCATIONS.map((place) => (
                 <Chip
@@ -288,6 +224,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   quantity: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  suggestions: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8 },
-  unitMenu: { maxHeight: 320 },
 });
