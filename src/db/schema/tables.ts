@@ -529,6 +529,18 @@ export const priceRecords = sqliteTable(
   (t) => [index('price_records_ingredient_idx').on(t.ingredientId)],
 );
 
+/**
+ * Names the user linked to a food by hand (docs/adr/0008): "REWE Bio Rispentom." once linked to
+ * Tomato is a tomato everywhere from then on. The key is the folded name.
+ */
+export const ingredientSpellings = sqliteTable('ingredient_spellings', {
+  key: text('key').primaryKey(),
+  ingredientId: text('ingredient_id')
+    .notNull()
+    .references(() => ingredients.id, { onDelete: 'cascade' }),
+  learnedAt: timestamp('learned_at').notNull(),
+});
+
 // ---------- App bookkeeping ----------
 
 /** Small key/value table, e.g. the version of the seed data already loaded. */

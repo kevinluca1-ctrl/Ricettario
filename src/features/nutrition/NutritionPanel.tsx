@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Icon, SegmentedButtons, Surface, Text, useTheme } from 'react-native-paper';
+import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { Nutrients } from '@/db/schema/types';
 import { formatNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
+import { Segmented } from '@/ui';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { computeNutrition, type NutritionInput } from './computeNutrition';
 import { wwSmartPoints } from './wwPoints';
@@ -55,11 +56,10 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
 
   return (
     <View style={styles.panel}>
-      <SegmentedButtons
-        density="small"
+      <Segmented
         value={scope}
-        onValueChange={(value) => setScope(value as 'portion' | 'recipe')}
-        buttons={[
+        onChange={setScope}
+        options={[
           { value: 'portion', label: t('nutrition.perPortion') },
           // Short label: the button is narrow. The servings show in the stepper above.
           { value: 'recipe', label: t('nutrition.wholeRecipe') },

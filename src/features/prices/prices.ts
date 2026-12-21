@@ -161,10 +161,7 @@ export function estimateCost(
   };
 }
 
-/** "2,58" in German and Italian, "2.58" in English: always two decimals, no currency sign. */
+/** "2,58 €" in German and Italian, "€2.58" in English. */
 export function formatMoney(value: number, language: string): string {
-  return new Intl.NumberFormat(language, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(value);
 }

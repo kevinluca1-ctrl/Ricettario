@@ -1,24 +1,28 @@
 // What is at home: a "use soon" card on top, then one card per place. Each row says how much,
 // when it goes off (colour and words, not colour alone) and what it cost.
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Avatar, Surface, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { listIngredients } from '@/db/repositories/ingredients';
 import type { InventoryRow } from '@/db/repositories/pantry';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { formatMoney } from '@/features/prices/prices';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { fold } from '@/features/search/text';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
+import { Card } from '@/ui';
 
+import { foodIcon, HOUSEHOLD_ICON } from '../foodIcons';
 import { daysUntil } from '../stock';
 import { HouseholdCard } from './HouseholdCard';
 
 /** Items that expire within this many days (or already did) are listed on top. */
 export const USE_SOON_DAYS = 7;
 
-const HOUSEHOLD_ICON = 'spray-bottle';
 const SOON_KEY = 'stock-soon';
 const SOON_ICON = 'clock-alert-outline';
 
@@ -37,21 +41,17 @@ type Props = {
   /** Shows one place only; null shows all. */
   place?: StorageLocation | null;
   /** Household items (not food) are tracked: their section is shown. */
-  householdOn?: boolean;
+  householdOn: boolean;
   onEdit: (item: InventoryRow) => void;
 };
 
-export function StockList({
-  items,
-  today,
-  query = '',
-  place = null,
-  householdOn = false,
-  onEdit,
-}: Props) {
+export function StockList({ items, today, query = '', place = null, householdOn, onEdit }: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
+  const foods = useCatalogQuery('ingredients', listIngredients);
+  const categoryOf = useMemo(() => new Map(foods.map((food) => [food.id, food.category])), [foods]);
+  const muted = theme.colors.onSurfaceVariant;
 
   const needle = fold(query);
   const matching = items.filter(
@@ -70,7 +70,7 @@ export function StockList({
 
   const amountOf = (item: InventoryRow) =>
     item.quantity === null
-      ? t('someAmount')
+      ? null
       : `${formatAmount(item.quantity, item.unit, language)}${item.unit ? ` ${unitLabel(item.unit, item.quantity)}` : ''}`;
 
   const expiryText = (item: InventoryRow) => {
@@ -85,11 +85,19 @@ export function StockList({
     const d = days(item);
     const late = d !== null && d < 0;
     const warn = d !== null && d >= 0 && d <= 2;
-    const expiryColor = late
-      ? theme.colors.error
+    const expiryLook = late
+      ? { backgroundColor: theme.colors.errorContainer, color: theme.colors.onErrorContainer }
       : warn
-        ? theme.colors.tertiary
-        : theme.colors.onSurfaceVariant;
+        ? {
+            backgroundColor: theme.colors.tertiaryContainer,
+            color: theme.colors.onTertiaryContainer,
+          }
+        : { backgroundColor: 'transparent', color: muted };
+    const details = [
+      amountOf(item) ?? t('someAmount'),
+      withPlace ? t(`locations.${item.location}`) : null,
+      item.priceCents !== null ? formatMoney(item.priceCents / 100, language) : null,
+    ].filter(Boolean);
     return (
       <TouchableRipple
         key={item.id}
@@ -98,66 +106,64 @@ export function StockList({
         testID={`stock-${item.id}`}
       >
         <View style={styles.row}>
-          <Avatar.Icon
-            size={40}
-            icon={item.kind === 'household' ? HOUSEHOLD_ICON : PLACE_ICONS[item.location]}
-            style={{ backgroundColor: theme.colors.secondaryContainer }}
-            color={theme.colors.onSecondaryContainer}
-          />
+          <View style={[styles.icon, { backgroundColor: theme.colors.surfaceVariant }]}>
+            <Icon
+              source={
+                item.kind === 'household'
+                  ? HOUSEHOLD_ICON
+                  : foodIcon(item.ingredientId ? categoryOf.get(item.ingredientId) : null)
+              }
+              size={20}
+              color={muted}
+            />
+          </View>
           <View style={styles.text}>
-            <Text variant="titleMedium" numberOfLines={1}>
+            <Text variant="titleMedium" numberOfLines={2}>
               {item.name}
             </Text>
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {[amountOf(item), withPlace ? t(`locations.${item.location}`) : null]
-                .filter(Boolean)
-                .join(' · ')}
+            <Text variant="bodyMedium" style={{ color: muted }}>
+              {details.join(' · ')}
             </Text>
           </View>
-          <View style={styles.side}>
-            {expiry ? (
-              <Text variant="labelMedium" style={{ color: expiryColor }}>
+          {expiry ? (
+            <View style={[styles.expiry, { backgroundColor: expiryLook.backgroundColor }]}>
+              <Text variant="labelMedium" style={{ color: expiryLook.color }}>
                 {expiry}
               </Text>
-            ) : null}
-            {item.priceCents !== null ? (
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {t('priceTag', { value: formatMoney(item.priceCents / 100, language) })}
-              </Text>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </View>
       </TouchableRipple>
     );
   };
 
-  const card = (
+  const section = (
     key: string,
     title: string,
     icon: string,
     rows: InventoryRow[],
     withPlace: boolean,
   ) => (
-    <Surface key={key} style={styles.card} elevation={1} testID={key}>
-      <View style={styles.cardHead}>
-        <Avatar.Icon size={28} icon={icon} style={styles.headIcon} color={theme.colors.primary} />
+    <View key={key} style={styles.section} testID={key}>
+      <View style={styles.head}>
+        <Icon source={icon} size={18} color={theme.colors.primary} />
         <Text variant="titleSmall">{title}</Text>
-        <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+        <Text variant="labelMedium" style={{ color: muted }}>
           {rows.length}
         </Text>
       </View>
-      {rows.map((item) => row(item, withPlace))}
-    </Surface>
+      <Card>{rows.map((item) => row(item, withPlace))}</Card>
+    </View>
   );
 
   const empty = shown.length === 0 && things.length === 0;
   return (
-    <View>
-      {soon.length > 0 ? card(SOON_KEY, t('expiring.title'), SOON_ICON, soon, true) : null}
+    <View style={styles.list}>
+      {soon.length > 0 ? section(SOON_KEY, t('expiring.title'), SOON_ICON, soon, true) : null}
       {STORAGE_LOCATIONS.map((where) => {
         const here = shown.filter((item) => item.location === where && !soon.includes(item));
         if (here.length === 0) return null;
-        return card(
+        return section(
           `stock-section-${where}`,
           t(`locations.${where}`),
           PLACE_ICONS[where],
@@ -171,7 +177,7 @@ export function StockList({
         </HouseholdCard>
       ) : null}
       {empty && items.length > 0 ? (
-        <Text style={styles.none} testID="stock-no-match">
+        <Text style={[styles.none, { color: muted }]} testID="stock-no-match">
           {t('noMatch')}
         </Text>
       ) : null}
@@ -180,29 +186,30 @@ export function StockList({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.md,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  cardHead: {
+  list: { paddingHorizontal: spacing.md, gap: 20, paddingTop: spacing.md },
+  section: { gap: spacing.sm },
+  head: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingHorizontal: spacing.xs,
   },
-  headIcon: { backgroundColor: 'transparent' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 64,
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 60,
+  },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   text: { flex: 1 },
-  side: { alignItems: 'flex-end' },
-  none: { textAlign: 'center', padding: spacing.lg, opacity: 0.7 },
+  expiry: { borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  none: { textAlign: 'center', padding: spacing.lg },
 });

@@ -2,12 +2,9 @@
 // what the product database says, plus a careful guess at which food in the library it is.
 // The guess is a suggestion; the user's choice is remembered for next time.
 import { findBarcodeProduct, rememberBarcodeProduct } from '@/db/repositories/barcodes';
-import {
-  listIngredients,
-  normalizeForSearch,
-  type IngredientRow,
-} from '@/db/repositories/ingredients';
+import { foodResolver } from '@/db/repositories/spellings';
 import type { AppDb } from '@/db/types';
+import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import type { Language } from '@/i18n/languages';
 
 import type { Gtin } from './gtin';
@@ -29,57 +26,17 @@ export type ScanDraft = {
 };
 
 /**
- * The library food a product most likely is. Conservative: a word of the product name or one
- * of its categories has to equal a name or synonym of the food, so "Spaghetti n.5" finds
- * Spaghetti but a brand name finds nothing.
+ * The library food a product most likely is: from its name, else from its categories, the most
+ * specific one (last in Open Food Facts) first.
  */
-export function guessIngredient(
-  all: readonly IngredientRow[],
+export function guessProductFood(
+  resolve: FoodResolver,
   draft: Pick<ProductDraft, 'name' | 'categories'>,
 ): string | null {
-  const index = new Map<string, string>();
-  for (const ingredient of all) {
-    const names = [
-      ...Object.values(ingredient.names),
-      ...Object.values(ingredient.synonyms).flatMap((list) => list ?? []),
-    ];
-    for (const name of names) {
-      if (!name) continue;
-      const key = normalizeForSearch(name);
-      if (!index.has(key)) index.set(key, ingredient.id);
-    }
-  }
-  const words = (text: string) =>
-    normalizeForSearch(text)
-      .split(/[^\p{L}]+/u)
-      .filter((word) => word.length >= 3);
-  const whole = normalizeForSearch(draft.name);
-  const fromName = index.get(whole);
-  if (fromName) return fromName;
-  // Most specific category last in Open Food Facts: try those from the end.
-  for (const category of [...draft.categories].reverse()) {
-    const hit = index.get(normalizeForSearch(category.replace(/-/g, ' ')));
-    if (hit) return hit;
-  }
-  const singular = (word: string) =>
-    word.endsWith('s') && word.length > 3 ? word.slice(0, -1) : word;
-  const lookup = (word: string) => index.get(word) ?? index.get(singular(word));
-  for (const category of [...draft.categories].reverse()) {
-    const hit = lookup(normalizeForSearch(category.replace(/-/g, ' ')));
-    if (hit) return hit;
-  }
-  const candidates = words(draft.name).sort((a, b) => b.length - a.length);
-  for (const word of candidates) {
-    const hit = lookup(word);
-    if (hit) return hit;
-  }
-  // German compounds: "Vollmilch" is a milk. The longest food name the word ends with.
-  const keys = [...index.keys()]
-    .filter((key) => key.length >= 4)
-    .sort((a, b) => b.length - a.length);
-  for (const word of candidates) {
-    const key = keys.find((k) => word.length > k.length && word.endsWith(k));
-    if (key) return index.get(key) ?? null;
+  const texts = [draft.name, ...[...draft.categories].reverse().map((c) => c.replace(/-/g, ' '))];
+  for (const text of texts) {
+    const id = resolve(text);
+    if (id) return id;
   }
   return null;
 }
@@ -111,7 +68,7 @@ export async function resolveBarcode(
       code: gtin.code,
       name: product.name,
       brand: product.brand,
-      ingredientId: guessIngredient(listIngredients(db), product),
+      ingredientId: guessProductFood(foodResolver(db), product),
       quantity: product.quantity,
       unit: product.unit,
       source: 'database',

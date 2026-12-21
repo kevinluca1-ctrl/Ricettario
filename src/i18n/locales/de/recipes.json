@@ -16,7 +16,12 @@
       "diet": "Ernährung",
       "nutrition": "Nährwerte",
       "nutritionActive_one": "Nährwerte ({{count}} Grenze)",
-      "nutritionActive_other": "Nährwerte ({{count}} Grenzen)"
+      "nutritionActive_other": "Nährwerte ({{count}} Grenzen)",
+      "title": "Filter",
+      "active": "Filter ({{count}})",
+      "show": "{{count}} Rezepte anzeigen",
+      "more": "Mehr anzeigen",
+      "choose": "Auswählen"
     },
     "random": "Zufälliges Rezept",
     "randomEmpty": "Es gibt kein Rezept zur Auswahl.",
@@ -36,7 +41,14 @@
     "variantCount_other": "{{count}} Varianten",
     "variantOf": "Variante von {{title}}",
     "count_one": "{{count}} Rezept",
-    "count_other": "{{count}} Rezepte"
+    "count_other": "{{count}} Rezepte",
+    "addTitle": "Rezept hinzufügen",
+    "addManual": "Selbst schreiben",
+    "addManualHint": "Titel, Zutaten und Schritte eintippen",
+    "addImport": "Importieren",
+    "addImportHint": "Link, Text, Foto, Datei oder andere App",
+    "addRecognize": "Gericht auf einem Foto erkennen",
+    "addRecognizeHint": "Die KI schlägt vor, was es sein könnte"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -84,7 +96,9 @@
     "equipment": "Ausstattung",
     "equipmentOptional": "optional",
     "stepPhotos_one": "{{count}} Foto",
-    "stepPhotos_other": "{{count}} Fotos"
+    "stepPhotos_other": "{{count}} Fotos",
+    "menu": "Mehr Aktionen",
+    "checkPantry": "Habe ich alles da?"
   },
   "form": {
     "newTitle": "Neues Rezept",

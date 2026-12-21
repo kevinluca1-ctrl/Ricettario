@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Chip, List, Text } from 'react-native-paper';
+import { List, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeDetail } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /**
  * "More about this dish", one tap deeper than the recipe card: variant links,
@@ -89,7 +90,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
           <Text variant="labelLarge">{tAtlas('detail.themes')}</Text>
           <View style={styles.chips}>
             {detail.themeIds.map((id) => (
-              <Chip key={id} compact mode="outlined">
+              <Chip key={id} compact>
                 {themeName(id)}
               </Chip>
             ))}

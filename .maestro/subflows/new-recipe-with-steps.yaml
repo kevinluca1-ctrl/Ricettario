@@ -2,6 +2,8 @@
 appId: app.ricettario
 ---
 - tapOn:
+    id: add-menu
+- tapOn:
     id: add-recipe
 - tapOn:
     id: field-title

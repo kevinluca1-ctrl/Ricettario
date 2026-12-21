@@ -2,12 +2,12 @@
 // not a second card: the original carries a small pill with the number of variants. Cards are
 // laid out two (three on wide screens) to a row by the list.
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Icon, Surface, Text, useTheme } from 'react-native-paper';
+import { Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { resolvePhotoUri } from '@/lib/photoFiles';
-import { radius, spacing } from '@/theme';
+import { palette, radius, spacing } from '@/theme';
 import type { OverviewEntry } from '../groupVariants';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
@@ -42,8 +42,8 @@ export function RecipeCard({ entry, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
     >
-      <Surface style={styles.card} elevation={1}>
-        <View>
+      <View>
+        <View style={styles.photo}>
           {recipe.coverUri ? (
             <CroppedImage
               uri={resolvePhotoUri(recipe.coverThumbUri ?? recipe.coverUri)}
@@ -62,7 +62,7 @@ export function RecipeCard({ entry, onPress }: Props) {
                     }
                   : null
               }
-              aspect={4 / 3}
+              aspect={6 / 5}
             />
           ) : (
             <View style={[styles.placeholder, { backgroundColor: theme.colors.primaryContainer }]}>
@@ -75,18 +75,24 @@ export function RecipeCard({ entry, onPress }: Props) {
           )}
           {recipe.isFavorite ? (
             <View
-              style={[styles.badge, styles.topRight, { backgroundColor: theme.colors.surface }]}
+              style={[styles.badge, styles.round, styles.topRight]}
               accessibilityLabel={t('list.favorite')}
             >
-              <Icon source="star" size={16} color={theme.colors.primary} />
+              <Icon source="star" size={16} color={palette.amberLight} />
+            </View>
+          ) : null}
+          {pill ? (
+            <View style={[styles.badge, styles.topLeft]} testID={`variant-pill-${recipe.id}`}>
+              <Icon source="source-branch" size={12} color={palette.white} />
+              <Text variant="labelSmall" style={styles.badgeText} numberOfLines={1}>
+                {pill}
+              </Text>
             </View>
           ) : null}
           {totalMin > 0 ? (
-            <View
-              style={[styles.badge, styles.bottomLeft, { backgroundColor: theme.colors.surface }]}
-            >
-              <Icon source="clock-outline" size={14} color={theme.colors.onSurface} />
-              <Text variant="labelSmall" style={{ color: theme.colors.onSurface }}>
+            <View style={[styles.badge, styles.bottomLeft]}>
+              <Icon source="clock-outline" size={14} color={palette.white} />
+              <Text variant="labelSmall" style={styles.badgeText}>
                 {formatMinutes(totalMin)}
               </Text>
             </View>
@@ -105,52 +111,32 @@ export function RecipeCard({ entry, onPress }: Props) {
               {facts}
             </Text>
           ) : null}
-          {pill ? (
-            <View
-              style={[styles.pill, { backgroundColor: theme.colors.secondaryContainer }]}
-              testID={`variant-pill-${recipe.id}`}
-            >
-              <Icon source="source-branch" size={12} color={theme.colors.onSecondaryContainer} />
-              <Text
-                variant="labelSmall"
-                style={{ color: theme.colors.onSecondaryContainer }}
-                numberOfLines={1}
-              >
-                {pill}
-              </Text>
-            </View>
-          ) : null}
         </View>
-      </Surface>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   pressable: { flex: 1, margin: spacing.xs },
-  card: { borderRadius: radius.md, overflow: 'hidden' },
-  placeholder: { aspectRatio: 4 / 3, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: spacing.sm, gap: 2 },
+  photo: { borderRadius: radius.md, overflow: 'hidden' },
+  placeholder: { aspectRatio: 6 / 5, alignItems: 'center', justifyContent: 'center' },
+  // Room for a title of two lines, so the cards of a row end at the same height.
+  body: { paddingHorizontal: spacing.xs, paddingTop: spacing.sm, minHeight: 72, gap: 2 },
+  // On the photo: dark glass reads on any picture, in light and dark mode.
   badge: {
     position: 'absolute',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: radius.lg,
-  },
-  topRight: { top: spacing.sm, right: spacing.sm },
-  bottomLeft: { bottom: spacing.sm, left: spacing.sm },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: spacing.xs,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.lg,
-    maxWidth: '100%',
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
+  round: { paddingHorizontal: 6, paddingVertical: 6 },
+  badgeText: { color: palette.white, flexShrink: 1 },
+  topRight: { top: spacing.sm, right: spacing.sm },
+  topLeft: { top: spacing.sm, left: spacing.sm, maxWidth: '75%' },
+  bottomLeft: { bottom: spacing.sm, left: spacing.sm },
 });

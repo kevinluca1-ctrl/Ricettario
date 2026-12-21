@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Chip, Divider, HelperText, Text, useTheme } from 'react-native-paper';
+import { Button, Card, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -14,6 +14,7 @@ import type { FamilySuggestion } from '@/features/import/ai/family';
 import { matchPlace } from '@/features/import/mapDraft';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /**
  * Dish family (docs/PLAN.md 6.4): see the family of this recipe, ask the AI for one, or

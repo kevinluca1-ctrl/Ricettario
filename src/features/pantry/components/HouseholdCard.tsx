@@ -1,10 +1,13 @@
 // The section for things that are not food (cleaning products, toilet paper, batteries). It sits
-// apart from the food, in its own tinted card, and folds away with one tap.
+// apart from the food, in its own quiet card, and folds away with one tap.
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Avatar, Surface, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { spacing } from '@/theme';
+import { Card } from '@/ui';
+
+import { HOUSEHOLD_ICON } from '../foodIcons';
 
 type Props = {
   title: string;
@@ -17,55 +20,38 @@ type Props = {
 export function HouseholdCard({ title, count, testID, children, defaultOpen = true }: Props) {
   const theme = useTheme();
   const [open, setOpen] = useState(defaultOpen);
+  const muted = theme.colors.onSurfaceVariant;
   return (
-    <View style={styles.wrap} testID={testID}>
-      <Surface
-        style={[styles.card, { backgroundColor: theme.colors.surfaceVariant }]}
-        elevation={0}
+    <Card quiet testID={testID}>
+      <TouchableRipple
+        onPress={() => setOpen((value) => !value)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        testID={`${testID}-toggle`}
       >
-        <TouchableRipple
-          onPress={() => setOpen((value) => !value)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          testID={`${testID}-toggle`}
-        >
-          <View style={styles.head}>
-            <Avatar.Icon
-              size={28}
-              icon="spray-bottle"
-              style={styles.icon}
-              color={theme.colors.onSurfaceVariant}
-            />
-            <Text variant="titleSmall" style={styles.title}>
-              {title}
-            </Text>
-            <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {count}
-            </Text>
-            <Avatar.Icon
-              size={28}
-              icon={open ? 'chevron-up' : 'chevron-down'}
-              style={styles.icon}
-              color={theme.colors.onSurfaceVariant}
-            />
-          </View>
-        </TouchableRipple>
-        {open ? <View testID={`${testID}-body`}>{children}</View> : null}
-      </Surface>
-    </View>
+        <View style={styles.head}>
+          <Icon source={HOUSEHOLD_ICON} size={18} color={muted} />
+          <Text variant="titleSmall" style={styles.title}>
+            {title}
+          </Text>
+          <Text variant="labelMedium" style={{ color: muted }}>
+            {count}
+          </Text>
+          <Icon source={open ? 'chevron-up' : 'chevron-down'} size={22} color={muted} />
+        </View>
+      </TouchableRipple>
+      {open ? <View testID={`${testID}-body`}>{children}</View> : null}
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginTop: spacing.lg },
-  card: { marginHorizontal: spacing.md, borderRadius: 16, overflow: 'hidden' },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
-    minHeight: 56,
+    paddingHorizontal: spacing.md,
+    minHeight: 52,
   },
-  icon: { backgroundColor: 'transparent' },
   title: { flex: 1 },
 });

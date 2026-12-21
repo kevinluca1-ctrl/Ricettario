@@ -16,7 +16,12 @@
       "diet": "Diet",
       "nutrition": "Nutrition",
       "nutritionActive_one": "Nutrition ({{count}} limit)",
-      "nutritionActive_other": "Nutrition ({{count}} limits)"
+      "nutritionActive_other": "Nutrition ({{count}} limits)",
+      "title": "Filters",
+      "active": "Filters ({{count}})",
+      "show": "Show {{count}} recipes",
+      "more": "Show more",
+      "choose": "Choose"
     },
     "random": "Random recipe",
     "randomEmpty": "There is no recipe to pick from.",
@@ -36,7 +41,14 @@
     "variantCount_other": "{{count}} variants",
     "variantOf": "Variant of {{title}}",
     "count_one": "{{count}} recipe",
-    "count_other": "{{count}} recipes"
+    "count_other": "{{count}} recipes",
+    "addTitle": "Add a recipe",
+    "addManual": "Write it yourself",
+    "addManualHint": "Type in title, ingredients and steps",
+    "addImport": "Import",
+    "addImportHint": "Link, text, photo, file or another app",
+    "addRecognize": "Recognize a dish from a photo",
+    "addRecognizeHint": "The AI suggests what it could be"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -84,7 +96,9 @@
     "equipment": "Equipment",
     "equipmentOptional": "optional",
     "stepPhotos_one": "{{count}} photo",
-    "stepPhotos_other": "{{count}} photos"
+    "stepPhotos_other": "{{count}} photos",
+    "menu": "More actions",
+    "checkPantry": "Do I have everything?"
   },
   "form": {
     "newTitle": "New recipe",

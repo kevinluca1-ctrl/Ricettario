@@ -2,17 +2,7 @@ import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import {
-  Button,
-  Chip,
-  FAB,
-  Icon,
-  IconButton,
-  Searchbar,
-  Snackbar,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -38,7 +28,7 @@ import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
 import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/diets/recipeFacts';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import { FilterMenu } from '@/features/recipes/components/FilterMenu';
+import { FilterSheet } from '@/features/recipes/components/FilterSheet';
 import { RecipeCard } from '@/features/recipes/components/RecipeCard';
 import { groupVariants } from '@/features/recipes/groupVariants';
 import { useTerms } from '@/features/recipes/useTerms';
@@ -67,7 +57,8 @@ import {
   type Vocabulary,
   type VocabularyEntry,
 } from '@/features/search/understandQuery';
-import { radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
+import { ActionSheet, Chip, EmptyState, SearchField } from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
@@ -91,6 +82,8 @@ export default function RecipeListScreen() {
   // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
   const [editingRanges, setEditingRanges] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const { terms } = useTerms();
   const [quick, setQuick] = useState<QuickFilter>(NO_QUICK_FILTER);
@@ -210,6 +203,13 @@ export default function RecipeListScreen() {
     hasFactFilter(factFilter) ||
     hasQuickFilter(quick);
 
+  const clearFilters = () => {
+    setFilters({});
+    setFactFilter(EMPTY_FACT_FILTER);
+    setQuick(NO_QUICK_FILTER);
+    onSearchChange('');
+  };
+
   const setFilter = (key: keyof Filters) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
   const onSearchChange = (text: string) => {
@@ -288,6 +288,94 @@ export default function RecipeListScreen() {
     }
   };
 
+  const dietOptions = dietRules.map((rule) => ({
+    value: rule.id,
+    label: localizedName(rule.names, language),
+  }));
+  const setDiet = (dietId: string | undefined) =>
+    setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }));
+  const filterGroups = [
+    {
+      key: 'cuisine',
+      label: t('list.filters.cuisine'),
+      options: toOptions(facets.cuisines),
+      value: filters.cuisine,
+      onChange: setFilter('cuisine'),
+    },
+    {
+      key: 'course',
+      label: t('list.filters.course'),
+      options: toOptions(facets.courses),
+      value: filters.course,
+      onChange: setFilter('course'),
+    },
+    {
+      key: 'diet',
+      label: t('list.filters.diet'),
+      options: dietOptions,
+      value: factFilter.dietIds[0],
+      onChange: setDiet,
+    },
+    {
+      key: 'tag',
+      label: t('list.filters.tag'),
+      options: toOptions(facets.tags),
+      value: filters.tag,
+      onChange: setFilter('tag'),
+    },
+    {
+      key: 'theme',
+      label: tAtlas('filters.theme'),
+      options: facets.themeIds
+        .map((id) => ({ value: id, label: themeName(id) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+      value: filters.themeId,
+      onChange: setFilter('themeId'),
+    },
+  ];
+  const nutritionLabel =
+    rangeCount > 0
+      ? t('list.filters.nutritionActive', { count: rangeCount })
+      : t('list.filters.nutrition');
+  // Chosen filters stay visible next to the button and can be removed one by one.
+  const openFilters = () => setFiltersOpen(true);
+  const activeFilters = [
+    ...filterGroups.flatMap((group) =>
+      group.value
+        ? [
+            {
+              key: group.key,
+              label:
+                group.options.find((option) => option.value === group.value)?.label ??
+                label(group.value),
+              onPress: openFilters,
+              onClear: () => group.onChange(undefined),
+            },
+          ]
+        : [],
+    ),
+    ...(filters.placeId
+      ? [
+          {
+            key: 'origin',
+            label: placeName(filters.placeId),
+            onPress: () => setPickingPlace(true),
+            onClear: () => setFilter('placeId')(undefined),
+          },
+        ]
+      : []),
+    ...(rangeCount > 0
+      ? [
+          {
+            key: 'nutrition',
+            label: nutritionLabel,
+            onPress: () => setEditingRanges(true),
+            onClear: () => setFactFilter((current) => ({ ...current, ranges: {} })),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <View style={styles.screen}>
       <Tabs.Screen
@@ -305,24 +393,45 @@ export default function RecipeListScreen() {
       />
       {!isEmptyArchive ? (
         <View style={styles.header}>
-          <Searchbar
-            placeholder={t('list.search')}
-            value={search}
-            elevation={0}
-            style={[styles.search, { backgroundColor: theme.colors.surfaceVariant }]}
-            onChangeText={onSearchChange}
-            testID="recipe-search"
-          />
+          <View style={styles.padded}>
+            <SearchField
+              placeholder={t('list.search')}
+              value={search}
+              onChangeText={onSearchChange}
+              testID="recipe-search"
+            />
+          </View>
           <IntentChips intents={intents} onRemove={removeIntent} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chips}
           >
+            <Chip
+              icon="tune-variant"
+              selected={activeFilters.length > 0}
+              onPress={() => setFiltersOpen(true)}
+              testID="open-filters"
+            >
+              {activeFilters.length > 0
+                ? t('list.filters.active', { count: activeFilters.length })
+                : t('list.filters.title')}
+            </Chip>
+            {activeFilters.map((active) => (
+              <Chip
+                key={active.key}
+                selected
+                onPress={active.onPress}
+                onClose={active.onClear}
+                closeIconAccessibilityLabel={t('search.intent.remove', { label: active.label })}
+                testID={`active-filter-${active.key}`}
+              >
+                {active.label}
+              </Chip>
+            ))}
             <SortMenu value={sortKey} searching={searching} onChange={setSort} />
             <Chip
               selected={quick.favorite}
-              showSelectedOverlay
               icon="star-outline"
               onPress={() => setQuick((current) => ({ ...current, favorite: !current.favorite }))}
               testID="quick-favorite"
@@ -331,7 +440,6 @@ export default function RecipeListScreen() {
             </Chip>
             <Chip
               selected={quick.maxMinutes !== null}
-              showSelectedOverlay
               icon="timer-outline"
               onPress={() =>
                 setQuick((current) => ({
@@ -345,7 +453,6 @@ export default function RecipeListScreen() {
             </Chip>
             <Chip
               selected={quick.atHome}
-              showSelectedOverlay
               icon="fridge-outline"
               onPress={() => setQuick((current) => ({ ...current, atHome: !current.atHome }))}
               testID="quick-athome"
@@ -354,75 +461,11 @@ export default function RecipeListScreen() {
             </Chip>
             <Chip
               selected={quick.photo}
-              showSelectedOverlay
               icon="image-outline"
               onPress={() => setQuick((current) => ({ ...current, photo: !current.photo }))}
               testID="quick-photo"
             >
               {t('search.quick.photo')}
-            </Chip>
-            <FilterMenu
-              label={t('list.filters.cuisine')}
-              options={toOptions(facets.cuisines)}
-              value={filters.cuisine}
-              onChange={setFilter('cuisine')}
-            />
-            <FilterMenu
-              label={t('list.filters.course')}
-              options={toOptions(facets.courses)}
-              value={filters.course}
-              onChange={setFilter('course')}
-            />
-            <FilterMenu
-              label={t('list.filters.tag')}
-              options={toOptions(facets.tags)}
-              value={filters.tag}
-              onChange={setFilter('tag')}
-            />
-            <Chip
-              selected={!!filters.placeId}
-              showSelectedOverlay
-              icon={filters.placeId ? 'map-marker' : 'chevron-down'}
-              onPress={() => setPickingPlace(true)}
-              onClose={filters.placeId ? () => setFilter('placeId')(undefined) : undefined}
-              testID="filter-origin"
-            >
-              {filters.placeId ? placeName(filters.placeId) : tAtlas('filters.origin')}
-            </Chip>
-            <FilterMenu
-              label={tAtlas('filters.theme')}
-              options={facets.themeIds
-                .map((id) => ({ value: id, label: themeName(id) }))
-                .sort((a, b) => a.label.localeCompare(b.label))}
-              value={filters.themeId}
-              onChange={setFilter('themeId')}
-            />
-            <FilterMenu
-              label={t('list.filters.diet')}
-              options={dietRules.map((rule) => ({
-                value: rule.id,
-                label: localizedName(rule.names, language),
-              }))}
-              value={factFilter.dietIds[0]}
-              onChange={(dietId) =>
-                setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }))
-              }
-            />
-            <Chip
-              selected={rangeCount > 0}
-              showSelectedOverlay
-              icon={rangeCount > 0 ? 'scale-balance' : 'chevron-down'}
-              onPress={() => setEditingRanges(true)}
-              onClose={
-                rangeCount > 0
-                  ? () => setFactFilter((current) => ({ ...current, ranges: {} }))
-                  : undefined
-              }
-              testID="filter-nutrition"
-            >
-              {rangeCount > 0
-                ? t('list.filters.nutritionActive', { count: rangeCount })
-                : t('list.filters.nutrition')}
             </Chip>
           </ScrollView>
         </View>
@@ -458,59 +501,40 @@ export default function RecipeListScreen() {
         )}
         ListEmptyComponent={
           isEmptyArchive ? (
-            <View style={styles.empty}>
-              <Icon
-                source="book-open-page-variant-outline"
-                size={56}
-                color={theme.colors.primary}
-              />
-              <Text variant="titleMedium">{t('list.emptyTitle')}</Text>
-              <Text
-                variant="bodyMedium"
-                style={[styles.emptyBody, { color: theme.colors.onSurfaceVariant }]}
+            <EmptyState
+              icon="book-open-page-variant-outline"
+              title={t('list.emptyTitle')}
+              body={t('list.emptyBody')}
+            >
+              <Button
+                mode="contained"
+                icon="plus"
+                onPress={() => router.push('/recipe/new')}
+                testID="empty-add"
               >
-                {t('list.emptyBody')}
-              </Text>
-              <View style={styles.emptyActions}>
-                <Button
-                  mode="contained"
-                  icon="plus"
-                  onPress={() => router.push('/recipe/new')}
-                  testID="empty-add"
-                >
-                  {t('list.add')}
-                </Button>
-                <Button
-                  mode="outlined"
-                  icon="link-variant"
-                  onPress={() => router.push('/recipe/import')}
-                  testID="empty-import"
-                >
-                  {t('list.import')}
-                </Button>
-              </View>
-            </View>
+                {t('list.add')}
+              </Button>
+              <Button
+                mode="outlined"
+                icon="tray-arrow-down"
+                onPress={() => router.push('/recipe/import')}
+                testID="empty-import"
+              >
+                {t('list.addImport')}
+              </Button>
+            </EmptyState>
           ) : (
-            <View style={styles.empty}>
-              <Text variant="bodyMedium">{t('list.noResults')}</Text>
-              {search.trim() !== '' ? (
-                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {t('search.hint')}
-                </Text>
-              ) : null}
+            <EmptyState
+              icon="magnify"
+              title={t('list.noResults')}
+              body={search.trim() !== '' ? t('search.hint') : undefined}
+            >
               {hasFilters ? (
-                <Button
-                  onPress={() => {
-                    setFilters({});
-                    setFactFilter(EMPTY_FACT_FILTER);
-                    setQuick(NO_QUICK_FILTER);
-                    onSearchChange('');
-                  }}
-                >
+                <Button mode="contained-tonal" onPress={clearFilters}>
                   {t('list.filters.clear')}
                 </Button>
               ) : null}
-            </View>
+            </EmptyState>
           )
         }
       />
@@ -539,21 +563,79 @@ export default function RecipeListScreen() {
         {t('list.randomEmpty')}
       </Snackbar>
 
-      <FAB
-        icon="link-variant"
-        size="small"
-        variant="secondary"
-        style={styles.importFab}
-        accessibilityLabel={t('list.import')}
-        testID="import-recipe"
-        onPress={() => router.push('/recipe/import')}
+      <FilterSheet
+        visible={filtersOpen}
+        groups={filterGroups}
+        rows={[
+          {
+            key: 'origin',
+            label: tAtlas('filters.origin'),
+            icon: 'map-marker-outline',
+            value: filters.placeId ? placeName(filters.placeId) : t('list.filters.choose'),
+            onPress: () => {
+              setFiltersOpen(false);
+              setPickingPlace(true);
+            },
+            testID: 'filter-origin',
+          },
+          {
+            key: 'nutrition',
+            label: nutritionLabel,
+            icon: 'scale-balance',
+            value: t('list.filters.choose'),
+            onPress: () => {
+              setFiltersOpen(false);
+              setEditingRanges(true);
+            },
+            testID: 'filter-nutrition',
+          },
+        ]}
+        count={entries.length}
+        onClear={activeFilters.length > 0 ? clearFilters : undefined}
+        onDismiss={() => setFiltersOpen(false)}
       />
+
+      <ActionSheet
+        visible={adding}
+        onDismiss={() => setAdding(false)}
+        title={t('list.addTitle')}
+        groups={[
+          [
+            {
+              key: 'manual',
+              icon: 'pencil-outline',
+              title: t('list.addManual'),
+              description: t('list.addManualHint'),
+              onPress: () => router.push('/recipe/new'),
+              testID: 'add-recipe',
+            },
+            {
+              key: 'import',
+              icon: 'tray-arrow-down',
+              title: t('list.addImport'),
+              description: t('list.addImportHint'),
+              onPress: () => router.push('/recipe/import'),
+              testID: 'import-recipe',
+            },
+            {
+              key: 'recognize',
+              icon: 'camera-outline',
+              title: t('list.addRecognize'),
+              description: t('list.addRecognizeHint'),
+              onPress: () => router.push('/recipe/recognize'),
+              testID: 'recognize-recipe',
+            },
+          ],
+        ]}
+      />
+
       <FAB
         icon="plus"
-        style={styles.fab}
-        accessibilityLabel={t('list.add')}
-        testID="add-recipe"
-        onPress={() => router.push('/recipe/new')}
+        color={theme.colors.onPrimary}
+        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+        accessibilityLabel={t('list.addTitle')}
+        testID="add-menu"
+        onPress={() => setAdding(true)}
       />
     </View>
   );
@@ -561,21 +643,11 @@ export default function RecipeListScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
-  search: { borderRadius: radius.lg },
-  chips: { gap: spacing.sm, paddingBottom: spacing.xs },
+  header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
+  padded: { paddingHorizontal: spacing.md },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.md },
   // FlashList positions the cards itself; each card has its own margin.
-  list: { paddingHorizontal: spacing.sm, paddingBottom: 152 },
+  list: { paddingHorizontal: spacing.sm, paddingBottom: 96 },
   count: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  empty: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingTop: spacing.xl,
-    paddingHorizontal: spacing.lg,
-  },
-  emptyBody: { textAlign: 'center' },
-  emptyActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
-  // Centred above the 56 px add button.
-  importFab: { position: 'absolute', right: spacing.md + 8, bottom: spacing.md + 56 + spacing.md },
 });

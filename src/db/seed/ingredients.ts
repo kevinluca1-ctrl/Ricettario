@@ -65,6 +65,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['arugula', 'Rucola', 'Arugula', 'Rucola', 'g'],
     ['radicchio', 'Radicchio', 'Radicchio', 'Radicchio', 'pc'],
     ['endive', 'Endivie', 'Endive', 'Indivia', 'pc'],
+    ['iceberg_lettuce', 'Eisbergsalat', 'Iceberg lettuce', 'Lattuga iceberg', 'pc'],
     ['lambs_lettuce', 'Feldsalat', "Lamb's lettuce", 'Valerianella', 'g'],
     ['mushroom', 'Champignon', 'Mushroom', 'Champignon', 'g'],
     ['porcini', 'Steinpilz', 'Porcini', 'Porcino', 'g'],
@@ -420,6 +421,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['egg_white', 'Eiweiß', 'Egg white', 'Albume', 'pc'],
   ],
   meat: [
+    ['minced_meat', 'Hackfleisch', 'Minced meat', 'Carne macinata', 'g'],
     ['beef_minced', 'Rinderhackfleisch', 'Minced beef', 'Macinato di manzo', 'g'],
     ['mixed_minced', 'Gemischtes Hackfleisch', 'Mixed mince', 'Macinato misto', 'g'],
     ['beef_steak', 'Rindersteak', 'Beef steak', 'Bistecca di manzo', 'g'],
@@ -451,6 +453,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['bacon', 'Speck', 'Bacon', 'Pancetta affumicata', 'g'],
     ['speck', 'Südtiroler Speck', 'Speck', 'Speck', 'g'],
     ['prosciutto_crudo', 'Rohschinken', 'Prosciutto', 'Prosciutto crudo', 'g'],
+    ['ham', 'Schinken', 'Ham', 'Prosciutto', 'g'],
     ['cooked_ham', 'Kochschinken', 'Cooked ham', 'Prosciutto cotto', 'g'],
     ['salami', 'Salami', 'Salami', 'Salame', 'g'],
     ['mortadella', 'Mortadella', 'Mortadella', 'Mortadella', 'g'],
@@ -514,6 +517,7 @@ const CATEGORIES: Record<string, readonly Row[]> = {
     ['carasau', 'Pane Carasau', 'Carasau bread', 'Pane carasau', 'g'],
   ],
   pasta: [
+    ['pasta', 'Nudeln', 'Pasta', 'Pasta', 'g'],
     ['spaghetti', 'Spaghetti', 'Spaghetti', 'Spaghetti', 'g'],
     ['linguine', 'Linguine', 'Linguine', 'Linguine', 'g'],
     ['bucatini', 'Bucatini', 'Bucatini', 'Bucatini', 'g'],

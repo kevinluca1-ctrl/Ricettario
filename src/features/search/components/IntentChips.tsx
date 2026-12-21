@@ -1,10 +1,11 @@
 // What the search understood from the typed text, as chips that can be removed.
 import { ScrollView, StyleSheet } from 'react-native';
-import { Chip } from 'react-native-paper';
+
 import { useTranslation } from 'react-i18next';
 
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { intentKey, type QueryIntent } from '../understandQuery';
 
@@ -37,7 +38,6 @@ export function IntentChips({ intents, onRemove }: Props) {
         <Chip
           key={intentKey(intent)}
           selected
-          showSelectedOverlay
           icon="auto-fix"
           onClose={() => onRemove(intent)}
           closeIconAccessibilityLabel={t('search.intent.remove', { label: labelOf(intent) })}
@@ -50,4 +50,4 @@ export function IntentChips({ intents, onRemove }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ row: { gap: spacing.sm, paddingBottom: spacing.xs } });
+const styles = StyleSheet.create({ row: { gap: spacing.sm, paddingHorizontal: spacing.md } });

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { alsoKnownAs, type FamilyView } from '@/db/repositories/families';
 import type { RecipeRow } from '@/db/repositories/recipes';
+import { spacing } from '@/theme';
 
 /**
  * One line under the title: the dish's other names in its family. Everything else about the
@@ -34,4 +35,6 @@ export function AlsoKnownAs({ recipe, family }: { recipe: RecipeRow; family: Fam
   );
 }
 
-const styles = StyleSheet.create({ line: { fontStyle: 'italic' } });
+const styles = StyleSheet.create({
+  line: { fontStyle: 'italic', paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+});

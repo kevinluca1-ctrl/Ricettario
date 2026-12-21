@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, List, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, List, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -29,6 +29,7 @@ import {
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
 
@@ -148,7 +149,6 @@ export default function RecipePantryScreen() {
                   <Chip
                     key={mode}
                     selected={priceMode === mode}
-                    showSelectedOverlay
                     onPress={() => setPriceMode(mode)}
                     testID={`cost-mode-${mode}`}
                   >

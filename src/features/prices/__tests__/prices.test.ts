@@ -167,8 +167,8 @@ describe('cost estimate', () => {
 
 describe('money', () => {
   it('writes two decimals in the language of the reader', () => {
-    expect(formatMoney(2.5, 'en')).toBe('2.50');
-    expect(formatMoney(2.585, 'de')).toBe('2,59');
-    expect(formatMoney(0.3, 'it')).toBe('0,30');
+    expect(formatMoney(2.5, 'en')).toBe('€2.50');
+    expect(formatMoney(2.585, 'de')).toBe('2,59\u00a0€');
+    expect(formatMoney(0.3, 'it')).toBe('0,30\u00a0€');
   });
 });

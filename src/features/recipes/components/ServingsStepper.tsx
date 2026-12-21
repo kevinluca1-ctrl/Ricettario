@@ -19,8 +19,8 @@ export function ServingsStepper({ base, value, onChange }: Props) {
     <View style={styles.row}>
       <IconButton
         icon="minus"
-        mode="outlined"
-        size={18}
+        mode="contained-tonal"
+        size={20}
         disabled={value - 1 < min}
         onPress={() => onChange(Math.max(min, value - 1))}
         accessibilityLabel={t('scaling.fewer')}
@@ -31,8 +31,8 @@ export function ServingsStepper({ base, value, onChange }: Props) {
       </Text>
       <IconButton
         icon="plus"
-        mode="outlined"
-        size={18}
+        mode="contained-tonal"
+        size={20}
         disabled={value >= 99}
         onPress={() => onChange(value + 1)}
         accessibilityLabel={t('scaling.more')}

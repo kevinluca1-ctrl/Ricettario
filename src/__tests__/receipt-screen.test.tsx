@@ -105,8 +105,14 @@ describe('receipt screen', () => {
   it('shows the lines for checking, asks about household items once, and saves what is kept', async () => {
     await open(db);
     expect(await screen.findByTestId('receipt-review')).toBeTruthy();
-    expect(screen.getByTestId('receipt-row-line-2')).toBeTruthy();
+    expect(screen.getByTestId('receipt-row-line-0')).toBeTruthy();
     expect(screen.getByTestId('household-prompt')).toBeTruthy();
+    // The drill is left out, and one tap away.
+    expect(screen.queryByTestId('receipt-row-line-2')).toBeNull();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('receipt-left-out'));
+    });
+    expect(screen.getByTestId('receipt-row-line-2')).toBeTruthy();
     expect(screen.getByText('The lines add up to the total.')).toBeTruthy();
   });
 
@@ -138,6 +144,37 @@ describe('receipt screen', () => {
       fireEvent.press(screen.getByTestId('receipt-save'));
     });
     expect(listInventory(db).map((i) => i.name)).toEqual(['Spaghetti']);
+  });
+
+  it('a line can be corrected before saving: count, price and place', async () => {
+    await open(db);
+    const press = async (id: string) =>
+      act(async () => {
+        fireEvent.press(await screen.findByTestId(id));
+      });
+    const type = async (id: string, text: string) =>
+      act(async () => {
+        fireEvent.changeText(screen.getByTestId(id), text);
+      });
+    await press('household-no');
+    await press('receipt-row-line-0');
+    await type('receipt-line-count', '0');
+    await press('receipt-line-apply');
+    expect(screen.getByText(/greater than 0/)).toBeTruthy();
+    await type('receipt-line-count', '2');
+    await type('receipt-line-price', '2,58');
+    await press('receipt-line-place-fridge');
+    await press('receipt-line-apply');
+    expect(screen.getByTestId('receipt-price-line-0').props.children).toBe('€2.58');
+    // The corrected price no longer adds up to the printed total, and the screen says so.
+    expect(screen.queryByText('The lines add up to the total.')).toBeNull();
+    await press('receipt-save');
+    expect(listInventory(db)[0]).toMatchObject({
+      ingredientId: 'spaghetti',
+      quantity: 1000,
+      unit: 'g',
+      location: 'fridge',
+    });
   });
 
   it('shows the reason when the photo is no receipt', async () => {

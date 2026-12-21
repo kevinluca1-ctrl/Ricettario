@@ -16,7 +16,12 @@
       "diet": "Regime",
       "nutrition": "Valori nutrizionali",
       "nutritionActive_one": "Valori ({{count}} limite)",
-      "nutritionActive_other": "Valori ({{count}} limiti)"
+      "nutritionActive_other": "Valori ({{count}} limiti)",
+      "title": "Filtri",
+      "active": "Filtri ({{count}})",
+      "show": "Mostra {{count}} ricette",
+      "more": "Mostra altro",
+      "choose": "Scegli"
     },
     "random": "Ricetta a caso",
     "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
@@ -36,7 +41,14 @@
     "variantCount_other": "{{count}} varianti",
     "variantOf": "Variante di {{title}}",
     "count_one": "{{count}} ricetta",
-    "count_other": "{{count}} ricette"
+    "count_other": "{{count}} ricette",
+    "addTitle": "Aggiungi una ricetta",
+    "addManual": "Scrivila tu",
+    "addManualHint": "Inserisci titolo, ingredienti e passaggi",
+    "addImport": "Importa",
+    "addImportHint": "Link, testo, foto, file o altra app",
+    "addRecognize": "Riconosci un piatto da una foto",
+    "addRecognizeHint": "L'IA suggerisce cosa potrebbe essere"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -84,7 +96,9 @@
     "equipment": "Attrezzatura",
     "equipmentOptional": "facoltativo",
     "stepPhotos_one": "{{count}} foto",
-    "stepPhotos_other": "{{count}} foto"
+    "stepPhotos_other": "{{count}} foto",
+    "menu": "Altre azioni",
+    "checkPantry": "Ho tutto in casa?"
   },
   "form": {
     "newTitle": "Nuova ricetta",

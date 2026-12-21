@@ -5,6 +5,8 @@ appId: app.ricettario
 - launchApp:
     clearState: true
 - tapOn:
+    id: add-menu
+- tapOn:
     id: add-recipe
 - tapOn:
     id: field-title

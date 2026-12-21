@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Chip, HelperText, RadioButton, Text, useTheme } from 'react-native-paper';
+import { Button, Card, HelperText, RadioButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
@@ -14,6 +14,7 @@ import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /**
  * Recognise a dish from a photo (docs/PLAN.md 6.4): up to three candidates, the likely

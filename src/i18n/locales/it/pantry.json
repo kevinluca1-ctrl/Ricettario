@@ -56,7 +56,7 @@
     "fromRecipes_other": "Per {{count}} ricette",
     "share": "Condividi la lista",
     "progress": "{{done}} di {{total}} nel carrello",
-    "spent": "{{value}} EUR finora",
+    "spent": "{{value}} finora",
     "boughtLine": "Comprato: {{text}}",
     "addHouseholdLabel": "Aggiungi un articolo per la casa",
     "addAsTyped": "Aggiungi \"{{name}}\" come scritto"
@@ -89,21 +89,21 @@
     "title": "Annota il prezzo",
     "skip": "Salta",
     "save": "Salva prezzo",
-    "amount": "Prezzo (EUR)",
+    "amount": "Prezzo (€)",
     "pack": "Formato",
     "unit": "Unità",
     "store": "Negozio",
     "storeHint": "Scrivi per cercare, o scrivi un nuovo negozio.",
     "useNew": "Usa \"{{name}}\" come nuovo negozio",
     "invalid": "Inserisci un prezzo e un formato, per esempio 1,29 e 500 g.",
-    "perKg": "{{value}} EUR al kg",
-    "perL": "{{value}} EUR al l",
-    "perUnit": "{{value}} EUR al pezzo"
+    "perKg": "{{value}} al kg",
+    "perL": "{{value}} al l",
+    "perUnit": "{{value}} al pezzo"
   },
   "cost": {
     "title": "Costo stimato",
-    "total": "{{total}} EUR per la ricetta",
-    "perPortion": "{{value}} EUR a porzione",
+    "total": "{{total}} per la ricetta",
+    "perPortion": "{{value}} a porzione",
     "mode": {
       "latest": "Ultimo prezzo",
       "average": "Media",
@@ -126,7 +126,6 @@
   "searchStock": "Cerca in casa",
   "allPlaces": "Tutti",
   "noMatch": "Nessun risultato.",
-  "priceTag": "{{value}} EUR",
   "bought": {
     "planned": "In lista: {{amount}}",
     "quantity": "Formato",
@@ -224,7 +223,20 @@
     "saved_other": "{{count}} articoli aggiunti alla dispensa.",
     "another": "Leggi un altro scontrino",
     "noRows": "Niente da salvare.",
-    "currency": "Questo scontrino non è in euro, quindi i prezzi non vengono salvati."
+    "currency": "Questo scontrino non è in euro, quindi i prezzi non vengono salvati.",
+    "intro": "Aggiungi tutta la spesa in una volta",
+    "items": "Da aggiungere ({{count}})",
+    "leftOut": "Esclusi ({{count}})",
+    "leftOutHint": "Tocca una riga per aggiungerla.",
+    "edit": "Modifica riga",
+    "tapHint": "Tocca una riga per cambiare nome, quantità, prezzo o luogo.",
+    "packLabel": "Contenuto per confezione",
+    "linePrice": "Prezzo della riga (€)",
+    "badCount": "Inserisci un numero maggiore di 0.",
+    "kind": "Che cos'è?",
+    "apply": "Applica",
+    "noPrice": "nessun prezzo",
+    "saveTotal": "Salva {{count}} · {{value}}"
   },
   "prices": {
     "title": "Prezzi e negozi",
@@ -234,5 +246,12 @@
     "delete": "Elimina questo prezzo",
     "stores": "Negozi",
     "storesHint": "I negozi nascosti non vengono proposti quando annoti un prezzo."
+  },
+  "addMenu": {
+    "title": "Aggiungi alla dispensa",
+    "type": "Scrivilo tu",
+    "typeHint": "Nome, quantità, luogo, scadenza",
+    "scanHint": "La confezione viene compilata per te",
+    "receiptHint": "Tutta la spesa con i prezzi in una volta"
   }
 }

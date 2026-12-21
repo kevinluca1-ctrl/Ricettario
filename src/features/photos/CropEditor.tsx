@@ -164,6 +164,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: palette.white,
   },
-  hint: { color: palette.grey300 },
+  hint: { color: palette.sand200 },
   actions: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
 });

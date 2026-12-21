@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
-  Chip,
   Dialog,
   HelperText,
   List,
@@ -29,6 +28,7 @@ import { displayUnitPrice, formatMoney, unitPriceOf } from '@/features/prices/pr
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { defaultLocation } from '../aisles';
 import { isoDateIn } from '../stock';
@@ -230,7 +230,7 @@ function Content({
               value={price}
               keyboardType="decimal-pad"
               error={submitted && priceBad}
-              right={<StableTextInput.Affix text="EUR" />}
+              right={<StableTextInput.Affix text="€" />}
               testID="scan-price"
               onChangeText={setPrice}
             />
@@ -264,7 +264,6 @@ function Content({
                     <Chip
                       key={place}
                       selected={location === place}
-                      showSelectedOverlay
                       onPress={() => setLocation(place)}
                       testID={`scan-place-${place}`}
                     >
@@ -278,7 +277,6 @@ function Content({
                     <Chip
                       key={days}
                       selected={expires === isoDateIn(days, today)}
-                      showSelectedOverlay
                       onPress={() =>
                         setExpires(expires === isoDateIn(days, today) ? '' : isoDateIn(days, today))
                       }

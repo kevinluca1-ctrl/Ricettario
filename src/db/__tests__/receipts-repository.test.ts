@@ -1,5 +1,12 @@
 import { importReceipt } from '../repositories/receipts';
-import { addToShopping, listInventory, listShopping } from '../repositories/pantry';
+import {
+  addToShopping,
+  linkKnownFoods,
+  listInventory,
+  listShopping,
+  putInStock,
+} from '../repositories/pantry';
+import { foodResolver } from '../repositories/spellings';
 import { listPriceRecords } from '../repositories/prices';
 import { runSeed } from '../seed';
 import { createTestDb } from '../testing/testDb';
@@ -13,6 +20,8 @@ const row = (extra: Partial<ReceiptRow> & { name: string }): ReceiptRow => ({
   kind: 'food',
   include: true,
   ingredientId: null,
+  taught: false,
+  location: 'pantry',
   count: 1,
   packQuantity: null,
   unit: null,
@@ -135,5 +144,39 @@ describe('importing a receipt', () => {
     });
     expect(result.stocked).toBe(0);
     expect(listInventory(db)).toEqual([]);
+  });
+
+  it('remembers a food linked by hand, for the printed text and the name', () => {
+    importReceipt(
+      db,
+      [row({ name: 'Rispi', ingredientId: 'tomato', taught: true, location: 'fridge' })],
+      { storeId: null, withPrices: true },
+    );
+    expect(foodResolver(db)('RISPI')).toBe('tomato');
+    expect(listInventory(db)[0]).toMatchObject({ location: 'fridge' });
+  });
+
+  it('tops up an unknown food by its name instead of listing it twice', () => {
+    for (let i = 0; i < 2; i++) {
+      const arrival = {
+        kind: 'food' as const,
+        name: i ? 'zzyzx' : 'Zzyzx',
+        ingredientId: null,
+        category: null,
+        quantity: 2,
+        unit: 'pc',
+        priceCents: null,
+        storeId: null,
+        barcode: null,
+      };
+      putInStock(db, arrival, i);
+    }
+    expect(listInventory(db)).toEqual([expect.objectContaining({ quantity: 4 })]);
+  });
+
+  it('links what was saved before the library knew the name', () => {
+    addToShopping(db, [{ ingredientId: null, name: 'Eggs', quantity: 6, unit: 'pc' }]);
+    expect(linkKnownFoods(db, foodResolver(db))).toBe(1);
+    expect(listShopping(db)[0]?.ingredientId).toBe('egg');
   });
 });

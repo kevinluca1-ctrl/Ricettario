@@ -25,7 +25,10 @@ const source = [
   .join('\n');
 
 /** Literal ids (testID="x", confirmTestID="x") and template prefixes (testID={`x-${...}`}). */
-const literalIds = new Set([...source.matchAll(/[tT]estID="([^"]+)"/g)].map((m) => m[1]));
+const literalIds = new Set(
+  // testID="x" on a view, testID: 'x' in the entries of an action sheet.
+  [...source.matchAll(/[tT]estID(?:="|: ')([^"']+)["']/g)].map((m) => m[1]),
+);
 const templatePrefixes = [...source.matchAll(/[tT]estID=\{`([^`$]*)\$\{/g)].map((m) => m[1] ?? '');
 
 const flowIds = files(path.join(ROOT, '.maestro'), /\.yaml$/).flatMap((file) =>

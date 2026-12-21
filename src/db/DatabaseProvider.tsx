@@ -19,6 +19,8 @@ import { trackerFor, type ChangeTracker } from './changes';
 import { openAppDatabase } from './client';
 import migrations from './migrations/migrations';
 import { ensureRecipeFacts } from './repositories/derived';
+import { linkKnownFoods } from './repositories/pantry';
+import { foodResolver } from './repositories/spellings';
 import { runSeed } from './seed';
 import type { AppDb } from './types';
 
@@ -57,7 +59,7 @@ function contextFor(db: AppDb): DatabaseContextValue {
 
 function trySeed(db: AppDb): { error: Error | null } {
   try {
-    runSeed(db);
+    if (runSeed(db)) linkKnownFoods(db, foodResolver(db));
     // Backfill, and rebuild after new seed data or engine changes.
     ensureRecipeFacts(db);
     return { error: null };

@@ -10,7 +10,9 @@ import {
   type StockItem,
 } from '@/features/pantry/stock';
 import { newId } from '@/lib/id';
+import { guessPlace } from '@/features/ingredients/guessPlace';
 import { defaultLocation } from '@/features/pantry/aisles';
+import { fold } from '@/features/search/text';
 
 import { ingredients, inventoryItems, recipeIngredients, shoppingItems } from '../schema/tables';
 import type { ItemKind, StorageLocation } from '../schema/types';
@@ -370,39 +372,53 @@ export type StockArrival = {
   barcode: string | null;
 };
 
+/** The usual place of a food; a food the library does not know is placed by its name. */
+export function usualPlace(category: string | null, name: string): StorageLocation {
+  return category === null ? (guessPlace(name) ?? 'pantry') : defaultLocation(category);
+}
+
 type Writer = Pick<AppDb, 'select' | 'insert' | 'update'>;
 
 /**
  * Something bought arrives at home. Food already in the stock in the same place and unit,
- * without a date, is topped up instead of listed twice; household items are always their own
- * row. The unit comes along only with an amount.
+ * without a date, is topped up instead of listed twice. Food the library does not know is
+ * recognized by its name. Household items are always their own row. The unit comes along only
+ * with an amount.
  */
 export function putInStock(tx: Writer, arrival: StockArrival, now: number): void {
   const quantity = arrival.quantity;
   const unit = quantity === null ? null : arrival.unit;
   const place =
     arrival.location ??
-    (arrival.kind === 'household' ? 'pantry' : defaultLocation(arrival.category));
+    (arrival.kind === 'household' ? 'pantry' : usualPlace(arrival.category, arrival.name));
   const same =
-    arrival.kind === 'food' && arrival.ingredientId && quantity !== null
+    arrival.kind === 'food'
       ? tx
           .select()
           .from(inventoryItems)
           .where(
             and(
-              eq(inventoryItems.ingredientId, arrival.ingredientId),
+              eq(inventoryItems.kind, 'food'),
+              arrival.ingredientId === null
+                ? isNull(inventoryItems.ingredientId)
+                : eq(inventoryItems.ingredientId, arrival.ingredientId),
               eq(inventoryItems.location, place),
               isNull(inventoryItems.expiresOn),
               unit === null ? isNull(inventoryItems.unit) : eq(inventoryItems.unit, unit),
             ),
           )
           .all()
-          .find((item) => item.quantity !== null)
+          .find(
+            (item) =>
+              (item.quantity === null) === (quantity === null) &&
+              (arrival.ingredientId !== null || fold(item.name) === fold(arrival.name)),
+          )
       : undefined;
-  if (same && same.quantity !== null && quantity !== null) {
+  if (same) {
     tx.update(inventoryItems)
       .set({
-        quantity: same.quantity + quantity,
+        quantity:
+          same.quantity !== null && quantity !== null ? same.quantity + quantity : same.quantity,
         priceCents: arrival.priceCents ?? same.priceCents,
         storeId: arrival.storeId ?? same.storeId,
         barcode: arrival.barcode ?? same.barcode,
@@ -472,4 +488,28 @@ export function moveCheckedToInventory(
     tx.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
   });
   return done.length;
+}
+
+/**
+ * Items and lines saved before the library knew their name ("Eggs", "Tomatoes") are linked to
+ * their food. Runs after the library was updated; names it cannot place stay as they are.
+ */
+export function linkKnownFoods(db: AppDb, resolve: (name: string) => string | null): number {
+  let linked = 0;
+  db.transaction((tx) => {
+    for (const table of [inventoryItems, shoppingItems] as const) {
+      const rows = tx
+        .select({ id: table.id, name: table.name })
+        .from(table)
+        .where(and(isNull(table.ingredientId), eq(table.kind, 'food')))
+        .all();
+      for (const row of rows) {
+        const ingredientId = resolve(row.name);
+        if (!ingredientId) continue;
+        tx.update(table).set({ ingredientId }).where(eq(table.id, row.id)).run();
+        linked += 1;
+      }
+    }
+  });
+  return linked;
 }

@@ -1,43 +1,85 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import type { ColorValue } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
-function tabIcon(name: IconName) {
-  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <MaterialCommunityIcons name={name} color={color as string} size={size} />;
+/** Filled icon in a pill for the current tab, outline for the others. */
+function tabIcon(name: IconName, activeName: IconName) {
+  return function TabIcon({ focused }: { focused: boolean }) {
+    const theme = useTheme();
+    return (
+      <View
+        style={[styles.indicator, focused && { backgroundColor: theme.colors.primaryContainer }]}
+      >
+        <MaterialCommunityIcons
+          name={focused ? activeName : name}
+          color={focused ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant}
+          size={24}
+        />
+      </View>
+    );
   };
 }
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: theme.colors.surface },
         headerTintColor: theme.colors.onSurface,
-        tabBarStyle: { backgroundColor: theme.colors.surface },
-        tabBarActiveTintColor: theme.colors.primary,
+        headerShadowVisible: false,
+        headerTitleAlign: 'left',
+        headerTitleStyle: styles.title,
+        tabBarStyle: {
+          backgroundColor: theme.colors.elevation.level1,
+          borderTopWidth: 0,
+          elevation: 0,
+          height: 64 + insets.bottom,
+          paddingTop: 6,
+        },
+        tabBarIconStyle: styles.icon,
+        tabBarLabelStyle: styles.label,
+        tabBarHideOnKeyboard: true,
+        tabBarActiveTintColor: theme.colors.onSurface,
         tabBarInactiveTintColor: theme.colors.onSurfaceVariant,
         sceneStyle: { backgroundColor: theme.colors.background },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t('tabs.recipes'), tabBarIcon: tabIcon('book-open-variant') }}
+        options={{
+          title: t('tabs.recipes'),
+          tabBarIcon: tabIcon('book-open-variant-outline', 'book-open-variant'),
+        }}
       />
       <Tabs.Screen
         name="pantry"
-        options={{ title: t('tabs.pantry'), tabBarIcon: tabIcon('fridge-outline') }}
+        options={{ title: t('tabs.pantry'), tabBarIcon: tabIcon('fridge-outline', 'fridge') }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: t('tabs.settings'), tabBarIcon: tabIcon('cog-outline') }}
+        options={{ title: t('tabs.settings'), tabBarIcon: tabIcon('cog-outline', 'cog') }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  title: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  icon: { width: 64, height: 32 },
+  indicator: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontSize: 12, fontWeight: '600' },
+});

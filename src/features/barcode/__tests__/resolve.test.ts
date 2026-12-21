@@ -1,11 +1,11 @@
 import { createTestDb } from '@/db/testing/testDb';
 import { runSeed } from '@/db/seed';
-import { listIngredients } from '@/db/repositories/ingredients';
+import { foodResolver } from '@/db/repositories/spellings';
 import { rememberBarcodeProduct } from '@/db/repositories/barcodes';
 import type { AppDb } from '@/db/types';
 
 import { parseGtin } from '../gtin';
-import { guessIngredient, rememberScan, resolveBarcode } from '../resolve';
+import { guessProductFood, rememberScan, resolveBarcode } from '../resolve';
 
 const gtin = parseGtin('8076809513722')!;
 const answer =
@@ -20,14 +20,14 @@ describe('barcode to draft', () => {
   });
 
   it('guesses the food from the name and categories, and leaves brands alone', () => {
-    const all = listIngredients(db);
+    const resolve = foodResolver(db);
     expect(
-      guessIngredient(all, { name: 'Spaghetti n.5', categories: ['pasta', 'spaghetti'] }),
+      guessProductFood(resolve, { name: 'Spaghetti n.5', categories: ['pasta', 'spaghetti'] }),
     ).toBe('spaghetti');
     expect(
-      guessIngredient(all, { name: 'Bio Vollmilch 3,5%', categories: ['dairies', 'milks'] }),
+      guessProductFood(resolve, { name: 'Bio Vollmilch 3,5%', categories: ['dairies', 'milks'] }),
     ).toBe('milk');
-    expect(guessIngredient(all, { name: 'Zzyzx Brand Thing', categories: [] })).toBeNull();
+    expect(guessProductFood(resolve, { name: 'Zzyzx Brand Thing', categories: [] })).toBeNull();
   });
 
   it('uses the product database and suggests a food', async () => {

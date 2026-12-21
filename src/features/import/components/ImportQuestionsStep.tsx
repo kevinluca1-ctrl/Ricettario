@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Surface, Text, useTheme } from 'react-native-paper';
+import { Button, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -8,6 +8,7 @@ import { localizedName } from '@/db/repositories/ingredients';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { emptyAnswers, type ImportAnswers } from '../applyAnswers';
 import type { DraftRecipe } from '../draft';
@@ -47,12 +48,7 @@ function Card({
 
 function Choice(props: { label: string; selected: boolean; onPress: () => void; testID: string }) {
   return (
-    <Chip
-      selected={props.selected}
-      showSelectedOverlay
-      onPress={props.onPress}
-      testID={props.testID}
-    >
+    <Chip selected={props.selected} onPress={props.onPress} testID={props.testID}>
       {props.label}
     </Chip>
   );

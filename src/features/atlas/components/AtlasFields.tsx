@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, List, Portal, Text } from 'react-native-paper';
+import { Button, Dialog, List, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { THEME_TYPES, type OriginRole } from '@/db/schema/types';
 import { localizedName } from '@/db/repositories/ingredients';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { useAtlas } from '../useAtlas';
 import { PlacePickerDialog } from './PlacePicker';
 
@@ -61,7 +62,6 @@ export function OriginField({
         ) : (
           <Chip
             compact
-            mode="outlined"
             icon="map-marker-plus-outline"
             onPress={() => setPicking('primary')}
             testID="pick-origin"
@@ -82,13 +82,7 @@ export function OriginField({
             {placePath(origin.placeId)}
           </Chip>
         ))}
-        <Chip
-          compact
-          mode="outlined"
-          icon="plus"
-          onPress={() => setPicking('popular_in')}
-          testID="pick-popular-in"
-        >
+        <Chip compact icon="plus" onPress={() => setPicking('popular_in')} testID="pick-popular-in">
           {t('origin.add')}
         </Chip>
       </View>
@@ -125,13 +119,7 @@ export function ThemeField({
             {themeName(id)}
           </Chip>
         ))}
-        <Chip
-          compact
-          mode="outlined"
-          icon="plus"
-          onPress={() => setOpen(true)}
-          testID="pick-themes"
-        >
+        <Chip compact icon="plus" onPress={() => setOpen(true)} testID="pick-themes">
           {t('themes.choose')}
         </Chip>
       </View>

@@ -26,7 +26,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 14;
+export const SEED_VERSION = 15;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 

@@ -2,11 +2,10 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
-import { Chip, FAB, SegmentedButtons, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, FAB, Snackbar, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
-import { useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   addHouseholdToShopping,
   addInventoryItem,
@@ -23,23 +22,25 @@ import {
   type ShoppingRow,
 } from '@/db/repositories/pantry';
 import { addStore, lastUsedStoreId, listStores } from '@/db/repositories/prices';
+import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { exportLabels } from '@/features/export/labels';
 import { shoppingToText } from '@/features/export/recipeText';
 import { BoughtDialog, type BoughtAnswer } from '@/features/pantry/components/BoughtDialog';
 import { InventoryDialog } from '@/features/pantry/components/InventoryDialog';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
-import { PLACE_ICONS, StockList, USE_SOON_DAYS } from '@/features/pantry/components/StockList';
-import { daysUntil } from '@/features/pantry/stock';
+import { PLACE_ICONS, StockList } from '@/features/pantry/components/StockList';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { ActionSheet, BottomBar, Chip, EmptyState, SearchField, Segmented } from '@/ui';
 
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
+  const resolve = useCatalogQuery('foodResolver', foodResolver);
   const { askPriceOnCheck, householdItems } = usePreferences();
   const householdOn = householdItems === 'on';
   const [segment, setSegment] = useState<'stock' | 'shopping'>('stock');
@@ -48,9 +49,13 @@ export default function PantryScreen() {
   const [query, setQuery] = useState('');
   const [place, setPlace] = useState<StorageLocation | null>(null);
   const [boughtId, setBoughtId] = useState<string | null>(null);
-  const items = useDbQuery(listInventory);
-  const shopping = useDbQuery(listShopping);
+  const [adding, setAdding] = useState(false);
+  const allItems = useDbQuery(listInventory);
+  const allShopping = useDbQuery(listShopping);
   const stores = useDbQuery(listStores);
+  // Household items count and show only while they are tracked.
+  const items = householdOn ? allItems : allItems.filter((item) => item.kind === 'food');
+  const shopping = householdOn ? allShopping : allShopping.filter((row) => row.kind === 'food');
   const bought: ShoppingRow | undefined = shopping.find((row) => row.id === boughtId);
 
   // In the shop the screen stays on while the list is open.
@@ -61,11 +66,8 @@ export default function PantryScreen() {
   }, [segment]);
 
   const today = new Date();
-  const soonCount = items.filter((item) => {
-    const d = daysUntil(item.expiresOn, today);
-    return d !== null && d <= USE_SOON_DAYS;
-  }).length;
   const openCount = shopping.filter((row) => !row.checked).length;
+  const doneCount = shopping.length - openCount;
 
   const toggle = (item: ShoppingRow) => {
     if (item.checked) {
@@ -95,86 +97,80 @@ export default function PantryScreen() {
   const scan = (mode: 'stock' | 'shopping') =>
     router.push({ pathname: '/pantry/scan', params: { mode } });
 
+  const openReceipt = () => router.push('/pantry/receipt');
+
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
-      <SegmentedButtons
-        style={styles.segments}
-        value={segment}
-        onValueChange={(value) => setSegment(value === 'shopping' ? 'shopping' : 'stock')}
-        buttons={[
-          {
-            value: 'stock',
-            label: t('segments.stockCount', { count: items.length }),
-            icon: 'fridge-outline',
-            testID: 'segment-stock',
-          },
-          {
-            value: 'shopping',
-            label: t('segments.shoppingCount', { count: openCount }),
-            icon: 'cart-outline',
-            testID: 'segment-shopping',
-          },
-        ]}
-      />
+      <View style={styles.segments}>
+        <Segmented
+          value={segment}
+          onChange={setSegment}
+          options={[
+            {
+              value: 'stock',
+              label: t('segments.stockCount', { count: items.length }),
+              icon: 'fridge-outline',
+              testID: 'segment-stock',
+            },
+            {
+              value: 'shopping',
+              label: t('segments.shoppingCount', { count: openCount }),
+              icon: 'cart-outline',
+              testID: 'segment-shopping',
+            },
+          ]}
+        />
+      </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {segment === 'stock' ? (
           items.length === 0 ? (
-            <View style={styles.emptyBox} testID="stock-empty">
-              <Text variant="titleMedium">{t('empty.stockTitle')}</Text>
-              <Text style={styles.empty}>{t('empty.stock')}</Text>
-            </View>
+            <EmptyState
+              icon="fridge-outline"
+              title={t('empty.stockTitle')}
+              body={t('empty.stock')}
+              testID="stock-empty"
+            />
           ) : (
             <>
               <View style={styles.search}>
-                <StableTextInput
-                  mode="outlined"
-                  label={t('searchStock')}
+                <SearchField
+                  placeholder={t('searchStock')}
                   value={query}
                   onChangeText={setQuery}
-                  left={<StableTextInput.Icon icon="magnify" />}
                   testID="stock-search"
                 />
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.chips}
-                >
-                  <Chip
-                    selected={place === null}
-                    showSelectedOverlay
-                    onPress={() => setPlace(null)}
-                    testID="stock-place-all"
-                  >
-                    {t('allPlaces')}
-                  </Chip>
-                  {STORAGE_LOCATIONS.map((where) => (
-                    <Chip
-                      key={where}
-                      icon={PLACE_ICONS[where]}
-                      selected={place === where}
-                      showSelectedOverlay
-                      onPress={() => setPlace(place === where ? null : where)}
-                      testID={`stock-place-${where}`}
-                    >
-                      {t(`locations.${where}`)}
-                    </Chip>
-                  ))}
-                </ScrollView>
-                {soonCount > 0 ? (
-                  <Text
-                    variant="bodyMedium"
-                    style={{ color: theme.colors.tertiary }}
-                    testID="stock-soon-count"
-                  >
-                    {t('expiring.summary', { count: soonCount })}
-                  </Text>
-                ) : null}
               </View>
+              <ScrollView
+                horizontal
+                keyboardShouldPersistTaps="handled"
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.chips}
+              >
+                <Chip
+                  selected={place === null}
+                  onPress={() => setPlace(null)}
+                  testID="stock-place-all"
+                >
+                  {t('allPlaces')}
+                </Chip>
+                {STORAGE_LOCATIONS.map((where) => (
+                  <Chip
+                    key={where}
+                    icon={PLACE_ICONS[where]}
+                    selected={place === where}
+                    onPress={() => setPlace(place === where ? null : where)}
+                    testID={`stock-place-${where}`}
+                  >
+                    {t(`locations.${where}`)}
+                  </Chip>
+                ))}
+              </ScrollView>
               <StockList
                 items={items}
                 today={today}
                 query={query}
                 place={place}
+                householdOn={householdOn}
                 onEdit={setEditing}
               />
             </>
@@ -200,62 +196,92 @@ export default function PantryScreen() {
                     ])
               }
               onScan={() => scan('shopping')}
-              onMoveBought={() =>
-                setMessage(t('shopping.moved', { count: moveCheckedToInventory(db) }))
-              }
+              onReceipt={openReceipt}
               onClearChecked={() => clearCheckedShopping(db)}
               onShare={(open) =>
                 void Share.share({ message: shoppingToText(open, exportLabels(language, null)) })
               }
             />
             {shopping.length === 0 ? (
-              <View style={styles.emptyBox} testID="shopping-empty">
-                <Text variant="titleMedium">{t('empty.shoppingTitle')}</Text>
-                <Text style={styles.empty}>{t('empty.shopping')}</Text>
-              </View>
+              <EmptyState
+                icon="cart-outline"
+                title={t('empty.shoppingTitle')}
+                body={t('empty.shopping')}
+                testID="shopping-empty"
+              />
             ) : null}
           </>
         )}
       </ScrollView>
-      {segment === 'shopping' ? (
-        <View style={styles.fabs}>
-          <FAB
-            icon="receipt-text-outline"
-            label={t('receipt.open')}
-            variant="secondary"
-            onPress={() => router.push('/pantry/receipt')}
-            testID="shopping-receipt"
-          />
-        </View>
+      {segment === 'shopping' && doneCount > 0 ? (
+        <BottomBar aboveTabs>
+          <Button
+            mode="contained"
+            icon="fridge-outline"
+            style={styles.move}
+            contentStyle={styles.moveContent}
+            onPress={() => setMessage(t('shopping.moved', { count: moveCheckedToInventory(db) }))}
+            testID="shopping-move"
+          >
+            {t('shopping.moveBought', { count: doneCount })}
+          </Button>
+        </BottomBar>
       ) : null}
       {segment === 'stock' ? (
-        <View style={styles.fabs}>
-          <FAB
-            icon="receipt-text-outline"
-            size="small"
-            variant="secondary"
-            onPress={() => router.push('/pantry/receipt')}
-            accessibilityLabel={t('receipt.open')}
-            testID="stock-receipt"
-          />
-          <FAB
-            icon="barcode-scan"
-            size="small"
-            variant="secondary"
-            onPress={() => scan('stock')}
-            accessibilityLabel={t('scan.open')}
-            testID="stock-scan"
-          />
-          <FAB icon="plus" label={t('add')} onPress={() => setEditing(null)} testID="stock-add" />
-        </View>
+        <FAB
+          icon="plus"
+          color={theme.colors.onPrimary}
+          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+          onPress={() => setAdding(true)}
+          accessibilityLabel={t('addMenu.title')}
+          testID="stock-add-menu"
+        />
       ) : null}
+      <ActionSheet
+        visible={adding}
+        onDismiss={() => setAdding(false)}
+        title={t('addMenu.title')}
+        groups={[
+          [
+            {
+              key: 'type',
+              icon: 'pencil-outline',
+              title: t('addMenu.type'),
+              description: t('addMenu.typeHint'),
+              onPress: () => setEditing(null),
+              testID: 'stock-add',
+            },
+            {
+              key: 'scan',
+              icon: 'barcode-scan',
+              title: t('scan.open'),
+              description: t('addMenu.scanHint'),
+              onPress: () => scan('stock'),
+              testID: 'stock-scan',
+            },
+            {
+              key: 'receipt',
+              icon: 'receipt-text-outline',
+              title: t('receipt.title'),
+              description: t('addMenu.receiptHint'),
+              onPress: openReceipt,
+              testID: 'stock-receipt',
+            },
+          ],
+        ]}
+      />
       <InventoryDialog
         item={editing}
         householdOn={householdOn}
         onDismiss={() => setEditing(undefined)}
         onSave={(input) => {
-          if (editing) updateInventoryItem(db, editing.id, input);
-          else addInventoryItem(db, input);
+          if (editing) {
+            // The user linked a name the app did not know: it knows it from now on.
+            if (!editing.ingredientId && input.ingredientId && !resolve(editing.name)) {
+              learnSpelling(db, editing.name, input.ingredientId);
+            }
+            updateInventoryItem(db, editing.id, input);
+          } else addInventoryItem(db, input);
           setEditing(undefined);
         }}
         onDelete={() => {
@@ -283,17 +309,11 @@ export default function PantryScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  segments: { margin: spacing.md },
-  content: { paddingBottom: 120 },
-  search: { paddingHorizontal: spacing.md, gap: spacing.sm },
-  chips: { gap: spacing.sm, paddingVertical: spacing.xs },
-  emptyBox: { padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
-  empty: { textAlign: 'center', opacity: 0.7 },
-  fabs: {
-    position: 'absolute',
-    right: spacing.md,
-    bottom: spacing.md,
-    alignItems: 'flex-end',
-    gap: spacing.sm,
-  },
+  segments: { paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: 12 },
+  content: { paddingBottom: 104 },
+  search: { paddingHorizontal: spacing.md },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: 12 },
+  move: { flex: 1 },
+  moveContent: { height: 48 },
+  fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });

@@ -56,7 +56,7 @@
     "fromRecipes_other": "Für {{count}} Rezepte",
     "share": "Liste teilen",
     "progress": "{{done}} von {{total}} im Korb",
-    "spent": "{{value}} EUR bisher",
+    "spent": "{{value}} bisher",
     "boughtLine": "Gekauft: {{text}}",
     "addHouseholdLabel": "Haushaltsartikel hinzufügen",
     "addAsTyped": "\"{{name}}\" wie eingegeben hinzufügen"
@@ -89,21 +89,21 @@
     "title": "Preis notieren",
     "skip": "Überspringen",
     "save": "Preis speichern",
-    "amount": "Preis (EUR)",
+    "amount": "Preis (€)",
     "pack": "Packungsgröße",
     "unit": "Einheit",
     "store": "Laden",
     "storeHint": "Zum Suchen tippen oder einen neuen Laden eingeben.",
     "useNew": "\"{{name}}\" als neuen Laden verwenden",
     "invalid": "Gib einen Preis und eine Packungsgröße ein, zum Beispiel 1,29 und 500 g.",
-    "perKg": "{{value}} EUR pro kg",
-    "perL": "{{value}} EUR pro l",
-    "perUnit": "{{value}} EUR pro Stück"
+    "perKg": "{{value}} pro kg",
+    "perL": "{{value}} pro l",
+    "perUnit": "{{value}} pro Stück"
   },
   "cost": {
     "title": "Geschätzte Kosten",
-    "total": "{{total}} EUR für das Rezept",
-    "perPortion": "{{value}} EUR pro Portion",
+    "total": "{{total}} für das Rezept",
+    "perPortion": "{{value}} pro Portion",
     "mode": {
       "latest": "Letzter Preis",
       "average": "Durchschnitt",
@@ -126,7 +126,6 @@
   "searchStock": "Im Vorrat suchen",
   "allPlaces": "Alle",
   "noMatch": "Nichts passt.",
-  "priceTag": "{{value}} EUR",
   "bought": {
     "planned": "Auf der Liste: {{amount}}",
     "quantity": "Packungsgröße",
@@ -224,7 +223,20 @@
     "saved_other": "{{count}} Artikel zum Vorrat hinzugefügt.",
     "another": "Weiteren Bon lesen",
     "noRows": "Nichts zu speichern.",
-    "currency": "Dieser Bon ist nicht in Euro, daher werden keine Preise gespeichert."
+    "currency": "Dieser Bon ist nicht in Euro, daher werden keine Preise gespeichert.",
+    "intro": "Den ganzen Einkauf auf einmal eintragen",
+    "items": "Übernommen ({{count}})",
+    "leftOut": "Weggelassen ({{count}})",
+    "leftOutHint": "Tippe auf eine Zeile, um sie zu übernehmen.",
+    "edit": "Zeile bearbeiten",
+    "tapHint": "Tippe auf eine Zeile, um Name, Menge, Preis oder Ort zu ändern.",
+    "packLabel": "Inhalt je Packung",
+    "linePrice": "Preis der Zeile (€)",
+    "badCount": "Gib eine Zahl größer als 0 ein.",
+    "kind": "Was ist das?",
+    "apply": "Übernehmen",
+    "noPrice": "kein Preis",
+    "saveTotal": "{{count}} speichern · {{value}}"
   },
   "prices": {
     "title": "Preise und Geschäfte",
@@ -234,5 +246,12 @@
     "delete": "Diesen Preis löschen",
     "stores": "Geschäfte",
     "storesHint": "Ausgeblendete Geschäfte werden beim Notieren eines Preises nicht angeboten."
+  },
+  "addMenu": {
+    "title": "Zum Vorrat hinzufügen",
+    "type": "Selbst eintragen",
+    "typeHint": "Name, Menge, Ort, Haltbarkeit",
+    "scanHint": "Die Packung wird für dich ausgefüllt",
+    "receiptHint": "Der ganze Einkauf mit Preisen auf einmal"
   }
 }

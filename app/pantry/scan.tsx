@@ -6,7 +6,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, IconButton, Snackbar, Surface, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Snackbar, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -26,6 +26,7 @@ import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fold } from '@/features/search/text';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /** The same code is not read again for this long, so one pack is not scanned ten times. */
 const REPEAT_MS = 2500;
@@ -229,7 +230,6 @@ export default function ScanScreen() {
                   <Chip
                     key={region}
                     selected={scanRegion === region}
-                    showSelectedOverlay
                     onPress={() => {
                       setPreference('scanRegion', region);
                       setRegionOpen(false);

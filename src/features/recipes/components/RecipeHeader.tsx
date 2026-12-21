@@ -92,7 +92,7 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
         </View>
       ) : null}
 
-      <Text variant="headlineSmall">{recipe.title}</Text>
+      <Text variant="headlineMedium">{recipe.title}</Text>
       {recipe.description ? (
         <Text variant="bodyLarge" style={{ color: muted }}>
           {recipe.description}
@@ -194,14 +194,14 @@ function Fact({
 }
 
 const styles = StyleSheet.create({
-  header: { padding: spacing.md, gap: spacing.sm },
+  header: { paddingHorizontal: spacing.md, paddingTop: spacing.lg, gap: 12 },
   eyebrow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 2 },
   eyebrowItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   dot: { marginHorizontal: spacing.sm },
   facts: {
     flexDirection: 'row',
     borderRadius: radius.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: 12,
     paddingHorizontal: spacing.xs,
     marginTop: spacing.xs,
   },

@@ -2,13 +2,14 @@
 // new one. A typed name becomes a store on the list for next time ("Other...").
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Chip, List, Text, useTheme } from 'react-native-paper';
+import { List, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import type { StoreRow } from '@/db/repositories/prices';
 import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /** An existing store, a typed name that becomes a new one, or neither. */
 export type StoreChoice = { storeId: string | null; newName: string | null };
@@ -47,7 +48,6 @@ export function StorePicker({ stores, value, onChange, testID }: Props) {
           <Chip
             key={store.id}
             selected={value.storeId === store.id}
-            showSelectedOverlay
             icon={store.isFavorite ? 'star' : undefined}
             onPress={() => {
               const same = value.storeId === store.id;

@@ -6,6 +6,8 @@
 type Synonyms = { de?: string[]; en?: string[]; it?: string[] };
 
 export const INGREDIENT_SYNONYMS: Readonly<Record<string, Synonyms>> = {
+  quark: { de: ['Speisequark', 'Topfen'], en: ['Curd cheese'] },
+  bread: { de: ['Toastbrot', 'Toast'], en: ['Toast bread', 'Toast'], it: ['Pancarré'] },
   parmigiano: { de: ['Parmesan'], en: ['Parmesan'], it: ['Parmigiano'] },
   vanilla_sugar: { de: ['Vanillinzucker'] },
   cream: {

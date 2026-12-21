@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { MAX_FILES } from '../ai/extract';
 import type { DocumentError } from '../filePrep';

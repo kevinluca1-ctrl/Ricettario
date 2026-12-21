@@ -56,7 +56,7 @@
     "fromRecipes_other": "For {{count}} recipes",
     "share": "Share the list",
     "progress": "{{done}} of {{total}} in the cart",
-    "spent": "{{value}} EUR so far",
+    "spent": "{{value}} so far",
     "boughtLine": "Bought: {{text}}",
     "addHouseholdLabel": "Add a household item",
     "addAsTyped": "Add \"{{name}}\" as typed"
@@ -89,21 +89,21 @@
     "title": "Note the price",
     "skip": "Skip",
     "save": "Save price",
-    "amount": "Price (EUR)",
+    "amount": "Price (€)",
     "pack": "Pack size",
     "unit": "Unit",
     "store": "Store",
     "storeHint": "Type to search, or type a new store.",
     "useNew": "Use \"{{name}}\" as a new store",
     "invalid": "Enter a price and a pack size, for example 1.29 and 500 g.",
-    "perKg": "{{value}} EUR per kg",
-    "perL": "{{value}} EUR per l",
-    "perUnit": "{{value}} EUR each"
+    "perKg": "{{value}} per kg",
+    "perL": "{{value}} per l",
+    "perUnit": "{{value}} each"
   },
   "cost": {
     "title": "Estimated cost",
-    "total": "{{total}} EUR for the recipe",
-    "perPortion": "{{value}} EUR per portion",
+    "total": "{{total}} for the recipe",
+    "perPortion": "{{value}} per portion",
     "mode": {
       "latest": "Latest price",
       "average": "Average",
@@ -126,7 +126,6 @@
   "searchStock": "Search what is at home",
   "allPlaces": "All",
   "noMatch": "Nothing matches.",
-  "priceTag": "{{value}} EUR",
   "bought": {
     "planned": "On the list: {{amount}}",
     "quantity": "Pack size",
@@ -224,7 +223,20 @@
     "saved_other": "{{count}} items added to your stock.",
     "another": "Read another receipt",
     "noRows": "Nothing to save.",
-    "currency": "This receipt is not in euro, so prices are not saved."
+    "currency": "This receipt is not in euro, so prices are not saved.",
+    "intro": "Add a whole shop at once",
+    "items": "Taken over ({{count}})",
+    "leftOut": "Left out ({{count}})",
+    "leftOutHint": "Tap a line to bring it in.",
+    "edit": "Edit line",
+    "tapHint": "Tap a line to change its name, amount, price or place.",
+    "packLabel": "Content per pack",
+    "linePrice": "Price of the line (€)",
+    "badCount": "Enter a number greater than 0.",
+    "kind": "What is it?",
+    "apply": "Apply",
+    "noPrice": "no price",
+    "saveTotal": "Save {{count}} · {{value}}"
   },
   "prices": {
     "title": "Prices and stores",
@@ -234,5 +246,12 @@
     "delete": "Delete this price",
     "stores": "Stores",
     "storesHint": "Hidden stores are not offered when you note a price."
+  },
+  "addMenu": {
+    "title": "Add to your stock",
+    "type": "Type it in",
+    "typeHint": "Name, amount, place, best before",
+    "scanHint": "The pack is filled in for you",
+    "receiptHint": "The whole shop with prices at once"
   }
 }

@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
   Checkbox,
-  Chip,
   Dialog,
   HelperText,
   List,
@@ -25,6 +24,7 @@ import {
   useIngredientUsage,
 } from '@/features/suggestions/components/IngredientUsageHints';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';

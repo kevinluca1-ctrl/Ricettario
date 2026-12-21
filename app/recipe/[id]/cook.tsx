@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Vibration, View } from 'react-native';
 import {
   Button,
-  Chip,
   Dialog,
   IconButton,
   Portal,
@@ -32,6 +31,7 @@ import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /** Vibration when a timer is done: three long pulses. */
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
@@ -133,7 +133,7 @@ export default function CookingModeScreen() {
         </Text>
         <StepPhotos key={step.id} photos={step.photos} />
         {step.temperatureC !== null ? (
-          <Chip icon="thermometer" style={styles.chip} textStyle={styles.chipText}>
+          <Chip icon="thermometer" style={styles.chip}>
             {t('detail.temperature', { value: formatNumber(step.temperatureC, language) })}
           </Chip>
         ) : null}
@@ -251,7 +251,6 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   stepText: { fontSize: 26, lineHeight: 36 },
   chip: { alignSelf: 'flex-start' },
-  chipText: { fontSize: 16 },
   timer: { borderRadius: radius.md, padding: spacing.md, alignItems: 'center', gap: spacing.xs },
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },
   timerButtons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },

@@ -2,7 +2,7 @@
 // optional blocks the user picks, handed to the system share sheet.
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { FamilyView } from '@/db/repositories/families';
@@ -15,6 +15,7 @@ import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { buildRecipeExport } from '../buildExport';
 import { coverFor, renderPdf, sharePdf } from '../pdf';
@@ -139,7 +140,6 @@ export function ShareTextDialog({
                 <Chip
                   key={code}
                   selected={language === code}
-                  showSelectedOverlay
                   onPress={() => setLanguage(code)}
                   testID={`share-language-${code}`}
                 >
@@ -175,7 +175,6 @@ export function ShareTextDialog({
                 <Chip
                   key={theme}
                   selected={pdfStyle.theme === theme}
-                  showSelectedOverlay
                   onPress={() => setPdfStyle((current) => ({ ...current, theme }))}
                   testID={`pdf-theme-${theme}`}
                 >
@@ -209,7 +208,6 @@ export function ShareTextDialog({
                 <Chip
                   key={font ?? 'theme'}
                   selected={pdfStyle.font === font}
-                  showSelectedOverlay
                   onPress={() => setPdfStyle((current) => ({ ...current, font }))}
                   testID={`pdf-font-${font ?? 'theme'}`}
                 >

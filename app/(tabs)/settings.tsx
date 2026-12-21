@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Chip, List, RadioButton, Switch } from 'react-native-paper';
+import { List, RadioButton, Switch } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -17,6 +17,7 @@ import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -229,7 +230,6 @@ function RegionChips({
         <Chip
           key={region}
           selected={value === region}
-          showSelectedOverlay
           onPress={() => onChange(region)}
           testID={`settings-region-${region}`}
         >

@@ -63,6 +63,7 @@ const OVERRIDES: Record<string, PropertyRule> = {
   artichoke: { piece: 120 },
   radish: { piece: 10 },
   lettuce: { piece: 300 },
+  iceberg_lettuce: { piece: 400 },
   radicchio: { piece: 250 },
   endive: { piece: 300 },
   avocado: { piece: 140 },

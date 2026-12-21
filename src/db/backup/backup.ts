@@ -52,6 +52,7 @@ const TABLES: readonly TableSpec[] = [
   { name: 'stores', table: t.stores, own: eq(t.stores.isSeeded, false) },
   { name: 'price_records', table: t.priceRecords },
   { name: 'barcode_products', table: t.barcodeProducts },
+  { name: 'ingredient_spellings', table: t.ingredientSpellings },
   { name: 'recipe_origins', table: t.recipeOrigins },
   { name: 'recipe_themes', table: t.recipeThemes },
   { name: 'dish_family_members', table: t.dishFamilyMembers },

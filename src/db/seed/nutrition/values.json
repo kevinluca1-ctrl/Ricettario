@@ -2864,6 +2864,21 @@
   "sourceName": "Feta mind. 45 % Fett i. Tr.",
   "quality": "proxy"
  },
+ "ham": {
+  "kcal": 130.0,
+  "proteinG": 22.5,
+  "fatG": 3.7,
+  "satFatG": 1.328,
+  "carbsG": 0.74,
+  "sugarG": 0.74,
+  "fiberG": 0.0,
+  "saltG": 2.26,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "W424000",
+  "sourceName": "Schwein Kochschinken, Kochpökelware",
+  "quality": "exact"
+ },
  "hard_cheese": {
   "kcal": 423.0,
   "proteinG": 26.9,
@@ -2937,6 +2952,21 @@
   "sourceVersion": "4.0 (2025)",
   "sourceCode": "G630100",
   "sourceName": "Meerrettich roh",
+  "quality": "exact"
+ },
+ "iceberg_lettuce": {
+  "kcal": 18.0,
+  "proteinG": 1.5,
+  "fatG": 0.22,
+  "satFatG": 0.038,
+  "carbsG": 1.7,
+  "sugarG": 1.7,
+  "fiberG": 1.4,
+  "saltG": 0.078,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "G105100",
+  "sourceName": "Kopfsalat roh",
   "quality": "exact"
  },
  "idiazabal": {
@@ -3614,6 +3644,21 @@
   "sourceName": "Gouda 48 % Fett i. Tr.",
   "quality": "proxy"
  },
+ "minced_meat": {
+  "kcal": 236.0,
+  "proteinG": 18.8,
+  "fatG": 17.83,
+  "satFatG": 7.392,
+  "carbsG": 0.0,
+  "sugarG": 0.0,
+  "fiberG": 0.0,
+  "saltG": 0.142,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "U050100",
+  "sourceName": "Rind/Schwein, Hackfleisch gemischt, roh",
+  "quality": "exact"
+ },
  "mint": {
   "kcal": 57.6,
   "proteinG": 3.52,
@@ -4182,6 +4227,21 @@
   "sourceVersion": "4.0 (2025)",
   "sourceCode": "G640100",
   "sourceName": "Pastinake roh",
+  "quality": "exact"
+ },
+ "pasta": {
+  "kcal": 346.0,
+  "proteinG": 12.4,
+  "fatG": 1.6,
+  "satFatG": 0.233,
+  "carbsG": 68.833,
+  "sugarG": 2.015,
+  "fiberG": 3.406,
+  "saltG": 0.008,
+  "source": "BLS",
+  "sourceVersion": "4.0 (2025)",
+  "sourceCode": "E401000",
+  "sourceName": "Teigwaren eifrei, roh",
   "quality": "exact"
  },
  "peach": {

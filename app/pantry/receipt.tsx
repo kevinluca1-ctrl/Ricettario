@@ -1,16 +1,25 @@
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Card, Chip, HelperText, Surface, Text, useTheme } from 'react-native-paper';
+import {
+  ActivityIndicator,
+  Button,
+  Checkbox,
+  HelperText,
+  Icon,
+  Text,
+  TouchableRipple,
+  useTheme,
+} from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
+import { usualPlace } from '@/db/repositories/pantry';
 import { addStore, listStores } from '@/db/repositories/prices';
 import { importReceipt } from '@/db/repositories/receipts';
+import { foodResolver } from '@/db/repositories/spellings';
 import { useAccount } from '@/features/account/useAccount';
-import { guessIngredient } from '@/features/barcode/resolve';
 import { readReceiptWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Receipt } from '@/features/import/ai/receipt';
 import { scanToFile } from '@/features/import/filePrep';
@@ -22,22 +31,18 @@ import {
   checkTotal,
   matchStore,
   needsHouseholdQuestion,
-  packPriceCents,
   type ReceiptRow,
-  type RowKind,
 } from '@/features/receipt/receipt';
+import { ReceiptLineDialog } from '@/features/receipt/components/ReceiptLineDialog';
+import { formatAmount } from '@/features/recipes/format';
+import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { formatMoney } from '@/features/prices/prices';
 import { fold } from '@/features/search/text';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
-import { spacing } from '@/theme';
-
-const KINDS: readonly { kind: RowKind; key: 'foodKind' | 'householdKind' | 'ignoreKind' }[] = [
-  { kind: 'food', key: 'foodKind' },
-  { kind: 'household', key: 'householdKind' },
-  { kind: 'ignore', key: 'ignoreKind' },
-];
+import { radius, spacing } from '@/theme';
+import { BottomBar, Card, EmptyState } from '@/ui';
 
 /**
  * Import a shop receipt: the AI copies the lines, the user checks them and chooses the shop,
@@ -51,7 +56,11 @@ export default function ReceiptScreen() {
   const { email } = useAccount();
   const { householdItems, setPreference } = usePreferences();
   const known = useCatalogQuery('ingredients', listIngredients);
+  const resolve = useCatalogQuery('foodResolver', foodResolver);
   const stores = useDbQuery(listStores);
+  const { unitLabel } = useRecipeFormat();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [showLeftOut, setShowLeftOut] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -78,10 +87,9 @@ export default function ReceiptScreen() {
         setError(answer.error);
         return;
       }
-      const built = buildRows(
-        answer.data,
-        (name) => guessIngredient(known, { name, categories: [] }),
-        householdItems,
+      const categoryOf = new Map(known.map((food) => [food.id, food.category]));
+      const built = buildRows(answer.data, resolve, householdItems, (foodId, name) =>
+        usualPlace(foodId ? (categoryOf.get(foodId) ?? null) : null, name),
       );
       setReceipt(answer.data);
       setRows(built);
@@ -114,21 +122,11 @@ export default function ReceiptScreen() {
     }
   };
 
-  const update = (key: string, change: Partial<ReceiptRow>) =>
-    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
-
-  const setKind = (row: ReceiptRow, kind: RowKind) =>
-    update(row.key, {
-      kind,
-      include: kind !== 'ignore',
-      ingredientId:
-        kind === 'food'
-          ? (row.ingredientId ?? guessIngredient(known, { name: row.name, categories: [] }))
-          : null,
-    });
-
   const kept = rows.filter((row) => row.include && row.kind !== 'ignore');
-  const check = useMemo(() => (receipt ? checkTotal(receipt) : null), [receipt]);
+  const leftOut = rows.filter((row) => !kept.includes(row));
+  const check = useMemo(() => (receipt ? checkTotal(rows, receipt.total) : null), [receipt, rows]);
+  const editingRow = rows.find((row) => row.key === editing);
+  const keptCents = kept.reduce((sum, row) => sum + (row.lineCents ?? 0), 0);
   const euro = !receipt?.currency || receipt.currency.toUpperCase() === 'EUR';
   const money = (cents: number) => formatMoney(cents / 100, language);
 
@@ -141,151 +139,301 @@ export default function ReceiptScreen() {
     setRows([]);
   };
 
-  return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: t('receipt.title') }} />
-      <Text variant="bodyMedium" style={muted}>
-        {t('receipt.body')}
-      </Text>
-      {email === null ? (
-        <HelperText type="info" testID="receipt-sign-in">
-          {t('receipt.signIn')}
-        </HelperText>
-      ) : null}
-      <View style={styles.row}>
-        <Button
-          mode="contained"
-          icon="camera-outline"
-          disabled={busy || email === null}
-          onPress={() => void picker.fromCamera()}
-          testID="receipt-camera"
-        >
-          {t('receipt.camera')}
-        </Button>
-        <Button
-          mode="outlined"
-          icon="image-multiple-outline"
-          disabled={busy || email === null}
-          onPress={() => void picker.fromGallery()}
-          testID="receipt-gallery"
-        >
-          {t('receipt.gallery')}
-        </Button>
-      </View>
-      {busy ? (
-        <Text style={muted} testID="receipt-busy">
-          {t('receipt.working')}
-        </Text>
-      ) : null}
-      {error ? (
-        <HelperText type="error" testID="receipt-error">
-          {t(`import.errors.${error}`, { ns: 'recipes' })}
-        </HelperText>
-      ) : null}
-      {picker.error ? (
-        <HelperText type="error">{t(`photos.${picker.error}`, { ns: 'recipes' })}</HelperText>
-      ) : null}
-      {savedCount !== null ? (
-        <Card mode="contained" testID="receipt-saved">
-          <Card.Content>
-            <Text variant="titleMedium">{t('receipt.saved', { count: savedCount })}</Text>
-          </Card.Content>
-        </Card>
-      ) : null}
+  const setIncluded = (row: ReceiptRow, include: boolean) => {
+    // Something the reader set aside needs to be told what it is first.
+    if (include && row.kind === 'ignore') {
+      setEditing(row.key);
+      return;
+    }
+    setRows((current) =>
+      current.map((item) => (item.key === row.key ? { ...item, include } : item)),
+    );
+  };
 
-      {receipt ? (
-        <View style={styles.review} testID="receipt-review">
-          <Text variant="titleMedium">{t('receipt.shop')}</Text>
-          <StorePicker stores={stores} value={store} onChange={setStore} testID="receipt-store" />
-          {receipt.date ? (
+  const lineDetails = (row: ReceiptRow) =>
+    [
+      row.packQuantity !== null && row.unit
+        ? `${row.count > 1 ? `${formatAmount(row.count, null, language)} × ` : ''}${formatAmount(row.packQuantity, row.unit, language)} ${unitLabel(row.unit, row.packQuantity)}`
+        : row.count !== 1
+          ? `${formatAmount(row.count, null, language)} ×`
+          : null,
+      row.kind === 'food'
+        ? t(`locations.${row.location}`)
+        : row.kind === 'household'
+          ? t('receipt.householdKind')
+          : row.sourceKind === 'durable'
+            ? t('receipt.durableHint')
+            : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+  const line = (row: ReceiptRow, index: number) => (
+    <TouchableRipple
+      key={row.key}
+      onPress={() => setEditing(row.key)}
+      accessibilityRole="button"
+      testID={`receipt-row-${row.key}`}
+    >
+      <View
+        style={[
+          styles.line,
+          index > 0 && styles.divider,
+          { borderTopColor: theme.colors.outlineVariant },
+        ]}
+      >
+        <Checkbox
+          status={kept.includes(row) ? 'checked' : 'unchecked'}
+          onPress={() => setIncluded(row, !kept.includes(row))}
+          testID={`receipt-include-${row.key}`}
+        />
+        <View style={styles.lineText}>
+          <Text variant="titleMedium" numberOfLines={2}>
+            {row.name || row.text}
+          </Text>
+          {lineDetails(row) ? (
             <Text variant="bodySmall" style={muted}>
-              {t('receipt.date')}: {receipt.date}
-              {receipt.total !== null
-                ? ` · ${t('receipt.total', { value: money(Math.round(receipt.total * 100)) })}`
-                : ''}
+              {lineDetails(row)}
             </Text>
           ) : null}
-          {check ? (
-            <HelperText type={check.matches ? 'info' : 'error'} visible testID="receipt-check">
-              {check.matches
-                ? t('receipt.totalOk')
-                : check.unreadable > 0
-                  ? t('receipt.unreadable', { count: check.unreadable })
-                  : t('receipt.totalOff', {
-                      sum: money(check.sumCents),
-                      total: money(check.totalCents),
-                    })}
-            </HelperText>
-          ) : null}
-          {!euro ? (
-            <HelperText type="info" visible testID="receipt-currency">
-              {t('receipt.currency')}
-            </HelperText>
-          ) : null}
-          {rows.map((row) => (
-            <Surface
-              key={row.key}
-              style={[styles.line, !row.include && styles.off]}
-              elevation={1}
-              testID={`receipt-row-${row.key}`}
+        </View>
+        <Text
+          variant="titleSmall"
+          style={row.lineCents === null ? { color: theme.colors.error } : undefined}
+          testID={`receipt-price-${row.key}`}
+        >
+          {row.lineCents === null ? t('receipt.noPrice') : money(row.lineCents)}
+        </Text>
+      </View>
+    </TouchableRipple>
+  );
+
+  return (
+    <View style={styles.screen}>
+      <Stack.Screen options={{ title: t('receipt.title') }} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {savedCount !== null ? (
+          <Card style={styles.saved} testID="receipt-saved">
+            <Icon source="check-circle-outline" size={24} color={theme.colors.primary} />
+            <Text variant="titleMedium" style={styles.lineText}>
+              {t('receipt.saved', { count: savedCount })}
+            </Text>
+          </Card>
+        ) : null}
+
+        {busy ? (
+          <View style={styles.busy} testID="receipt-busy">
+            <ActivityIndicator />
+            <Text style={muted}>{t('receipt.working')}</Text>
+          </View>
+        ) : null}
+
+        {!receipt && !busy ? (
+          <EmptyState
+            icon="receipt-text-outline"
+            title={t('receipt.intro')}
+            body={t('receipt.body')}
+          >
+            {email === null ? (
+              <HelperText type="info" testID="receipt-sign-in">
+                {t('receipt.signIn')}
+              </HelperText>
+            ) : null}
+            <Button
+              mode="contained"
+              icon="camera-outline"
+              disabled={email === null}
+              onPress={() => void picker.fromCamera()}
+              testID="receipt-camera"
             >
-              <Text variant="bodySmall" style={muted} numberOfLines={1}>
-                {t('receipt.printed', { text: row.text })}
+              {t('receipt.camera')}
+            </Button>
+            <Button
+              mode="outlined"
+              icon="image-multiple-outline"
+              disabled={email === null}
+              onPress={() => void picker.fromGallery()}
+              testID="receipt-gallery"
+            >
+              {t('receipt.gallery')}
+            </Button>
+          </EmptyState>
+        ) : null}
+        {error ? (
+          <HelperText type="error" testID="receipt-error">
+            {t(`import.errors.${error}`, { ns: 'recipes' })}
+          </HelperText>
+        ) : null}
+        {picker.error ? (
+          <HelperText type="error">{t(`photos.${picker.error}`, { ns: 'recipes' })}</HelperText>
+        ) : null}
+
+        {receipt ? (
+          <View style={styles.review} testID="receipt-review">
+            <Text variant="titleMedium">{t('receipt.shop')}</Text>
+            <StorePicker stores={stores} value={store} onChange={setStore} testID="receipt-store" />
+            {receipt.date || receipt.total !== null ? (
+              <Text variant="bodyMedium" style={muted}>
+                {[
+                  receipt.date,
+                  receipt.total !== null
+                    ? t('receipt.total', { value: money(Math.round(receipt.total * 100)) })
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
-              <StableTextInput
-                mode="outlined"
-                dense
-                label={t('receipt.nameLabel')}
-                value={row.name}
-                onChangeText={(name) => update(row.key, { name })}
-                testID={`receipt-name-${row.key}`}
-              />
-              <View style={styles.row}>
-                {KINDS.map(({ kind, key }) => (
-                  <Chip
-                    key={kind}
-                    selected={row.kind === kind}
-                    onPress={() => setKind(row, kind)}
-                    testID={`receipt-kind-${row.key}-${kind}`}
-                  >
-                    {t(`receipt.${key}`)}
-                  </Chip>
-                ))}
+            ) : null}
+            {check ? (
+              <View
+                style={[
+                  styles.check,
+                  {
+                    backgroundColor: check.matches
+                      ? theme.colors.secondaryContainer
+                      : theme.colors.tertiaryContainer,
+                  },
+                ]}
+                testID="receipt-check"
+              >
+                <Icon
+                  source={check.matches ? 'check' : 'alert-outline'}
+                  size={18}
+                  color={
+                    check.matches
+                      ? theme.colors.onSecondaryContainer
+                      : theme.colors.onTertiaryContainer
+                  }
+                />
+                <Text
+                  variant="bodyMedium"
+                  style={[
+                    styles.lineText,
+                    {
+                      color: check.matches
+                        ? theme.colors.onSecondaryContainer
+                        : theme.colors.onTertiaryContainer,
+                    },
+                  ]}
+                >
+                  {check.matches
+                    ? t('receipt.totalOk')
+                    : check.unreadable > 0
+                      ? t('receipt.unreadable', { count: check.unreadable })
+                      : t('receipt.totalOff', {
+                          sum: money(check.sumCents),
+                          total: money(check.totalCents),
+                        })}
+                </Text>
               </View>
-              {row.sourceKind === 'durable' && row.kind === 'ignore' ? (
-                <Text variant="bodySmall" style={muted}>
-                  {t('receipt.durableHint')}
-                </Text>
-              ) : null}
-              {row.lineCents !== null ? (
-                <Text variant="bodyMedium" testID={`receipt-price-${row.key}`}>
-                  {row.count > 1
-                    ? `${row.count} x ${money(packPriceCents(row) ?? 0)} = ${money(row.lineCents)}`
-                    : money(row.lineCents)}
-                </Text>
-              ) : null}
-            </Surface>
-          ))}
+            ) : null}
+            {!euro ? (
+              <HelperText type="info" visible testID="receipt-currency">
+                {t('receipt.currency')}
+              </HelperText>
+            ) : null}
+
+            <View style={styles.sectionHead}>
+              <Text variant="titleMedium">{t('receipt.items', { count: kept.length })}</Text>
+              <Text variant="bodySmall" style={muted}>
+                {t('receipt.tapHint')}
+              </Text>
+            </View>
+            {kept.length > 0 ? (
+              <Card>{kept.map(line)}</Card>
+            ) : (
+              <Text style={muted}>{t('receipt.noRows')}</Text>
+            )}
+
+            {leftOut.length > 0 ? (
+              <Card quiet>
+                <TouchableRipple
+                  onPress={() => setShowLeftOut((open) => !open)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showLeftOut }}
+                  testID="receipt-left-out"
+                >
+                  <View style={styles.leftOutHead}>
+                    <View style={styles.lineText}>
+                      <Text variant="titleSmall">
+                        {t('receipt.leftOut', { count: leftOut.length })}
+                      </Text>
+                      <Text variant="bodySmall" style={muted}>
+                        {t('receipt.leftOutHint')}
+                      </Text>
+                    </View>
+                    <Icon
+                      source={showLeftOut ? 'chevron-up' : 'chevron-down'}
+                      size={22}
+                      color={theme.colors.onSurfaceVariant}
+                    />
+                  </View>
+                </TouchableRipple>
+                {showLeftOut ? leftOut.map((row) => line(row, 1)) : null}
+              </Card>
+            ) : null}
+          </View>
+        ) : null}
+      </ScrollView>
+      {receipt ? (
+        <BottomBar>
           <Button
             mode="contained"
             icon="check"
+            style={styles.save}
+            contentStyle={styles.saveContent}
             disabled={kept.length === 0}
             onPress={save}
             testID="receipt-save"
           >
-            {t('receipt.save', { count: kept.length })}
+            {t('receipt.saveTotal', { count: kept.length, value: money(keptCents) })}
           </Button>
-        </View>
+        </BottomBar>
+      ) : null}
+      {editingRow ? (
+        <ReceiptLineDialog
+          key={editingRow.key}
+          row={editingRow}
+          foods={known}
+          resolve={resolve}
+          onCancel={() => setEditing(null)}
+          onApply={(next) => {
+            setRows((current) => current.map((row) => (row.key === next.key ? next : row)));
+            setEditing(null);
+          }}
+        />
       ) : null}
       <HouseholdPrompt visible={asking} onAnswer={answerHousehold} />
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl * 2 },
-  row: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  review: { gap: spacing.sm },
-  line: { padding: spacing.md, borderRadius: 12, gap: spacing.xs },
-  off: { opacity: 0.55 },
+  screen: { flex: 1 },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl },
+  review: { gap: 12 },
+  busy: { alignItems: 'center', gap: spacing.md, padding: spacing.xl },
+  saved: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: spacing.md },
+  check: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.sm,
+    padding: 12,
+  },
+  sectionHead: { gap: 2, marginTop: spacing.sm },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingLeft: spacing.xs,
+    paddingRight: spacing.md,
+    minHeight: 56,
+    paddingVertical: 6,
+  },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth },
+  lineText: { flex: 1 },
+  leftOutHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+  save: { flex: 1 },
+  saveContent: { height: 48 },
 });

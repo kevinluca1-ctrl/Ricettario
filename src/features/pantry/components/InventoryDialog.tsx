@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
-  Chip,
   Dialog,
   HelperText,
   List,
@@ -19,6 +18,8 @@ import { useTranslation } from 'react-i18next';
 import { StableTextInput } from '@/components/StableTextInput';
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
+import { foodResolver } from '@/db/repositories/spellings';
+import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { parsePriceCents } from './BoughtDialog';
@@ -26,6 +27,7 @@ import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { UNIT_GROUPS } from '@/features/recipes/units';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 /** Units that make sense for an amount at home. */
 const STOCK_UNITS = [
@@ -56,9 +58,10 @@ type Props = {
 
 export function InventoryDialog(props: Props) {
   const all = useCatalogQuery('ingredients', listIngredients);
+  const resolve = useCatalogQuery('foodResolver', foodResolver);
   const { item } = props;
   if (item === undefined) return null;
-  return <Content key={item?.id ?? 'new'} {...props} item={item} all={all} />;
+  return <Content key={item?.id ?? 'new'} {...props} item={item} all={all} resolve={resolve} />;
 }
 
 function Content({
@@ -69,7 +72,12 @@ function Content({
   onSave,
   onDelete,
   all,
-}: Props & { item: InventoryRow | null; all: ReturnType<typeof listIngredients> }) {
+  resolve,
+}: Props & {
+  item: InventoryRow | null;
+  all: ReturnType<typeof listIngredients>;
+  resolve: FoodResolver;
+}) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
@@ -92,6 +100,8 @@ function Content({
   const priceCents = parsePriceCents(price);
   const priceBad = priceCents === undefined;
   const nameBad = submitted && name.trim() === '';
+  // Picked from the list, or a typed name that clearly means a known food.
+  const linkedId = ingredientId ?? resolve(name);
   const suggestions = suggest ? matchIngredients(all, name, language, 5) : [];
 
   const save = () => {
@@ -99,7 +109,7 @@ function Content({
     if (name.trim() === '' || !parsed.ok || dateBad || priceBad) return;
     onSave({
       name,
-      ingredientId,
+      ingredientId: isHousehold ? null : linkedId,
       quantity: parsed.value,
       unit: parsed.value === null ? null : unit,
       location,
@@ -127,7 +137,9 @@ function Content({
                 setIngredientId(null);
                 setSuggest(true);
               }}
-              right={ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined}
+              right={
+                linkedId && !isHousehold ? <StableTextInput.Icon icon="link-variant" /> : undefined
+              }
             />
             {nameBad ? <HelperText type="error">{t('dialog.name')}</HelperText> : null}
             {suggestions.length > 0 ? (
@@ -149,7 +161,7 @@ function Content({
               </View>
             ) : null}
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {ingredientId ? t('dialog.linked') : t('dialog.notLinked')}
+              {linkedId ? t('dialog.linked') : t('dialog.notLinked')}
             </Text>
             {householdOn || isHousehold ? (
               <View style={styles.row}>
@@ -220,7 +232,6 @@ function Content({
                 <Chip
                   key={place}
                   selected={location === place}
-                  showSelectedOverlay
                   onPress={() => setLocation(place)}
                   testID={`pantry-location-${place}`}
                 >
@@ -247,7 +258,7 @@ function Content({
               value={price}
               keyboardType="decimal-pad"
               error={priceBad}
-              right={<StableTextInput.Affix text="EUR" />}
+              right={<StableTextInput.Affix text="€" />}
               testID="pantry-price"
               onChangeText={setPrice}
             />

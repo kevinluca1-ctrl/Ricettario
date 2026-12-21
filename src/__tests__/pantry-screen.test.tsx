@@ -16,6 +16,7 @@ import {
   listShopping,
 } from '@/db/repositories/pantry';
 import { createRecipe } from '@/db/repositories/recipes';
+import { foodResolver } from '@/db/repositories/spellings';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -58,9 +59,8 @@ describe('pantry screens', () => {
   it('adds an item at home, matched to a known food, and lists it under its place', async () => {
     await wrap(db, <PantryScreen />);
     expect(screen.getByTestId('stock-empty')).toBeTruthy();
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('stock-add'));
-    });
+    await press('stock-add-menu');
+    await press('stock-add');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('pantry-name'), 'Spaghetti');
     });
@@ -92,9 +92,8 @@ describe('pantry screens', () => {
 
   it('refuses a date that is not yyyy-mm-dd', async () => {
     await wrap(db, <PantryScreen />);
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('stock-add'));
-    });
+    await press('stock-add-menu');
+    await press('stock-add');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('pantry-name'), 'Milk');
     });
@@ -290,7 +289,7 @@ describe('pantry screens', () => {
     mockParams.id = id;
     mockParams.servings = undefined;
     await wrap(db, <RecipePantryScreen />);
-    expect(screen.getByTestId('cost-total').props.children.join('')).toContain('0.65 EUR');
+    expect(screen.getByTestId('cost-total').props.children.join('')).toContain('€0.65');
     expect(screen.getByTestId('cost-missing')).toBeTruthy();
   });
 
@@ -310,6 +309,7 @@ describe('pantry screens', () => {
 
   it('keeps the price typed for an item at home', async () => {
     await wrap(db, <PantryScreen />);
+    await press('stock-add-menu');
     await press('stock-add');
     await type('pantry-name', 'Olive oil');
     await type('pantry-quantity', '750');
@@ -401,5 +401,35 @@ describe('pantry screens', () => {
     expect(screen.queryByText('Toilet paper')).toBeNull();
     expect(screen.getByText('Spaghetti')).toBeTruthy();
     await AsyncStorage.clear();
+  });
+
+  it('lists tracked household items at home too, and counts them only while tracked', async () => {
+    addInventoryItem(db, { name: 'Dish soap', kind: 'household', quantity: 1, unit: 'pc' });
+    addInventoryItem(db, { name: 'Rice', quantity: 500, unit: 'g' });
+    await wrap(db, <PantryScreen />);
+    expect(screen.queryByText('Dish soap')).toBeNull();
+    expect(screen.getByText('At home (1)')).toBeTruthy();
+    await screen.unmount();
+    await AsyncStorage.setItem('settings.householdItems', 'on');
+    await wrap(db, <PantryScreen />);
+    expect(await screen.findByText('Dish soap')).toBeTruthy();
+    expect(screen.getByTestId('stock-household')).toBeTruthy();
+    expect(screen.getByText('At home (2)')).toBeTruthy();
+  });
+
+  it('links a typed name to the food it means, and learns a name the user links', async () => {
+    await wrap(db, <PantryScreen />);
+    await press('segment-shopping');
+    await type('shopping-add', 'Eggs');
+    await press('shopping-add-button');
+    expect(listShopping(db)[0]).toMatchObject({ name: 'Eggs', ingredientId: 'egg' });
+
+    const id = addInventoryItem(db, { name: 'Zzyzx', quantity: 1, unit: 'pc' });
+    await press('segment-stock');
+    await press(`stock-${id}`);
+    await type('pantry-name', 'Spaghetti');
+    await press('pantry-suggestion-spaghetti');
+    await press('pantry-save');
+    expect(foodResolver(db)('zzyzx')).toBe('spaghetti');
   });
 });

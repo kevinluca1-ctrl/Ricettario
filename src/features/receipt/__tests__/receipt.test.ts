@@ -86,7 +86,7 @@ describe('receipt rows', () => {
 
 describe('total check', () => {
   it('says when the lines add up to the printed total', () => {
-    expect(checkTotal(receipt)).toEqual({
+    expect(checkTotal(buildRows(receipt, guess, 'on'), receipt.total)).toEqual({
       sumCents: 1301,
       totalCents: 1301,
       unreadable: 0,
@@ -94,13 +94,16 @@ describe('total check', () => {
     });
   });
   it('flags a difference and unreadable prices, and has nothing without a total', () => {
-    expect(checkTotal({ ...receipt, total: 20 })?.matches).toBe(false);
+    expect(checkTotal(buildRows(receipt, guess, 'on'), 20)?.matches).toBe(false);
     const unreadable = {
       ...receipt,
       lines: [...receipt.lines, line({ name: 'Brot', lineTotal: null })],
     };
-    expect(checkTotal(unreadable)).toMatchObject({ unreadable: 1, matches: false });
-    expect(checkTotal({ ...receipt, total: null })).toBeNull();
+    expect(checkTotal(buildRows(unreadable, guess, 'on'), unreadable.total)).toMatchObject({
+      unreadable: 1,
+      matches: false,
+    });
+    expect(checkTotal(buildRows(receipt, guess, 'on'), null)).toBeNull();
   });
 });
 

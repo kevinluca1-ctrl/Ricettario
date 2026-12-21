@@ -151,6 +151,9 @@ describe('recipe list screen', () => {
     expect(screen.getByText('Carbonara')).toBeTruthy();
 
     await act(async () => {
+      fireEvent.press(screen.getByTestId('open-filters'));
+    });
+    await act(async () => {
       fireEvent.press(screen.getByTestId('filter-nutrition'));
     });
     await act(async () => {

@@ -2,6 +2,7 @@
 // the print; this file only sorts, converts and checks it. Prices are never changed here, only
 // compared with the printed total so a misread line shows up before it is saved.
 import type { Receipt, ReceiptKind } from '@/features/import/ai/receipt';
+import type { Place } from '@/features/pantry/aisles';
 
 /** What the user decides per row: food, a household item, or leave it out. */
 export type RowKind = 'food' | 'household' | 'ignore';
@@ -19,6 +20,10 @@ export type ReceiptRow = {
   kind: RowKind;
   include: boolean;
   ingredientId: string | null;
+  /** The user chose the food by hand: the printed name is remembered for next time. */
+  taught: boolean;
+  /** Where it goes at home. */
+  location: Place;
   count: number;
   packQuantity: number | null;
   unit: string | null;
@@ -38,10 +43,12 @@ export function buildRows(
   receipt: Receipt,
   guessFood: (name: string) => string | null,
   household: HouseholdMode,
+  placeOf: (ingredientId: string | null, name: string) => Place = () => 'pantry',
 ): ReceiptRow[] {
   return receipt.lines.map((line, index) => {
     const kind: RowKind =
       line.kind === 'food' ? 'food' : line.kind === 'household' ? 'household' : 'ignore';
+    const ingredientId = kind === 'food' ? guessFood(line.name) : null;
     const discount = line.lineTotal !== null && line.lineTotal < 0;
     return {
       key: `line-${index}`,
@@ -50,7 +57,9 @@ export function buildRows(
       sourceKind: line.kind,
       kind: discount ? 'ignore' : kind,
       include: !discount && (kind === 'food' || (kind === 'household' && household === 'on')),
-      ingredientId: kind === 'food' ? guessFood(line.name) : null,
+      ingredientId,
+      taught: false,
+      location: kind === 'food' ? placeOf(ingredientId, line.name) : 'pantry',
       count: line.count,
       packQuantity: line.packQuantity,
       unit: line.unit,
@@ -89,12 +98,18 @@ export type TotalCheck = {
   matches: boolean;
 };
 
-/** Do the lines add up to the printed total? Two cents of slack for rounding. Null without a total. */
-export function checkTotal(receipt: Receipt): TotalCheck | null {
-  const total = toCents(receipt.total);
+/**
+ * Do the lines add up to the printed total? Counts every line, also the ones left out, with the
+ * prices as corrected by the user. Two cents of slack for rounding. Null without a total.
+ */
+export function checkTotal(
+  rows: readonly Pick<ReceiptRow, 'lineCents'>[],
+  printedTotal: number | null,
+): TotalCheck | null {
+  const total = toCents(printedTotal);
   if (total === null) return null;
-  const sum = receipt.lines.reduce((acc, line) => acc + (toCents(line.lineTotal) ?? 0), 0);
-  const unreadable = receipt.lines.filter((line) => line.lineTotal === null).length;
+  const sum = rows.reduce((acc, row) => acc + (row.lineCents ?? 0), 0);
+  const unreadable = rows.filter((row) => row.lineCents === null).length;
   return {
     sumCents: sum,
     totalCents: total,

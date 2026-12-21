@@ -89,7 +89,7 @@ const LINK_WORDS = new Set(
 );
 
 /** Singular guesses: German, Italian and English plural endings. */
-function wordForms(word: string): string[] {
+export function wordForms(word: string): string[] {
   const forms = new Set([word]);
   // Two letters at least: "eier" -> "ei".
   const add = (form: string) => {
@@ -109,7 +109,7 @@ function wordForms(word: string): string[] {
   return [...forms];
 }
 
-type IngredientIndex = {
+export type IngredientIndex = {
   /** Whole names: "pecorino romano" -> pecorino_romano. */
   names: Map<string, string[]>;
   /** Words of short names: "pecorino" -> every pecorino, shortest name first. */

@@ -67,7 +67,7 @@ export function DietSummary({ inputs, rules, servings }: Props) {
         testID="allergen-line"
       >
         {allergens.allergens.length > 0
-          ? `${t('diets.allergensTitle')}: ${allergens.allergens.map((a) => t(`diets.allergens.${a}`)).join(', ')}`
+          ? `${t('diets.allergensTitle')}: ${allergens.allergens.map((a) => t(`diets.allergens.${a}`)).join(', ')}.`
           : t('diets.allergensNone')}
         {allergens.unknown ? ` ${t('diets.allergensUnknown')}` : ''}
       </Text>

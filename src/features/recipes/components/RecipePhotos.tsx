@@ -6,7 +6,6 @@ import {
   Button,
   Icon,
   IconButton,
-  Menu,
   Portal,
   Snackbar,
   Text,
@@ -38,7 +37,7 @@ import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSu
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
-import { ConfirmDialog } from '@/ui';
+import { ActionSheet, ConfirmDialog } from '@/ui';
 import { usePhotoImport } from '../usePhotoImport';
 
 type Props = {
@@ -47,6 +46,8 @@ type Props = {
   coverPhotoId: string | null;
   /** Wikidata item of the dish: a recipe without photos may get a Commons suggestion. */
   wikidataId?: string | null;
+  /** Space the see-through header needs above content that is not a photo. */
+  topInset?: number;
   /** Recipe title: the search text of "Browse web" (hidden when empty). */
   title?: string;
 };
@@ -61,6 +62,7 @@ export function RecipePhotos({
   coverPhotoId,
   wikidataId = null,
   title = '',
+  topInset = 0,
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -95,39 +97,43 @@ export function RecipePhotos({
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? null;
   // The cover is always first; older recipes may still have it further back.
   const ordered = cover ? [cover, ...photos.filter((photo) => photo.id !== cover.id)] : photos;
-  const pick = (source: () => Promise<void>) => {
-    setMenuOpen(false);
-    void source();
-  };
-
-  const addMenu = (anchor: React.ReactNode) => (
-    <Menu visible={menuOpen} onDismiss={() => setMenuOpen(false)} anchor={anchor}>
-      <Menu.Item
-        leadingIcon="camera-outline"
-        title={t('photos.camera')}
-        onPress={() => pick(fromCamera)}
-      />
-      <Menu.Item
-        leadingIcon="image-multiple-outline"
-        title={t('photos.gallery')}
-        onPress={() => pick(fromGallery)}
-      />
-      {canBrowse ? (
-        <Menu.Item
-          leadingIcon="web"
-          title={t('photos.web.menu')}
-          onPress={() => {
-            setMenuOpen(false);
-            setWebOpen(true);
-          }}
-          testID="browse-web-photos"
-        />
-      ) : null}
-    </Menu>
-  );
+  const openMenu = () => setMenuOpen(true);
 
   return (
     <View>
+      <ActionSheet
+        visible={menuOpen}
+        onDismiss={() => setMenuOpen(false)}
+        title={t('photos.add')}
+        groups={[
+          [
+            {
+              key: 'camera',
+              icon: 'camera-outline',
+              title: t('photos.camera'),
+              onPress: () => void fromCamera(),
+            },
+            {
+              key: 'gallery',
+              icon: 'image-multiple-outline',
+              title: t('photos.gallery'),
+              onPress: () => void fromGallery(),
+            },
+            ...(canBrowse
+              ? [
+                  {
+                    key: 'web',
+                    icon: 'web',
+                    title: t('photos.web.menu'),
+                    onPress: () => setWebOpen(true),
+                    testID: 'browse-web-photos',
+                  },
+                ]
+              : []),
+          ],
+        ]}
+      />
+      {suggestion.photo ? <View style={{ height: topInset }} /> : null}
       {suggestion.photo ? (
         <SuggestedPhotoCard
           photo={suggestion.photo}
@@ -148,23 +154,38 @@ export function RecipePhotos({
             crop={photoCrop(cover)}
             aspect={COVER_ASPECT}
           />
+          {photos.length === 1 ? (
+            <Pressable
+              onPress={openMenu}
+              hitSlop={8}
+              style={styles.addOnCover}
+              accessibilityRole="button"
+              accessibilityLabel={t('photos.add')}
+              testID="add-photo"
+            >
+              <Icon source="camera-plus-outline" size={20} color={palette.white} />
+            </Pressable>
+          ) : null}
         </Pressable>
       ) : (
-        addMenu(
-          <Pressable
-            onPress={() => setMenuOpen(true)}
-            style={[styles.placeholder, { backgroundColor: theme.colors.surfaceVariant }]}
-            testID="add-first-photo"
-          >
-            <Icon source="camera-plus-outline" size={32} color={theme.colors.onSurfaceVariant} />
-            <Text variant="labelLarge" style={{ color: theme.colors.onSurfaceVariant }}>
-              {t('photos.addFirst')}
-            </Text>
-          </Pressable>,
-        )
+        <Pressable
+          onPress={openMenu}
+          style={[
+            styles.placeholder,
+            { backgroundColor: theme.colors.surfaceVariant },
+            !suggestion.photo && { paddingTop: topInset, height: 120 + topInset },
+          ]}
+          accessibilityRole="button"
+          testID="add-first-photo"
+        >
+          <Icon source="camera-plus-outline" size={32} color={theme.colors.onSurfaceVariant} />
+          <Text variant="labelLarge" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('photos.addFirst')}
+          </Text>
+        </Pressable>
       )}
 
-      {photos.length > 0 ? (
+      {photos.length > 1 || (photos.length === 1 && !cover) ? (
         <ScrollView
           horizontal
           keyboardShouldPersistTaps="handled"
@@ -190,16 +211,14 @@ export function RecipePhotos({
               />
             </Pressable>
           ))}
-          {addMenu(
-            <Pressable
-              onPress={() => setMenuOpen(true)}
-              style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
-              accessibilityLabel={t('photos.add')}
-              testID="add-photo"
-            >
-              <Icon source="plus" size={24} color={theme.colors.onSurfaceVariant} />
-            </Pressable>,
-          )}
+          <Pressable
+            onPress={openMenu}
+            style={[styles.thumb, styles.addTile, { borderColor: theme.colors.outline }]}
+            accessibilityLabel={t('photos.add')}
+            testID="add-photo"
+          >
+            <Icon source="plus" size={24} color={theme.colors.onSurfaceVariant} />
+          </Pressable>
           {ordered.length > 1 ? (
             <Pressable
               onPress={() => setReordering(true)}
@@ -379,6 +398,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+  addOnCover: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    padding: 10,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },
   strip: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   thumb: { width: 64, height: 64, borderRadius: radius.sm },

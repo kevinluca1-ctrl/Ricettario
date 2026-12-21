@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, HelperText, Surface, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -15,7 +15,7 @@ import { SuggestionBar } from '@/features/suggestions/components/SuggestionBar';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
 import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
-import { ConfirmDialog } from '@/ui';
+import { Chip, ConfirmDialog } from '@/ui';
 import { parseQuantity } from '../format';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
 import type { RecipeInput } from '../schema';
@@ -238,7 +238,6 @@ export function RecipeForm({
                     <Chip
                       key={level}
                       selected={field.value === level}
-                      showSelectedOverlay
                       onPress={() => field.onChange(field.value === level ? null : level)}
                     >
                       {t(`difficulty.${level}`)}

@@ -9,6 +9,7 @@ import { ingredients, shoppingItems } from '../schema/tables';
 import type { AppDb } from '../types';
 import { putInStock } from './pantry';
 import { recordPrice } from './prices';
+import { learnSpelling } from './spellings';
 
 export type ReceiptImport = { stocked: number; household: number; ticked: number };
 
@@ -45,6 +46,7 @@ export function importReceipt(
           unit,
           kind,
           category,
+          location: row.location,
           priceCents: options.withPrices ? row.lineCents : null,
           storeId: options.storeId,
           barcode: null,
@@ -56,6 +58,11 @@ export function importReceipt(
         continue;
       }
       result.stocked += 1;
+      if (row.taught && row.ingredientId) {
+        for (const name of new Set([row.text, row.name])) {
+          learnSpelling(tx, name, row.ingredientId, now);
+        }
+      }
       const pack = packPriceCents(row);
       if (options.withPrices && pack !== null) {
         recordPrice(

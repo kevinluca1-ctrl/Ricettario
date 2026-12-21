@@ -138,7 +138,7 @@ function Content({
               value={price}
               keyboardType="decimal-pad"
               error={submitted && priceBad}
-              right={<StableTextInput.Affix text="EUR" />}
+              right={<StableTextInput.Affix text="€" />}
               testID="bought-price"
               onChangeText={setPrice}
             />
