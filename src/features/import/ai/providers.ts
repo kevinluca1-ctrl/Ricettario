@@ -24,6 +24,7 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   variant: 'cloudflare',
   family: 'cloudflare',
   illustrate: 'cloudflare',
+  ingredients: 'cloudflare',
 };
 
 export function providerFor(

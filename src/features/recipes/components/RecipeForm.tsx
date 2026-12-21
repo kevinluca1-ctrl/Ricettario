@@ -66,6 +66,7 @@ export function RecipeForm({ initialValues, onSubmit, unsaved = false, header }:
   const suggestions = useFormSuggestions(form);
   const title = useWatch({ control, name: 'title' });
   const servingsText = useWatch({ control, name: 'servings' });
+  const stepRows = useWatch({ control, name: 'steps' });
   const servingsValue = parseQuantity(servingsText);
   const servings = servingsValue.ok && servingsValue.value ? servingsValue.value : null;
   // Known dishes show while the title is being typed, until one is picked or the user
@@ -313,6 +314,8 @@ export function RecipeForm({ initialValues, onSubmit, unsaved = false, header }:
               onChange={field.onChange}
               error={fieldError('ingredients')}
               servings={servings}
+              title={title}
+              stepTexts={stepRows.map((step) => step.text)}
             />
           )}
         />

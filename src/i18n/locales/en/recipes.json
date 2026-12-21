@@ -696,5 +696,20 @@
     "noSteps": "This recipe has no steps to draw.",
     "saveFailed": "The picture could not be saved.",
     "step": "Step {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Suggest ingredients with AI",
+    "title": "Suggest ingredients",
+    "body": "The AI proposes ingredients this dish needs. It sees the title, the servings, your steps and the ingredients you already have. Nothing is added until you tick lines and tap Add.",
+    "needsTitle": "Give the recipe a title first.",
+    "run": "Suggest",
+    "working": "Thinking",
+    "estimate": "AI estimate, check the amount",
+    "fromSteps": "amount from your steps",
+    "noAmount": "no amount",
+    "note": "Amounts marked as an estimate are typical for the servings. Nutrition is calculated from what you keep.",
+    "none": "Nothing to add: no ingredient seems to be missing.",
+    "add": "Add {{count}}",
+    "close": "Close"
   }
 }

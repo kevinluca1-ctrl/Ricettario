@@ -23,6 +23,7 @@ const FILES = [
   'src/features/import/ai/recognize.ts',
   'src/features/import/ai/providers.ts',
   'src/features/import/ai/illustrate.ts',
+  'src/features/import/ai/ingredients.ts',
   'src/features/import/ai/modes.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');

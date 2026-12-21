@@ -407,6 +407,16 @@ describe('Edge Function: free provider and drawings', () => {
     expect(JSON.stringify(user)).toContain('data:image/jpeg;base64,AAAA');
   });
 
+  it('suggests ingredients on the free provider and counts them as the free pool', async () => {
+    modelAnswers = [JSON.stringify({ ingredients: [{ rawText: 'salt', name: 'salt' }] })];
+    const response = await call({ mode: 'ingredients', title: 'Soup', servings: 4 });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.suggestion.ingredients).toHaveLength(1);
+    expect(body.provider).toBe('cloudflare');
+    expect(anthropicCalls()).toBe(0);
+  });
+
   it('says "used up for now" when the free allowance is gone, without spending Anthropic', async () => {
     modelStatus = 429;
     const response = await call(ENRICH);

@@ -9,6 +9,7 @@ import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
 import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
 import { illustrationSchema, type Illustration } from './illustrate';
+import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredients';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
@@ -259,4 +260,21 @@ export function illustrateWithAi(
   client: SupabaseClient | null = getSupabase(),
 ): Promise<CallResult<Illustration>> {
   return callMode({ mode: 'illustrate', ...input }, illustrationSchema, client);
+}
+
+const ingredientsAnswerSchema = z.object({ suggestion: ingredientSuggestionSchema });
+
+/** Asks for ingredients the recipe is missing. Suggestions only; the user ticks what to add. */
+export async function suggestIngredientsWithAi(
+  input: {
+    title: string;
+    servings: number | null;
+    steps: string[];
+    existing: string[];
+    uiLanguage: 'de' | 'en' | 'it';
+  },
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<IngredientSuggestion>> {
+  const result = await callMode({ mode: 'ingredients', ...input }, ingredientsAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.suggestion } : result;
 }

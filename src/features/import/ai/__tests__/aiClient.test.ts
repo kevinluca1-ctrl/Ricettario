@@ -6,6 +6,7 @@ import {
   illustrateWithAi,
   readFilesWithAi,
   readWithAi,
+  suggestIngredientsWithAi,
   suggestDishWithAi,
   translateWithAi,
 } from '../aiClient';
@@ -230,5 +231,44 @@ describe('illustrateWithAi', () => {
       functions: { invoke },
     } as unknown as SupabaseClient);
     expect(result).toEqual({ ok: false, error: 'ai_invalid' });
+  });
+});
+
+describe('suggestIngredientsWithAi', () => {
+  const input = {
+    title: 'Carbonara',
+    servings: 2,
+    steps: ['Fry.'],
+    existing: ['spaghetti'],
+    uiLanguage: 'en' as const,
+  };
+
+  it('sends the dish and returns the checked lines', async () => {
+    const invoke = jest.fn().mockResolvedValue({
+      data: {
+        suggestion: {
+          ingredients: [{ rawText: 'guanciale', name: 'guanciale', quantity: 150, unit: 'g' }],
+        },
+      },
+      error: null,
+    });
+    const result = await suggestIngredientsWithAi(input, {
+      functions: { invoke },
+    } as unknown as SupabaseClient);
+    expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
+      body: { mode: 'ingredients', ...input },
+    });
+    expect(result.ok && result.data.ingredients[0]?.amountBasis).toBe('estimate');
+  });
+
+  it('is unavailable without an account and invalid for a wrong answer', async () => {
+    expect(await suggestIngredientsWithAi(input, null)).toEqual({
+      ok: false,
+      error: 'ai_unavailable',
+    });
+    const invoke = jest.fn().mockResolvedValue({ data: { suggestion: {} }, error: null });
+    expect(
+      await suggestIngredientsWithAi(input, { functions: { invoke } } as unknown as SupabaseClient),
+    ).toEqual({ ok: false, error: 'ai_invalid' });
   });
 });

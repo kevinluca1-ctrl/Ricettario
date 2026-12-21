@@ -140,7 +140,7 @@ All modes need a signed-in user. Nothing is stored or logged.
 Limits per signed-in user (table `ai_usage`, `src/features/import/ai/quota.ts`), three separate
 budgets: reading scans and PDFs (Anthropic) 40 units an hour and 150 a day; every other AI
 call (free provider) 120 an hour and 400 a day, drawings at most 120 a day; TheMealDB searches
-no AI limit, 150 a day. Found on the phone on 2026-12-21: with one shared limit, 12 searches
+no AI limit, 150 a day. Suggesting ingredients (mode `ingredients`, 3 units, free pool) is a free-provider call. Found on the phone on 2026-12-21: with one shared limit, 12 searches
 plus a few enrichments used up the hour.
 
 - Supabase free plan: enough for personal use. A free project may pause after a week

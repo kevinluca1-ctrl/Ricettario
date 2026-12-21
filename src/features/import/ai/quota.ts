@@ -14,7 +14,8 @@ export type UsageMode =
   | 'optimize'
   | 'variant'
   | 'family'
-  | 'illustrate';
+  | 'illustrate'
+  | 'ingredients';
 
 /** Relative cost of one call: a scan or PDF read costs the most, a dish lookup the least. */
 export const CALL_COST: Readonly<Record<UsageMode, number>> = {
@@ -29,6 +30,7 @@ export const CALL_COST: Readonly<Record<UsageMode, number>> = {
   variant: 8,
   family: 4,
   illustrate: 2,
+  ingredients: 3,
 };
 
 const NAMED_MODES = [
@@ -41,6 +43,7 @@ const NAMED_MODES = [
   'variant',
   'family',
   'illustrate',
+  'ingredients',
 ] as const;
 
 /** Which kind of call a request body is (the function counts it against the user's limit). */

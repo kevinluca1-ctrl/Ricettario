@@ -3,6 +3,7 @@
 // Shared with the function (zod and relative imports only).
 import type { CallModel } from './extract';
 import { enrichRecipe, enrichRequestSchema } from './enrich';
+import { ingredientsRequestSchema, suggestIngredients } from './ingredients';
 import { recognizeDish, recognizeRequestSchema } from './recognize';
 import { familyRequestSchema, suggestFamily } from './family';
 import { proposeVariant, variantRequestSchema } from './variant';
@@ -30,6 +31,20 @@ export async function handleMode(
       status: 200,
       body: {
         enrichment: result.enrichment,
+        promptVersion: result.promptVersion,
+        model: result.model,
+      },
+    };
+  }
+  if (body.mode === 'ingredients') {
+    const request = ingredientsRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await suggestIngredients(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: {
+        suggestion: result.suggestion,
         promptVersion: result.promptVersion,
         model: result.model,
       },

@@ -381,6 +381,12 @@ Last updated: 2026-12-19 (session 5)
   free-provider modes no longer use up the reading limit, so "used up for now" no longer
   appears after a few searches. Needs a redeploy of the function; no new migration.
 
+- "Suggest ingredients with AI" (2026-12-21): button in the recipe form's ingredient section,
+  mode `ingredients` on the free provider. The dialog lists lines with a tick box and a note
+  where the amount comes from (your steps, an AI estimate, none); nothing enters the form until
+  Add. Already present foods are dropped by the app. Needs migration
+  `20261222000000_ai_usage_free_mode_names.sql` (SQL Editor) and a redeploy. Phone check to add.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:

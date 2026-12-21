@@ -696,5 +696,20 @@
     "noSteps": "Questa ricetta non ha passaggi da disegnare.",
     "saveFailed": "Non è stato possibile salvare l'immagine.",
     "step": "Passaggio {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Suggerisci ingredienti con l'IA",
+    "title": "Suggerisci ingredienti",
+    "body": "L'IA propone gli ingredienti che questo piatto richiede. Vede il titolo, le porzioni, i tuoi passaggi e gli ingredienti già presenti. Non viene aggiunto nulla finché non selezioni le righe e tocchi Aggiungi.",
+    "needsTitle": "Dai prima un titolo alla ricetta.",
+    "run": "Suggerisci",
+    "working": "Penso",
+    "estimate": "stima dell'IA, controlla la quantità",
+    "fromSteps": "quantità dai tuoi passaggi",
+    "noAmount": "nessuna quantità",
+    "note": "Le quantità indicate come stima sono tipiche per le porzioni. I valori nutrizionali sono calcolati da ciò che tieni.",
+    "none": "Niente da aggiungere: sembra che non manchi nessun ingrediente.",
+    "add": "Aggiungi {{count}}",
+    "close": "Chiudi"
   }
 }

@@ -696,5 +696,20 @@
     "noSteps": "Dieses Rezept hat keine Schritte zum Zeichnen.",
     "saveFailed": "Das Bild konnte nicht gespeichert werden.",
     "step": "Schritt {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Zutaten mit KI vorschlagen",
+    "title": "Zutaten vorschlagen",
+    "body": "Die KI schlägt Zutaten vor, die dieses Gericht braucht. Sie sieht den Titel, die Portionen, deine Schritte und die vorhandenen Zutaten. Nichts wird hinzugefügt, bis du Zeilen ankreuzt und auf Hinzufügen tippst.",
+    "needsTitle": "Gib dem Rezept zuerst einen Titel.",
+    "run": "Vorschlagen",
+    "working": "Überlege",
+    "estimate": "KI-Schätzung, Menge prüfen",
+    "fromSteps": "Menge aus deinen Schritten",
+    "noAmount": "keine Menge",
+    "note": "Mengen mit Schätzung sind typisch für die Portionen. Die Nährwerte werden aus dem berechnet, was du behältst.",
+    "none": "Nichts hinzuzufügen: Es scheint keine Zutat zu fehlen.",
+    "add": "{{count}} hinzufügen",
+    "close": "Schließen"
   }
 }
