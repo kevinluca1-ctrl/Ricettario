@@ -850,13 +850,14 @@ estimate are pure functions with unit tests. Plan first, then implement.
 
 ### Phase 11: Selecting, recycle bin, homes and dictation
 
-- [ ] Proposed 2026-12-22, waits for approval. Built in this order, one commit series each.
+- [ ] Approved 2026-12-22 and built the same day in this order (ADR-0018, 0019, 0020). Ticked after
+  phone checks 63 to 72.
 
-**11.1 Recycle bin.** Recipes, stock and shopping lines get a `deleted_at` instead of being
-removed; then photos, own ingredients, shops and prices. Every delete asks first, then offers
+**11.1 Recycle bin.** What is deleted moves whole into one table (ADR-0018): recipes, stock,
+shopping lines, photos, own ingredients, shops, prices, homes and places. Every delete asks first, then offers
 Undo. The bin (Settings) restores or deletes for good and empties itself after 30 days. Photo
 files stay until then. Deleted things vanish from lists, search, Discover, pantry checks, cost
-and counts; a test covers every query. Backups contain the bin.
+and counts. Backups contain the bin.
 
 **11.2 Selecting.** Press and hold selects, taps add more, a bar shows the count and actions,
 Back ends it. One shared hook and bar for all lists, usable with a screen reader. Recipes: share

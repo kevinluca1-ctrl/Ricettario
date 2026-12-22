@@ -174,7 +174,7 @@
     "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
     "phone": {
       "title": "On your phone",
-      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app."
+      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app. What you delete stays in the recycle bin for 30 days."
     },
     "account": {
       "title": "Sign-in (optional)",
@@ -182,7 +182,11 @@
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own are also sent automatically so they can be translated."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+    },
+    "speech": {
+      "title": "Dictating",
+      "body": "If the language is installed on the phone, your voice is recognized only there. Otherwise the phone's speech service does it, which may send the audio to its provider, for example Google. The app asks once first, and you can switch it off again in Settings. Ricettario stores no audio."
     },
     "lookups": {
       "title": "Looking things up online",

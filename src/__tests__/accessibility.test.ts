@@ -91,6 +91,8 @@ describe.each([
     ['facts on the page', colors.secondary, colors.background],
     ['warnings on a card', colors.tertiary, card],
     ['errors on a card', colors.error, card],
+    ['additions of the AI', colors.onTertiaryContainer, colors.tertiaryContainer],
+    ['undo in the bar', colors.inversePrimary, colors.inverseSurface],
   ])('%s has at least 4.5 to 1', (_pair, text, surface) => {
     const hex = (value: string) => {
       const rgb = value.match(/\d+/g);

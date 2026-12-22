@@ -83,8 +83,9 @@ export function DictationField({
         </View>
       ) : null}
       {speech.downloading ? <HelperText type="info">{t('speech.downloading')}</HelperText> : null}
+      <Text variant="labelLarge">{label}</Text>
       <StableTextInput
-        label={label}
+        accessibilityLabel={label}
         value={value}
         onChangeText={(next) => {
           text.current = next;
@@ -126,6 +127,6 @@ export function DictationField({
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   mic: { minHeight: 52 },
-  text: { minHeight: 140 },
+  text: { minHeight: 160 },
   actions: { flexWrap: 'wrap' },
 });

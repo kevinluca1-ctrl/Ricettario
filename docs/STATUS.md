@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (welcome screen, tour, step images, one field design, brand)
+Last updated: 2026-12-22 (Phase 11: recycle bin, selecting, homes, dictation)
 
 ## Where we are
 
@@ -526,6 +526,24 @@ Cloud sync was decided against for now. Phone check 48.
 - `brand/logo-and-icons` (on `main`): new Ricettario icons (Android adaptive and themed, iOS
   light, dark and tinted, favicon) and `expo-splash-screen` with a light and a dark splash.
   Colours come from `src/theme`. Needs a new native build; not checked on the phone yet.
+
+## Selecting, recycle bin, homes, dictation (Phase 11, 2026-12-22)
+
+Built and tested on the Mac, not on the phone yet. **Needs one function deploy
+(`ai-extract-recipe`) and one new APK (microphone).** No SQL; migrations 0019 and 0020 run by
+themselves on the phone.
+
+- **Recycle bin (ADR-0018):** `repositories/trash.ts`, `src/features/trash/`, screen `/trash`. Every
+  delete goes through `requestTrash()`: question, bin, Undo.
+- **Selecting:** `src/ui/useSelection.ts` and `SelectionBar.tsx` for recipes, stock, shopping, photos, own
+  ingredients, prices and shops. Several recipes are shared as one text, PDF or Word file.
+- **Homes (ADR-0019):** `repositories/homes.ts`, `usePlaces`, screen `/pantry/homes`.
+- **Dictation (ADR-0020):** `src/features/speech/` (microphone; without the native part only typing),
+  `src/features/dictation/` (said or added, numbers, dates), modes `dictate_stock` and
+  `dictate_recipe`, screen `/pantry/dictate`, "Tell the recipe" in the start screen.
+- **Found on the way:** deleting a shop that a stock or list line used crashed; fixed with a test.
+- **Not measured:** how well the free model quotes. See ADR-0020 for the switch.
+- Phone checks 63 to 72.
 
 ## Waiting for the user
 

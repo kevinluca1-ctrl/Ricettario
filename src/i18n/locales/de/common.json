@@ -174,7 +174,7 @@
     "intro": "Ricettario ist eine private App ohne Werbung und ohne Tracking. Deine Rezepte liegen auf deinem Handy.",
     "phone": {
       "title": "Auf deinem Handy",
-      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten."
+      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten. Was du löschst, bleibt 30 Tage im Papierkorb."
     },
     "account": {
       "title": "Anmeldung (freiwillig)",
@@ -182,7 +182,11 @@
     },
     "ai": {
       "title": "KI-Funktionen",
-      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter automatisch mit, damit sie übersetzt werden."
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
+    },
+    "speech": {
+      "title": "Diktieren",
+      "body": "Ist die Sprache auf dem Handy geladen, wird deine Stimme nur dort erkannt. Sonst übernimmt das der Sprachdienst des Handys, der den Ton an seinen Anbieter senden kann, zum Beispiel Google. Die App fragt vorher einmal, und du kannst es in den Einstellungen wieder ausschalten. Ricettario speichert keinen Ton."
     },
     "lookups": {
       "title": "Nachschlagen im Internet",

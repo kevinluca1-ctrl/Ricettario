@@ -99,11 +99,38 @@ an amount, preparation or brackets is reduced to its clean spelling first. Match
 guesses by a contained word ("salt" is never "salted butter").
 _Avoid_: Synonym, Alias (used in code for the table, see ADR-0008).
 
+## Kitchen
+
+**Home**:
+A flat or house with its own storage places, stock and shopping list. The pantry shows one Home or
+all of them.
+_Avoid_: Household (means non-food items in the app).
+
+**Storage place**:
+A fridge, freezer, pantry or spice shelf of a Home, with an optional name and Spot.
+_Avoid_: Location (in code the kind of a Storage place).
+
+**Spot**:
+Where in the Home a Storage place stands, such as "Basement".
+_Avoid_: Room, Place.
+
+**Recycle bin**:
+Where everything deleted stays for 30 days, whole, until it is restored or removed.
+_Avoid_: Archive, Trash (only in code).
+
 ## AI
+
+**Said**:
+A dictated value whose words our code found in the transcript.
+_Avoid_: Recognized, Confirmed.
+
+**Added**:
+A dictated recipe's value that was not Said. Left out until the user ticks it.
+_Avoid_: Suggestion (those fill fields and are then marked).
 
 **Mode**:
 One kind of request to the single Edge Function (read, compose, translate, dish, themealdb, enrich,
-recognize, optimize, variant, family). Each has a cost in the usage limits.
+recognize, optimize, variant, family, dictate_stock, dictate_recipe). Each has a cost in the usage limits.
 _Avoid_: Endpoint, Function (there is one function).
 
 **Usage cost**:

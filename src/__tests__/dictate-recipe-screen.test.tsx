@@ -133,7 +133,9 @@ describe('telling a recipe', () => {
       expect.objectContaining({ transcript: SPEECH, uiLanguage: 'en' }),
     );
     expect(screen.getByTestId('said-title')).toHaveTextContent(/You said/);
-    expect(screen.getByTestId('said-item:0:0')).toHaveTextContent(/1000 g Potatoes/);
+    expect(screen.getByTestId('said-item:0:0')).toHaveTextContent(
+      /1000 g PotatoesYou said: "one kilo of potatoes"/,
+    );
     // The amount nobody said is not in the said line but an addition of its own.
     expect(screen.getByTestId('said-item:0:1')).not.toHaveTextContent(/2/);
     for (const key of ['description', 'prepMin', 'item:0:1:amount', 'item:0:2', 'step:1']) {

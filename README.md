@@ -26,13 +26,13 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 ## At a glance
 
-|                                |                                                                                                 |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| 📖 **Every recipe, one place** | Type it, paste a link, photograph a handwritten page, or let the AI write a first draft         |
-| 👩‍🍳 **Made for the stove**      | One step per screen, timers, scaled amounts, and a display that stays on                        |
-| 🥕 **A pantry that thinks**    | Barcodes, receipts and expiry dates; the app knows what you can cook tonight                    |
-| 🌍 **Three languages**         | The app and your recipes in German, English and Italian                                         |
-| 🔒 **Yours**                   | Everything lives on the phone and works offline. No account needed for recipes, pantry or lists |
+|                                |                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| 📖 **Every recipe, one place** | Type it, tell it, paste a link, photograph a handwritten page, or let the AI write a first draft |
+| 👩‍🍳 **Made for the stove**      | One step per screen, timers, scaled amounts, and a display that stays on                         |
+| 🥕 **A pantry that thinks**    | Barcodes, receipts and expiry dates; the app knows what you can cook tonight                     |
+| 🌍 **Three languages**         | The app and your recipes in German, English and Italian                                          |
+| 🔒 **Yours**                   | Everything lives on the phone and works offline. No account needed for recipes, pantry or lists  |
 
 ## Features
 
@@ -46,6 +46,7 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
 - **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
+- **Just tell it.** Speak the recipe and the AI writes it down. What it adds is coloured and only goes in if you tick it.
 - **Coming from another app?** Import from Paprika or Mealie.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
@@ -131,6 +132,8 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **At home**
 
 - Fridge, freezer and pantry, with what to use soon at the top
+- Several homes and storage places, such as the freezer in the basement
+- Read out what is there, and amounts, dates and places are sorted for you
 - Scan a barcode from any country and the product is filled in
 - Photograph a shelf and confirm what the AI sees
 - After cooking, take the used amounts out of stock
@@ -175,14 +178,15 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 You see and confirm what the AI suggests before it goes into a recipe. The one exception is the translated names of your own ingredients and tags, which are added automatically, marked as AI and editable.
 
-| The AI can                        | What stays with you or the app's own code             |
-| --------------------------------- | ----------------------------------------------------- |
-| Read links, scans, PDFs, receipts | You review the draft and answer questions about it    |
-| Write a full draft from a name    | You keep, change or drop it                           |
-| Improve the method                | Food-safety temperatures are checked by the app       |
-| Make a diet variant               | The app checks the diet itself; the original stays    |
-| Translate a recipe                | Amounts and times stay as they were                   |
-| Make an image for a step          | Labelled as an AI image, and kept only if you want it |
+| The AI can                        | What stays with you or the app's own code                       |
+| --------------------------------- | --------------------------------------------------------------- |
+| Read links, scans, PDFs, receipts | You review the draft and answer questions about it              |
+| Write a full draft from a name    | You keep, change or drop it                                     |
+| Write down what you dictate       | The app checks what you really said; you approve every addition |
+| Improve the method                | Food-safety temperatures are checked by the app                 |
+| Make a diet variant               | The app checks the diet itself; the original stays              |
+| Translate a recipe                | Amounts and times stay as they were                             |
+| Make an image for a step          | Labelled as an AI image, and kept only if you want it           |
 
 Scaling, units, nutrition, diets and costs always come from tested code, never from a model.
 
@@ -190,6 +194,8 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 
 - **Share** as text for WhatsApp, as a PDF in three looks, or as a Word file, in any language the recipe has
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
+- **Recycle bin:** what you delete can be brought back for 30 days
+- **Press and hold** to select several recipes, items or photos, and share, move or delete them together
 - **Manual backup and restore** as one ZIP with recipes and photos
 - **Guided tour** through all features in twelve short steps, available again in the settings
 - **Light and dark** look, large text and screen reader support

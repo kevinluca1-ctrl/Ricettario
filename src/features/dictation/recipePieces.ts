@@ -93,14 +93,14 @@ export function recipePieces(recipe: DictatedRecipe, transcript: string): Piece[
     group.items.forEach((item, i) => {
       const key = `item:${g}:${i}`;
       const said = wasSaid(item.heard, transcript) || nameWasSaid(item.name, transcript);
-      add('ingredients', 'ingredient', key, said, item.heard, [g, i]);
+      const words = item.heardAmount ?? '';
+      const amountSaid =
+        wasSaid(words, transcript) &&
+        (item.quantity === null || amountWasSaid(item.quantity, words));
+      add('ingredients', 'ingredient', key, said, amountSaid ? words : item.heard, [g, i]);
       // An added ingredient is taken or left as a whole.
       if (!said) return;
       if (item.quantity !== null || item.unitText !== null || item.unit !== null) {
-        const words = item.heardAmount ?? '';
-        const amountSaid =
-          wasSaid(words, transcript) &&
-          (item.quantity === null || amountWasSaid(item.quantity, words));
         add('ingredients', 'amount', `${key}:amount`, amountSaid, words, [g, i]);
       }
       if (item.preparation !== null) {

@@ -21,3 +21,6 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0015 | [One start for every new recipe](0015-one-start-for-every-new-recipe.md)                                                                       | Accepted |
 | 0016 | [Recipes and own ingredients in every language](0016-recipes-and-own-ingredients-in-every-language.md)                                         | Accepted |
 | 0017 | [Step images are described scenes, checked for writing](0017-step-images-are-described-scenes-checked-for-writing.md)                          | Accepted |
+| 0018 | [Deleted things move whole into the bin](0018-deleted-things-move-whole-into-the-bin.md)                                                       | Accepted |
+| 0019 | [Homes hold storage places](0019-homes-hold-storage-places.md)                                                                                 | Accepted |
+| 0020 | [Dictation separates what was said from what the AI added](0020-dictation-separates-said-from-added.md)                                        | Accepted |

@@ -174,7 +174,7 @@
     "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
     "phone": {
       "title": "Sul tuo telefono",
-      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app."
+      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app. Quello che elimini resta nel cestino per 30 giorni."
     },
     "account": {
       "title": "Accesso (facoltativo)",
@@ -182,7 +182,11 @@
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag, per tradurli."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+    },
+    "speech": {
+      "title": "Dettatura",
+      "body": "Se la lingua è installata sul telefono, la voce viene riconosciuta solo lì. Altrimenti lo fa il servizio vocale del telefono, che può inviare l'audio al suo fornitore, per esempio Google. L'app te lo chiede una volta prima e puoi disattivarlo nelle impostazioni. Ricettario non salva l'audio."
     },
     "lookups": {
       "title": "Ricerche online",
