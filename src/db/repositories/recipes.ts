@@ -470,23 +470,11 @@ export function listRecipes(
   filter: RecipeFilter = {},
   choice?: TitleChoice,
 ): RecipeSummary[] {
-  const saved = new Map(
-    choice
-      ? db
-          .select({ id: recipeTranslations.recipeId, title: recipeTranslations.title })
-          .from(recipeTranslations)
-          .where(eq(recipeTranslations.language, choice.language))
-          .all()
-          .map((row) => [row.id, row.title])
-      : [],
-  );
   const rows = db
     .select({
       id: recipes.id,
       title: recipes.title,
-      dishLocalName: recipes.dishLocalName,
-      languageOriginal: recipes.languageOriginal,
-      titleNames: recipes.titleNames,
+      otherTitle: sql<string | null>`NULL`,
       cuisine: recipes.cuisine,
       course: recipes.course,
       tags: recipes.tags,
@@ -514,18 +502,34 @@ export function listRecipes(
     .leftJoin(photos, eq(photos.id, recipes.coverPhotoId))
     .where(and(...filterConditions(filter)))
     .orderBy(desc(recipes.isFavorite), sql`${recipes.title} COLLATE NOCASE`)
-    .all()
-    .map(({ dishLocalName, languageOriginal, titleNames, ...row }) => ({
-      ...row,
-      ...(choice
-        ? recipeTitles(
-            { title: row.title, dishLocalName, languageOriginal, titleNames },
-            saved.get(row.id),
-            choice,
-          )
-        : { otherTitle: null }),
-    }));
+    .all();
   if (!choice) return rows;
+  // Read on their own: most callers do not need them, and unpacking them for every row costs time.
+  const names = new Map(
+    db
+      .select({
+        id: recipes.id,
+        title: recipes.title,
+        dishLocalName: recipes.dishLocalName,
+        languageOriginal: recipes.languageOriginal,
+        titleNames: recipes.titleNames,
+        saved: recipeTranslations.title,
+      })
+      .from(recipes)
+      .leftJoin(
+        recipeTranslations,
+        and(
+          eq(recipeTranslations.recipeId, recipes.id),
+          eq(recipeTranslations.language, choice.language),
+        ),
+      )
+      .all()
+      .map((row) => [row.id, row]),
+  );
+  for (const row of rows) {
+    const source = names.get(row.id);
+    if (source) Object.assign(row, recipeTitles(source, source.saved, choice));
+  }
   return rows.sort(
     (a, b) =>
       Number(b.isFavorite) - Number(a.isFavorite) ||

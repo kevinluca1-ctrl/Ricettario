@@ -92,6 +92,9 @@ it('measures what one write makes the app recompute', async () => {
   const rules = listDietDefinitions(db);
   const results = {
     listRecipes: time('listRecipes (no filter)', () => listRecipes(db)),
+    listNamed: time('listRecipes (with both names, as the app asks)', () =>
+      listRecipes(db, {}, { language: 'de', first: 'translated' }),
+    ),
     listRecipesSearch: time('listRecipes (search + place filter)', () =>
       listRecipes(db, { search: 'reci', placeId: 'it' }),
     ),
