@@ -21,6 +21,7 @@ export type ExportOptions = {
   macros: boolean;
   origin: boolean;
   alsoKnownAs: boolean;
+  goodToKnow?: boolean;
   nutritionInputs: readonly NutritionInput[];
   originName: string | null;
   alsoKnownAsNames: readonly string[];
@@ -86,6 +87,7 @@ export function buildRecipeExport(detail: RecipeDetail, options: ExportOptions):
       durationSec: step.durationSec,
     })),
     tip: recipe.notes?.trim() ? recipe.notes.trim() : null,
+    goodToKnow: options.goodToKnow ? recipe.goodToKnow?.trim() || null : null,
     source: recipe.sourceAttribution?.trim() ? recipe.sourceAttribution.trim() : null,
   };
 }

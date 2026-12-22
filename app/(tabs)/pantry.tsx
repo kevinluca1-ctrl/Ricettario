@@ -6,6 +6,7 @@ import { Button, FAB, Snackbar, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { foodPlacer } from '@/db/repositories/ownFoods';
 import {
   addHouseholdToShopping,
   addInventoryItem,
@@ -305,7 +306,12 @@ export default function PantryScreen() {
         item={editing}
         householdOn={householdOn}
         onDismiss={() => setEditing(undefined)}
-        onSave={(input) => {
+        onSave={(entered) => {
+          // A food the list does not have becomes an ingredient of the user's own (ADR-0016).
+          const input =
+            entered.kind === 'household' || entered.ingredientId
+              ? entered
+              : { ...entered, ingredientId: foodPlacer(db, language)(entered.name) };
           if (editing) {
             // The user linked a name the app did not know: it knows it from now on.
             if (!editing.ingredientId && input.ingredientId && !resolve(editing.name)) {

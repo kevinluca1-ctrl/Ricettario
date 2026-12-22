@@ -5,6 +5,7 @@ import type { VariantType } from '../schema/types';
 import type { AppDb } from '../types';
 import { addRecipePhotos, type NewPhoto } from './photos';
 import { createRecipe, getRecipe, toRecipeInput } from './recipes';
+import { copyTranslations } from './translations';
 
 export type VariantOptions = {
   variantType: VariantType;
@@ -64,6 +65,8 @@ export function createVariant(
       })
       .where(eq(recipes.id, id))
       .run();
+
+    copyTranslations(tx, parentId, { id, title: options.title });
 
     const copies = options.photos ?? [];
     if (copies.length > 0) {

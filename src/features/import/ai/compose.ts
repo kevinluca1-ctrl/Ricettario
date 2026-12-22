@@ -135,6 +135,7 @@ export const composedSchema = z.object({
     .min(1)
     .max(40),
   notes: optionalText(1500),
+  goodToKnow: optionalText(1500),
 });
 export type Composed = z.output<typeof composedSchema>;
 
@@ -181,7 +182,8 @@ JSON shape (fill every field you can; use null or [] only where nothing fits):
     {"name": string, "quantity": number|null, "unit": ${UNIT_CODES.map((code) => `"${code}"`).join('|')}|null, "unitText": string|null, "preparation": string|null, "optional": boolean}
   ]}],
   "steps": [{"text": string, "durationMin": integer|null, "temperatureC": number|null}],
-  "notes": string|null            // tips, storage, substitutions
+  "notes": string|null,           // tips, storage, substitutions
+  "goodToKnow": string|null       // 40 to 100 words about the dish itself: where it is common, its occasion, what sets it apart. Only what is widely known; null when unsure or for an invented dish
 }
 
 Rules:

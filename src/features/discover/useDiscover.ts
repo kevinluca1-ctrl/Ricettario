@@ -28,7 +28,10 @@ export function useDiscover() {
   const allDishes = useCatalogQuery('dishes', listDishes);
   const rules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const recipes = useDbQuery(
-    useCallback((db) => listRecipes(db, { dietIds: dietProfile }), [dietProfile]),
+    useCallback(
+      (db) => listRecipes(db, { dietIds: dietProfile }, language),
+      [dietProfile, language],
+    ),
   );
   const traits = useDbQuery(listRecipeTraits);
   const allergens = useDbQuery(listRecipeAllergens);

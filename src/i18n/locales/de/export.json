@@ -24,7 +24,8 @@
     "alsoKnownAs": "Auch bekannt als",
     "optional": "optional",
     "shoppingTitle": "Einkaufsliste",
-    "minutes": "{{count}} Min."
+    "minutes": "{{count}} Min.",
+    "goodToKnow": "Gut zu wissen"
   },
   "pdf": {
     "theme": {
@@ -54,5 +55,10 @@
   "diets": "Passende Ernährungsformen",
   "docx": {
     "create": "Word-Datei erstellen"
-  }
+  },
+  "notTranslated": "Der Rezepttext ist nur auf {{language}} da. So geteilt sind nur Überschriften und Einheiten übersetzt.",
+  "incomplete": "Einige Texte sind in dieser Sprache noch nicht übersetzt.",
+  "unknownLanguage": "Für diese Sprache gibt es noch keine Übersetzung des Rezepts.",
+  "translateFirst": "Zuerst übersetzen",
+  "goodToKnow": "Gut zu wissen"
 }

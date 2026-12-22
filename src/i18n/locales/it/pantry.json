@@ -314,5 +314,43 @@
     "body": "Non è ancora salvato nulla. La foto andrebbe riletta.",
     "keep": "Continua",
     "discard": "Scarta"
+  },
+  "foods": {
+    "title": "Ingredienti propri",
+    "description": "Ingredienti aggiunti da te, in tutte le lingue",
+    "unnamed_one": "{{count}} nuovo nome manca in altre lingue",
+    "unnamed_other": "{{count}} nuovi nomi mancano in altre lingue",
+    "translateNow": "Aggiungi",
+    "intro": "Ingredienti che non erano nell'elenco dell'app. L'IA traduce da sola i nomi mancanti; tocca un ingrediente per modificarlo.",
+    "introByHand": "Ingredienti che non erano nell'elenco dell'app. Tocca un ingrediente per aggiungere il nome nelle altre lingue. Con un account lo fa l'IA.",
+    "missing": "Manca ancora: {{list}}",
+    "emptyTitle": "Ancora nessun ingrediente proprio",
+    "emptyBody": "Quando una ricetta contiene un ingrediente che l'app non conosce, compare qui.",
+    "byAi": "Tradotto dall'IA",
+    "category": "Tipo",
+    "unknownFacts": "L'app non conosce valori nutrizionali, diete e allergeni di questo ingrediente. Le ricette che lo contengono risultano non verificate.",
+    "deleteTitle": "Eliminare questo ingrediente?",
+    "deleteBody_one": "È usato in {{count}} riga di ricetta. Il testo resta.",
+    "deleteBody_other": "È usato in {{count}} righe di ricetta. Il testo resta.",
+    "categories": {
+      "vegetable": "Verdura",
+      "fruit": "Frutta",
+      "herb": "Erba aromatica",
+      "spice": "Spezia",
+      "dairy": "Latticino",
+      "egg": "Uovo",
+      "meat": "Carne",
+      "cured_meat": "Salumi",
+      "fish": "Pesce e frutti di mare",
+      "grain": "Cereali",
+      "pasta": "Pasta",
+      "legume": "Legumi",
+      "nut_seed": "Frutta secca e semi",
+      "oil_fat": "Oli e grassi",
+      "baking": "Per dolci",
+      "condiment": "Salse e condimenti",
+      "beverage": "Bevanda",
+      "other": "Altro"
+    }
   }
 }

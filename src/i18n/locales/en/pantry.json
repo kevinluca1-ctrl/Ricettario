@@ -314,5 +314,43 @@
     "body": "Nothing is saved yet. The photo would have to be read again.",
     "keep": "Keep checking",
     "discard": "Discard"
+  },
+  "foods": {
+    "title": "Own ingredients",
+    "description": "Ingredients you added, in all languages",
+    "unnamed_one": "{{count}} new name is missing in other languages",
+    "unnamed_other": "{{count}} new names are missing in other languages",
+    "translateNow": "Add them",
+    "intro": "Ingredients the app's list did not have. The AI translates missing names by itself; tap an ingredient to change it.",
+    "introByHand": "Ingredients the app's list did not have. Tap an ingredient to add its name in the other languages. With an account the AI does this for you.",
+    "missing": "Still missing: {{list}}",
+    "emptyTitle": "No own ingredients yet",
+    "emptyBody": "When a recipe names an ingredient the app does not know, it appears here.",
+    "byAi": "Translated by AI",
+    "category": "Kind",
+    "unknownFacts": "The app does not know the nutrition, diets and allergens of this ingredient. Recipes with it count as not checked.",
+    "deleteTitle": "Delete this ingredient?",
+    "deleteBody_one": "It is used in {{count}} recipe line. The text there is kept.",
+    "deleteBody_other": "It is used in {{count}} recipe lines. The text there is kept.",
+    "categories": {
+      "vegetable": "Vegetable",
+      "fruit": "Fruit",
+      "herb": "Herb",
+      "spice": "Spice",
+      "dairy": "Dairy",
+      "egg": "Egg",
+      "meat": "Meat",
+      "cured_meat": "Cured meat",
+      "fish": "Fish and seafood",
+      "grain": "Grain",
+      "pasta": "Pasta",
+      "legume": "Legume",
+      "nut_seed": "Nuts and seeds",
+      "oil_fat": "Oil and fat",
+      "baking": "Baking",
+      "condiment": "Sauce and condiment",
+      "beverage": "Drink",
+      "other": "Other"
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Vibration, View } from 'react-native';
 import {
   Button,
@@ -13,8 +13,6 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
-import { getRecipe } from '@/db/repositories/recipes';
 import {
   formatClock,
   idleTimer,
@@ -29,6 +27,7 @@ import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { useRecipeView } from '@/features/translation/useRecipeView';
 import { spacing } from '@/theme';
 import { BottomBar, Card, Chip } from '@/ui';
 
@@ -36,13 +35,17 @@ import { BottomBar, Card, Chip } from '@/ui';
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
 
 export default function CookingModeScreen() {
-  const { id, servings: servingsParam } = useLocalSearchParams<{ id: string; servings?: string }>();
+  const {
+    id,
+    servings: servingsParam,
+    lang,
+  } = useLocalSearchParams<{ id: string; servings?: string; lang?: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
   useKeepAwake();
 
-  const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const { shown: detail, language: readIn } = useRecipeView(id, lang);
   const [index, setIndex] = useState(0);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
@@ -228,6 +231,7 @@ export default function CookingModeScreen() {
                 ingredients={detail.ingredients}
                 baseServings={base}
                 servings={servings}
+                language={readIn ?? undefined}
               />
             </ScrollView>
           </Dialog.ScrollArea>

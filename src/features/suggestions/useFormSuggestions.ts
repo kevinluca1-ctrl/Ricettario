@@ -31,6 +31,7 @@ const EMPTY: SuggestibleValues = {
   appliances: [],
   steps: [],
   notes: '',
+  goodToKnow: '',
   dishLocalName: '',
   cuisine: '',
   course: '',

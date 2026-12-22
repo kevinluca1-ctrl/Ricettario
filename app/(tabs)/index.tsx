@@ -154,7 +154,9 @@ export default function RecipeListScreen() {
     }),
     [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey, profileOn, dietProfile],
   );
-  const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
+  const recipes = useDbQuery(
+    useCallback((db) => listRecipes(db, filter, language), [filter, language]),
+  );
   const texts = useDbQuery(listRecipeTexts);
   // What is at home, for the "I have it all" chip and the sort by what is at home.
   const cook = useCookability();

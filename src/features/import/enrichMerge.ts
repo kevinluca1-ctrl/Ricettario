@@ -34,6 +34,7 @@ export function mergeEnrichment(draft: DraftRecipe, enrichment: Enrichment): Dra
     prepMin: draft.prepMin ?? enrichment.prepMin,
     cookMin: draft.cookMin ?? enrichment.cookMin,
     restMin: draft.restMin ?? enrichment.restMin,
+    goodToKnow: draft.goodToKnow ?? enrichment.goodToKnow,
     localDishName: draft.localDishName ?? enrichment.localDishName,
     origin:
       draft.origin ??
@@ -65,6 +66,7 @@ export function aiFilledFields(before: DraftRecipe, after: DraftRecipe): Suggest
   if (after.tags.length > before.tags.length) fields.push('tags');
   if (!before.localDishName && after.localDishName) fields.push('dishLocalName');
   if (!before.origin && after.origin) fields.push('origins');
+  if (!before.goodToKnow && after.goodToKnow) fields.push('goodToKnow');
   if (after.themes.length > before.themes.length) fields.push('themeIds');
   return fields;
 }

@@ -5,14 +5,16 @@ import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import type { RecipeDetail } from '@/db/repositories/recipes';
 import type { FamilyView } from '@/db/repositories/families';
 import { alsoKnownAs as familyNames } from '@/db/repositories/families';
 import { localizedName } from '@/db/repositories/ingredients';
-import type { RecipeDetail } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
+import { translateDetail } from '@/features/translation/recipeTexts';
+import type { RecipeView } from '@/features/translation/useRecipeView';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -34,11 +36,14 @@ import { recipeToText } from '../recipeText';
 
 type Props = {
   visible: boolean;
-  detail: RecipeDetail;
+  /** The recipe with its translations; the language it is read in is the first choice. */
+  view: RecipeView & { detail: RecipeDetail };
   servings: number;
   nutritionInputs: readonly DietInput[];
   family: FamilyView | null;
   onDismiss: () => void;
+  /** Opens the translation of the recipe into this language. */
+  onTranslate: (language: Language) => void;
   /** Replaces the system share sheet (tests). */
   share?: (message: string) => Promise<unknown>;
   /** Replaces PDF creation and sharing (tests); gets the page and the recipe title. */
@@ -61,11 +66,12 @@ const ACCENTS: readonly (string | null)[] = [
 
 export function ShareTextDialog({
   visible,
-  detail,
+  view,
   servings,
   nutritionInputs,
   family,
   onDismiss,
+  onTranslate,
   share = (message) => Share.share({ message }),
   makePdf,
   makeDocx = shareDocx,
@@ -75,7 +81,24 @@ export function ShareTextDialog({
   const { language: uiLanguage } = useLanguage();
   const { unitSystem } = usePreferences();
   const { places } = useAtlas();
-  const [language, setLanguage] = useState<Language>(uiLanguage);
+  const [language, setLanguage] = useState<Language>(view.language ?? uiLanguage);
+  const original = view.detail;
+  const texts = view.translations.find((row) => row.language === language)?.texts;
+  // Rendered only with a recipe; the first form is what the hook always has.
+  const detail = useMemo(
+    () => (texts && language !== view.original ? translateDetail(original, texts) : original),
+    [language, original, texts, view.original],
+  );
+  const translated = view.languages.find((row) => row.language === language);
+  const gap =
+    language === view.original || translated?.missing === 0
+      ? null
+      : translated
+        ? t('incomplete')
+        : view.original
+          ? t('notTranslated', { language: tc(`language.${view.original}`) })
+          : t('unknownLanguage');
+  const [goodToKnow, setGoodToKnow] = useState(false);
   const [macros, setMacros] = useState(true);
   const [origin, setOrigin] = useState(true);
   const [aka, setAka] = useState(true);
@@ -111,7 +134,8 @@ export function ShareTextDialog({
       alsoKnownAs: aka,
       nutritionInputs,
       originName: place ? localizedName(place.names, language) : null,
-      alsoKnownAsNames: family ? familyNames(family, detail.recipe) : [],
+      alsoKnownAsNames: family ? familyNames(family, original.recipe) : [],
+      goodToKnow,
     });
   }, [
     aka,
@@ -119,10 +143,12 @@ export function ShareTextDialog({
     dietRules,
     diets,
     family,
+    goodToKnow,
     language,
     macros,
     nutritionInputs,
     origin,
+    original,
     places,
     servings,
     unitSystem,
@@ -207,6 +233,19 @@ export function ShareTextDialog({
             </Chip>
           ))}
         </View>
+        {gap ? (
+          <View style={styles.gap} testID="share-not-translated">
+            <Text variant="bodySmall">{gap}</Text>
+            <Button
+              icon="translate"
+              onPress={() => onTranslate(language)}
+              style={styles.start}
+              testID="share-translate"
+            >
+              {t('translateFirst')}
+            </Button>
+          </View>
+        ) : null}
         <Text variant="labelMedium">{t('include')}</Text>
         <IncludeRow
           label={t('macros')}
@@ -214,6 +253,14 @@ export function ShareTextDialog({
           onChange={setMacros}
           testID="share-include-macros"
         />
+        {detail.recipe.goodToKnow ? (
+          <IncludeRow
+            label={t('goodToKnow')}
+            value={goodToKnow}
+            onChange={setGoodToKnow}
+            testID="share-include-good-to-know"
+          />
+        ) : null}
         <IncludeRow
           label={t('origin')}
           value={origin}
@@ -300,6 +347,8 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, padding: spacing.md },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
   swatchSelected: { borderWidth: 3, borderColor: '#000' },
+  gap: { gap: 4 },
+  start: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switchLabel: { flex: 1 },

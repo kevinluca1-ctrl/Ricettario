@@ -71,6 +71,7 @@
     "unreviewed": "Not checked yet",
     "save": "Save",
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "inRecipes": "Also shown in your recipes of this dish."
   }
 }

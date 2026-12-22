@@ -1,8 +1,8 @@
 import type { RecipeFormValues } from '@/features/recipes/form';
 
 /**
- * The words of the review form the AI translator may change: title, description, notes,
- * ingredient names, preparations, group labels and steps. Amounts, units, times and ids
+ * The words of the review form the AI translator may change: title, description, yield, notes,
+ * good to know, ingredient names, preparations, group labels and steps. Amounts, units, times and ids
  * are never sent and never touched. `apply` returns new values with the translations put
  * back at the same places.
  */
@@ -20,7 +20,9 @@ export function translatableTexts(values: RecipeFormValues): {
 
   add(values.title, (value, target) => void (target.title = value));
   add(values.description, (value, target) => void (target.description = value));
+  add(values.yieldNote, (value, target) => void (target.yieldNote = value));
   add(values.notes, (value, target) => void (target.notes = value));
+  add(values.goodToKnow, (value, target) => void (target.goodToKnow = value));
   values.ingredients.forEach((row, index) => {
     if (row.kind === 'group') {
       add(row.label, (value, target) => {

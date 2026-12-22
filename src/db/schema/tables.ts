@@ -67,6 +67,10 @@ export const ingredients = sqliteTable('ingredients', {
     .notNull()
     .default(sql`'[]'`),
   isSeeded: bool('is_seeded').notNull().default(false),
+  /** Languages whose name was translated by the AI and not edited since (ADR-0016). */
+  aiNames: json<string[]>('ai_names')
+    .notNull()
+    .default(sql`'[]'`),
 });
 
 // ---------- Term library (cuisines, courses, tags) ----------
@@ -85,6 +89,10 @@ export const terms = sqliteTable(
     sortOrder: integer('sort_order').notNull().default(0),
     isSeeded: bool('is_seeded').notNull().default(false),
     isHidden: bool('is_hidden').notNull().default(false),
+    /** Languages whose name was translated by the AI and not edited since (ADR-0016). */
+    aiNames: json<string[]>('ai_names')
+      .notNull()
+      .default(sql`'[]'`),
   },
   (t) => [index('terms_kind_idx').on(t.kind)],
 );
@@ -201,6 +209,8 @@ export const recipes = sqliteTable(
     isFavorite: bool('is_favorite').notNull().default(false),
     rating: integer('rating'),
     notes: text('notes'),
+    /** "Good to know": where the dish comes from, when it is eaten, what sets it apart. */
+    goodToKnow: text('good_to_know'),
     version: integer('version').notNull().default(1),
     parentRecipeId: text('parent_recipe_id').references((): AnySQLiteColumn => recipes.id, {
       onDelete: 'set null',
@@ -223,6 +233,27 @@ export const recipes = sqliteTable(
     updatedAt: timestamp('updated_at').notNull(),
   },
   (t) => [index('recipes_parent_idx').on(t.parentRecipeId)],
+);
+
+/**
+ * A recipe in another language, beside the original (ADR-0016). `texts` maps each text of the
+ * original to its translation, so after an edit only the changed texts are missing.
+ */
+export const recipeTranslations = sqliteTable(
+  'recipe_translations',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    language: text('language').notNull(),
+    /** The translated title on its own, for lists. Null while the title is not translated. */
+    title: text('title'),
+    texts: json<Record<string, string>>('texts').notNull(),
+    /** Written by the AI and saved without an edit. */
+    fromAi: bool('from_ai').notNull().default(false),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.recipeId, t.language] })],
 );
 
 export const recipeIngredients = sqliteTable(

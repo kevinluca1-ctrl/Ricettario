@@ -16,6 +16,7 @@ import {
   listShopping,
 } from '@/db/repositories/pantry';
 import { createRecipe } from '@/db/repositories/recipes';
+import { listOwnFoods } from '@/db/repositories/ownFoods';
 import { foodResolver } from '@/db/repositories/spellings';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
@@ -415,6 +416,18 @@ describe('pantry screens', () => {
     expect(await screen.findByText('Dish soap')).toBeTruthy();
     expect(screen.getByTestId('stock-household')).toBeTruthy();
     expect(screen.getByText('At home (2)')).toBeTruthy();
+  });
+
+  it('keeps an unknown food at home as an own ingredient, but not a household item', async () => {
+    const id = addInventoryItem(db, { name: 'Zzyzx', quantity: 1, unit: 'pc' });
+    const soap = addInventoryItem(db, { name: 'Qwxsoap', kind: 'household' });
+    await wrap(db, <PantryScreen />);
+    await press(`stock-${id}`);
+    await press('pantry-save');
+    expect(listOwnFoods(db)).toMatchObject([{ names: { en: 'Zzyzx' }, isSeeded: false }]);
+    const rows = listInventory(db);
+    expect(rows.find((row) => row.id === id)?.ingredientId).toBe(listOwnFoods(db)[0]?.id);
+    expect(rows.find((row) => row.id === soap)?.ingredientId).toBeNull();
   });
 
   it('links a typed name to the food it means, and learns a name the user links', async () => {

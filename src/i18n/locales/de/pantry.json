@@ -314,5 +314,43 @@
     "body": "Es ist noch nichts gespeichert. Das Foto müsste neu gelesen werden.",
     "keep": "Weiter prüfen",
     "discard": "Verwerfen"
+  },
+  "foods": {
+    "title": "Eigene Zutaten",
+    "description": "Zutaten, die du ergänzt hast, in allen Sprachen",
+    "unnamed_one": "{{count}} neuer Name fehlt noch in anderen Sprachen",
+    "unnamed_other": "{{count}} neue Namen fehlen noch in anderen Sprachen",
+    "translateNow": "Eintragen",
+    "intro": "Zutaten, die nicht in der Liste der App waren. Fehlende Namen übersetzt die KI von selbst; tippe auf eine Zutat, um sie zu ändern.",
+    "introByHand": "Zutaten, die nicht in der Liste der App waren. Tippe auf eine Zutat, um ihren Namen in den anderen Sprachen einzutragen. Mit einem Konto übernimmt das die KI.",
+    "missing": "Fehlt noch: {{list}}",
+    "emptyTitle": "Noch keine eigenen Zutaten",
+    "emptyBody": "Steht in einem Rezept eine Zutat, die die App nicht kennt, erscheint sie hier.",
+    "byAi": "Von der KI übersetzt",
+    "category": "Art",
+    "unknownFacts": "Nährwerte, Ernährungsformen und Allergene dieser Zutat kennt die App nicht. Rezepte damit gelten als nicht geprüft.",
+    "deleteTitle": "Diese Zutat löschen?",
+    "deleteBody_one": "Sie steht in {{count}} Rezeptzeile. Der Text dort bleibt erhalten.",
+    "deleteBody_other": "Sie steht in {{count}} Rezeptzeilen. Der Text dort bleibt erhalten.",
+    "categories": {
+      "vegetable": "Gemüse",
+      "fruit": "Obst",
+      "herb": "Kraut",
+      "spice": "Gewürz",
+      "dairy": "Milchprodukt",
+      "egg": "Ei",
+      "meat": "Fleisch",
+      "cured_meat": "Wurst und Schinken",
+      "fish": "Fisch und Meeresfrüchte",
+      "grain": "Getreide",
+      "pasta": "Nudeln",
+      "legume": "Hülsenfrucht",
+      "nut_seed": "Nüsse und Samen",
+      "oil_fat": "Öl und Fett",
+      "baking": "Backzutat",
+      "condiment": "Soße und Würzmittel",
+      "beverage": "Getränk",
+      "other": "Sonstiges"
+    }
   }
 }

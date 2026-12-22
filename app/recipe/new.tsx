@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listDishes, listHabitRows } from '@/db/repositories/dishes';
 import { localizedName } from '@/db/repositories/ingredients';
+import { dishText } from '@/db/repositories/discover';
 import { createRecipe } from '@/db/repositories/recipes';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { numberToInput } from '@/features/recipes/format';
@@ -31,6 +32,7 @@ export default function NewRecipeScreen() {
             cuisine: dish.cuisine ?? '',
             course: dish.course ?? '',
             difficulty: dish.difficulty,
+            goodToKnow: dishText(db, dish, language),
             origins: dish.placeId ? [{ placeId: dish.placeId, role: 'primary' as const }] : [],
           }
         : {}),

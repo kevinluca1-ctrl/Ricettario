@@ -8,6 +8,7 @@ export type ExportLabels = {
   ingredients: string;
   method: string;
   tip: string;
+  goodToKnow: string;
   createdWith: string;
   perPortion: string;
   kcal: string;
@@ -44,6 +45,8 @@ export type RecipeExport = {
   lines: readonly ExportLine[];
   steps: readonly ExportStep[];
   tip: string | null;
+  /** About the dish itself; null when there is none or it is left out. */
+  goodToKnow: string | null;
   source: string | null;
 };
 
@@ -96,6 +99,7 @@ export function recipeToText(recipe: RecipeExport, labels: ExportLabels): string
   }
 
   if (recipe.tip) out.push('', `💡 ${labels.tip}: ${recipe.tip}`);
+  if (recipe.goodToKnow) out.push('', `*${labels.goodToKnow}*`, recipe.goodToKnow);
   if (recipe.source) out.push('', `_${labels.source}: ${recipe.source}_`);
   out.push('', `_${labels.createdWith}_`);
   return out.join('\n');

@@ -92,7 +92,9 @@
     "stepPhotos_one": "{{count}} foto",
     "stepPhotos_other": "{{count}} foto",
     "menu": "Altre azioni",
-    "checkPantry": "Ho tutto in casa?"
+    "checkPantry": "Ho tutto in casa?",
+    "goodToKnow": "Buono a sapersi",
+    "goodToKnowHint": "Origine, occasione e particolarità"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -198,7 +200,9 @@
     "equipmentOptional": "Facoltativo",
     "equipmentAlternatives": "Alternative",
     "stepPhotoCount_one": "{{count}} foto",
-    "stepPhotoCount_other": "{{count}} foto"
+    "stepPhotoCount_other": "{{count}} foto",
+    "goodToKnowHint": "Sul piatto: origine, occasione, particolarità. Nella ricetta è un tocco più in là.",
+    "goodToKnowWrite": "Falla scrivere all'IA"
   },
   "difficulty": {
     "easy": "Facile",
@@ -876,6 +880,41 @@
     "apps": {
       "title": "Un'altra app di ricette",
       "hint": "Esportazione da Paprika o Mealie"
+    }
+  },
+  "languages": {
+    "title": "Lingue",
+    "translate": "Traduci",
+    "original": "Originale",
+    "none": "Non ancora tradotta",
+    "byAi": "Tradotta dall'IA",
+    "byUser": "Tradotta o modificata da te",
+    "missing_one": "{{count}} testo non è ancora tradotto",
+    "missing_other": "{{count}} testi non sono ancora tradotti",
+    "update": "Completa",
+    "writtenIn": "L'originale è scritto in"
+  },
+  "translate": {
+    "title": "Traduzione: {{language}}",
+    "body": "L'originale resta com'è. Quantità, tempi e temperature li riprende l'app.",
+    "busy": "L'IA sta traducendo. Poi controlla i testi e salva.",
+    "fill_one": "Traduci {{count}} campo vuoto con l'IA",
+    "fill_other": "Traduci {{count}} campi vuoti con l'IA",
+    "byHand": "Puoi tradurre tu i testi qui sotto. Gli ingredienti noti sono già inseriti.",
+    "delete": "Elimina traduzione",
+    "deleteTitle": "Eliminare questa traduzione?",
+    "deleteBody": "La ricetta originale resta.",
+    "kinds": {
+      "title": "Titolo",
+      "description": "Descrizione",
+      "yieldNote": "Resa",
+      "group": "Gruppi",
+      "ingredient": "Ingredienti",
+      "preparation": "Preparazione degli ingredienti",
+      "step": "Passaggi",
+      "notes": "Note",
+      "goodToKnow": "Buono a sapersi",
+      "variantSummary": "Sulla variante"
     }
   }
 }

@@ -24,7 +24,7 @@ export const SUGGESTION_AREAS = {
   kind: ['course', 'cuisine', 'tags', 'origins', 'themeIds', 'dishLocalName'],
   ingredients: ['ingredients'],
   steps: ['appliances', 'steps'],
-  notes: ['notes'],
+  notes: ['notes', 'goodToKnow'],
 } as const;
 
 export type SuggestionArea = keyof typeof SUGGESTION_AREAS;

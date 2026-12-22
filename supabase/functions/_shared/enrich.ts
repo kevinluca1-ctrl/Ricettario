@@ -10,7 +10,7 @@ import { z } from 'zod';
 import type { CallModel } from './extract.ts';
 import { askStructured } from './structured.ts';
 
-export const ENRICH_PROMPT_VERSION = 'enrich-2';
+export const ENRICH_PROMPT_VERSION = 'enrich-3';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 type Language = keyof typeof LANGUAGE_NAMES;
@@ -79,6 +79,8 @@ export const enrichmentSchema = z.object({
     })
     .nullish()
     .transform((value) => value ?? null),
+  /** Extra: a text that is too long or odd is left out instead of failing the answer. */
+  goodToKnow: z.string().trim().min(1).max(1500).nullable().catch(null).default(null),
   confidence: z.enum(['high', 'medium', 'low']).default('low'),
 });
 export type Enrichment = z.output<typeof enrichmentSchema>;
@@ -99,6 +101,7 @@ JSON shape (use null or [] where you do not know; never invent):
   "servings": integer|null,
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "origin": {"placeName": string, "countryCode": "XX"|null}|null,   // place of origin, in English
+  "goodToKnow": string|null,     // 40 to 100 words about the dish: where it is common, its occasion, what sets it apart; null when unsure
   "confidence": "high"|"medium"|"low"
 }
 

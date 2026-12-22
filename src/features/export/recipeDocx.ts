@@ -152,6 +152,14 @@ export function documentXml(
       ),
     );
   }
+  if (recipe.goodToKnow) {
+    parts.push(
+      paragraph(
+        [{ text: `${labels.goodToKnow}: `, bold: true }, { text: recipe.goodToKnow }],
+        '<w:spacing w:before="240"/>',
+      ),
+    );
+  }
   parts.push(
     quiet(
       [recipe.source ? `${labels.source}: ${recipe.source}` : null, labels.createdWith]

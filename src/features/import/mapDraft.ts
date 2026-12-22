@@ -13,6 +13,8 @@ export type CatalogIngredient = {
   id: string;
   names: I18nText;
   synonyms: Partial<Record<string, string[]>>;
+  /** False for an ingredient the user added. */
+  isSeeded?: boolean;
 };
 export type CatalogTerm = { id: string; kind: TermKind; names: I18nText; isHidden?: boolean };
 export type CatalogPlace = {
@@ -133,7 +135,13 @@ export function indexIngredients(all: readonly CatalogIngredient[]): IngredientI
     perLanguage: new Map(),
     primary: new Map(),
   };
-  const add = (name: string | undefined, id: string, language: string, isPrimary: boolean) => {
+  const add = (
+    name: string | undefined,
+    id: string,
+    language: string,
+    isPrimary: boolean,
+    byWord: boolean,
+  ) => {
     if (!name) return;
     const key = normalizeName(name);
     if (!key) return;
@@ -143,16 +151,18 @@ export function indexIngredients(all: readonly CatalogIngredient[]): IngredientI
     if (isPrimary) index.primary.set(id, (index.primary.get(id) ?? new Set<string>()).add(key));
     push(index.names, key, id);
     const words = key.split(' ');
-    if (words.length > 1 && words.length <= 3) {
+    if (byWord && words.length > 1 && words.length <= 3) {
       for (const word of words) if (word.length >= 4) push(index.words, word, id);
     }
   };
   for (const ingredient of all) {
+    // The user's own ingredients are found by their whole name, never by one word of it.
+    const byWord = ingredient.isSeeded !== false;
     for (const [language, name] of Object.entries(ingredient.names)) {
-      add(name, ingredient.id, language, true);
+      add(name, ingredient.id, language, true, byWord);
     }
     for (const [language, list] of Object.entries(ingredient.synonyms)) {
-      for (const synonym of list ?? []) add(synonym, ingredient.id, language, false);
+      for (const synonym of list ?? []) add(synonym, ingredient.id, language, false, byWord);
     }
   }
   return index;
@@ -642,6 +652,7 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     cookMin: draft.cookMin,
     restMin: draft.restMin,
     notes: draft.notes,
+    goodToKnow: draft.goodToKnow,
     sourceAttribution: sourceAttribution(draft.source),
     dishLocalName: draft.localDishName,
     ingredients: draft.ingredients.map((row, position) => {

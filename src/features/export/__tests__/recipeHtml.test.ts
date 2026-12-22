@@ -9,6 +9,7 @@ const labels: ExportLabels = {
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',
+  goodToKnow: 'Good to know',
   createdWith: 'Made with Ricettario',
   perPortion: 'Per portion',
   kcal: 'kcal',
@@ -34,6 +35,7 @@ const recipe: RecipeExport = {
   ],
   steps: [{ text: 'Boil "al dente".', temperatureC: null, durationSec: 480 }],
   tip: 'Add mustard.',
+  goodToKnow: null,
   source: 'Grandma',
 };
 const style = (extra: Partial<PdfStyle> = {}): PdfStyle => ({

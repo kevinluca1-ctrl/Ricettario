@@ -9,6 +9,7 @@ import {
   recipeIngredients,
   recipeOrigins,
   recipes,
+  recipeTranslations,
   recipeSteps,
   recipeThemes,
   terms,
@@ -87,6 +88,13 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     for (const name of themeNames.get(row.themeId) ?? []) push(themeLabels, row.recipeId, name);
   }
 
+  // Found by the words of every language the recipe has.
+  const translated = new Map<string, string[]>();
+  for (const row of db.select().from(recipeTranslations).all()) {
+    if (row.title) push(origins, row.recipeId, row.title);
+    for (const text of Object.values(row.texts)) push(translated, row.recipeId, text);
+  }
+
   return db
     .select({
       id: recipes.id,
@@ -94,6 +102,7 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
       localName: recipes.dishLocalName,
       description: recipes.description,
       notes: recipes.notes,
+      goodToKnow: recipes.goodToKnow,
       cuisine: recipes.cuisine,
       course: recipes.course,
       tags: recipes.tags,
@@ -114,7 +123,9 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
         ...(origins.get(row.id) ?? []),
         ...(row.sourceAttribution ? [row.sourceAttribution] : []),
       ],
-      notes: [row.description, row.notes].filter(Boolean).join(' '),
+      notes: [row.description, row.notes, row.goodToKnow, ...(translated.get(row.id) ?? [])]
+        .filter(Boolean)
+        .join(' '),
       steps: (steps.get(row.id) ?? []).join(' '),
     }));
 }

@@ -23,6 +23,7 @@ export function nutritionInputsQuery(db: AppDb) {
       optional: recipeIngredients.optional,
       includeInNutrition: recipeIngredients.includeInNutrition,
       ingredientId: ingredients.id,
+      isSeeded: ingredients.isSeeded,
       densityGPerMl: ingredients.densityGPerMl,
       avgUnitWeightG: ingredients.avgUnitWeightG,
       defaultUnit: ingredients.defaultUnit,
@@ -51,14 +52,16 @@ type InputRow = ReturnType<ReturnType<typeof nutritionInputsQuery>['all']>[numbe
 
 export function toNutritionInput(row: InputRow): DietInput {
   const linked = row.ingredientId !== null;
+  // Nobody has said what is in an ingredient of the user's own: unknown, never "contains nothing".
+  const known = linked && row.isSeeded === true;
   return {
     rawText: row.rawText,
     quantity: row.quantity,
     unit: row.unit,
     optional: row.optional,
     includeInNutrition: row.includeInNutrition,
-    dietFlags: linked ? row.dietFlags : null,
-    allergens: linked ? row.allergens : null,
+    dietFlags: known ? row.dietFlags : null,
+    allergens: known ? row.allergens : null,
     category: linked ? row.category : null,
     ingredient: linked
       ? {
@@ -147,6 +150,7 @@ export function lineNutritionInputs(db: AppDb, lines: readonly LineForInput[]): 
       : db
           .select({
             ingredientId: ingredients.id,
+            isSeeded: ingredients.isSeeded,
             densityGPerMl: ingredients.densityGPerMl,
             avgUnitWeightG: ingredients.avgUnitWeightG,
             defaultUnit: ingredients.defaultUnit,
@@ -178,6 +182,7 @@ export function lineNutritionInputs(db: AppDb, lines: readonly LineForInput[]): 
       optional: line.optional,
       includeInNutrition: line.includeInNutrition ?? false,
       ingredientId: data?.ingredientId ?? null,
+      isSeeded: data?.isSeeded ?? null,
       densityGPerMl: data?.densityGPerMl ?? null,
       avgUnitWeightG: data?.avgUnitWeightG ?? null,
       defaultUnit: data?.defaultUnit ?? null,

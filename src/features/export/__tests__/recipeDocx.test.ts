@@ -12,6 +12,7 @@ const labels: ExportLabels = {
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',
+  goodToKnow: 'Good to know',
   createdWith: 'Made with Ricettario',
   perPortion: 'Per portion',
   kcal: 'kcal',
@@ -34,6 +35,7 @@ const recipe: RecipeExport = {
   lines: [{ amount: '200 g', name: 'Macaroni', notes: ['dry'], groupLabel: 'Pasta' }],
   steps: [{ text: 'Boil.\nDrain.', temperatureC: 180, durationSec: 480 }],
   tip: 'Mustard',
+  goodToKnow: null,
   source: null,
 };
 // Start of image, a 640 x 480 frame header, padding.

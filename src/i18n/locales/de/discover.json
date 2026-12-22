@@ -71,6 +71,7 @@
     "unreviewed": "Noch nicht geprüft",
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "inRecipes": "Erscheint auch in deinen Rezepten zu diesem Gericht."
   }
 }

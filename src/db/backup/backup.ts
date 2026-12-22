@@ -46,6 +46,7 @@ const TABLES: readonly TableSpec[] = [
   { name: 'dish_families', table: t.dishFamilies },
   { name: 'diet_definitions', table: t.dietDefinitions },
   { name: 'recipes', table: t.recipes },
+  { name: 'recipe_translations', table: t.recipeTranslations },
   { name: 'recipe_ingredients', table: t.recipeIngredients },
   { name: 'recipe_steps', table: t.recipeSteps },
   { name: 'photos', table: t.photos },

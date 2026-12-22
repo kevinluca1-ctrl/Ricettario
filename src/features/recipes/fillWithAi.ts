@@ -26,6 +26,7 @@ const NEVER_MISSING: readonly SuggestibleField[] = [
   'dishLocalName',
   'appliances',
   'notes',
+  'goodToKnow',
 ];
 
 /** The fields that are empty in the recipe and that the AI may fill. */

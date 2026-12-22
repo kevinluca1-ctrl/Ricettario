@@ -1,14 +1,23 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { splitMinutes } from './format';
 import { isUnitCode } from './units';
 
-/** Translated units and durations for the current UI language. */
-export function useRecipeFormat() {
-  const { t } = useTranslation('recipes');
-  const { language } = useLanguage();
+/**
+ * Translated units and durations: in the language of the app, or in `shown` for a recipe that is
+ * being read in another language.
+ */
+export function useRecipeFormat(shown?: Language) {
+  const { t: appT, i18n } = useTranslation('recipes');
+  const { language: appLanguage } = useLanguage();
+  const language = shown ?? appLanguage;
+  const t = useMemo(
+    () => (language === appLanguage ? appT : i18n.getFixedT(language, 'recipes')),
+    [appLanguage, appT, i18n, language],
+  );
 
   const unitLabel = useCallback(
     (unit: string, count: number) =>
@@ -26,5 +35,5 @@ export function useRecipeFormat() {
     [t],
   );
 
-  return { language, unitLabel, formatMinutes };
+  return { language, unitLabel, formatMinutes, words: t };
 }

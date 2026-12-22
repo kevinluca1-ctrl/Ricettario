@@ -12,6 +12,7 @@ import { lightTheme } from '@/theme';
 
 const mockParams: { id: string; ai?: string } = { id: '' };
 const mockEnrich = jest.fn();
+const mockLearn = jest.fn();
 let mockEmail: string | null = 'me@example.com';
 
 jest.mock('expo-router', () => ({
@@ -29,6 +30,7 @@ jest.mock('@/features/account/useAccount', () => ({
 }));
 jest.mock('@/features/import/ai/aiClient', () => ({
   enrichWithAi: (...args: unknown[]) => mockEnrich(...args),
+  writeLearnCardWithAi: (...args: unknown[]) => mockLearn(...args),
 }));
 
 const ENRICHMENT = {
@@ -92,6 +94,20 @@ describe('edit screen with "Fill in details with AI"', () => {
     // The cook time was already there: not suggested, not changed.
     expect(screen.queryByTestId('suggested-cookMin')).toBeNull();
     expect(getRecipe(db, mockParams.id)?.recipe.cuisine).toBeNull();
+  });
+
+  it('writes Good to know with AI and saves it with the recipe', async () => {
+    mockLearn.mockResolvedValue({ ok: true, data: { text: 'A dish from Rome.' } });
+    const db = await open(undefined);
+    await act(async () => fireEvent.press(screen.getByTestId('write-good-to-know')));
+    expect(mockLearn).toHaveBeenCalledWith(
+      expect.objectContaining({ subject: 'dish', name: 'Carbonara' }),
+    );
+    expect(getRecipe(db, mockParams.id)?.recipe.goodToKnow).toBeNull();
+    await act(async () => fireEvent.press(screen.getByTestId('save-recipe')));
+    await waitFor(() =>
+      expect(getRecipe(db, mockParams.id)?.recipe.goodToKnow).toBe('A dish from Rome.'),
+    );
   });
 
   it('keeps a suggestion only when the user saves', async () => {

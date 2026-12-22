@@ -21,6 +21,7 @@ export function exportLabels(language: Language, difficulty: string | null): Exp
     ingredients: t('labels.ingredients'),
     method: t('labels.method'),
     tip: t('labels.tip'),
+    goodToKnow: t('labels.goodToKnow'),
     createdWith: t('labels.createdWith'),
     perPortion: t('labels.perPortion'),
     kcal: t('labels.kcal'),

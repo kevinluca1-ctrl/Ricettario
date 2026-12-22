@@ -24,6 +24,7 @@ import { suggestedAreas } from '../suggestedAreas';
 import { useGapFiller } from '../useGapFiller';
 import { EquipmentEditor } from './Equipment';
 import { FormSectionTitle, formStyles } from './form/FormSection';
+import { GoodToKnowField } from './form/GoodToKnowField';
 import { IngredientEditor } from './form/IngredientEditor';
 import { StepEditor } from './form/StepEditor';
 import { useLeaveGuard } from './form/useLeaveGuard';
@@ -385,6 +386,16 @@ export function RecipeForm({
 
         <FormSectionTitle title={t('form.sections.extra')} />
         {suggestable('notes', textField('notes', t('form.fields.notes'), { multiline: true }))}
+        <GoodToKnowField
+          title={title}
+          onWritten={(text) => suggestions.fill({ goodToKnow: text }, 'ai')}
+          empty={values.goodToKnow.trim() === ''}
+        >
+          {suggestable(
+            'goodToKnow',
+            textField('goodToKnow', t('detail.goodToKnow'), { multiline: true }),
+          )}
+        </GoodToKnowField>
         {suggestable('dishLocalName', textField('dishLocalName', t('form.fields.dishLocalName')))}
         {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
       </ScrollView>

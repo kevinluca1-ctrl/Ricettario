@@ -547,6 +547,8 @@ export function swapRules(db: AppDb, recipeId: string): SwapRules {
         allergens: ingredients.allergens,
       })
       .from(ingredients)
+      // What is in an ingredient of the user's own is not known, so it is never a safe swap.
+      .where(eq(ingredients.isSeeded, true))
       .all()
       .map((row) => [row.id, row]),
   );

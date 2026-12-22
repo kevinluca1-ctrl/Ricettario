@@ -8,6 +8,7 @@ const labels: ExportLabels = {
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',
+  goodToKnow: 'Good to know',
   createdWith: 'Made with Ricettario',
   perPortion: 'Per portion',
   kcal: 'kcal',
@@ -36,6 +37,7 @@ const base: RecipeExport = {
     { text: 'Bake.', temperatureC: 180, durationSec: null },
   ],
   tip: null,
+  goodToKnow: null,
   source: null,
 };
 

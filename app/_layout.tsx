@@ -12,6 +12,7 @@ import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
+import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -72,6 +73,7 @@ function AppStack() {
     <>
       <ShareIntentBridge />
       <AutoBackupWatcher />
+      <NameTranslationWatcher />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.background },
@@ -90,11 +92,13 @@ function AppStack() {
         <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
         <Stack.Screen name="recipe/[id]/optimize" options={{ title: t('optimize.title') }} />
         <Stack.Screen name="recipe/[id]/illustrate" options={{ title: t('illustrate.title') }} />
+        <Stack.Screen name="recipe/[id]/translate" options={{ title: '' }} />
         <Stack.Screen name="recipe/[id]/diet" options={{ title: t('dietVariant.title') }} />
         <Stack.Screen name="recipe/[id]/family" options={{ title: t('family.title') }} />
         <Stack.Screen name="recipe/[id]/pantry" options={{ title: tp('check.title') }} />
         <Stack.Screen name="pantry/scan" options={{ title: tp('scan.title') }} />
         <Stack.Screen name="pantry/prices" options={{ title: tp('prices.title') }} />
+        <Stack.Screen name="pantry/foods" options={{ title: tp('foods.title') }} />
         <Stack.Screen name="privacy" options={{ title: tc('privacy.title') }} />
         <Stack.Screen name="pantry/shelf" options={{ title: tp('shelf.title') }} />
         <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />

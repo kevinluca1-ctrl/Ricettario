@@ -92,7 +92,9 @@
     "stepPhotos_one": "{{count}} photo",
     "stepPhotos_other": "{{count}} photos",
     "menu": "More actions",
-    "checkPantry": "Do I have everything?"
+    "checkPantry": "Do I have everything?",
+    "goodToKnow": "Good to know",
+    "goodToKnowHint": "Origin, occasion and what sets it apart"
   },
   "form": {
     "newTitle": "New recipe",
@@ -198,7 +200,9 @@
     "equipmentOptional": "Optional",
     "equipmentAlternatives": "Alternatives",
     "stepPhotoCount_one": "{{count}} photo",
-    "stepPhotoCount_other": "{{count}} photos"
+    "stepPhotoCount_other": "{{count}} photos",
+    "goodToKnowHint": "About the dish: origin, occasion, what sets it apart. One tap deeper in the recipe.",
+    "goodToKnowWrite": "Let the AI write it"
   },
   "difficulty": {
     "easy": "Easy",
@@ -876,6 +880,41 @@
     "apps": {
       "title": "Another recipe app",
       "hint": "Export from Paprika or Mealie"
+    }
+  },
+  "languages": {
+    "title": "Languages",
+    "translate": "Translate",
+    "original": "Original",
+    "none": "Not translated yet",
+    "byAi": "Translated by AI",
+    "byUser": "Translated or edited by you",
+    "missing_one": "{{count}} text is not translated yet",
+    "missing_other": "{{count}} texts are not translated yet",
+    "update": "Complete",
+    "writtenIn": "The original is written in"
+  },
+  "translate": {
+    "title": "Translation: {{language}}",
+    "body": "The original stays as it is. The app takes over amounts, times and temperatures itself.",
+    "busy": "The AI is translating. Check the texts afterwards and save.",
+    "fill_one": "Translate {{count}} empty field with AI",
+    "fill_other": "Translate {{count}} empty fields with AI",
+    "byHand": "You can translate the texts below yourself. Known ingredients are filled in already.",
+    "delete": "Delete translation",
+    "deleteTitle": "Delete this translation?",
+    "deleteBody": "The original recipe is kept.",
+    "kinds": {
+      "title": "Title",
+      "description": "Description",
+      "yieldNote": "Yield",
+      "group": "Groups",
+      "ingredient": "Ingredients",
+      "preparation": "Preparation of ingredients",
+      "step": "Steps",
+      "notes": "Notes",
+      "goodToKnow": "Good to know",
+      "variantSummary": "About the variant"
     }
   }
 }

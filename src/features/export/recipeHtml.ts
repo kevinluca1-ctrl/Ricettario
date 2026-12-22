@@ -133,6 +133,7 @@ ${photo}
 <ul>${lines}</ul>
 ${steps ? `<h2>${e(labels.method)}</h2><ol>${steps}</ol>` : ''}
 ${recipe.tip ? `<div class="tip"><strong>${e(labels.tip)}:</strong> ${e(recipe.tip)}</div>` : ''}
+${recipe.goodToKnow ? `<div class="tip"><strong>${e(labels.goodToKnow)}:</strong> ${e(recipe.goodToKnow)}</div>` : ''}
 <footer>${recipe.source ? `${e(labels.source)}: ${e(recipe.source)} · ` : ''}${e(labels.createdWith)}</footer>
 </body></html>`;
 }

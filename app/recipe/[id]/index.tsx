@@ -8,12 +8,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { deleteRecipe, getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
+import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
+import { GoodToKnow } from '@/features/recipes/components/GoodToKnow';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
@@ -21,6 +23,8 @@ import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
 import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
+import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
+import { useRecipeView } from '@/features/translation/useRecipeView';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
@@ -33,7 +37,11 @@ import { ActionSheet, BottomBar, ConfirmDialog, Section } from '@/ui';
 const SOLID_BAR_AT = 220;
 
 export default function RecipeDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, lang, share } = useLocalSearchParams<{
+    id: string;
+    lang?: string;
+    share?: string;
+  }>();
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
   const { t: tx } = useTranslation('export');
@@ -43,7 +51,19 @@ export default function RecipeDetailScreen() {
   const [scrolled, setScrolled] = useState(false);
   const { language } = useLanguage();
   const mutate = useDbMutation();
-  const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const view = useRecipeView(id, lang);
+  const { detail, shown } = view;
+  const readIn = view.language ?? undefined;
+  // A text saved about the dish in Discover shows in its recipes too.
+  const dishText = useDbQuery(
+    useCallback(
+      (db) => {
+        const row = getRecipe(db, id)?.recipe;
+        return row ? dishTextFor(db, [row.title, row.dishLocalName], readIn ?? language) : '';
+      },
+      [id, language, readIn],
+    ),
+  );
   const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
@@ -51,12 +71,19 @@ export default function RecipeDetailScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // Back from translating for the share dialog: open it again, once.
+  const [reopened, setReopened] = useState<string | null>(null);
+  const shareKey = share === '1' && lang ? lang : null;
+  if (shareKey !== null && reopened !== shareKey) {
+    setReopened(shareKey);
+    setShareOpen(true);
+  }
   // Null means "as written": a new recipe or an edited base resets the choice.
   const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [variantFailed, setVariantFailed] = useState(false);
   const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
-  if (!detail) {
+  if (!detail || !shown) {
     return (
       <View style={styles.center}>
         <Stack.Screen options={{ title: '' }} />
@@ -90,7 +117,7 @@ export default function RecipeDetailScreen() {
     <>
       <Stack.Screen
         options={{
-          title: scrolled ? recipe.title : '',
+          title: scrolled ? shown.recipe.title : '',
           headerTransparent: true,
           headerShadowVisible: false,
           headerStyle: {
@@ -247,11 +274,12 @@ export default function RecipeDetailScreen() {
           photos={detail.photos}
           coverPhotoId={recipe.coverPhotoId}
           wikidataId={recipe.wikidataId}
-          title={recipe.title}
+          title={shown.recipe.title}
           topInset={insets.top + 56}
         />
 
-        <RecipeHeader recipe={recipe} />
+        <RecipeHeader recipe={shown.recipe} />
+        <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 
         <Section title={t('detail.ingredients')}>
@@ -263,9 +291,10 @@ export default function RecipeDetailScreen() {
                 onChange={setChosenServings}
               />
               <IngredientList
-                ingredients={detail.ingredients}
+                ingredients={shown.ingredients}
                 baseServings={recipe.servingsBase}
                 servings={servings}
+                language={readIn}
               />
               {servings !== recipe.servingsBase ? (
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -296,19 +325,18 @@ export default function RecipeDetailScreen() {
 
         <Section title={t('detail.steps')}>
           {detail.steps.length > 0 ? (
-            <StepList steps={detail.steps} />
+            <StepList steps={shown.steps} />
           ) : (
             <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
           )}
         </Section>
 
-        {recipe.notes ? (
-          <>
-            <Section title={t('detail.notes')}>
-              <Text variant="bodyLarge">{recipe.notes}</Text>
-            </Section>
-          </>
+        {shown.recipe.notes ? (
+          <Section title={t('detail.notes')}>
+            <Text variant="bodyLarge">{shown.recipe.notes}</Text>
+          </Section>
         ) : null}
+        <GoodToKnow text={shown.recipe.goodToKnow ?? dishText} />
 
         <Section title={t('nutrition.title')}>
           <NutritionPanel
@@ -319,7 +347,7 @@ export default function RecipeDetailScreen() {
           <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
         </Section>
 
-        <RecipeMoreInfo detail={detail} />
+        <RecipeMoreInfo detail={shown} />
       </ScrollView>
 
       {detail.steps.length > 0 ? (
@@ -332,7 +360,11 @@ export default function RecipeDetailScreen() {
             onPress={() =>
               router.push({
                 pathname: '/recipe/[id]/cook',
-                params: { id: recipe.id, servings: String(servings) },
+                params: {
+                  id: recipe.id,
+                  servings: String(servings),
+                  ...(readIn ? { lang: readIn } : {}),
+                },
               })
             }
             testID="start-cooking"
@@ -345,11 +377,22 @@ export default function RecipeDetailScreen() {
       {shareOpen ? (
         <ShareTextDialog
           visible
-          detail={detail}
+          view={{ ...view, detail }}
           servings={servings}
           nutritionInputs={nutritionInputs}
           family={family}
           onDismiss={() => setShareOpen(false)}
+          onTranslate={(to) => {
+            setShareOpen(false);
+            view.choose(to);
+            // Forget the last way back, so the same language opens the dialog again.
+            setReopened(null);
+            router.setParams({ share: undefined });
+            router.push({
+              pathname: '/recipe/[id]/translate',
+              params: { id: recipe.id, to, share: '1' },
+            });
+          }}
         />
       ) : null}
 

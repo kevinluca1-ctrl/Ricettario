@@ -71,6 +71,7 @@
     "unreviewed": "Non ancora verificato",
     "save": "Salva",
     "cancel": "Annulla",
-    "delete": "Elimina"
+    "delete": "Elimina",
+    "inRecipes": "Compare anche nelle tue ricette di questo piatto."
   }
 }

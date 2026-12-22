@@ -11,6 +11,8 @@ import {
   LANGUAGE_PREFERENCES,
   type LanguagePreference,
 } from '@/i18n';
+import { useDbQuery } from '@/db/DatabaseProvider';
+import { listUnnamed } from '@/db/repositories/ownFoods';
 import { LOOKUP_REGIONS } from '@/features/barcode/regions';
 import { DietProfileSection } from '@/features/diets/DietProfileSection';
 import { AccountSection } from '@/features/account/AccountSection';
@@ -28,6 +30,9 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { t: tp } = useTranslation('pantry');
   const theme = useTheme();
+  const unnamed = useDbQuery(listUnnamed).filter((item) => item.kind === 'ingredient').length;
+  const foodsTitle = tp('foods.title');
+  const foodsInfo = unnamed > 0 ? tp('foods.unnamed', { count: unnamed }) : tp('foods.description');
   const { preference, setPreference: setLanguagePreference } = useLanguage();
   const {
     showWwPoints,
@@ -98,6 +103,14 @@ export default function SettingsScreen() {
             description={t('settings.shopping.pricesDescription')}
             onPress={() => router.push('/pantry/prices')}
             testID="settings-prices"
+          />
+          <ListRow
+            divider
+            icon="food-variant"
+            title={foodsTitle}
+            description={foodsInfo}
+            onPress={() => router.push('/pantry/foods')}
+            testID="settings-foods"
           />
           <SwitchRow
             divider

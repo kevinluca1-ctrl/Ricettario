@@ -13,6 +13,7 @@ import {
 
 import { MIN_COMPLETENESS } from '@/features/diets/classifyDiets';
 import type { MacroFilterKey } from '@/features/diets/recipeFacts';
+import { isLanguage, type Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import {
   recipeInputSchema,
@@ -29,16 +30,19 @@ import {
   recipes,
   recipeSteps,
   recipeThemes,
+  recipeTranslations,
 } from '../schema/tables';
 import type { VariantType } from '../schema/types';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
+import { foodPlacer } from './ownFoods';
 import {
   getStepsWithPhotos,
   replaceSteps,
   toStepPhotoInput,
   type RecipeStepWithPhotos,
 } from './steps';
+import { refreshTranslatedTitles } from './translations';
 
 export type RecipeRow = typeof recipes.$inferSelect;
 export type RecipeIngredientRow = typeof recipeIngredients.$inferSelect;
@@ -146,6 +150,22 @@ function insertChildren(db: AppDb, recipeId: string, input: RecipeInput, now: nu
   return unusedPhotoUris;
 }
 
+/** Lines the ingredient list does not know yet get an ingredient of the user's own (ADR-0016). */
+function withOwnFoods(
+  db: AppDb,
+  input: RecipeInput,
+  language: string | null | undefined,
+): RecipeInput {
+  if (!isLanguage(language)) return input;
+  const place = foodPlacer(db, language);
+  return {
+    ...input,
+    ingredients: input.ingredients.map((line) =>
+      line.ingredientId ? line : { ...line, ingredientId: place(line.rawText) },
+    ),
+  };
+}
+
 function recipeColumns(input: RecipeInput) {
   const { ingredients: _i, steps: _s, origins: _o, themeIds: _t, ...columns } = input;
   return columns;
@@ -163,10 +183,11 @@ export function createRecipe(
     languageOriginal?: string | null;
   } = {},
 ): string {
-  const input = recipeInputSchema.parse(draft);
+  const parsed = recipeInputSchema.parse(draft);
   const now = (options.now ?? Date.now)();
   const id = newId();
   db.transaction((tx) => {
+    const input = withOwnFoods(tx, parsed, options.languageOriginal);
     tx.insert(recipes)
       .values({
         id,
@@ -199,9 +220,15 @@ export function updateRecipe(
   draft: RecipeInputDraft,
   options: { now?: Clock } = {},
 ): { removedPhotoUris: string[] } {
-  const input = recipeInputSchema.parse(draft);
+  const parsed = recipeInputSchema.parse(draft);
   const now = (options.now ?? Date.now)();
   return db.transaction((tx) => {
+    const written = tx
+      .select({ language: recipes.languageOriginal })
+      .from(recipes)
+      .where(eq(recipes.id, id))
+      .get();
+    const input = withOwnFoods(tx, parsed, written?.language);
     const updated = tx
       .update(recipes)
       .set({ ...recipeColumns(input), updatedAt: now, version: sql`${recipes.version} + 1` })
@@ -213,6 +240,7 @@ export function updateRecipe(
     tx.delete(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).run();
     tx.delete(recipeThemes).where(eq(recipeThemes.recipeId, id)).run();
     const removedPhotoUris = insertChildren(tx, id, input, now);
+    refreshTranslatedTitles(tx, id, input.title);
     refreshRecipeFacts(tx, [id]);
     return { removedPhotoUris };
   });
@@ -317,6 +345,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
     cookMin: recipe.cookMin,
     restMin: recipe.restMin,
     notes: recipe.notes,
+    goodToKnow: recipe.goodToKnow,
     sourceAttribution: recipe.sourceAttribution,
     dishLocalName: recipe.dishLocalName,
     wikidataId: recipe.wikidataId,
@@ -422,11 +451,25 @@ function filterConditions(filter: RecipeFilter): SQL[] {
   return conditions;
 }
 
-export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary[] {
+/** The title in the wanted language where the recipe has a translation, else the original. */
+const titleIn = (language: Language | undefined) =>
+  language
+    ? sql<string>`COALESCE((
+        SELECT rt.title FROM ${recipeTranslations} rt
+        WHERE rt.recipe_id = ${recipes.id} AND rt.language = ${language}
+          AND ${recipes.languageOriginal} IS NOT ${language}
+      ), ${recipes.title})`
+    : sql<string>`${recipes.title}`;
+
+export function listRecipes(
+  db: AppDb,
+  filter: RecipeFilter = {},
+  language?: Language,
+): RecipeSummary[] {
   return db
     .select({
       id: recipes.id,
-      title: recipes.title,
+      title: titleIn(language),
       cuisine: recipes.cuisine,
       course: recipes.course,
       tags: recipes.tags,
@@ -453,7 +496,7 @@ export function listRecipes(db: AppDb, filter: RecipeFilter = {}): RecipeSummary
     .from(recipes)
     .leftJoin(photos, eq(photos.id, recipes.coverPhotoId))
     .where(and(...filterConditions(filter)))
-    .orderBy(desc(recipes.isFavorite), sql`${recipes.title} COLLATE NOCASE`)
+    .orderBy(desc(recipes.isFavorite), sql`${titleIn(language)} COLLATE NOCASE`)
     .all();
 }
 

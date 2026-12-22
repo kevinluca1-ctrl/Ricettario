@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
-import { useTranslation } from 'react-i18next';
 
 import type { RecipeIngredientRow } from '@/db/repositories/recipes';
 
+import type { Language } from '@/i18n/languages';
 import { spacing } from '@/theme';
 import { Card } from '@/ui';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
@@ -19,13 +19,19 @@ type Props = {
   baseServings: number;
   /** Servings to show amounts for; defaults to the recipe's own. */
   servings?: number;
+  /** Language the recipe is read in, when it is not the app's. */
+  language?: Language;
 };
 
 /** Read-only ingredient list, grouped under their group labels, scaled to the chosen servings. */
-export function IngredientList({ ingredients, baseServings, servings = baseServings }: Props) {
-  const { t } = useTranslation('recipes');
+export function IngredientList({
+  ingredients,
+  baseServings,
+  servings = baseServings,
+  language: shown,
+}: Props) {
   const theme = useTheme();
-  const { language, unitLabel } = useRecipeFormat();
+  const { language, unitLabel, words: t } = useRecipeFormat(shown);
   const { unitSystem } = usePreferences();
 
   type ScaledRow = (typeof scaledRows)[number];

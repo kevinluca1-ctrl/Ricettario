@@ -92,7 +92,9 @@
     "stepPhotos_one": "{{count}} Foto",
     "stepPhotos_other": "{{count}} Fotos",
     "menu": "Mehr Aktionen",
-    "checkPantry": "Habe ich alles da?"
+    "checkPantry": "Habe ich alles da?",
+    "goodToKnow": "Gut zu wissen",
+    "goodToKnowHint": "Herkunft, Anlass und Besonderheiten"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -198,7 +200,9 @@
     "equipmentOptional": "Optional",
     "equipmentAlternatives": "Alternativen",
     "stepPhotoCount_one": "{{count}} Foto",
-    "stepPhotoCount_other": "{{count}} Fotos"
+    "stepPhotoCount_other": "{{count}} Fotos",
+    "goodToKnowHint": "Über das Gericht: Herkunft, Anlass, Besonderheiten. Steht im Rezept eine Ebene tiefer.",
+    "goodToKnowWrite": "Von der KI schreiben lassen"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -876,6 +880,41 @@
     "apps": {
       "title": "Andere Rezept-App",
       "hint": "Export aus Paprika oder Mealie"
+    }
+  },
+  "languages": {
+    "title": "Sprachen",
+    "translate": "Übersetzen",
+    "original": "Original",
+    "none": "Noch nicht übersetzt",
+    "byAi": "Von der KI übersetzt",
+    "byUser": "Von dir übersetzt oder bearbeitet",
+    "missing_one": "{{count}} Text ist noch nicht übersetzt",
+    "missing_other": "{{count}} Texte sind noch nicht übersetzt",
+    "update": "Ergänzen",
+    "writtenIn": "Das Original ist geschrieben auf"
+  },
+  "translate": {
+    "title": "Übersetzung: {{language}}",
+    "body": "Das Original bleibt unverändert. Mengen, Zeiten und Temperaturen übernimmt die App selbst.",
+    "busy": "Die KI übersetzt. Prüfe die Texte danach und speichere.",
+    "fill_one": "{{count}} leeres Feld mit KI übersetzen",
+    "fill_other": "{{count}} leere Felder mit KI übersetzen",
+    "byHand": "Du kannst die Texte unten selbst übersetzen. Bekannte Zutaten sind schon ausgefüllt.",
+    "delete": "Übersetzung löschen",
+    "deleteTitle": "Diese Übersetzung löschen?",
+    "deleteBody": "Das Rezept im Original bleibt erhalten.",
+    "kinds": {
+      "title": "Titel",
+      "description": "Beschreibung",
+      "yieldNote": "Ergibt",
+      "group": "Gruppen",
+      "ingredient": "Zutaten",
+      "preparation": "Vorbereitung der Zutaten",
+      "step": "Schritte",
+      "notes": "Notizen",
+      "goodToKnow": "Gut zu wissen",
+      "variantSummary": "Über die Variante"
     }
   }
 }

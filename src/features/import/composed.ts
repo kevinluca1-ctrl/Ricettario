@@ -96,6 +96,7 @@ export function composedToDraft(
     steps: recipe.steps,
     appliances: recipe.appliances,
     notes: recipe.notes,
+    goodToKnow: recipe.goodToKnow,
     localDishName: recipe.localDishName === options.title.trim() ? null : recipe.localDishName,
     origin: recipe.origin,
     source: { kind: 'ai', name: options.sourceName },

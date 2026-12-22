@@ -124,6 +124,8 @@ export const draftRecipeSchema = z
     /** Special equipment by name; only what the app's library has is taken over. */
     appliances: z.array(text).max(20).default([]),
     notes: optionalText,
+    /** About the dish, not about cooking it. Only an AI fills it; a source keeps its notes. */
+    goodToKnow: optionalText,
     /** Main photo of a web recipe; offered as cover with the source credit, never saved silently. */
     imageUrl: z.string().url().nullable().default(null),
     /** Name of the dish in its home language when it differs from the title (F31). */

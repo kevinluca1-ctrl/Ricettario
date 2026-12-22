@@ -27,6 +27,7 @@ const LABELS = {
   dishLocalName: 'form.fields.dishLocalName',
   appliances: 'form.sections.equipment',
   notes: 'form.fields.notes',
+  goodToKnow: 'detail.goodToKnow',
 } as const satisfies Partial<Record<SuggestibleField, string>>;
 
 /** The areas that hold suggestions right now, each with one line about what is in it. */

@@ -24,7 +24,8 @@
     "alsoKnownAs": "Noto anche come",
     "optional": "facoltativo",
     "shoppingTitle": "Lista della spesa",
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "goodToKnow": "Buono a sapersi"
   },
   "pdf": {
     "theme": {
@@ -54,5 +55,10 @@
   "diets": "Diete adatte",
   "docx": {
     "create": "Crea file Word"
-  }
+  },
+  "notTranslated": "Il testo della ricetta è solo in {{language}}. Condividendo così, sono tradotti solo titoli e unità.",
+  "incomplete": "Alcuni testi non sono ancora tradotti in questa lingua.",
+  "unknownLanguage": "La ricetta non ha ancora una traduzione in questa lingua.",
+  "translateFirst": "Prima traduci",
+  "goodToKnow": "Buono a sapersi"
 }

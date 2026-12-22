@@ -79,6 +79,11 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
               {card.reviewed ? t('learn.reviewed') : t('learn.unreviewed')}
             </Text>
           </View>
+          {subject === 'dish' ? (
+            <Text variant="bodySmall" style={muted}>
+              {t('learn.inRecipes')}
+            </Text>
+          ) : null}
           <Button
             icon="pencil-outline"
             style={styles.start}

@@ -3,7 +3,10 @@ import { eq, isNotNull } from 'drizzle-orm';
 
 import type { Matchable } from '@/features/discover/collections';
 
+import { normalizeName } from '@/features/suggestions/match';
+
 import {
+  dishes,
   ingredients,
   learnCards,
   recipeIngredients,
@@ -91,4 +94,40 @@ export function saveLearnCard(
 
 export function deleteLearnCard(db: AppDb, id: string): void {
   db.delete(learnCards).where(eq(learnCards.id, id)).run();
+}
+
+/** What the user saved about a dish of the library, with its source, or an empty text. */
+export function dishText(db: AppDb, dish: { id: string }, language: string): string {
+  const card = getLearnCard(db, learnCardId('dish', dish.id, language));
+  if (!card) return '';
+  return [card.text, card.sources].filter(Boolean).join('\n\n');
+}
+
+/** The same for a recipe, found by its names, so a text saved in Discover shows in recipes too. */
+export function dishTextFor(
+  db: AppDb,
+  names: readonly (string | null)[],
+  language: string,
+): string {
+  const wanted = new Set(names.flatMap((name) => (name ? [normalizeName(name)] : [])));
+  if (wanted.size === 0) return '';
+  const known = new Set(
+    db
+      .select({ id: learnCards.id })
+      .from(learnCards)
+      .all()
+      .map((row) => row.id),
+  );
+  const dish = db
+    .select()
+    .from(dishes)
+    .all()
+    .find(
+      (row) =>
+        known.has(learnCardId('dish', row.id, language)) &&
+        [...Object.values(row.names), ...row.aliases].some(
+          (name) => name && wanted.has(normalizeName(name)),
+        ),
+    );
+  return dish ? dishText(db, dish, language) : '';
 }

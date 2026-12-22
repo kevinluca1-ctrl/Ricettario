@@ -66,19 +66,21 @@ describe('a recipe the AI wrote, as a draft', () => {
 
 describe('checking a draft against the diet profile', () => {
   const foods = new Map<string, ProfileFood>([
-    ['milk', { id: 'milk', dietFlags: ['dairy'], allergens: ['milk'] }],
-    ['rice', { id: 'rice', dietFlags: [], allergens: [] }],
+    ['milk', { id: 'milk', dietFlags: ['dairy'], allergens: ['milk'], isSeeded: true }],
+    ['rice', { id: 'rice', dietFlags: [], allergens: [], isSeeded: true }],
+    ['own', { id: 'own', dietFlags: [], allergens: [], isSeeded: false }],
   ]);
   const lines = [
     { ingredientId: 'milk', rawText: 'Milk' },
     { ingredientId: 'rice', rawText: 'Rice' },
     { ingredientId: null, rawText: 'Secret sauce' },
+    { ingredientId: 'own', rawText: 'My own paste' },
   ];
 
   it('names what breaks it and what it cannot judge', () => {
     expect(checkProfile(lines, foods, { excludedFlags: [], avoid: ['milk'] })).toEqual({
       conflicts: ['Milk'],
-      unchecked: ['Secret sauce'],
+      unchecked: ['Secret sauce', 'My own paste'],
     });
     expect(checkProfile(lines, foods, { excludedFlags: ['dairy'], avoid: [] }).conflicts).toEqual([
       'Milk',
