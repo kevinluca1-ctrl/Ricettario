@@ -175,7 +175,7 @@
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag, per tradurli."
     },
     "lookups": {
       "title": "Ricerche online",

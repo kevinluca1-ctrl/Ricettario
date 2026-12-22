@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (automatic backup)
+Last updated: 2026-12-22 (creating, translating, own ingredients)
 
 ## Where we are
 
@@ -507,6 +507,20 @@ Settings, Your data, Automatic backup (ADR-0014): one file chosen by the user, f
 Google Drive, is kept up to date weekly or daily while the app is used. Rules in
 `src/features/backup/autoBackup.ts`, writing in `autoBackupRunner.ts`. No new APK, no server.
 Cloud sync was decided against for now. Phone check 48.
+
+## Creating, translating, Good to know (2026-12-22)
+
+- **Creating (ADR-0015):** one start screen (`/recipe/import`) for every new recipe. New: the AI
+  writes a full draft with grouped ingredients (mode `compose`). Suggestions are in one panel by
+  area in the form.
+- **Good to know** is a field of the recipe (`good_to_know`): form, page, AI draft, search and
+  sharing. A text saved about a dish in Discover shows in its recipes.
+- **Translations (ADR-0016):** `src/features/translation/`, `repositories/translations.ts`, screen
+  `/recipe/[id]/translate`, language chips on the recipe page, sharing uses the translation.
+- **Own ingredients:** `repositories/ownFoods.ts`, screen `/pantry/foods` (from Settings). Names are
+  translated by `NameTranslationWatcher` when signed in, else a message offers to type them.
+- Migration 0018 runs by itself on the phone. Needs a function redeploy for `compose` and for Good
+  to know in "Fill empty fields with AI". No new SQL, no new APK. Phone checks 49 to 56.
 
 ## Waiting for the user
 

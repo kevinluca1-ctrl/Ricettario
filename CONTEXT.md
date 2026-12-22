@@ -36,6 +36,16 @@ AI filling the empty fields of a Draft or Recipe (tags, themes, times, origin, l
 A kind of Suggestion; never replaces Supplied data.
 _Avoid_: Auto-complete, Enhancement.
 
+**Translation**:
+The words of a Recipe in another language, kept beside the original. Never holds amounts, units,
+times or temperatures.
+_Avoid_: Language version, Copy.
+
+**Good to know**:
+A short text about the dish itself (history, custom), saved with the Recipe. A note is about how
+the user cooks it.
+_Avoid_: Tip, Learn text (that is the same kind of text in Discover).
+
 ## Classification
 
 **Course**:
@@ -74,6 +84,10 @@ _Avoid_: Variant (that is a Recipe made from another Recipe).
 One food in the catalogue, with nutrition per 100 g, density and flags.
 _Avoid_: Product (that is what a shop sells).
 
+**Own ingredient**:
+An Ingredient the app added because the catalogue did not have it. What is in it is unknown.
+_Avoid_: Custom ingredient.
+
 **Ingredient line**:
 One row of a Recipe: the text as written, with quantity, unit, preparation and the
 Ingredient it points at.
@@ -88,7 +102,7 @@ _Avoid_: Synonym, Alias (used in code for the table, see ADR-0008).
 ## AI
 
 **Mode**:
-One kind of request to the single Edge Function (read, translate, dish, themealdb, enrich,
+One kind of request to the single Edge Function (read, compose, translate, dish, themealdb, enrich,
 recognize, optimize, variant, family). Each has a cost in the usage limits.
 _Avoid_: Endpoint, Function (there is one function).
 

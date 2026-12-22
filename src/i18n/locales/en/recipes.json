@@ -549,7 +549,7 @@
       "readWithAi": "Read with AI",
       "readingWithAi": "Reading with AI",
       "aiHint": "Paste the recipe text above to have the AI read it.",
-      "signInHint": "Reading with AI needs a free account. Sign in under Settings.",
+      "signInHint": "AI features need a free account. Sign in under Settings.",
       "openSettings": "Open settings"
     },
     "errors": {

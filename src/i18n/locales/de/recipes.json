@@ -549,7 +549,7 @@
       "readWithAi": "Mit KI lesen",
       "readingWithAi": "KI liest",
       "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
-      "signInHint": "Das Lesen mit KI braucht ein kostenloses Konto. Melde dich unter Einstellungen an.",
+      "signInHint": "KI-Funktionen brauchen ein kostenloses Konto. Melde dich in den Einstellungen an.",
       "openSettings": "Einstellungen öffnen"
     },
     "errors": {

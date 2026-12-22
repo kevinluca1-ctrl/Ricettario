@@ -19,3 +19,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0013 | [Receipts are read by AI as a draft and household items are opt-in](0013-receipts-are-read-by-ai-as-a-draft-and-household-items-are-opt-in.md) | Accepted |
 | 0014 | [Automatic backup writes one file the user chose](0014-automatic-backup-writes-one-file-the-user-chose.md)                                     | Accepted |
 | 0015 | [One start for every new recipe](0015-one-start-for-every-new-recipe.md)                                                                       | Accepted |
+| 0016 | [Recipes and own ingredients in every language](0016-recipes-and-own-ingredients-in-every-language.md)                                         | Accepted |

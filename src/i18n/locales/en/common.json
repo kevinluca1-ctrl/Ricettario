@@ -175,7 +175,7 @@
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own are also sent automatically so they can be translated."
     },
     "lookups": {
       "title": "Looking things up online",

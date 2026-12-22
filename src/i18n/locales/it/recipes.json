@@ -549,7 +549,7 @@
       "readWithAi": "Leggi con l'IA",
       "readingWithAi": "L'IA sta leggendo",
       "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
-      "signInHint": "Leggere con l'IA richiede un account gratuito. Accedi nelle Impostazioni.",
+      "signInHint": "Le funzioni IA richiedono un account gratuito. Accedi dalle Impostazioni.",
       "openSettings": "Apri le impostazioni"
     },
     "errors": {
