@@ -36,6 +36,8 @@ export type Preferences = {
   aiOnImport: boolean;
   /** The phone's speech service may be used; it can send the audio to its maker. Off by default. */
   speechService: boolean;
+  /** Ask GitHub once a day whether there is a newer version of the app. On by default. */
+  updateCheck: boolean;
   /** Offer to enter the price when an item is checked off the shopping list (Phase 8). */
   askPriceOnCheck: boolean;
   /** Region the barcode lookup prefers names from. The code itself means the same everywhere. */
@@ -72,6 +74,7 @@ const DEFAULTS: Preferences = {
   onlineNoticeSeen: false,
   aiOnImport: true,
   speechService: false,
+  updateCheck: true,
   askPriceOnCheck: true,
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
@@ -103,6 +106,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
   speechService: SETTING_KEYS.speechService,
+  updateCheck: SETTING_KEYS.updateCheck,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
   scanRegion: SETTING_KEYS.scanRegion,
   householdItems: SETTING_KEYS.householdItems,
@@ -126,6 +130,7 @@ const BOOLEAN_KEYS = [
   'onlineNoticeSeen',
   'aiOnImport',
   'speechService',
+  'updateCheck',
   'askPriceOnCheck',
   'guideHidden',
 ] as const;

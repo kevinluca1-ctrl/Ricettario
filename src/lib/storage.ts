@@ -47,5 +47,8 @@ export const SETTING_KEYS = {
   dietProfile: 'settings.dietProfile',
   avoidAllergens: 'settings.avoidAllergens',
   shoppingStoreId: 'settings.shoppingStoreId',
+  updateCheck: 'settings.updateCheck',
+  updateKnown: 'updates.known',
+  updateTold: 'updates.told',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

@@ -34,3 +34,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0028 | [One import for recipes, variants and translations](0028-one-import-for-recipes-variants-and-translations.md)                                  | Accepted |
 | 0029 | [The guide teaches with one example, and the AI keeps quiet](0029-the-guide-teaches-with-one-example.md)                                       | Accepted |
 | 0030 | [The user chooses the main recipe, and may overwrite it](0030-the-user-chooses-the-main-recipe.md)                                             | Accepted |
+| 0031 | [Releases come from GitHub, and the app installs them itself](0031-releases-come-from-github.md)                                               | Accepted |

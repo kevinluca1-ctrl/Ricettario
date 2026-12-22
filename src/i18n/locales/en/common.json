@@ -44,7 +44,12 @@
       "tourDescription": "All features in twelve short steps",
       "dedication": "For my mother Sabrina",
       "dedicationBody": "I vibe-coded this app with love for her.",
-      "photos": "Welcome photos: Unsplash. Logo based on Oleo Script (SIL Open Font License)."
+      "photos": "Welcome photos: Unsplash. Logo based on Oleo Script (SIL Open Font License).",
+      "contact": "Questions and ideas",
+      "report": "Report a problem or an idea",
+      "reportDescription": "On GitHub, in public and with your own account there",
+      "source": "Source code",
+      "sourceDescription": "How the app is built"
     },
     "display": {
       "title": "Display",
@@ -177,7 +182,7 @@
       },
       "about": {
         "title": "About the app",
-        "hint": "Version and sources"
+        "hint": "Version, updates and sources"
       }
     },
     "titles": {
@@ -230,6 +235,10 @@
     "lookups": {
       "title": "Looking things up online",
       "body": "Wikidata and Wikimedia Commons get the dish name you type, Wikimedia Commons and Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
+    },
+    "updates": {
+      "title": "New versions",
+      "body": "Once a day the app asks GitHub whether there is a new version. GitHub sees your IP address, nothing else. You can switch this off under \"About the app\"."
     },
     "crash": {
       "title": "Crash reports",
@@ -390,5 +399,27 @@
   "signIn": {
     "title": "Sign in for free",
     "body": "Needed for AI and the TheMealDB search. Only your email address, no password."
+  },
+  "update": {
+    "available": "Version {{version}} is here",
+    "look": "Show",
+    "check": "Look for a new version",
+    "checking": "Looking ...",
+    "never": "Not checked yet",
+    "current": "You have the newest version. Checked: {{time}}",
+    "unreachable": "GitHub cannot be reached. Are you online?",
+    "automatic": "Look automatically",
+    "automaticDescription": "Once a day on GitHub. Nothing is downloaded unless you want it.",
+    "history": "All versions",
+    "historyDescription": "What is new in each version, on GitHub",
+    "body": "Your recipes stay. Android asks once more before it installs.",
+    "bodyBrowser": "You get the file on GitHub. Your recipes stay.",
+    "download": "Download and install ({{size}} MB)",
+    "install": "Install",
+    "news": "What is new?",
+    "openPage": "Show on GitHub",
+    "loading": "Downloading: {{percent}}%",
+    "cancel": "Cancel",
+    "failed": "That did not work. Try again, or get the file on GitHub."
   }
 }

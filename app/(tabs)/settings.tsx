@@ -7,12 +7,14 @@ import { ProfileCard } from '@/features/profile/ProfileCard';
 import { SETTINGS_SECTIONS, settingsHref } from '@/features/settings/sections';
 import { spacing } from '@/theme';
 import { Card, CardGroup, ListRow, Wordmark } from '@/ui';
+import { useUpdate } from '@/features/updates/updates';
 
 /** A short list of topics; what belongs to one is a tap away on a page of its own. */
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { t: tg } = useTranslation('guide');
   const theme = useTheme();
+  const { release } = useUpdate();
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -62,7 +64,11 @@ export default function SettingsScreen() {
           divider
           icon="information-outline"
           title={t('settings.sections.about.title')}
-          description={t('settings.sections.about.hint')}
+          description={
+            release
+              ? t('update.available', { version: release.version })
+              : t('settings.sections.about.hint')
+          }
           onPress={() => router.push(settingsHref('about'))}
           testID="settings-about"
         />

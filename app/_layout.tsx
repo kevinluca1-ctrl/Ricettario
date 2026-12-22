@@ -24,6 +24,7 @@ import { PreferencesProvider } from '@/features/preferences/PreferencesProvider'
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { initMonitoring } from '@/lib/monitoring';
 import { darkTheme, lightTheme } from '@/theme';
+import { UpdateWatcher } from '@/features/updates/UpdateWatcher';
 
 // A reload or deep link to a recipe still gets the tabs underneath it (back arrow works).
 export const unstable_settings = { anchor: '(tabs)' };
@@ -97,6 +98,7 @@ function AppStack() {
       <ShareIntentBridge />
       <AutoBackupWatcher />
       <NameTranslationWatcher />
+      <UpdateWatcher />
       <WelcomeGate />
       <TrashHost />
       <GuideFrame>

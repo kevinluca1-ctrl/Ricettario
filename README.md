@@ -283,6 +283,18 @@ flowchart LR
 | Backend  | Supabase (sign-in by email and one Edge Function)                    |
 | Quality  | Jest, React Native Testing Library, Maestro flows, speed budgets, CI |
 
+## Install and update
+
+**You need** an Android phone (Android 7 or newer). Every version is a file under [Releases](https://github.com/kevinluca1-ctrl/Ricettario/releases).
+
+1. Open the latest release on the phone and download the file that ends in `.apk`.
+2. Open it. The first time, Android asks whether the browser may install apps: allow it for this one.
+3. Later, the app tells you when there is a new version and installs it for you (Settings, About the app). Your recipes stay.
+
+**With [Obtainium](https://github.com/ImranR98/Obtainium):** choose "Add App", paste `https://github.com/kevinluca1-ctrl/Ricettario` and add it. Obtainium then follows the releases. You can switch off the search in the app itself.
+
+Before a big update, make a backup (Settings, Back up and restore). It costs a minute and also works for moving to a new phone.
+
 ## Get started
 
 You need Node.js, and for the full app an Android phone with a development build.

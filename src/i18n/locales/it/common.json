@@ -44,7 +44,12 @@
       "tourDescription": "Tutte le funzioni in dodici brevi passi",
       "dedication": "Per mia madre Sabrina",
       "dedicationBody": "Ho creato questa app in vibe coding, con amore, per lei.",
-      "photos": "Foto di benvenuto: Unsplash. Logo basato su Oleo Script (SIL Open Font License)."
+      "photos": "Foto di benvenuto: Unsplash. Logo basato su Oleo Script (SIL Open Font License).",
+      "contact": "Domande e idee",
+      "report": "Segnala un problema o un'idea",
+      "reportDescription": "Su GitHub, in pubblico e con un tuo account",
+      "source": "Codice sorgente",
+      "sourceDescription": "Com'è fatta l'app"
     },
     "display": {
       "title": "Visualizzazione",
@@ -177,7 +182,7 @@
       },
       "about": {
         "title": "Informazioni sull'app",
-        "hint": "Versione e fonti"
+        "hint": "Versione, aggiornamenti e fonti"
       }
     },
     "titles": {
@@ -230,6 +235,10 @@
     "lookups": {
       "title": "Ricerche online",
       "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Wikimedia Commons e Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
+    },
+    "updates": {
+      "title": "Nuove versioni",
+      "body": "Una volta al giorno l'app chiede a GitHub se c'è una nuova versione. GitHub vede il tuo indirizzo IP, nient'altro. Puoi disattivarlo in \"Informazioni sull'app\"."
     },
     "crash": {
       "title": "Segnalazioni di errori",
@@ -390,5 +399,27 @@
   "signIn": {
     "title": "Accedi gratis",
     "body": "Serve per l'IA e la ricerca in TheMealDB. Solo il tuo indirizzo e-mail, senza password."
+  },
+  "update": {
+    "available": "È arrivata la versione {{version}}",
+    "look": "Mostra",
+    "check": "Cerca una nuova versione",
+    "checking": "Cerco ...",
+    "never": "Non ancora cercata",
+    "current": "Hai la versione più recente. Controllo: {{time}}",
+    "unreachable": "GitHub non è raggiungibile. Sei online?",
+    "automatic": "Cerca in automatico",
+    "automaticDescription": "Una volta al giorno su GitHub. Si scarica solo se lo vuoi tu.",
+    "history": "Tutte le versioni",
+    "historyDescription": "Le novità di ogni versione, su GitHub",
+    "body": "Le tue ricette restano. Android chiede ancora conferma prima dell'installazione.",
+    "bodyBrowser": "Il file è su GitHub. Le tue ricette restano.",
+    "download": "Scarica e installa ({{size}} MB)",
+    "install": "Installa",
+    "news": "Che cosa c'è di nuovo?",
+    "openPage": "Mostra su GitHub",
+    "loading": "Download: {{percent}} %",
+    "cancel": "Annulla",
+    "failed": "Non ha funzionato. Riprova o scarica il file da GitHub."
   }
 }

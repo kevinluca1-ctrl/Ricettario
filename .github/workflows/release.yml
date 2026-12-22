@@ -1,0 +1,78 @@
+# Builds the Android app for a version tag and puts it into a draft release (docs/RELEASING.md).
+# A person looks at the draft and publishes it; the app and Obtainium see it only then.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version, tag and changelog agree
+        run: node scripts/release-check.mjs "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci
+
+  apk:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Make room for the build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+      - run: npm ci
+      # The signing key stays at Expo: the same one as for every build before, so that the new
+      # version installs over the old one.
+      - name: Build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::The secret EXPO_TOKEN is missing (docs/RELEASING.md)."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/out"
+          npx --yes eas-cli@28.5.0 build --platform android --profile release --local \
+            --non-interactive --output "$RUNNER_TEMP/out/ricettario-${GITHUB_REF_NAME#v}.apk"
+      - name: Look into the file
+        run: |
+          file="$RUNNER_TEMP/out/ricettario-${GITHUB_REF_NAME#v}.apk"
+          node scripts/release-check.mjs "$GITHUB_REF_NAME" --apk "$file"
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/aapt2" dump badging "$file" | head -1
+          "$tools/apksigner" verify --print-certs "$file" | grep SHA-256 | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd "$(dirname "$file")" && sha256sum "$(basename "$file")" > "$(basename "$file").sha256")
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release-check.mjs "$GITHUB_REF_NAME" > "$RUNNER_TEMP/news.md"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/out/* --draft --verify-tag \
+            --title "Ricettario ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/news.md"

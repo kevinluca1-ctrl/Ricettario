@@ -41,3 +41,12 @@ yarn-error.*
 /android
 supabase/.temp
 .mcp.json
+
+# ESLint cache
+.eslintcache
+
+# Signing keys and finished apps (docs/RELEASING.md)
+credentials.json
+credentials/
+*.keystore
+*.apk
