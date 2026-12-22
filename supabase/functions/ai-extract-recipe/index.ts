@@ -23,7 +23,7 @@ import {
   CLOUDFLARE_IMAGE_MODEL,
   CLOUDFLARE_TEXT_MODEL,
   imageFromAnswer,
-  imageRequestBody,
+  imageRequestForm,
   ProviderError,
   providerFailure,
   providerFor,
@@ -75,8 +75,12 @@ function cloudflare(path: string, body: unknown): Promise<Response> {
   if (!account || !token) throw new ProviderError('failed', 'Cloudflare is not set up');
   return fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/${path}`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+    // A form sets its own content type, with the boundary the server needs.
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body instanceof FormData ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(100000),
   });
 }
@@ -96,8 +100,12 @@ const callCloudflare: CallModel = async (system, messages) => {
 };
 
 async function generateImage(prompt: string): Promise<string> {
-  const response = await cloudflare(`run/${CLOUDFLARE_IMAGE_MODEL}`, imageRequestBody(prompt));
-  if (!response.ok) throw providerFailure(response.status);
+  const response = await cloudflare(`run/${CLOUDFLARE_IMAGE_MODEL}`, imageRequestForm(prompt));
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => '')).slice(0, 300);
+    console.error(`cloudflare image ${response.status}: ${detail}`);
+    throw providerFailure(response.status);
+  }
   return imageFromAnswer(await response.json());
 }
 
@@ -188,8 +196,10 @@ Deno.serve(async (request) => {
     const request = illustrateRequestSchema.safeParse(body);
     if (!request.success) return json({ error: 'bad_request' }, 400);
     try {
-      const result = await illustrateStep(request.data, generateImage);
-      if (!result.ok) return json({ error: result.reason }, 502);
+      const result = await illustrateStep(request.data, generateImage, callModel);
+      if (!result.ok) {
+        return reply({ error: result.reason }, result.reason === 'writing' ? 422 : 502);
+      }
       return json(result.illustration);
     } catch (error) {
       if (error instanceof ProviderError && error.kind === 'exhausted') {

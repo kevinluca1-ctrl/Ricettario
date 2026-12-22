@@ -311,7 +311,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "Aus einem importierten Rezept",
-        "ai_illustration": "KI-Illustration, kein echtes Foto"
+        "ai_illustration": "KI-Bild, kein echtes Foto"
       }
     },
     "position": "{{current}} von {{total}}",
@@ -572,7 +572,8 @@
       "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
       "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
       "ai_nothing_seen": "Auf den Fotos ist kein Essen zu erkennen. Versuche es mit mehr Licht oder näher dran.",
-      "ai_not_known": "Dazu weiß die KI nichts Verlässliches."
+      "ai_not_known": "Dazu weiß die KI nichts Verlässliches.",
+      "ai_writing": "Diesmal kein sauberes Bild: In allen war Schrift. Versuche es noch einmal."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",
@@ -740,19 +741,19 @@
     "entryHint": "Die KI schlägt vor, welches Gericht es ist"
   },
   "illustrate": {
-    "menu": "Schritte mit KI zeichnen",
-    "title": "Schritte zeichnen",
-    "body": "Die KI zeichnet pro Schritt ein einfaches Bild. Jedes Bild ist ein Entwurf: Du behältst es oder verwirfst es. Behaltene Bilder sind als von der KI gezeichnet gekennzeichnet und werden nie als echte Fotos gezeigt.",
+    "menu": "Schrittbilder mit KI",
+    "title": "Schrittbilder",
+    "body": "Die KI erstellt pro Schritt ein Bild. Jedes Bild wird zuerst auf Buchstaben und Zahlen geprüft und ist ein Entwurf: Du behältst es oder verwirfst es. Behaltene Bilder sind immer als KI-Bild gekennzeichnet.",
     "costNote": "Jedes Bild zählt {{cost}} auf dein KI-Limit und nutzt ein kostenloses Tageskontingent.",
-    "drawAll": "Alle Schritte zeichnen ({{count}} Bilder)",
-    "draw": "Zeichnen",
-    "drawAgain": "Neu zeichnen",
-    "working": "Zeichne",
-    "label": "Von der KI gezeichnet",
+    "drawAll": "Bilder für alle Schritte erstellen ({{count}})",
+    "draw": "Bild erstellen",
+    "drawAgain": "Neu erstellen",
+    "working": "Bilder werden erstellt",
+    "label": "KI-Bild, kein echtes Foto",
     "keep": "Behalten",
     "discard": "Verwerfen",
     "kept": "Beim Schritt gespeichert",
-    "noSteps": "Dieses Rezept hat keine Schritte zum Zeichnen.",
+    "noSteps": "Dieses Rezept hat noch keine Schritte.",
     "saveFailed": "Das Bild konnte nicht gespeichert werden.",
     "step": "Schritt {{number}}"
   },

@@ -311,7 +311,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "From an imported recipe",
-        "ai_illustration": "AI illustration, not a real photo"
+        "ai_illustration": "AI image, not a real photo"
       }
     },
     "position": "{{current}} of {{total}}",
@@ -572,7 +572,8 @@
       "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest.",
       "ai_not_a_receipt": "That does not look like a receipt.",
       "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot.",
-      "ai_not_known": "The AI has nothing reliable on this."
+      "ai_not_known": "The AI has nothing reliable on this.",
+      "ai_writing": "No clean image this time: there was writing in all of them. Try again."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",
@@ -740,20 +741,20 @@
     "entryHint": "The AI suggests which dish it is"
   },
   "illustrate": {
-    "menu": "Draw steps with AI",
-    "title": "Draw steps",
-    "body": "The AI draws one simple picture per step. Each picture is a draft: you keep or discard it. Kept pictures are labelled as drawn by AI and are never shown as real photos.",
-    "costNote": "Each picture counts {{cost}} against your AI limit and uses a free daily allowance.",
-    "drawAll": "Draw all steps ({{count}} pictures)",
-    "draw": "Draw",
-    "drawAgain": "Draw again",
-    "working": "Drawing",
-    "label": "Drawn by AI",
+    "menu": "Step images with AI",
+    "title": "Step images",
+    "body": "The AI makes one image per step. Every image is checked for letters and numbers first and is a draft: you keep it or discard it. Kept images are always marked as AI images.",
+    "costNote": "Each image counts {{cost}} against your AI limit and uses a free daily allowance.",
+    "drawAll": "Make images for all steps ({{count}})",
+    "draw": "Make image",
+    "drawAgain": "Make a new one",
+    "working": "Making images",
+    "label": "AI image, not a real photo",
     "keep": "Keep",
     "discard": "Discard",
     "kept": "Saved with the step",
-    "noSteps": "This recipe has no steps to draw.",
-    "saveFailed": "The picture could not be saved.",
+    "noSteps": "This recipe has no steps yet.",
+    "saveFailed": "The image could not be saved.",
     "step": "Step {{number}}"
   },
   "suggestIngredients": {

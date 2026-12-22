@@ -311,7 +311,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "Da una ricetta importata",
-        "ai_illustration": "Illustrazione IA, non una foto reale"
+        "ai_illustration": "Immagine IA, non una foto reale"
       }
     },
     "position": "{{current}} di {{total}}",
@@ -572,7 +572,8 @@
       "ai_limit": "Hai esaurito per ora la quota IA. Torna disponibile al più tardi entro un giorno.",
       "ai_not_a_receipt": "Non sembra uno scontrino.",
       "ai_nothing_seen": "Nelle foto non si riconosce cibo. Prova con più luce o più da vicino.",
-      "ai_not_known": "L'IA non ha informazioni affidabili su questo."
+      "ai_not_known": "L'IA non ha informazioni affidabili su questo.",
+      "ai_writing": "Questa volta nessuna immagine pulita: in tutte c'erano scritte. Riprova."
     },
     "questions": {
       "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",
@@ -740,19 +741,19 @@
     "entryHint": "L'IA suggerisce di quale piatto si tratta"
   },
   "illustrate": {
-    "menu": "Disegna i passaggi con l'IA",
-    "title": "Disegna i passaggi",
-    "body": "L'IA disegna un'immagine semplice per ogni passaggio. Ogni immagine è una bozza: la tieni o la scarti. Le immagini tenute sono indicate come disegnate dall'IA e non vengono mai mostrate come foto vere.",
+    "menu": "Immagini dei passaggi con l'IA",
+    "title": "Immagini dei passaggi",
+    "body": "L'IA crea un'immagine per ogni passaggio. Ogni immagine viene prima controllata per lettere e numeri ed è una bozza: la tieni o la scarti. Le immagini tenute sono sempre indicate come immagini IA.",
     "costNote": "Ogni immagine conta {{cost}} sul tuo limite IA e usa una quota giornaliera gratuita.",
-    "drawAll": "Disegna tutti i passaggi ({{count}} immagini)",
-    "draw": "Disegna",
-    "drawAgain": "Disegna di nuovo",
-    "working": "Disegno",
-    "label": "Disegnato dall'IA",
+    "drawAll": "Crea immagini per tutti i passaggi ({{count}})",
+    "draw": "Crea immagine",
+    "drawAgain": "Creane una nuova",
+    "working": "Creo le immagini",
+    "label": "Immagine IA, non una foto reale",
     "keep": "Tieni",
     "discard": "Scarta",
     "kept": "Salvata con il passaggio",
-    "noSteps": "Questa ricetta non ha passaggi da disegnare.",
+    "noSteps": "Questa ricetta non ha ancora passaggi.",
     "saveFailed": "Non è stato possibile salvare l'immagine.",
     "step": "Passaggio {{number}}"
   },

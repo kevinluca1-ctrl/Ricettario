@@ -47,7 +47,7 @@ export function providerFor(
 
 /** Text and vision model for every free mode: one model keeps the behaviour predictable. */
 export const CLOUDFLARE_TEXT_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
-export const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+export const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
 
 export class ProviderError extends Error {
   constructor(
@@ -116,12 +116,24 @@ export function providerFailure(status: number): ProviderError {
     : new ProviderError('failed', `provider ${status}`);
 }
 
-/** Fixed prompt parts keep every drawing in one style and keep the user's words short. */
-export const IMAGE_STYLE =
-  'Simple friendly flat illustration of a cooking step, top-down kitchen view, soft colours, no text, no letters, no numbers, no people, no hands';
+/**
+ * One look for every step image: a bright close-up food photo. Only says what to show; naming
+ * letters or numbers here, even to forbid them, makes the model paint them.
+ */
+export function imagePrompt(scene: string): string {
+  return `Close-up food photograph, ${scene}. Bright soft natural daylight, warm fresh colours, creamy shallow depth of field, the food fills the frame, simple plain cookware, clean light kitchen background.`;
+}
 
-export function imageRequestBody(prompt: string) {
-  return { prompt: prompt.slice(0, 2000), steps: 4 };
+/** Square, sharp on a phone, and cheap: at most 4 tiles of 26 Neurons (docs/adr/0017). */
+export const IMAGE_SIZE = 768;
+
+/** FLUX.2 takes a multipart form, also for a prompt alone; its 4 steps are fixed. */
+export function imageRequestForm(prompt: string): FormData {
+  const form = new FormData();
+  form.append('prompt', prompt.slice(0, 2000));
+  form.append('width', String(IMAGE_SIZE));
+  form.append('height', String(IMAGE_SIZE));
+  return form;
 }
 
 /** The base64 image of a text-to-image answer, or throws a ProviderError. */

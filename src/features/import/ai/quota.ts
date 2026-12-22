@@ -34,7 +34,7 @@ export const CALL_COST: Readonly<Record<UsageMode, number>> = {
   optimize: 6,
   variant: 8,
   family: 4,
-  illustrate: 2,
+  illustrate: 3,
   ingredients: 3,
   receipt: 6,
   inventory: 6,

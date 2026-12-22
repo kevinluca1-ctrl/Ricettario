@@ -11,12 +11,12 @@ import { illustrateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { CALL_COST } from '@/features/import/ai/quota';
 import type { Illustration } from '@/features/import/ai/illustrate';
 import { saveIllustration } from '@/features/photos/illustrations';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 import { Card } from '@/ui';
 
 /**
- * AI step drawings (docs/adr/0011): one simple picture per step. Every picture is a draft
- * that is shown here and saved only on "Keep", as a step photo labelled "Drawn by AI".
+ * AI step images (docs/adr/0011, 0017): one per step, already checked for writing by the
+ * function. Every image is a draft shown here and saved only on "Keep", labelled as AI.
  */
 export default function IllustrateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -124,7 +124,7 @@ export default function IllustrateScreen() {
             {draft ? (
               <>
                 <Image
-                  source={{ uri: `data:image/jpeg;base64,${draft.image.data}` }}
+                  source={{ uri: `data:${draft.image.mediaType};base64,${draft.image.data}` }}
                   style={styles.image}
                   accessibilityLabel={t('illustrate.label')}
                   testID={`illustrate-image-${index}`}
@@ -169,6 +169,6 @@ export default function IllustrateScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
-  image: { width: '100%', aspectRatio: 1, borderRadius: 8 },
+  image: { width: '100%', aspectRatio: 1, borderRadius: radius.md },
   row: { flexDirection: 'row', gap: spacing.sm },
 });

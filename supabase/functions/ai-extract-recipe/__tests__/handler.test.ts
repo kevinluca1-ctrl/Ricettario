@@ -22,7 +22,12 @@ let modelAnswers: string[] = [];
 let modelStatus = 200;
 const modelBodies: { system: string; messages: { content: unknown }[] }[] = [];
 const mealCalls: string[] = [];
-const cloudflareCalls: { url: string; auth: string; sent: Record<string, unknown> }[] = [];
+const cloudflareCalls: {
+  url: string;
+  auth: string;
+  type?: string;
+  sent: Record<string, unknown>;
+}[] = [];
 let imageAnswer = 'A'.repeat(200);
 let mealStatus = 200;
 
@@ -70,10 +75,13 @@ beforeAll(async () => {
   global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.startsWith('https://api.cloudflare.com')) {
-      const sent = JSON.parse(String(init?.body));
+      const form = init?.body;
+      const sent =
+        form instanceof FormData ? Object.fromEntries(form.entries()) : JSON.parse(String(form));
       cloudflareCalls.push({
         url,
         auth: (init?.headers as Record<string, string>).authorization,
+        type: (init?.headers as Record<string, string>)['content-type'],
         sent,
       });
       if (url.includes('/ai/run/')) {
@@ -432,26 +440,42 @@ describe('Edge Function: free provider and drawings', () => {
     expect(anthropicCalls()).toBe(0);
   });
 
-  it('draws one step, counts it as illustrate and returns a labelled-ready image', async () => {
-    const response = await call({ mode: 'illustrate', title: 'Carbonara', step: 'Fry the bacon.' });
+  const SCENE = '{"scene": "Golden bacon cubes sizzling in a plain steel pan"}';
+  const STEP = { mode: 'illustrate', title: 'Carbonara', step: 'Fry the bacon.' };
+  const images = () => cloudflareCalls.filter((one) => one.url.includes('/ai/run/'));
+
+  it('makes one image, checks it and counts it as illustrate', async () => {
+    modelAnswers = [SCENE, '{"writing": false}'];
+    const response = await call(STEP);
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body.image).toEqual({ mediaType: 'image/jpeg', data: imageAnswer });
-    expect(body.model).toBe('@cf/black-forest-labs/flux-1-schnell');
-    expect(mockSpent).toEqual([{ mode: 'illustrate', cost: 2 }]);
-    const sent = cloudflareCalls[0]?.sent as { prompt: string; steps: number };
-    expect(sent.prompt).toContain('no text');
-    expect(sent.prompt).toContain('Dish: Carbonara. Step: Fry the bacon.');
-    expect(cloudflareCalls[0]?.url).toContain('/ai/run/@cf/black-forest-labs/flux-1-schnell');
+    expect(body.model).toBe('@cf/black-forest-labs/flux-2-klein-4b');
+    expect(mockSpent).toEqual([{ mode: 'illustrate', cost: 3 }]);
+    expect(images()).toHaveLength(1);
+    expect(images()[0]?.url).toContain('/ai/run/@cf/black-forest-labs/flux-2-klein-4b');
+    expect(images()[0]?.sent.prompt).toContain('Golden bacon cubes');
+    // The form sets its own type with the boundary.
+    expect(images()[0]?.type).toBeUndefined();
+    // The finished image went to the check.
+    expect(JSON.stringify(modelBodies[1]?.messages)).toContain(imageAnswer);
   });
 
-  it('refuses a bad drawing request, an empty answer and an exhausted allowance', async () => {
+  it('never returns an image with writing in it', async () => {
+    modelAnswers = [SCENE, ...Array.from({ length: 3 }, () => '{"writing": true}')];
+    const response = await call(STEP);
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: 'writing' });
+    expect(images()).toHaveLength(3);
+  });
+
+  it('refuses a bad image request, an empty answer and an exhausted allowance', async () => {
     expect((await call({ mode: 'illustrate', title: '', step: 'x' })).status).toBe(400);
     imageAnswer = 'short';
-    expect((await call({ mode: 'illustrate', title: 'Cake', step: 'Bake it.' })).status).toBe(502);
+    modelAnswers = [SCENE];
+    expect((await call(STEP)).status).toBe(502);
     modelStatus = 429;
-    const limited = await call({ mode: 'illustrate', title: 'Cake', step: 'Bake it.' });
-    expect(limited.status).toBe(429);
+    expect((await call(STEP)).status).toBe(429);
   });
 
   it('stops drawings at their own day cap while text modes still work', async () => {

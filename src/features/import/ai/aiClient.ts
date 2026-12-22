@@ -31,6 +31,8 @@ export type AiError =
   | 'ai_not_a_receipt'
   /** No food in the photos of a shelf. */
   | 'ai_nothing_seen'
+  /** Every image for a step had letters or numbers in it, so none is shown. */
+  | 'ai_writing'
   /** The AI does not know the dish, place or theme. */
   | 'ai_not_known'
   /** The model answered twice without a usable recipe. */
@@ -63,6 +65,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
     if (body?.error === 'not_a_recipe') return 'ai_not_a_recipe';
     if (body?.error === 'not_a_receipt') return 'ai_not_a_receipt';
     if (body?.error === 'not_known') return 'ai_not_known';
+    if (body?.error === 'writing') return 'ai_writing';
     if (body?.error === 'nothing_seen') return 'ai_nothing_seen';
     return body?.error === 'not_a_dish' ? 'ai_not_a_dish' : 'ai_invalid';
   }

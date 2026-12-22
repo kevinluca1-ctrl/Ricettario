@@ -33,8 +33,8 @@ jest.mock('@/lib/photoFiles', () => ({
 
 const DRAWING = {
   image: { mediaType: 'image/jpeg', data: 'A'.repeat(200) },
-  promptVersion: 'illustrate-1',
-  model: '@cf/black-forest-labs/flux-1-schnell',
+  promptVersion: 'illustrate-2',
+  model: '@cf/black-forest-labs/flux-2-klein-4b',
 };
 
 async function open() {
@@ -77,7 +77,7 @@ describe('draw steps screen', () => {
     await act(async () => fireEvent.press(screen.getByTestId('illustrate-draw-0')));
     await waitFor(() => expect(screen.getByTestId('illustrate-image-0')).toBeTruthy());
     expect(mockIllustrate).toHaveBeenCalledWith({ title: 'Carbonara', step: 'Fry the bacon.' });
-    expect(screen.getAllByText('Drawn by AI').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('AI image, not a real photo').length).toBeGreaterThan(0);
     expect(getRecipe(db, mockParams.id)?.steps[0]?.photos).toHaveLength(0);
 
     await act(async () => fireEvent.press(screen.getByTestId('illustrate-keep-0')));
@@ -86,7 +86,7 @@ describe('draw steps screen', () => {
     expect(photos).toHaveLength(1);
     expect(photos[0]).toMatchObject({
       source: 'ai_illustration',
-      author: '@cf/black-forest-labs/flux-1-schnell',
+      author: '@cf/black-forest-labs/flux-2-klein-4b',
     });
     // A drawing is never the cover on its own.
     expect(getRecipe(db, mockParams.id)?.recipe.coverPhotoId).toBeNull();
