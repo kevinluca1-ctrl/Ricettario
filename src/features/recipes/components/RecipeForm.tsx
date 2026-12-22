@@ -144,7 +144,6 @@ export function RecipeForm({
         return (
           <View style={options.style}>
             <StableTextInput
-              mode="outlined"
               label={label}
               value={field.value as string}
               onChangeText={field.onChange}

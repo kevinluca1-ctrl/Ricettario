@@ -62,7 +62,6 @@ export function StorePicker({ stores, value, onChange, testID }: Props) {
         ))}
       </View>
       <StableTextInput
-        mode="outlined"
         label={t('price.store')}
         value={text}
         testID={`${testID}-text`}

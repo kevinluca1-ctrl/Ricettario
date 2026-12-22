@@ -93,7 +93,6 @@ export function DraftSection({
         ))}
       </View>
       <StableTextInput
-        mode="outlined"
         label={t('start.draft.wish')}
         value={wishes.wish}
         onChangeText={(wish) => set({ wish })}

@@ -137,7 +137,6 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
                   </Text>
                 ) : null}
                 <StableTextInput
-                  mode="outlined"
                   multiline
                   label={t('learn.textLabel')}
                   value={draft.text}
@@ -145,7 +144,6 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
                   testID="learn-text"
                 />
                 <StableTextInput
-                  mode="outlined"
                   label={t('learn.sourcesLabel')}
                   value={draft.sources}
                   onChangeText={(sources) => setDraft((now) => (now ? { ...now, sources } : now))}

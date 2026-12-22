@@ -168,7 +168,7 @@
       "addTitle": "Schritt hinzufügen",
       "editTitle": "Schritt bearbeiten",
       "text": "Was ist zu tun",
-      "temperature": "Temperatur (°C)",
+      "temperature": "Temp. (°C)",
       "minutes": "Zeit (Min.)",
       "timer": "Für diesen Schritt einen Timer anbieten",
       "photos": "Fotos für den Kochmodus",
@@ -839,6 +839,7 @@
       "dietProfile": "Ernährung und Allergene",
       "discover": "Entdecken: Saison, Ideen, Atlas",
       "shelfPhoto": "Vorrat aus einem Foto",
+      "tour": "Rundgang durch die App",
       "privacy": "Datenschutz"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."

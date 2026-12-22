@@ -19,7 +19,13 @@ export function SearchField({ value, placeholder, onChangeText, testID }: Props)
       value={value}
       elevation={0}
       onChangeText={onChangeText}
-      style={[styles.field, { backgroundColor: theme.colors.surfaceVariant }]}
+      style={[
+        styles.field,
+        {
+          backgroundColor: theme.colors.surfaceVariant,
+          borderColor: theme.colors.outlineVariant,
+        },
+      ]}
       inputStyle={styles.input}
       placeholderTextColor={theme.colors.onSurfaceVariant}
       testID={testID}
@@ -28,6 +34,6 @@ export function SearchField({ value, placeholder, onChangeText, testID }: Props)
 }
 
 const styles = StyleSheet.create({
-  field: { borderRadius: radius.full, height: 48 },
-  input: { minHeight: 48, fontSize: 16 },
+  field: { borderRadius: radius.full, height: 48, borderWidth: 1.5 },
+  input: { minHeight: 45, fontSize: 16 },
 });

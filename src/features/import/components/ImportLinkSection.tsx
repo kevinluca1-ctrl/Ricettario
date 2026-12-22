@@ -55,7 +55,6 @@ export function ImportLinkSection({
         {t('import.link.body')}
       </Text>
       <StableTextInput
-        mode="outlined"
         label={t('import.link.label')}
         value={text}
         onChangeText={setText}

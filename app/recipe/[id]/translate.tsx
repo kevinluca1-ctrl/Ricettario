@@ -205,8 +205,6 @@ function Translate({ detail, to, share }: Props) {
                 {text}
               </Text>
               <StableTextInput
-                mode="outlined"
-                dense
                 multiline
                 value={values[text] ?? ''}
                 accessibilityLabel={text}

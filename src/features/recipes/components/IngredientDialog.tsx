@@ -131,7 +131,6 @@ function IngredientDialogContent({
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('form.ingredientDialog.name')}
               value={draft.rawText}
               autoFocus={!item}
@@ -180,7 +179,6 @@ function IngredientDialogContent({
 
             <View style={styles.row}>
               <StableTextInput
-                mode="outlined"
                 label={t('form.ingredientDialog.quantity')}
                 value={draft.quantity}
                 keyboardType="decimal-pad"
@@ -241,7 +239,6 @@ function IngredientDialogContent({
             ) : null}
 
             <StableTextInput
-              mode="outlined"
               label={t('form.ingredientDialog.preparation')}
               value={draft.preparation}
               onChangeText={(text) => update({ preparation: text })}
@@ -267,8 +264,6 @@ function IngredientDialogContent({
               </View>
             ) : null}
             <StableTextInput
-              mode="outlined"
-              dense
               label={t('form.ingredientDialog.addAlternative')}
               value={altText}
               onChangeText={setAltText}

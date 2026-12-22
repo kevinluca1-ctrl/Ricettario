@@ -45,7 +45,6 @@ export function AmountFields({
   return (
     <View style={styles.row}>
       <StableTextInput
-        mode="outlined"
         label={label}
         value={quantity}
         keyboardType="decimal-pad"

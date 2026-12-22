@@ -39,7 +39,12 @@
       "title": "Über die App und Quellen",
       "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
       "version": "Version {{version}}",
-      "barcodes": "Produktdaten zu Barcodes: Open Food Facts, offene Daten unter der Open Database License (ODbL)."
+      "barcodes": "Produktdaten zu Barcodes: Open Food Facts, offene Daten unter der Open Database License (ODbL).",
+      "tour": "Rundgang durch die App",
+      "tourDescription": "Alle Funktionen in zwölf kurzen Schritten",
+      "dedication": "Für meine Mutter Sabrina",
+      "dedicationBody": "Ich habe diese App mit Liebe für sie gevibecodet.",
+      "photos": "Fotos auf der Startseite: Unsplash. Logo auf Basis von Oleo Script (SIL Open Font License)."
     },
     "display": {
       "title": "Anzeige",

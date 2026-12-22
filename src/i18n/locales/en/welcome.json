@@ -1,0 +1,100 @@
+{
+  "title": "Your kitchen, in one book",
+  "body": "Collect recipes, cook step by step and always know what is at home.",
+  "startTour": "Take the tour",
+  "skip": "Start right away",
+  "tour": {
+    "progress": "Step {{step}} of {{count}}",
+    "skipAll": "Skip tour",
+    "show": "Show me",
+    "back": "Back",
+    "next": "Next",
+    "done": "Start cooking",
+    "steps": {
+      "create": {
+        "title": "Add your recipes",
+        "body": "Everything starts with the plus button on the recipes tab.",
+        "a": "Type a recipe yourself, with suggestions for dishes and ingredients.",
+        "b": "Give the AI just a name and check the draft it writes.",
+        "c": "Add your own photos, crop them and pick the cover."
+      },
+      "import": {
+        "title": "Bring recipes with you",
+        "body": "Recipes you already have do not need typing.",
+        "a": "Paste a link, or look a dish up in an online collection.",
+        "b": "Read photos, handwritten pages, PDF and Word files with the AI.",
+        "c": "Share recipes into the app, or import from Paprika and Mealie."
+      },
+      "find": {
+        "title": "Find the right one",
+        "body": "The search understands dishes, ingredients and even settings.",
+        "a": "Search in German, English or Italian, typos included.",
+        "b": "Filter by cuisine, diet, origin, time or what is at home.",
+        "c": "Cannot decide? The dice pick a recipe."
+      },
+      "cook": {
+        "title": "Cook without scrolling",
+        "body": "Open a recipe and start cooking mode.",
+        "a": "Change the servings and every amount follows.",
+        "b": "See one step at a time in large type; the screen stays on.",
+        "c": "Start timers from a step and let them run on."
+      },
+      "nutrition": {
+        "title": "Know what is in it",
+        "body": "The app works out nutrition and diets from the ingredients.",
+        "a": "Calories, protein, carbs and fat per portion.",
+        "b": "Vegetarian, vegan, keto and more, always with the reason.",
+        "c": "Allergens and your own diet profile, set in the settings."
+      },
+      "ai": {
+        "title": "Let the AI help",
+        "body": "Sign in under Settings to use it. Nothing is saved without your OK.",
+        "a": "Improve the method, or fill in missing ingredients.",
+        "b": "Make a diet or regional variant. The original stays as it is.",
+        "c": "Get an image for every step."
+      },
+      "languages": {
+        "title": "Three languages",
+        "body": "The app speaks German, English and Italian, and so can your recipes.",
+        "a": "Translate a recipe and switch languages with one tap.",
+        "b": "Your own ingredients get names in all three languages.",
+        "c": "Show amounts in metric or imperial units."
+      },
+      "pantry": {
+        "title": "Your pantry",
+        "body": "See what is at home and what should be used soon.",
+        "a": "Scan a barcode and the product is filled in.",
+        "b": "Take a photo of the fridge and confirm what the AI sees.",
+        "c": "Expiry dates show what to cook first."
+      },
+      "shopping": {
+        "title": "Shopping made easy",
+        "body": "The list is sorted the way you walk through the shop.",
+        "a": "Send missing ingredients from a recipe to the list.",
+        "b": "Read a receipt: food and prices go to the pantry.",
+        "c": "Compare prices between stores and see what a recipe costs."
+      },
+      "discover": {
+        "title": "Discover something new",
+        "body": "A tab full of ideas for what to cook next.",
+        "a": "Tonight's ideas from what you have at home.",
+        "b": "What is in season right now.",
+        "c": "The culinary atlas: dishes, regions and their stories."
+      },
+      "share": {
+        "title": "Share your recipes",
+        "body": "Open a recipe and choose Share.",
+        "a": "As a ready-made text for WhatsApp.",
+        "b": "As a PDF in three looks, with the photo.",
+        "c": "As a Word file to edit further."
+      },
+      "safe": {
+        "title": "Safe and yours",
+        "body": "Your recipes live on this phone and work offline.",
+        "a": "No account needed for recipes, pantry and shopping.",
+        "b": "Automatic backup into a file you choose, for example in Google Drive.",
+        "c": "The privacy page says exactly what leaves the phone and when."
+      }
+    }
+  }
+}

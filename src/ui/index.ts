@@ -15,3 +15,4 @@ export { Section } from './Section';
 export { Segmented } from './Segmented';
 export { StableTextInput } from '@/components/StableTextInput';
 export { SwitchRow } from './SwitchRow';
+export { Wordmark } from './Wordmark';

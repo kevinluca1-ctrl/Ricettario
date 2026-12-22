@@ -43,7 +43,6 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }
             }))}
           />
           <StableTextInput
-            mode="outlined"
             label={t('variant.title')}
             value={title}
             onChangeText={setTitle}
@@ -52,7 +51,6 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }
           />
           {titleMissing ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
           <StableTextInput
-            mode="outlined"
             label={t('variant.summary')}
             value={summary}
             onChangeText={setSummary}

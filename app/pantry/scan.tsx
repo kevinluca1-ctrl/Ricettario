@@ -197,7 +197,6 @@ export default function ScanScreen() {
           </Text>
           <View style={styles.manual}>
             <StableTextInput
-              mode="outlined"
               label={t('scan.manual')}
               value={manual}
               keyboardType="number-pad"

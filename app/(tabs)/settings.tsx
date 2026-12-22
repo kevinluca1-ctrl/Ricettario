@@ -22,7 +22,7 @@ import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Card, CardGroup, ChoiceSheet, ListRow, Segmented, SwitchRow } from '@/ui';
+import { Card, CardGroup, ChoiceSheet, ListRow, Segmented, SwitchRow, Wordmark } from '@/ui';
 
 type Sheet = 'language' | 'region' | null;
 
@@ -174,6 +174,14 @@ export default function SettingsScreen() {
 
         <Card>
           <ListRow
+            icon="map-marker-path"
+            title={t('settings.about.tour')}
+            description={t('settings.about.tourDescription')}
+            onPress={() => router.push('/tour')}
+            testID="settings-tour"
+          />
+          <ListRow
+            divider
             icon="shield-lock-outline"
             title={t('privacy.title')}
             description={t('privacy.entry')}
@@ -190,9 +198,26 @@ export default function SettingsScreen() {
             {t('settings.about.barcodes')}
           </Text>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {t('settings.about.photos')}
+          </Text>
+          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {t('settings.about.version', { version: Constants.expoConfig?.version ?? '' })}
           </Text>
         </CardGroup>
+
+        <View style={styles.dedication} testID="settings-dedication">
+          <Wordmark width={180} />
+          <Icon source="heart" size={22} color={theme.colors.primary} />
+          <Text variant="titleMedium" style={styles.center}>
+            {t('settings.about.dedication')}
+          </Text>
+          <Text
+            variant="bodyMedium"
+            style={[styles.center, { color: theme.colors.onSurfaceVariant }]}
+          >
+            {t('settings.about.dedicationBody')}
+          </Text>
+        </View>
       </ScrollView>
       <ChoiceSheet
         visible={sheet === 'language'}
@@ -230,5 +255,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   unitsTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  dedication: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.lg },
+  center: { alignSelf: 'stretch', textAlign: 'center' },
   medium: { fontWeight: '500' },
 });

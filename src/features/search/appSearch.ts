@@ -12,6 +12,7 @@ export type AppTarget =
         | '/(tabs)/discover'
         | '/pantry/shelf'
         | '/privacy'
+        | '/tour'
         | '/recipe/new'
         | '/recipe/import'
         | '/recipe/recognize'
@@ -199,6 +200,13 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'help',
       'aiuto',
     ],
+  },
+  {
+    id: 'tour',
+    kind: 'setting',
+    icon: 'map-marker-path',
+    target: { type: 'route', href: '/tour' },
+    keywords: ['rundgang', 'anleitung', 'tutorial', 'tour', 'guide', 'guida', 'giro'],
   },
   {
     id: 'privacy',

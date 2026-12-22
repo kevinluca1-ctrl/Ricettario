@@ -108,7 +108,6 @@ function Content({
         <Dialog.ScrollArea style={styles.scroll}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('dialog.name')}
               value={name}
               autoFocus={!item}
@@ -177,7 +176,6 @@ function Content({
             </View>
 
             <StableTextInput
-              mode="outlined"
               label={t('dialog.expires')}
               value={expires}
               error={dateBad}
@@ -189,7 +187,6 @@ function Content({
             {dateBad ? <HelperText type="error">{t('dialog.invalidDate')}</HelperText> : null}
 
             <StableTextInput
-              mode="outlined"
               label={t('bought.price')}
               value={price}
               keyboardType="decimal-pad"

@@ -50,7 +50,6 @@ export function ImportMealSection({
       {signedIn ? (
         <>
           <StableTextInput
-            mode="outlined"
             label={t('import.meals.label')}
             value={query}
             onChangeText={setQuery}

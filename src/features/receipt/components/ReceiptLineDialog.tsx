@@ -92,7 +92,6 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
               {t('receipt.printed', { text: row.text })}
             </Text>
             <StableTextInput
-              mode="outlined"
               label={t('receipt.nameLabel')}
               value={name}
               error={nameBad}
@@ -142,7 +141,6 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
 
             <View style={styles.pair}>
               <StableTextInput
-                mode="outlined"
                 label={t('receipt.countLabel')}
                 value={count}
                 keyboardType="decimal-pad"
@@ -152,7 +150,6 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
                 testID="receipt-line-count"
               />
               <StableTextInput
-                mode="outlined"
                 label={t('receipt.linePrice')}
                 value={price}
                 keyboardType="decimal-pad"

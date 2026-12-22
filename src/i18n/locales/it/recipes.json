@@ -168,7 +168,7 @@
       "addTitle": "Aggiungi passaggio",
       "editTitle": "Modifica passaggio",
       "text": "Cosa fare",
-      "temperature": "Temperatura (°C)",
+      "temperature": "Temp. (°C)",
       "minutes": "Tempo (min)",
       "timer": "Offri un timer per questo passaggio",
       "photos": "Foto per la modalità cucina",
@@ -839,6 +839,7 @@
       "dietProfile": "Dieta e allergeni",
       "discover": "Scopri: stagione, idee, atlante",
       "shelfPhoto": "Dispensa da una foto",
+      "tour": "Giro guidato dell'app",
       "privacy": "Privacy"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."

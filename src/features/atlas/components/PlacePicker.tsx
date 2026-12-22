@@ -79,8 +79,6 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.header}>
           <StableTextInput
-            mode="outlined"
-            dense
             placeholder={t('origin.search')}
             value={query}
             onChangeText={setQuery}

@@ -138,8 +138,6 @@ export function ImportQuestionsStep({ draft, catalog, questions, onDone }: Props
               ))}
             </View>
             <StableTextInput
-              mode="outlined"
-              dense
               label={t('import.questions.otherNumber')}
               value={answers.servings}
               onChangeText={(servings) => set({ servings })}

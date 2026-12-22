@@ -35,4 +35,7 @@ it('switches the UI language and persists the choice', async () => {
   expect(screen.getByText('Crea backup')).toBeTruthy();
   expect(screen.getByText(/Nessun backup creato finora\./)).toBeTruthy();
   expect(await AsyncStorage.getItem(SETTING_KEYS.uiLanguage)).toBe('it');
+  // At the very bottom, in the chosen language.
+  expect(screen.getByTestId('settings-dedication')).toHaveTextContent(/Per mia madre Sabrina/);
+  expect(screen.getByTestId('settings-tour')).toBeTruthy();
 });

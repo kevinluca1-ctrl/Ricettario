@@ -65,7 +65,6 @@ export function AccountSection() {
         {t('settings.account.description')}
       </Text>
       <StableTextInput
-        mode="outlined"
         label={t('settings.account.email')}
         value={email}
         onChangeText={setEmail}
@@ -89,7 +88,6 @@ export function AccountSection() {
       {sent ? (
         <>
           <StableTextInput
-            mode="outlined"
             label={t('settings.account.code')}
             value={code}
             onChangeText={setCode}

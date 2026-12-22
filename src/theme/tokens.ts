@@ -4,7 +4,7 @@
  */
 export const palette = {
   terracotta: '#A8472E',
-  terracottaLight: '#F0A48C',
+  terracottaLight: '#E8A48F',
   olive: '#5F6B3A',
   oliveLight: '#C3CE9C',
   amber: '#8A5A00',

@@ -40,7 +40,6 @@ function GroupDialogContent({
         </Dialog.Title>
         <Dialog.Content>
           <StableTextInput
-            mode="outlined"
             label={t('form.groupDialog.label')}
             value={label}
             autoFocus

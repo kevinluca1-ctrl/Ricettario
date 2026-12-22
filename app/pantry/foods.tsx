@@ -119,7 +119,6 @@ export default function OwnFoodsScreen() {
                 {SUPPORTED_LANGUAGES.map((code) => (
                   <View key={code}>
                     <StableTextInput
-                      mode="outlined"
                       label={tc(`language.${code}`)}
                       value={draft.names[code]}
                       onChangeText={(text) =>

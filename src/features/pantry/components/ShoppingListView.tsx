@@ -175,7 +175,6 @@ export function ShoppingListView({
         <StableTextInput
           key={round}
           autoFocus={round > 0}
-          mode="outlined"
           label={household ? t('shopping.addHouseholdLabel') : t('shopping.addLabel')}
           value={text}
           onChangeText={(next) => {

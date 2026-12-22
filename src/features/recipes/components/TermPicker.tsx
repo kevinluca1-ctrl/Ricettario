@@ -152,8 +152,6 @@ function TermPickerDialog({
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.search}>
           <StableTextInput
-            mode="outlined"
-            dense
             placeholder={t('form.picker.search')}
             value={query}
             onChangeText={setQuery}

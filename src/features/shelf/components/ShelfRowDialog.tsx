@@ -64,7 +64,6 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
         <Dialog.ScrollArea style={styles.scroll}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('receipt.nameLabel')}
               value={name}
               error={nameBad}

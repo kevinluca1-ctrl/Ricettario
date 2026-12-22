@@ -166,7 +166,6 @@ function Content({
             ) : null}
 
             <StableTextInput
-              mode="outlined"
               label={t('dialog.name')}
               value={name}
               error={submitted && nameBad}
@@ -181,7 +180,6 @@ function Content({
             ) : null}
 
             <StableTextInput
-              mode="outlined"
               label={t('scan.food')}
               value={foodText}
               testID="scan-food"
@@ -214,7 +212,6 @@ function Content({
               testID="scan"
             />
             <StableTextInput
-              mode="outlined"
               label={t('bought.price')}
               value={price}
               keyboardType="decimal-pad"
@@ -280,7 +277,6 @@ function Content({
                   ))}
                 </View>
                 <StableTextInput
-                  mode="outlined"
                   label={t('dialog.expires')}
                   value={expires}
                   error={dateBad}

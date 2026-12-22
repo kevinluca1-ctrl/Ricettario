@@ -40,7 +40,6 @@ export function StoreDialog({ store, all, onCancel, onSave, onMove, onDelete }: 
         <Dialog.ScrollArea style={styles.scroll}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('stores.name')}
               value={name}
               error={empty || taken}

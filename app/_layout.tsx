@@ -13,6 +13,7 @@ import { initI18n, loadLanguagePreference, type Language, type LanguagePreferenc
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
 import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
+import { WelcomeGate } from '@/features/welcome/WelcomeGate';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -74,6 +75,7 @@ function AppStack() {
       <ShareIntentBridge />
       <AutoBackupWatcher />
       <NameTranslationWatcher />
+      <WelcomeGate />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.background },
@@ -84,6 +86,8 @@ function AppStack() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="tour" options={{ title: '' }} />
         <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
         <Stack.Screen name="recipe/import" options={{ title: t('import.title') }} />
         <Stack.Screen name="recipe/recognize" options={{ title: t('recognize.title') }} />

@@ -139,7 +139,6 @@ function Content({
               <HelperText type="error">{t('bought.invalidQuantity')}</HelperText>
             ) : null}
             <StableTextInput
-              mode="outlined"
               label={t('bought.price')}
               value={price}
               keyboardType="decimal-pad"

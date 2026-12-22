@@ -90,7 +90,6 @@ export function StartStep({
       <CardGroup title={t('start.dishTitle')}>
         <View style={styles.name}>
           <StableTextInput
-            mode="outlined"
             label={t('start.name')}
             value={name}
             onChangeText={onNameChange}

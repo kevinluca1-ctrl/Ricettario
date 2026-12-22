@@ -5,6 +5,7 @@ import type enDiscover from './locales/en/discover.json';
 import type enExport from './locales/en/export.json';
 import type enPantry from './locales/en/pantry.json';
 import type enRecipes from './locales/en/recipes.json';
+import type enWelcome from './locales/en/welcome.json';
 
 // English is the reference locale: t() keys are type-checked against it.
 declare module 'i18next' {
@@ -17,6 +18,7 @@ declare module 'i18next' {
       pantry: typeof enPantry;
       export: typeof enExport;
       discover: typeof enDiscover;
+      welcome: typeof enWelcome;
     };
   }
 }

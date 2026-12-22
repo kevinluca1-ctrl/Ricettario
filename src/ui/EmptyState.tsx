@@ -47,6 +47,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  center: { textAlign: 'center' },
+  // Full width: centred text that is only as wide as its measured letters loses its last word
+  // on some Android phones, where bold letters are drawn wider than they are measured.
+  center: { alignSelf: 'stretch', textAlign: 'center' },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
 });

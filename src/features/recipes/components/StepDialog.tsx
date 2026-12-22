@@ -56,7 +56,6 @@ function StepDialogContent({
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('form.stepDialog.text')}
               value={draft.text}
               multiline
@@ -69,7 +68,6 @@ function StepDialogContent({
             {textError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
             <View style={styles.row}>
               <StableTextInput
-                mode="outlined"
                 label={t('form.stepDialog.temperature')}
                 value={draft.temperature}
                 keyboardType="numbers-and-punctuation"
@@ -78,7 +76,6 @@ function StepDialogContent({
                 onChangeText={(value) => setDraft((d) => ({ ...d, temperature: value }))}
               />
               <StableTextInput
-                mode="outlined"
                 label={t('form.stepDialog.minutes')}
                 value={draft.minutes}
                 keyboardType="decimal-pad"
