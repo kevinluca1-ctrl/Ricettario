@@ -1,0 +1,175 @@
+{
+  "open": "Aiuto: {{title}}",
+  "show": "Mostrami",
+  "close": "Ho capito",
+  "topics": {
+    "recipes": {
+      "title": "Le tue ricette",
+      "a": "Il grande più in basso a destra aggiunge una ricetta.",
+      "b": "In alto cerchi piatti, ingredienti o anche impostazioni.",
+      "c": "Tieni premuta una ricetta per condividerne o eliminarne più d'una."
+    },
+    "newRecipe": {
+      "title": "Nuova ricetta",
+      "a": "\"Scrivila tu\" apre una pagina vuota. Funziona sempre, anche offline.",
+      "b": "Inserisci un nome e lascia che l'IA scriva una bozza. Serve l'accesso.",
+      "c": "Hai già la ricetta? Usa un link, una foto, un file o dettala."
+    },
+    "form": {
+      "title": "Compilare una ricetta",
+      "a": "Bastano titolo, ingredienti e passaggi. Il resto è facoltativo.",
+      "b": "Tocca un ingrediente o un passaggio per modificarlo o eliminarlo.",
+      "c": "La ricetta è nell'app solo dopo aver toccato \"Salva\" in alto a destra."
+    },
+    "recipe": {
+      "title": "Una ricetta",
+      "a": "Cambia le porzioni e tutte le quantità si ricalcolano.",
+      "b": "\"Inizia a cucinare\" mostra un passaggio alla volta in grande.",
+      "c": "I tre puntini in alto: modifica, condividi, traduci, elimina e altro."
+    },
+    "cooking": {
+      "title": "Modalità cucina",
+      "a": "\"Avanti\" e \"Indietro\" scorrono i passaggi.",
+      "b": "Il timer continua anche se vai avanti. Alla fine il telefono vibra.",
+      "c": "L'elenco in alto a destra mostra tutti gli ingredienti."
+    },
+    "nutrition": {
+      "title": "Valori nutrizionali",
+      "a": "L'app calcola i valori dagli ingredienti e dalle quantità, per porzione.",
+      "b": "Se manca qualcosa, un ingrediente non ha quantità o l'app non lo conosce.",
+      "c": "Sono stime. In caso di allergie controlla sempre la confezione."
+    },
+    "recognize": {
+      "title": "Riconoscere un piatto",
+      "a": "Fotografa un piatto dall'alto, con buona luce.",
+      "b": "L'IA propone cosa potrebbe essere. Scegli tu.",
+      "c": "Poi puoi scrivere la ricetta o fartela scrivere."
+    },
+    "translate": {
+      "title": "Tradurre una ricetta",
+      "a": "L'originale resta com'è. La traduzione si aggiunge.",
+      "b": "Scrivi tu o controlla cosa propone l'IA.",
+      "c": "Nella ricetta cambi lingua con un tocco."
+    },
+    "diet": {
+      "title": "Variante dietetica",
+      "a": "Scegli una dieta. L'app mostra cosa non va bene.",
+      "b": "Nasce una nuova ricetta. L'originale resta com'è.",
+      "c": "Controlla le proposte, soprattutto con le allergie."
+    },
+    "optimize": {
+      "title": "Migliorare una ricetta",
+      "a": "L'IA propone miglioramenti per la preparazione.",
+      "b": "Decidi tu per ogni proposta se usarla.",
+      "c": "Si salva una variante, l'originale resta."
+    },
+    "illustrate": {
+      "title": "Immagini per i passaggi",
+      "a": "L'IA disegna un'immagine per un passaggio.",
+      "b": "Se non ti piace, fanne creare un'altra.",
+      "c": "Solo ciò che tieni entra nella ricetta."
+    },
+    "family": {
+      "title": "Famiglia di piatti",
+      "a": "Piatti simili di paesi e regioni diversi.",
+      "b": "Ci sono anche le tue ricette che ne fanno parte.",
+      "c": "Puoi controllare e cambiare le proposte dell'IA."
+    },
+    "check": {
+      "title": "Ho tutto in casa?",
+      "a": "L'app confronta la ricetta con la dispensa.",
+      "b": "Ciò che manca va nella lista con un tocco.",
+      "c": "Dopo aver cucinato puoi togliere ciò che hai usato."
+    },
+    "discover": {
+      "title": "Scopri",
+      "a": "In alto vedi cosa puoi cucinare con ciò che hai.",
+      "b": "Sotto: stagione, raccolte e piatti dal mondo.",
+      "c": "Con il pulsante in alto decidi cosa appare qui."
+    },
+    "arrange": {
+      "title": "Personalizza Scopri",
+      "a": "Cambia l'ordine delle sezioni.",
+      "b": "Disattiva ciò che non ti serve. Non si perde nulla.",
+      "c": "Puoi mostrare sempre le raccolte preferite."
+    },
+    "collection": {
+      "title": "La tua raccolta",
+      "a": "Dai un nome alla raccolta, per esempio \"Per gli ospiti\".",
+      "b": "Con le regole l'app raccoglie da sola i piatti adatti.",
+      "c": "Oppure scegli singole ricette."
+    },
+    "pantry": {
+      "title": "La tua dispensa",
+      "a": "Il più aggiunge ciò che hai in casa: scrivi, scansiona, parla o fotografa.",
+      "b": "Con la data di scadenza vedi cosa consumare presto.",
+      "c": "In alto passi dalla casa alla lista della spesa."
+    },
+    "shopping": {
+      "title": "Lista della spesa",
+      "a": "Scrivi in alto cosa ti serve e tocca il più.",
+      "b": "Spunta in negozio. Inserire il prezzo è facoltativo.",
+      "c": "Il pulsante in basso mette gli acquisti in dispensa."
+    },
+    "scan": {
+      "title": "Scansiona il codice a barre",
+      "a": "Tieni ferma la fotocamera sul codice della confezione.",
+      "b": "Controlla nome e quantità e salva.",
+      "c": "Se non funziona, serve più luce. Oppure scrivi il numero."
+    },
+    "dictate": {
+      "title": "Detta la dispensa",
+      "a": "Di' semplicemente: \"In frigo due litri di latte e sei uova\".",
+      "b": "Poi vedi un elenco e lo confermi.",
+      "c": "Correggi con un tocco ciò che non è stato capito."
+    },
+    "shelf": {
+      "title": "Fotografa lo scaffale",
+      "a": "Fotografa il frigo o uno scaffale, con poco nascosto.",
+      "b": "L'IA propone ciò che vede. Si salva solo ciò che confermi.",
+      "c": "Le scadenze si possono aggiungere dopo."
+    },
+    "receipt": {
+      "title": "Leggi uno scontrino",
+      "a": "Fotografa tutto lo scontrino, piatto e ben illuminato.",
+      "b": "Controlla l'elenco. Ciò che togli non viene salvato.",
+      "c": "L'app ricorda i prezzi per confrontarli."
+    },
+    "prices": {
+      "title": "Prezzi e negozi",
+      "a": "Qui ci sono tutti i prezzi inseriti facendo la spesa.",
+      "b": "Aggiungi i tuoi negozi o nascondine alcuni.",
+      "c": "Così vedi dove qualcosa costa meno."
+    },
+    "foods": {
+      "title": "I tuoi ingredienti",
+      "a": "Gli ingredienti che l'app non conosceva finiscono qui da soli.",
+      "b": "Dai loro nomi in altre lingue, così le traduzioni sono giuste.",
+      "c": "La categoria decide il simbolo e il reparto nella lista."
+    },
+    "homes": {
+      "title": "Case e posti",
+      "a": "Aggiungi più case, per esempio quella delle vacanze.",
+      "b": "Dai un nome ai posti, per esempio \"Cantina\".",
+      "c": "Nella dispensa passi dall'una all'altra in alto."
+    },
+    "trash": {
+      "title": "Cestino",
+      "a": "Tutto ciò che elimini finisce prima qui.",
+      "b": "Con un tocco lo recuperi.",
+      "c": "Dopo 30 giorni viene eliminato per sempre."
+    },
+    "online": {
+      "title": "Account e IA",
+      "a": "Quasi tutto funziona senza account. Serve solo per l'IA e TheMealDB.",
+      "b": "Inserisci la tua email. Ricevi un link e non serve password.",
+      "c": "Controlli sempre tu ciò che propone l'IA prima di salvarlo."
+    },
+    "data": {
+      "title": "Backup",
+      "a": "Il backup automatico è il più semplice: attivalo una volta, fatto.",
+      "b": "Puoi anche creare tu un file quando vuoi.",
+      "c": "Su un nuovo telefono recuperi tutto con quel file."
+    }
+  }
+}

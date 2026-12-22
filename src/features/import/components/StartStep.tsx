@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
 import { listArchiveDishes, listDishes } from '@/db/repositories/dishes';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { archiveCandidates, dishCandidates } from '@/features/suggestions/candidates';
 import { matchDishes, normalizeName } from '@/features/suggestions/match';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -123,15 +124,17 @@ export function StartStep({
           />
         ) : null}
         {DISH_METHODS.map((key) => method(key, true))}
-        <ListRow
-          divider
-          icon="pencil-outline"
-          title={t('start.write.title')}
-          description={t('start.write.hint')}
-          disabled={busy}
-          onPress={onWrite}
-          testID="add-recipe"
-        />
+        <GuideTarget chapter="recipe" step="write" inside>
+          <ListRow
+            divider
+            icon="pencil-outline"
+            title={t('start.write.title')}
+            description={t('start.write.hint')}
+            disabled={busy}
+            onPress={onWrite}
+            testID="add-recipe"
+          />
+        </GuideTarget>
       </CardGroup>
       <CardGroup title={t('start.haveTitle')}>
         {SOURCE_METHODS.map((key, index) => method(key, index > 0))}

@@ -1,0 +1,76 @@
+{
+  "title": "Erste Schritte",
+  "entry": "Die App führt dich: erstes Rezept, erster Vorrat",
+  "intro": "Tippe auf eine Aufgabe. Die App zeigt dir dann Schritt für Schritt, wo du tippen musst.",
+  "count": "{{done}} von {{count}} geschafft",
+  "progress": "{{title}} · Schritt {{step}} von {{count}}",
+  "doneMark": "Geschafft",
+  "finished": "Geschafft!",
+  "close": "Anleitung beenden",
+  "hide": "Erste Schritte ausblenden",
+  "takeMe": "Bring mich hin",
+  "enough": "Genug für jetzt",
+  "next": "Weiter: {{title}}",
+  "helpHint": "Das Fragezeichen oben auf den Seiten erklärt dir jederzeit, was du dort machen kannst.",
+  "chapters": {
+    "recipe": {
+      "title": "Dein erstes Rezept",
+      "about": "Ein Gericht mit Zutaten und Schritten anlegen",
+      "steps": {
+        "plus": "Tippe unten rechts auf das große Plus.",
+        "write": "Tippe auf „Selbst schreiben“.",
+        "name": "Schreib in das Feld „Titel“, wie dein Gericht heißt.",
+        "ingredient": "Tippe auf „Zutat hinzufügen“ und gib die erste Zutat ein.",
+        "step": "Tippe auf „Schritt hinzufügen“ und schreib, was zuerst zu tun ist.",
+        "save": "Mehr Zutaten und Schritte gehen genauso. Tippe zum Schluss oben rechts auf „Speichern“."
+      },
+      "done": "Das ist dein erstes Rezept. Du findest es ab jetzt unter „Rezepte“.",
+      "hints": {
+        "ingredient": "Schreib zum Beispiel „Mehl“. Die Menge ist freiwillig. Tippe dann unten auf „OK“.",
+        "step": "Ein Satz reicht, zum Beispiel „Mehl und Eier verrühren“. Tippe dann unten auf „OK“."
+      }
+    },
+    "cook": {
+      "title": "Mit der App kochen",
+      "about": "Große Schrift, ein Schritt nach dem anderen",
+      "steps": {
+        "open": "Tippe auf eines deiner Rezepte.",
+        "start": "Tippe unten auf „Kochen starten“. Fehlt der Knopf, hat das Rezept noch keine Schritte: Nimm ein anderes.",
+        "next": "Lies den Schritt und tippe auf „Weiter“, wenn du fertig bist. Der Bildschirm bleibt an."
+      },
+      "done": "So kochst du mit jedem Rezept. Die Liste oben rechts zeigt die Zutaten."
+    },
+    "pantry": {
+      "title": "Dein erster Vorrat",
+      "about": "Aufschreiben, was im Kühlschrank liegt",
+      "steps": {
+        "open": "Tippe unten auf „Vorrat“.",
+        "add": "Tippe auf das große Plus und dann auf „Selbst eintragen“."
+      },
+      "done": "Steht im Vorrat. Die App sagt dir, was bald weg muss und was du damit kochen kannst.",
+      "hints": {
+        "menu": "Tippe hier auf die erste Zeile. Die anderen Wege kannst du später ausprobieren.",
+        "dialog": "Schreib zum Beispiel „Milch“. Alles andere ist freiwillig. Dann unten speichern."
+      }
+    },
+    "shopping": {
+      "title": "Deine Einkaufsliste",
+      "about": "Aufschreiben und im Laden abhaken",
+      "steps": {
+        "open": "Öffne unten „Vorrat“ und tippe dann oben auf „Einkaufen“.",
+        "add": "Schreib in das Feld, was du brauchst, und tippe auf das Plus.",
+        "tick": "Stell dir vor, du bist im Laden: Hake den Eintrag ab. Die Frage nach dem Preis kannst du überspringen."
+      },
+      "done": "Abgehakt. Mit dem Knopf unten wandert Gekauftes in deinen Vorrat."
+    },
+    "backup": {
+      "title": "Alles sichern",
+      "about": "Damit bei einem neuen Handy nichts fehlt",
+      "steps": {
+        "open": "Tippe unten auf „Einstellungen“ und dann auf „Sichern und wiederherstellen“.",
+        "make": "Tippe auf „Automatische Sicherung“ und wähle einen Ort. Oder tippe auf „Sicherung erstellen“."
+      },
+      "done": "Deine Rezepte sind gesichert. Auf einem neuen Handy holst du sie hier zurück."
+    }
+  }
+}

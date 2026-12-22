@@ -33,6 +33,7 @@ const mockParams: { id: string; servings?: string } = { id: '' };
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   useLocalSearchParams: () => mockParams,
+  Tabs: { Screen: () => null },
   Stack: { Screen: () => null },
 }));
 

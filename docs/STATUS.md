@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (shared files: names, print or phone, step pictures)
+Last updated: 2026-12-22 (easier to use: two names, marked ingredients, settings, guide, help)
 
 ## Where we are
 
@@ -593,6 +593,23 @@ migration 0022 runs by itself. Decisions: ADR-0022.
   go out without step pictures.
 - Not checked on a phone: AUDIT 88 to 90. The pages were looked at in the Mac's WebKit; Android
   prints with Chromium, so page breaks may fall differently.
+
+## Easier to use (Phase 16, 2026-12-22)
+
+Branch `phase16/easier-to-use`, not pushed. Needs no new APK, no function deploy, no SQL; migration
+0023 runs by itself. Decisions: ADR-0023 to 0025.
+
+- Two names: `src/features/titles/`. Marks in steps: `src/features/recipes/mentions.ts`.
+- Settings: `src/features/settings/`, pages at `/settings/<topic>`. Links into the settings must name
+  the topic (`settingsHref`).
+- Guide: `src/features/guide/` (`chapters.ts` holds the rules). Help: `src/features/help/topics.ts`,
+  the "?" of most screens is set in `app/_layout.tsx`.
+- Audit for ease of use, what changed: the form asked for eleven optional things before the
+  ingredients; the settings were one long page; the tour described but did not lead; no screen
+  explained itself; "Ingredient" and "Step" on buttons now say "Add ingredient" and "Add step".
+- Found on the way: a recipe called by a short name of a listed dish ("Carbonara") was shown under the
+  long name of the list. Fixed with a test before it was pushed.
+- Looked at in the browser only. On a phone: AUDIT 91 to 98.
 
 ## Waiting for the user
 

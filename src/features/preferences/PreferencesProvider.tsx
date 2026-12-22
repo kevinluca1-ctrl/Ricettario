@@ -56,6 +56,9 @@ export type Preferences = {
   hiddenCollections: readonly string[];
   /** Diets the user follows (F47): preselected in the recipe list and in Discover. */
   dietProfile: readonly string[];
+  /** Chapters of the first steps that were finished, and whether the card for them is put away. */
+  guideDone: readonly string[];
+  guideHidden: boolean;
   /** Allergens the user avoids. */
   avoidAllergens: readonly Allergen[];
 };
@@ -80,6 +83,8 @@ const DEFAULTS: Preferences = {
   pinnedCollections: [],
   hiddenCollections: [],
   dietProfile: [],
+  guideDone: [],
+  guideHidden: false,
   avoidAllergens: [],
 };
 
@@ -109,6 +114,8 @@ const STORAGE: Record<keyof Preferences, string> = {
   pinnedCollections: SETTING_KEYS.pinnedCollections,
   hiddenCollections: SETTING_KEYS.hiddenCollections,
   dietProfile: SETTING_KEYS.dietProfile,
+  guideDone: SETTING_KEYS.guideDone,
+  guideHidden: SETTING_KEYS.guideHidden,
   avoidAllergens: SETTING_KEYS.avoidAllergens,
 };
 
@@ -120,6 +127,7 @@ const BOOLEAN_KEYS = [
   'aiOnImport',
   'speechService',
   'askPriceOnCheck',
+  'guideHidden',
 ] as const;
 
 /** Lists of ids, stored with commas between them. */
@@ -130,6 +138,7 @@ const LIST_KEYS = [
   'discoverHidden',
   'pinnedCollections',
   'hiddenCollections',
+  'guideDone',
 ] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */

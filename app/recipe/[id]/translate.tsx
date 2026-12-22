@@ -18,6 +18,7 @@ import { SignInHint } from '@/features/import/components/SignInHint';
 import { useLeaveGuard } from '@/features/recipes/components/form/useLeaveGuard';
 import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
 import { isLanguage, type Language } from '@/i18n/languages';
+import { HelpButton } from '@/features/help/HelpButton';
 import { spacing } from '@/theme';
 import { Card, ConfirmDialog, StableTextInput } from '@/ui';
 
@@ -146,14 +147,17 @@ function Translate({ detail, to, share }: Props) {
         options={{
           title: t('translate.title', { language: tc(`language.${to}`) }),
           headerRight: () => (
-            <Button
-              mode="contained-tonal"
-              onPress={save}
-              disabled={busy || empty.length === texts.length}
-              testID="save-translation"
-            >
-              {t('form.save')}
-            </Button>
+            <View style={styles.actions}>
+              <HelpButton topic="translate" />
+              <Button
+                mode="contained-tonal"
+                onPress={save}
+                disabled={busy || empty.length === texts.length}
+                testID="save-translation"
+              >
+                {t('form.save')}
+              </Button>
+            </View>
           ),
         }}
       />
@@ -184,7 +188,7 @@ function Translate({ detail, to, share }: Props) {
                 {t('translate.byHand')}
               </Text>
               <SignInHint
-                onOpenSettings={() => router.push('/settings')}
+                onOpenSettings={() => router.push('/settings/online')}
                 testID="translate-sign-in"
               />
             </>
@@ -261,6 +265,7 @@ function Translate({ detail, to, share }: Props) {
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', alignItems: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   text: { gap: 4 },

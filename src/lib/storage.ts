@@ -42,6 +42,8 @@ export const SETTING_KEYS = {
   discoverHidden: 'discover.hidden',
   pinnedCollections: 'discover.pinned',
   hiddenCollections: 'discover.hiddenCollections',
+  guideDone: 'guide.done',
+  guideHidden: 'guide.hidden',
   dietProfile: 'settings.dietProfile',
   avoidAllergens: 'settings.avoidAllergens',
   shoppingStoreId: 'settings.shoppingStoreId',

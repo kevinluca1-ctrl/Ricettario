@@ -147,5 +147,5 @@ it('runs a while after the start and tells the user when it failed', async () =>
   await act(async () => {
     fireEvent.press(screen.getByText('Look'));
   });
-  expect(router.push).toHaveBeenCalledWith('/settings');
+  expect(router.push).toHaveBeenCalledWith('/settings/data');
 });

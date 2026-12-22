@@ -247,7 +247,7 @@ describe('website import screen', () => {
     await waitFor(() => expect(screen.getByTestId('import-sign-in-hint')).toBeTruthy());
     expect(screen.queryByTestId('import-read-ai')).toBeNull();
     await press('import-sign-in-hint-settings');
-    expect(mockPush).toHaveBeenCalledWith('/settings');
+    expect(mockPush).toHaveBeenCalledWith('/settings/online');
     expect(mockReadWithAi).not.toHaveBeenCalled();
   });
 

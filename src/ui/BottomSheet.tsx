@@ -71,15 +71,18 @@ type ActionProps = {
   visible: boolean;
   onDismiss: () => void;
   title?: string;
+  /** Stands above the rows. */
+  hint?: ReactNode;
   /** Groups are separated by a line. */
   groups: readonly (readonly SheetAction[])[];
   testID?: string;
 };
 
 /** A menu as a sheet: large rows with an icon and, where needed, a short explanation. */
-export function ActionSheet({ visible, onDismiss, title, groups, testID }: ActionProps) {
+export function ActionSheet({ visible, onDismiss, title, hint, groups, testID }: ActionProps) {
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title={title} testID={testID}>
+      {hint}
       {groups
         .filter((group) => group.length > 0)
         .map((group, index) =>

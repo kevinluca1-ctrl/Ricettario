@@ -53,7 +53,7 @@ export function AutoBackupWatcher() {
         duration={10000}
         action={{
           label: t('settings.autoBackup.look'),
-          onPress: () => router.push('/settings'),
+          onPress: () => router.push('/settings/data'),
         }}
       >
         {t('settings.autoBackup.failedNotice')}

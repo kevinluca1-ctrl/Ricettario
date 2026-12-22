@@ -45,7 +45,8 @@
     "addTitle": "Neues Rezept",
     "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
     "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
-    "nothingMissing": "Alles dafür ist schon zu Hause."
+    "nothingMissing": "Alles dafür ist schon zu Hause.",
+    "showMe": "Zeig mir, wie es geht"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -129,9 +130,9 @@
       "sourceAttribution": "Quelle (Buch, Person, Website)",
       "dishLocalName": "Lokaler Name des Gerichts"
     },
-    "addIngredient": "Zutat",
+    "addIngredient": "Zutat hinzufügen",
     "addGroup": "Gruppe",
-    "addStep": "Schritt",
+    "addStep": "Schritt hinzufügen",
     "emptyIngredients": "Noch keine Zutaten.",
     "emptySteps": "Noch keine Schritte.",
     "dragHint": "Zum Umsortieren am Griff ziehen.",
@@ -203,7 +204,11 @@
     "stepPhotoCount_one": "{{count}} Foto",
     "stepPhotoCount_other": "{{count}} Fotos",
     "goodToKnowHint": "Über das Gericht: Herkunft, Anlass, Besonderheiten. Steht im Rezept eine Ebene tiefer.",
-    "goodToKnowWrite": "Von der KI schreiben lassen"
+    "goodToKnowWrite": "Von der KI schreiben lassen",
+    "more": {
+      "title": "Weitere Angaben (freiwillig)",
+      "hint": "Zeiten, Schwierigkeit, Küche, Herkunft, Geräte, Notizen"
+    }
   },
   "difficulty": {
     "easy": "Einfach",
@@ -847,7 +852,10 @@
       "dictateRecipe": "Rezept erzählen",
       "profile": "Dein Profil und deine Top 10",
       "discoverArrange": "Entdecken anpassen",
-      "discoverCollections": "Alle Sammlungen"
+      "discoverCollections": "Alle Sammlungen",
+      "titleFirst": "Welcher Rezeptname zuerst",
+      "ingredientPills": "Zutaten in den Schritten markieren",
+      "guide": "Erste Schritte und Hilfe"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },

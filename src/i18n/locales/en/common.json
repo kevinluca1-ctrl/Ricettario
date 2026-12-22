@@ -151,6 +151,45 @@
       },
       "failedNotice": "The automatic backup did not work.",
       "look": "Look"
+    },
+    "sections": {
+      "help": "Help",
+      "title": "Settings",
+      "display": {
+        "title": "Language and display",
+        "hint": "Language, recipe names, units"
+      },
+      "food": {
+        "title": "Diet and allergies",
+        "hint": "What you eat and what you avoid"
+      },
+      "shopping": {
+        "title": "Shopping and pantry",
+        "hint": "Prices, shops, your own ingredients"
+      },
+      "online": {
+        "title": "Account and AI",
+        "hint": "Signing in and what the app looks up online"
+      },
+      "data": {
+        "title": "Back up and restore",
+        "hint": "So nothing gets lost, and the recycle bin"
+      },
+      "about": {
+        "title": "About the app",
+        "hint": "Version and sources"
+      }
+    },
+    "titles": {
+      "title": "Recipe names",
+      "body": "Which name is large. The other one stands small above it, and the search finds both.",
+      "translated": "In my language",
+      "local": "Original name",
+      "example": "This is how it looks"
+    },
+    "pills": {
+      "title": "Mark ingredients in the steps",
+      "description": "Ingredients stand out in color in the text of the steps."
     }
   },
   "language": {

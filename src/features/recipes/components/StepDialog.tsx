@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
+import { GuideHint } from '@/features/guide/GuideHint';
 import { spacing } from '@/theme';
 import { parseOptionalNumber } from '../format';
 import { emptyStep, type StepFormRow } from '../form';
@@ -32,6 +33,7 @@ function StepDialogContent({
   onPhotosStored,
 }: Props & { step: StepFormRow | null }) {
   const { t } = useTranslation('recipes');
+  const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const [draft, setDraft] = useState<StepFormRow>(() => step ?? emptyStep());
   const [submitted, setSubmitted] = useState(false);
@@ -55,6 +57,9 @@ function StepDialogContent({
         </Dialog.Title>
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+            <GuideHint chapter="recipe" step="step">
+              {tg('chapters.recipe.hints.step')}
+            </GuideHint>
             <StableTextInput
               label={t('form.stepDialog.text')}
               value={draft.text}

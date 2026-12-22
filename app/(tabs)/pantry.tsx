@@ -1,5 +1,5 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Button, FAB, Snackbar, useTheme } from 'react-native-paper';
@@ -30,6 +30,10 @@ import {
   setAisle,
 } from '@/db/repositories/prices';
 import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
+import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import { HomeSwitcher } from '@/features/pantry/components/HomeSwitcher';
 import { PLACE_ICONS } from '@/features/pantry/placeIcons';
 import { usePlaces } from '@/features/pantry/usePlaces';
@@ -62,6 +66,7 @@ import {
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
   const { t: tc } = useTranslation();
+  const { t: tg } = useTranslation('guide');
   const { unitLabel } = useRecipeFormat();
   const theme = useTheme();
   const db = useDb();
@@ -134,6 +139,7 @@ export default function PantryScreen() {
 
   const listed = (segment === 'stock' ? items : shopping).map((row) => row.id);
   const selection = useSelection(listed);
+  useGuideFact('shoppingOpen', segment === 'shopping');
   const chosenItems = items.filter((item) => selection.has(item.id));
   const chosenLines = shopping.filter((row) => selection.has(row.id));
   const amountOf = (row: { quantity: number | null; unit: string | null }) =>
@@ -246,6 +252,11 @@ export default function PantryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+      <Tabs.Screen
+        options={{
+          headerRight: () => <HelpButton topic={segment === 'stock' ? 'pantry' : 'shopping'} />,
+        }}
+      />
       <View style={styles.segments}>
         <HomeSwitcher
           from={places}
@@ -254,27 +265,29 @@ export default function PantryScreen() {
             setPlaceId(null);
           }}
         />
-        <Segmented
-          value={segment}
-          onChange={(next) => {
-            selection.clear();
-            setSegment(next);
-          }}
-          options={[
-            {
-              value: 'stock',
-              label: t('segments.stockCount', { count: items.length }),
-              icon: 'fridge-outline',
-              testID: 'segment-stock',
-            },
-            {
-              value: 'shopping',
-              label: t('segments.shoppingCount', { count: openCount }),
-              icon: 'cart-outline',
-              testID: 'segment-shopping',
-            },
-          ]}
-        />
+        <GuideTarget chapter="shopping" step="open">
+          <Segmented
+            value={segment}
+            onChange={(next) => {
+              selection.clear();
+              setSegment(next);
+            }}
+            options={[
+              {
+                value: 'stock',
+                label: t('segments.stockCount', { count: items.length }),
+                icon: 'fridge-outline',
+                testID: 'segment-stock',
+              },
+              {
+                value: 'shopping',
+                label: t('segments.shoppingCount', { count: openCount }),
+                icon: 'cart-outline',
+                testID: 'segment-shopping',
+              },
+            ]}
+          />
+        </GuideTarget>
       </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {segment === 'stock' ? (
@@ -395,14 +408,16 @@ export default function PantryScreen() {
         </BottomBar>
       ) : null}
       {segment === 'stock' && !selection.active ? (
-        <FAB
-          icon="plus"
-          color={theme.colors.onPrimary}
-          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-          onPress={() => setAdding(true)}
-          accessibilityLabel={t('addMenu.title')}
-          testID="stock-add-menu"
-        />
+        <GuideTarget chapter="pantry" step="add" style={styles.fab}>
+          <FAB
+            icon="plus"
+            color={theme.colors.onPrimary}
+            style={{ backgroundColor: theme.colors.primary }}
+            onPress={() => setAdding(true)}
+            accessibilityLabel={t('addMenu.title')}
+            testID="stock-add-menu"
+          />
+        </GuideTarget>
       ) : null}
       <SelectionBar
         selection={selection}
@@ -412,6 +427,11 @@ export default function PantryScreen() {
         visible={adding}
         onDismiss={() => setAdding(false)}
         title={t('addMenu.title')}
+        hint={
+          <GuideHint chapter="pantry" step="add">
+            {tg('chapters.pantry.hints.menu')}
+          </GuideHint>
+        }
         groups={[
           [
             {

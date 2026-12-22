@@ -12,6 +12,7 @@ import { GroupDialog } from '../GroupDialog';
 import { IngredientDialog } from '../IngredientDialog';
 import { ReorderSheet } from '../ReorderSheet';
 import { SuggestIngredientsDialog } from '../SuggestIngredientsDialog';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 type IngredientEditing =
@@ -129,14 +130,16 @@ export function IngredientEditor({
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={formStyles.chips}>
-        <Button
-          mode="outlined"
-          icon="plus"
-          testID="add-ingredient"
-          onPress={() => setEditing({ kind: 'ingredient', index: null, item: null })}
-        >
-          {t('form.addIngredient')}
-        </Button>
+        <GuideTarget chapter="recipe" step="ingredient">
+          <Button
+            mode="outlined"
+            icon="plus"
+            testID="add-ingredient"
+            onPress={() => setEditing({ kind: 'ingredient', index: null, item: null })}
+          >
+            {t('form.addIngredient')}
+          </Button>
+        </GuideTarget>
         <Button
           mode="outlined"
           icon="format-list-group"

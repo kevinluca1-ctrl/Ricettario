@@ -15,6 +15,7 @@ import { listStores, type StoreRow } from '@/db/repositories/prices';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
+import { GuideHint } from '@/features/guide/GuideHint';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
@@ -82,6 +83,7 @@ function Content({
   stores: readonly StoreRow[];
 }) {
   const { t } = useTranslation('pantry');
+  const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { language } = useRecipeFormat();
   const [name, setName] = useState(item?.name ?? '');
@@ -137,6 +139,9 @@ function Content({
         <Dialog.Title>{item ? t('dialog.editTitle') : t('dialog.addTitle')}</Dialog.Title>
         <Dialog.ScrollArea style={styles.scroll}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+            <GuideHint chapter="pantry" step="add">
+              {tg('chapters.pantry.hints.dialog')}
+            </GuideHint>
             <StableTextInput
               label={t('dialog.name')}
               value={name}

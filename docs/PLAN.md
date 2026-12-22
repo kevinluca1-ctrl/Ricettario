@@ -1088,6 +1088,15 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 
 ---
 
+### Phase 16: Easier to use (built 2026-12-22, phone check open)
+
+- [x] 16.1 Two names per dish, both shown, both searchable, the large one is a setting (ADR-0023)
+- [x] 16.2 Ingredients marked in the steps, can be switched off (ADR-0024)
+- [x] 16.3 Recipe form: title, servings, ingredients and steps first, the rest behind one row
+- [x] 16.4 Settings as a short list of topics, each on its own page
+- [x] 16.5 Guide through the first recipe, cooking, stock, shopping and backup (ADR-0025)
+- [x] 16.6 A "?" on every screen where something needs explaining
+
 ## 10. What you need to know (and what you can ignore)
 
 ### Need to know

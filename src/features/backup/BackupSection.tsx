@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { OpenedBackup } from '@/db/backup/backup';
 import { useDb, useDbRefresh } from '@/db/DatabaseProvider';
+import { useGuideFact } from '@/features/guide/store';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 import { spacing } from '@/theme';
@@ -32,6 +33,8 @@ export function BackupSection() {
       if (value) setLastBackupAt(Number(value));
     });
   }, []);
+
+  useGuideFact('exported', lastBackupAt !== null);
 
   const formatDate = (ms: number) =>
     new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(

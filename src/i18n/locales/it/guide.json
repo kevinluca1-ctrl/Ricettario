@@ -1,0 +1,76 @@
+{
+  "title": "Primi passi",
+  "entry": "L'app ti guida: prima ricetta, primo alimento in casa",
+  "intro": "Tocca un'attività. L'app ti mostra passo dopo passo dove toccare.",
+  "count": "{{done}} di {{count}} completati",
+  "progress": "{{title}} · Passo {{step}} di {{count}}",
+  "doneMark": "Fatto",
+  "finished": "Ben fatto!",
+  "close": "Termina la guida",
+  "hide": "Nascondi i primi passi",
+  "takeMe": "Portami lì",
+  "enough": "Basta per ora",
+  "next": "Avanti: {{title}}",
+  "helpHint": "Il punto interrogativo in alto nelle pagine spiega in ogni momento cosa puoi fare.",
+  "chapters": {
+    "recipe": {
+      "title": "La tua prima ricetta",
+      "about": "Aggiungi un piatto con ingredienti e passaggi",
+      "steps": {
+        "plus": "Tocca il grande più in basso a destra.",
+        "write": "Tocca \"Scrivila tu\".",
+        "name": "Scrivi il nome del piatto nel campo \"Titolo\".",
+        "ingredient": "Tocca \"Aggiungi ingrediente\" e inserisci il primo.",
+        "step": "Tocca \"Aggiungi passaggio\" e scrivi cosa fare per primo.",
+        "save": "Altri ingredienti e passaggi si aggiungono allo stesso modo. Alla fine tocca \"Salva\" in alto a destra."
+      },
+      "done": "Questa è la tua prima ricetta. D'ora in poi la trovi in \"Ricette\".",
+      "hints": {
+        "ingredient": "Scrivi per esempio \"Farina\". La quantità è facoltativa. Poi tocca \"OK\" in basso.",
+        "step": "Basta una frase, per esempio \"Mescola farina e uova\". Poi tocca \"OK\" in basso."
+      }
+    },
+    "cook": {
+      "title": "Cucina con l'app",
+      "about": "Testo grande, un passaggio alla volta",
+      "steps": {
+        "open": "Tocca una delle tue ricette.",
+        "start": "Tocca \"Inizia a cucinare\" in basso. Se il pulsante manca, la ricetta non ha ancora passaggi: scegline un'altra.",
+        "next": "Leggi il passaggio e tocca \"Avanti\" quando hai finito. Lo schermo resta acceso."
+      },
+      "done": "Così cucini ogni ricetta. L'elenco in alto a destra mostra gli ingredienti."
+    },
+    "pantry": {
+      "title": "Il tuo primo alimento in casa",
+      "about": "Annota cosa c'è in frigo",
+      "steps": {
+        "open": "Tocca \"Dispensa\" in basso.",
+        "add": "Tocca il grande più e poi \"Scrivilo tu\"."
+      },
+      "done": "È nella dispensa. L'app ti dice cosa consumare presto e cosa puoi cucinarci.",
+      "hints": {
+        "menu": "Tocca la prima riga. Gli altri modi puoi provarli più tardi.",
+        "dialog": "Scrivi per esempio \"Latte\". Tutto il resto è facoltativo. Poi salva in basso."
+      }
+    },
+    "shopping": {
+      "title": "La tua lista della spesa",
+      "about": "Scrivi e spunta in negozio",
+      "steps": {
+        "open": "Apri \"Dispensa\" in basso, poi tocca \"Spesa\" in alto.",
+        "add": "Scrivi nel campo cosa ti serve e tocca il più.",
+        "tick": "Immagina di essere in negozio: spunta la voce. Puoi saltare la domanda sul prezzo."
+      },
+      "done": "Spuntato. Il pulsante in basso sposta gli acquisti nella dispensa."
+    },
+    "backup": {
+      "title": "Metti tutto al sicuro",
+      "about": "Così sul nuovo telefono non manca nulla",
+      "steps": {
+        "open": "Tocca \"Impostazioni\" in basso, poi \"Backup e ripristino\".",
+        "make": "Tocca \"Backup automatico\" e scegli un posto. Oppure tocca \"Crea backup\"."
+      },
+      "done": "Le tue ricette sono al sicuro. Su un nuovo telefono le recuperi da qui."
+    }
+  }
+}

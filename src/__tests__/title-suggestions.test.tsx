@@ -93,6 +93,7 @@ describe('title suggestions in the recipe form', () => {
 
   it('never overwrites typed values and saves kept suggestions', async () => {
     const onSubmit = await openForm(db);
+    await press('form-more');
     await type('field-prepMin', '5');
     await type('field-title', 'carbonara');
     await press('title-suggestion-carbonara');

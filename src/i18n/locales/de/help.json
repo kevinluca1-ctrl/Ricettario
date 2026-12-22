@@ -1,0 +1,175 @@
+{
+  "open": "Hilfe: {{title}}",
+  "show": "Zeig es mir",
+  "close": "Alles klar",
+  "topics": {
+    "recipes": {
+      "title": "Deine Rezepte",
+      "a": "Das große Plus unten rechts legt ein neues Rezept an.",
+      "b": "Oben suchst du nach Gerichten, Zutaten oder auch Einstellungen.",
+      "c": "Halte ein Rezept gedrückt, um mehrere zu teilen oder zu löschen."
+    },
+    "newRecipe": {
+      "title": "Neues Rezept",
+      "a": "„Selbst schreiben“ öffnet ein leeres Blatt. Das geht immer, auch ohne Internet.",
+      "b": "Gib einen Namen ein und lass die KI einen Vorschlag schreiben. Dafür musst du angemeldet sein.",
+      "c": "Hast du das Rezept schon? Nimm einen Link, ein Foto, eine Datei oder sprich es ein."
+    },
+    "form": {
+      "title": "Rezept ausfüllen",
+      "a": "Titel, Zutaten und Schritte genügen. Alles andere ist freiwillig.",
+      "b": "Tippe auf eine Zutat oder einen Schritt, um ihn zu ändern oder zu löschen.",
+      "c": "Erst mit „Speichern“ oben rechts ist das Rezept in der App."
+    },
+    "recipe": {
+      "title": "Ein Rezept",
+      "a": "Ändere die Portionen und alle Mengen rechnen sich um.",
+      "b": "„Kochen starten“ zeigt einen Schritt nach dem anderen in großer Schrift.",
+      "c": "Die drei Punkte oben: ändern, teilen, übersetzen, löschen und mehr."
+    },
+    "cooking": {
+      "title": "Kochmodus",
+      "a": "Mit „Weiter“ und „Zurück“ blätterst du durch die Schritte.",
+      "b": "Der Timer läuft weiter, auch wenn du weiterblätterst. Am Ende vibriert das Handy.",
+      "c": "Die Liste oben rechts zeigt alle Zutaten."
+    },
+    "nutrition": {
+      "title": "Nährwerte",
+      "a": "Die App rechnet die Werte aus den Zutaten und ihren Mengen aus, pro Portion.",
+      "b": "Fehlt etwas, hat eine Zutat keine Menge oder die App kennt sie nicht.",
+      "c": "Es sind Schätzungen. Prüfe bei Allergien immer die Verpackung."
+    },
+    "recognize": {
+      "title": "Gericht erkennen",
+      "a": "Fotografiere ein Gericht von oben, bei gutem Licht.",
+      "b": "Die KI schlägt vor, was es sein könnte. Du wählst aus.",
+      "c": "Danach kannst du das Rezept schreiben oder schreiben lassen."
+    },
+    "translate": {
+      "title": "Rezept übersetzen",
+      "a": "Das Original bleibt, wie es ist. Die Übersetzung kommt dazu.",
+      "b": "Tippe selbst oder prüfe, was die KI vorschlägt.",
+      "c": "Im Rezept wechselst du die Sprache mit einem Tippen."
+    },
+    "diet": {
+      "title": "Diätvariante",
+      "a": "Wähle eine Ernährungsform. Die App zeigt, was nicht dazu passt.",
+      "b": "Es entsteht ein neues Rezept. Dein Original bleibt, wie es ist.",
+      "c": "Prüfe die Vorschläge, vor allem bei Allergien."
+    },
+    "optimize": {
+      "title": "Rezept verbessern",
+      "a": "Die KI schlägt Verbesserungen für die Zubereitung vor.",
+      "b": "Du entscheidest bei jedem Vorschlag, ob er übernommen wird.",
+      "c": "Gespeichert wird eine eigene Variante, das Original bleibt."
+    },
+    "illustrate": {
+      "title": "Bilder für die Schritte",
+      "a": "Die KI malt zu einem Schritt ein Bild.",
+      "b": "Gefällt es dir nicht, lass ein neues erstellen.",
+      "c": "Nur was du behältst, kommt ins Rezept."
+    },
+    "family": {
+      "title": "Gerichtefamilie",
+      "a": "Verwandte Gerichte aus verschiedenen Ländern und Regionen.",
+      "b": "Hier stehen auch deine Rezepte, die dazugehören.",
+      "c": "Vorschläge der KI kannst du prüfen und ändern."
+    },
+    "check": {
+      "title": "Habe ich alles da?",
+      "a": "Die App vergleicht das Rezept mit deinem Vorrat.",
+      "b": "Was fehlt, kommt mit einem Tippen auf die Einkaufsliste.",
+      "c": "Nach dem Kochen kannst du das Verbrauchte abziehen lassen."
+    },
+    "discover": {
+      "title": "Entdecken",
+      "a": "Oben siehst du, was du mit deinem Vorrat kochen kannst.",
+      "b": "Darunter: Saison, Sammlungen und Gerichte aus aller Welt.",
+      "c": "Mit „Anpassen“ bestimmst du, was hier steht."
+    },
+    "arrange": {
+      "title": "Entdecken anpassen",
+      "a": "Ändere die Reihenfolge der Bereiche.",
+      "b": "Schalte aus, was du nicht brauchst. Es geht nichts verloren.",
+      "c": "Lieblingssammlungen kannst du immer anzeigen lassen."
+    },
+    "collection": {
+      "title": "Eigene Sammlung",
+      "a": "Gib der Sammlung einen Namen, zum Beispiel „Für Gäste“.",
+      "b": "Mit Regeln sammelt die App passende Gerichte von selbst.",
+      "c": "Oder du wählst einzelne Rezepte aus."
+    },
+    "pantry": {
+      "title": "Dein Vorrat",
+      "a": "Das Plus trägt ein, was du zu Hause hast: tippen, scannen, sprechen oder fotografieren.",
+      "b": "Mit einem Haltbarkeitsdatum siehst du, was bald weg muss.",
+      "c": "Oben wechselst du zwischen Zuhause und Einkaufsliste."
+    },
+    "shopping": {
+      "title": "Einkaufsliste",
+      "a": "Schreib oben, was du brauchst, und tippe auf das Plus.",
+      "b": "Hake im Laden ab. Den Preis einzutragen ist freiwillig.",
+      "c": "Der Knopf unten legt Gekauftes in deinen Vorrat."
+    },
+    "scan": {
+      "title": "Barcode scannen",
+      "a": "Halte die Kamera ruhig auf den Strichcode der Packung.",
+      "b": "Prüfe den Namen und die Menge und speichere.",
+      "c": "Klappt es nicht, hilft mehr Licht. Oder tippe die Nummer ein."
+    },
+    "dictate": {
+      "title": "Vorrat diktieren",
+      "a": "Sprich einfach: „Im Kühlschrank zwei Liter Milch und sechs Eier“.",
+      "b": "Danach siehst du eine Liste und bestätigst sie.",
+      "c": "Was falsch verstanden wurde, änderst du mit einem Tippen."
+    },
+    "shelf": {
+      "title": "Vorrat fotografieren",
+      "a": "Fotografiere Kühlschrank oder Regal, möglichst ohne Verdecktes.",
+      "b": "Die KI schlägt vor, was sie sieht. Nur Bestätigtes wird gespeichert.",
+      "c": "Haltbarkeitsdaten kannst du danach ergänzen."
+    },
+    "receipt": {
+      "title": "Kassenbon einlesen",
+      "a": "Fotografiere den ganzen Bon, glatt und gut beleuchtet.",
+      "b": "Prüfe die Liste. Was du abwählst, wird nicht gespeichert.",
+      "c": "Die Preise merkt sich die App für den Vergleich."
+    },
+    "prices": {
+      "title": "Preise und Läden",
+      "a": "Hier stehen alle Preise, die du beim Einkaufen eingetragen hast.",
+      "b": "Lege eigene Läden an oder blende welche aus.",
+      "c": "So siehst du, wo etwas günstiger ist."
+    },
+    "foods": {
+      "title": "Eigene Zutaten",
+      "a": "Zutaten, die die App nicht kannte, landen hier von selbst.",
+      "b": "Gib ihnen Namen in anderen Sprachen, damit Übersetzungen stimmen.",
+      "c": "Die Kategorie bestimmt das Symbol und das Regal auf der Einkaufsliste."
+    },
+    "homes": {
+      "title": "Zuhause und Lagerorte",
+      "a": "Lege mehrere Zuhause an, zum Beispiel ein Ferienhaus.",
+      "b": "Gib deinen Lagerorten Namen, zum Beispiel „Keller“.",
+      "c": "Im Vorrat wechselst du oben zwischen ihnen."
+    },
+    "trash": {
+      "title": "Papierkorb",
+      "a": "Alles, was du löschst, liegt erst einmal hier.",
+      "b": "Mit einem Tippen holst du es zurück.",
+      "c": "Nach 30 Tagen wird es endgültig gelöscht."
+    },
+    "online": {
+      "title": "Konto und KI",
+      "a": "Ohne Konto geht fast alles. Es ist nur für die KI und TheMealDB nötig.",
+      "b": "Gib deine E-Mail-Adresse ein. Du bekommst einen Link und brauchst kein Passwort.",
+      "c": "Was die KI vorschlägt, prüfst immer du, bevor es gespeichert wird."
+    },
+    "data": {
+      "title": "Sichern",
+      "a": "Die automatische Sicherung ist das Einfachste: einmal einschalten, fertig.",
+      "b": "Du kannst auch jederzeit selbst eine Datei erstellen.",
+      "c": "Auf einem neuen Handy holst du damit alles zurück."
+    }
+  }
+}

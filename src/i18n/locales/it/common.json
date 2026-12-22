@@ -151,6 +151,45 @@
       },
       "failedNotice": "Il backup automatico non è riuscito.",
       "look": "Vedi"
+    },
+    "sections": {
+      "help": "Aiuto",
+      "title": "Impostazioni",
+      "display": {
+        "title": "Lingua e visualizzazione",
+        "hint": "Lingua, nomi delle ricette, unità"
+      },
+      "food": {
+        "title": "Alimentazione e allergie",
+        "hint": "Cosa mangi e cosa eviti"
+      },
+      "shopping": {
+        "title": "Spesa e dispensa",
+        "hint": "Prezzi, negozi, ingredienti tuoi"
+      },
+      "online": {
+        "title": "Account e IA",
+        "hint": "Accesso e cosa l'app cerca online"
+      },
+      "data": {
+        "title": "Backup e ripristino",
+        "hint": "Per non perdere nulla, e il cestino"
+      },
+      "about": {
+        "title": "Informazioni sull'app",
+        "hint": "Versione e fonti"
+      }
+    },
+    "titles": {
+      "title": "Nomi delle ricette",
+      "body": "Quale nome è in grande. L'altro sta in piccolo sopra, e la ricerca li trova entrambi.",
+      "translated": "Nella mia lingua",
+      "local": "Nome originale",
+      "example": "Ecco come appare"
+    },
+    "pills": {
+      "title": "Evidenzia gli ingredienti nei passaggi",
+      "description": "Gli ingredienti risaltano a colori nel testo dei passaggi."
     }
   },
   "language": {

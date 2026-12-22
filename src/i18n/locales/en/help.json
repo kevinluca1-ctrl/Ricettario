@@ -1,0 +1,175 @@
+{
+  "open": "Help: {{title}}",
+  "show": "Show me",
+  "close": "Got it",
+  "topics": {
+    "recipes": {
+      "title": "Your recipes",
+      "a": "The big plus at the bottom right adds a new recipe.",
+      "b": "At the top you search for dishes, ingredients or even settings.",
+      "c": "Press and hold a recipe to share or delete several."
+    },
+    "newRecipe": {
+      "title": "New recipe",
+      "a": "\"Write it yourself\" opens an empty page. That always works, even offline.",
+      "b": "Enter a name and let the AI write a draft. You need to be signed in for that.",
+      "c": "Already have the recipe? Use a link, a photo, a file or say it."
+    },
+    "form": {
+      "title": "Filling in a recipe",
+      "a": "Title, ingredients and steps are enough. Everything else is optional.",
+      "b": "Tap an ingredient or a step to change or delete it.",
+      "c": "The recipe is only in the app once you tap \"Save\" at the top right."
+    },
+    "recipe": {
+      "title": "A recipe",
+      "a": "Change the servings and all amounts are recalculated.",
+      "b": "\"Start cooking\" shows one step after the other in large text.",
+      "c": "The three dots at the top: edit, share, translate, delete and more."
+    },
+    "cooking": {
+      "title": "Cooking mode",
+      "a": "\"Next\" and \"Back\" take you through the steps.",
+      "b": "The timer keeps running when you move on. The phone vibrates at the end.",
+      "c": "The list at the top right shows all ingredients."
+    },
+    "nutrition": {
+      "title": "Nutrition",
+      "a": "The app works the values out from the ingredients and their amounts, per serving.",
+      "b": "If something is missing, an ingredient has no amount or the app does not know it.",
+      "c": "These are estimates. With allergies, always check the packaging."
+    },
+    "recognize": {
+      "title": "Recognize a dish",
+      "a": "Take a photo of a dish from above, in good light.",
+      "b": "The AI suggests what it could be. You choose.",
+      "c": "Then you can write the recipe or have it written."
+    },
+    "translate": {
+      "title": "Translate a recipe",
+      "a": "The original stays as it is. The translation is added.",
+      "b": "Type it yourself or check what the AI suggests.",
+      "c": "In the recipe you switch the language with one tap."
+    },
+    "diet": {
+      "title": "Diet variant",
+      "a": "Choose a diet. The app shows what does not fit it.",
+      "b": "This makes a new recipe. Your original stays as it is.",
+      "c": "Check the suggestions, above all with allergies."
+    },
+    "optimize": {
+      "title": "Improve a recipe",
+      "a": "The AI suggests improvements for the preparation.",
+      "b": "You decide for every suggestion whether to use it.",
+      "c": "A variant of its own is saved, the original stays."
+    },
+    "illustrate": {
+      "title": "Pictures for the steps",
+      "a": "The AI draws a picture for a step.",
+      "b": "If you do not like it, have a new one made.",
+      "c": "Only what you keep goes into the recipe."
+    },
+    "family": {
+      "title": "Dish family",
+      "a": "Related dishes from different countries and regions.",
+      "b": "Your own recipes that belong here are listed too.",
+      "c": "You can check and change what the AI suggests."
+    },
+    "check": {
+      "title": "Do I have everything?",
+      "a": "The app compares the recipe with your pantry.",
+      "b": "What is missing goes on the shopping list with one tap.",
+      "c": "After cooking you can have what you used taken off."
+    },
+    "discover": {
+      "title": "Discover",
+      "a": "At the top you see what you can cook with what you have.",
+      "b": "Below: what is in season, collections and dishes from around the world.",
+      "c": "With the button at the top you decide what stands here."
+    },
+    "arrange": {
+      "title": "Customize Discover",
+      "a": "Change the order of the sections.",
+      "b": "Switch off what you do not need. Nothing gets lost.",
+      "c": "You can always show your favorite collections."
+    },
+    "collection": {
+      "title": "Your own collection",
+      "a": "Give the collection a name, for example \"For guests\".",
+      "b": "With rules the app collects matching dishes by itself.",
+      "c": "Or you pick single recipes."
+    },
+    "pantry": {
+      "title": "Your pantry",
+      "a": "The plus adds what you have at home: type, scan, speak or take a photo.",
+      "b": "With a use-by date you see what has to be used soon.",
+      "c": "At the top you switch between home and shopping list."
+    },
+    "shopping": {
+      "title": "Shopping list",
+      "a": "Type what you need at the top and tap the plus.",
+      "b": "Tick things off in the shop. Entering the price is optional.",
+      "c": "The button at the bottom puts what you bought into your pantry."
+    },
+    "scan": {
+      "title": "Scan a barcode",
+      "a": "Hold the camera still over the barcode of the pack.",
+      "b": "Check the name and the amount and save.",
+      "c": "If it does not work, more light helps. Or type the number."
+    },
+    "dictate": {
+      "title": "Dictate your pantry",
+      "a": "Just say: \"In the fridge two liters of milk and six eggs\".",
+      "b": "Then you see a list and confirm it.",
+      "c": "Change what was misheard with one tap."
+    },
+    "shelf": {
+      "title": "Photograph your shelf",
+      "a": "Photograph the fridge or a shelf, with as little hidden as possible.",
+      "b": "The AI suggests what it sees. Only what you confirm is saved.",
+      "c": "You can add use-by dates afterwards."
+    },
+    "receipt": {
+      "title": "Read a receipt",
+      "a": "Photograph the whole receipt, flat and well lit.",
+      "b": "Check the list. What you deselect is not saved.",
+      "c": "The app remembers the prices to compare them."
+    },
+    "prices": {
+      "title": "Prices and shops",
+      "a": "All prices you entered while shopping are here.",
+      "b": "Add your own shops or hide some.",
+      "c": "That way you see where something is cheaper."
+    },
+    "foods": {
+      "title": "Your own ingredients",
+      "a": "Ingredients the app did not know end up here by themselves.",
+      "b": "Give them names in other languages so translations are right.",
+      "c": "The category sets the icon and the aisle on the shopping list."
+    },
+    "homes": {
+      "title": "Homes and storage",
+      "a": "Add several homes, for example a holiday house.",
+      "b": "Name your storage places, for example \"Basement\".",
+      "c": "In the pantry you switch between them at the top."
+    },
+    "trash": {
+      "title": "Recycle bin",
+      "a": "Everything you delete lies here first.",
+      "b": "One tap brings it back.",
+      "c": "After 30 days it is deleted for good."
+    },
+    "online": {
+      "title": "Account and AI",
+      "a": "Almost everything works without an account. It is only needed for the AI and TheMealDB.",
+      "b": "Enter your email address. You get a link and need no password.",
+      "c": "You always check what the AI suggests before it is saved."
+    },
+    "data": {
+      "title": "Backup",
+      "a": "The automatic backup is the easiest: switch it on once, done.",
+      "b": "You can also make a file yourself at any time.",
+      "c": "On a new phone you bring everything back with it."
+    }
+  }
+}

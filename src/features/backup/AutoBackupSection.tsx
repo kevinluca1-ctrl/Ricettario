@@ -4,6 +4,7 @@ import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-nat
 import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
+import { useGuideFact } from '@/features/guide/store';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { BottomSheet, ConfirmDialog, ListRow, Segmented } from '@/ui';
@@ -29,6 +30,7 @@ export function AutoBackupSection() {
   const { language } = useLanguage();
   const db = useDb();
   const { state, running } = useAutoBackupState();
+  useGuideFact('automatic', state !== null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [replacing, setReplacing] = useState(false);

@@ -215,6 +215,7 @@ describe('filling the gaps of a form', () => {
   it('writes the missing ingredients and steps and keeps what is there', async () => {
     mockParams = { title: 'Pasta' };
     await open(NewRecipeScreen);
+    await press('form-more');
     await type('field-prepMin', '5');
     await press('fill-gaps');
     await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());

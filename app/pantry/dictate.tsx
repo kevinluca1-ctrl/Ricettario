@@ -238,7 +238,7 @@ export default function DictateStockScreen() {
             ) : null}
             {email === null ? (
               <SignInHint
-                onOpenSettings={() => router.push('/settings')}
+                onOpenSettings={() => router.push('/settings/online')}
                 testID="dictate-sign-in"
               />
             ) : null}

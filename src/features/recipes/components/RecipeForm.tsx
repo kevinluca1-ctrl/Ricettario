@@ -9,13 +9,16 @@ import { StableTextInput } from '@/components/StableTextInput';
 
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { SuggestedField } from '@/features/suggestions/components/SuggestedField';
 import { SuggestionPanel } from '@/features/suggestions/components/SuggestionPanel';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
 import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
-import { Chip, ConfirmDialog } from '@/ui';
+import { Card, Chip, ConfirmDialog, ListRow } from '@/ui';
 import { parseQuantity } from '../format';
 import { emptyFields, needsWriting } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
@@ -44,6 +47,27 @@ type Props = {
   /** Lets the AI fill the empty fields as soon as the form is open. */
   autoFill?: boolean;
 };
+
+/** Fields that wait behind "More details" in an empty form. */
+const MORE_FIELDS = [
+  'description',
+  'prepMin',
+  'cookMin',
+  'restMin',
+  'difficulty',
+  'course',
+  'cuisine',
+  'tags',
+  'origins',
+  'themeIds',
+  'appliances',
+  'notes',
+  'goodToKnow',
+  'dishLocalName',
+  'sourceAttribution',
+] as const satisfies readonly (keyof RecipeFormValues)[];
+
+const isFilled = (value: string | readonly unknown[] | null) => !!value && value.length > 0;
 
 /** Translated error text for an error key from the form conversion. */
 function useErrorText() {
@@ -104,6 +128,23 @@ export function RecipeForm({
     </SuggestedField>
   );
 
+  useGuideFact('form', {
+    title: title.trim().length > 2,
+    ingredients: values.ingredients.filter((row) => row.kind === 'ingredient').length,
+    steps: stepRows.length,
+  });
+
+  // The first look shows what every recipe needs. What is filled in, suggested or wrong is
+  // never hidden behind the row that opens the rest.
+  const [more, setMore] = useState<boolean | null>(null);
+  const [filled] = useState(() => MORE_FIELDS.some((name) => isFilled(initialValues[name])));
+  const needed =
+    filled ||
+    MORE_FIELDS.some((name) => name in suggestions.suggested || errors[name] !== undefined);
+  // Once open it stays open, also when the suggestions that opened it are removed again.
+  if (more === null && needed) setMore(true);
+  const showMore = more ?? needed;
+
   const leave = useLeaveGuard((isDirty || unsaved) && !saved);
   const onPhotosStored = useStepPhotoCleanup(saved);
 
@@ -116,6 +157,7 @@ export function RecipeForm({
     const result = fromFormValues(values);
     if (!result.ok) {
       setSaveFailed(true);
+      if (MORE_FIELDS.some((name) => name in result.errors)) setMore(true);
       for (const [field, message] of Object.entries(result.errors)) {
         setError(field as Path<RecipeFormValues>, { type: 'validate', message });
       }
@@ -165,9 +207,14 @@ export function RecipeForm({
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Button mode="contained-tonal" onPress={() => void submit()} testID="save-recipe">
-              {t('form.save')}
-            </Button>
+            <View style={styles.actions}>
+              <HelpButton topic="form" />
+              <GuideTarget chapter="recipe" step="save">
+                <Button mode="contained-tonal" onPress={() => void submit()} testID="save-recipe">
+                  {t('form.save')}
+                </Button>
+              </GuideTarget>
+            </View>
           ),
         }}
       />
@@ -183,7 +230,9 @@ export function RecipeForm({
 
         {header}
         <Text variant="titleMedium">{t('form.sections.basics')}</Text>
-        {textField('title', t('form.fields.title'))}
+        <GuideTarget chapter="recipe" step="name">
+          {textField('title', t('form.fields.title'))}
+        </GuideTarget>
         {titleTyped ? (
           <TitleSuggestions
             title={title}
@@ -211,10 +260,6 @@ export function RecipeForm({
           error={filler.state.status === 'error' ? filler.state.error : null}
           nothing={filler.state.status === 'done' && filler.state.count === 0}
         />
-        {suggestable(
-          'description',
-          textField('description', t('form.fields.description'), { multiline: true }),
-        )}
         <View style={styles.row}>
           <View style={formStyles.flex}>
             {suggestable(
@@ -226,117 +271,6 @@ export function RecipeForm({
             {suggestable('yieldNote', textField('yieldNote', t('form.fields.yieldNote')))}
           </View>
         </View>
-        <View style={styles.row}>
-          <View style={formStyles.flex}>
-            {suggestable(
-              'prepMin',
-              textField('prepMin', t('form.fields.prepMin'), { keyboardType: 'number-pad' }),
-            )}
-          </View>
-          <View style={formStyles.flex}>
-            {suggestable(
-              'cookMin',
-              textField('cookMin', t('form.fields.cookMin'), { keyboardType: 'number-pad' }),
-            )}
-          </View>
-          <View style={formStyles.flex}>
-            {suggestable(
-              'restMin',
-              textField('restMin', t('form.fields.restMin'), { keyboardType: 'number-pad' }),
-            )}
-          </View>
-        </View>
-
-        <Controller
-          control={control}
-          name="difficulty"
-          render={({ field }) =>
-            suggestable(
-              'difficulty',
-              <View style={formStyles.gapSm}>
-                <Text variant="labelLarge">{t('form.fields.difficulty')}</Text>
-                <View style={formStyles.chips}>
-                  {DIFFICULTIES.map((level) => (
-                    <Chip
-                      key={level}
-                      selected={field.value === level}
-                      onPress={() => field.onChange(field.value === level ? null : level)}
-                    >
-                      {t(`difficulty.${level}`)}
-                    </Chip>
-                  ))}
-                </View>
-              </View>,
-            )
-          }
-        />
-
-        <Controller
-          control={control}
-          name="course"
-          render={({ field }) =>
-            suggestable(
-              'course',
-              <TermField
-                kind="course"
-                label={t('form.fields.course')}
-                value={field.value ? [field.value] : []}
-                onChange={(ids) => field.onChange(ids[0] ?? '')}
-                testID="pick-course"
-              />,
-            )
-          }
-        />
-        <Controller
-          control={control}
-          name="cuisine"
-          render={({ field }) =>
-            suggestable(
-              'cuisine',
-              <TermField
-                kind="cuisine"
-                label={t('form.fields.cuisine')}
-                value={field.value ? [field.value] : []}
-                onChange={(ids) => field.onChange(ids[0] ?? '')}
-                testID="pick-cuisine"
-              />,
-            )
-          }
-        />
-        <Controller
-          control={control}
-          name="tags"
-          render={({ field }) =>
-            suggestable(
-              'tags',
-              <TermField
-                kind="tag"
-                multiple
-                label={t('form.fields.tags')}
-                value={field.value}
-                onChange={field.onChange}
-                testID="pick-tags"
-              />,
-            )
-          }
-        />
-
-        <FormSectionTitle title={tAtlas('origin.section')} />
-        <Controller
-          control={control}
-          name="origins"
-          render={({ field }) =>
-            suggestable('origins', <OriginField value={field.value} onChange={field.onChange} />)
-          }
-        />
-        <Controller
-          control={control}
-          name="themeIds"
-          render={({ field }) =>
-            suggestable('themeIds', <ThemeField value={field.value} onChange={field.onChange} />)
-          }
-        />
-
         <Controller
           control={control}
           name="ingredients"
@@ -351,18 +285,6 @@ export function RecipeForm({
                 title={title}
                 stepTexts={stepRows.map((step) => step.text)}
               />,
-            )
-          }
-        />
-
-        <FormSectionTitle title={t('form.sections.equipment')} />
-        <Controller
-          control={control}
-          name="appliances"
-          render={({ field }) =>
-            suggestable(
-              'appliances',
-              <EquipmentEditor value={field.value} onChange={field.onChange} />,
             )
           }
         />
@@ -383,20 +305,170 @@ export function RecipeForm({
           }
         />
 
-        <FormSectionTitle title={t('form.sections.extra')} />
-        {suggestable('notes', textField('notes', t('form.fields.notes'), { multiline: true }))}
-        <GoodToKnowField
-          title={title}
-          onWritten={(text) => suggestions.fill({ goodToKnow: text }, 'ai')}
-          empty={values.goodToKnow.trim() === ''}
-        >
-          {suggestable(
-            'goodToKnow',
-            textField('goodToKnow', t('detail.goodToKnow'), { multiline: true }),
-          )}
-        </GoodToKnowField>
-        {suggestable('dishLocalName', textField('dishLocalName', t('form.fields.dishLocalName')))}
-        {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
+        <Card>
+          <ListRow
+            icon="tune-variant"
+            title={t('form.more.title')}
+            description={t('form.more.hint')}
+            expanded={showMore}
+            onPress={() => setMore(!showMore)}
+            testID="form-more"
+          />
+        </Card>
+        {showMore ? (
+          <>
+            {suggestable(
+              'description',
+              textField('description', t('form.fields.description'), { multiline: true }),
+            )}
+            <View style={styles.row}>
+              <View style={formStyles.flex}>
+                {suggestable(
+                  'prepMin',
+                  textField('prepMin', t('form.fields.prepMin'), { keyboardType: 'number-pad' }),
+                )}
+              </View>
+              <View style={formStyles.flex}>
+                {suggestable(
+                  'cookMin',
+                  textField('cookMin', t('form.fields.cookMin'), { keyboardType: 'number-pad' }),
+                )}
+              </View>
+              <View style={formStyles.flex}>
+                {suggestable(
+                  'restMin',
+                  textField('restMin', t('form.fields.restMin'), { keyboardType: 'number-pad' }),
+                )}
+              </View>
+            </View>
+
+            <Controller
+              control={control}
+              name="difficulty"
+              render={({ field }) =>
+                suggestable(
+                  'difficulty',
+                  <View style={formStyles.gapSm}>
+                    <Text variant="labelLarge">{t('form.fields.difficulty')}</Text>
+                    <View style={formStyles.chips}>
+                      {DIFFICULTIES.map((level) => (
+                        <Chip
+                          key={level}
+                          selected={field.value === level}
+                          onPress={() => field.onChange(field.value === level ? null : level)}
+                        >
+                          {t(`difficulty.${level}`)}
+                        </Chip>
+                      ))}
+                    </View>
+                  </View>,
+                )
+              }
+            />
+
+            <Controller
+              control={control}
+              name="course"
+              render={({ field }) =>
+                suggestable(
+                  'course',
+                  <TermField
+                    kind="course"
+                    label={t('form.fields.course')}
+                    value={field.value ? [field.value] : []}
+                    onChange={(ids) => field.onChange(ids[0] ?? '')}
+                    testID="pick-course"
+                  />,
+                )
+              }
+            />
+            <Controller
+              control={control}
+              name="cuisine"
+              render={({ field }) =>
+                suggestable(
+                  'cuisine',
+                  <TermField
+                    kind="cuisine"
+                    label={t('form.fields.cuisine')}
+                    value={field.value ? [field.value] : []}
+                    onChange={(ids) => field.onChange(ids[0] ?? '')}
+                    testID="pick-cuisine"
+                  />,
+                )
+              }
+            />
+            <Controller
+              control={control}
+              name="tags"
+              render={({ field }) =>
+                suggestable(
+                  'tags',
+                  <TermField
+                    kind="tag"
+                    multiple
+                    label={t('form.fields.tags')}
+                    value={field.value}
+                    onChange={field.onChange}
+                    testID="pick-tags"
+                  />,
+                )
+              }
+            />
+
+            <FormSectionTitle title={tAtlas('origin.section')} />
+            <Controller
+              control={control}
+              name="origins"
+              render={({ field }) =>
+                suggestable(
+                  'origins',
+                  <OriginField value={field.value} onChange={field.onChange} />,
+                )
+              }
+            />
+            <Controller
+              control={control}
+              name="themeIds"
+              render={({ field }) =>
+                suggestable(
+                  'themeIds',
+                  <ThemeField value={field.value} onChange={field.onChange} />,
+                )
+              }
+            />
+
+            <FormSectionTitle title={t('form.sections.equipment')} />
+            <Controller
+              control={control}
+              name="appliances"
+              render={({ field }) =>
+                suggestable(
+                  'appliances',
+                  <EquipmentEditor value={field.value} onChange={field.onChange} />,
+                )
+              }
+            />
+
+            <FormSectionTitle title={t('form.sections.extra')} />
+            {suggestable('notes', textField('notes', t('form.fields.notes'), { multiline: true }))}
+            <GoodToKnowField
+              title={title}
+              onWritten={(text) => suggestions.fill({ goodToKnow: text }, 'ai')}
+              empty={values.goodToKnow.trim() === ''}
+            >
+              {suggestable(
+                'goodToKnow',
+                textField('goodToKnow', t('detail.goodToKnow'), { multiline: true }),
+              )}
+            </GoodToKnowField>
+            {suggestable(
+              'dishLocalName',
+              textField('dishLocalName', t('form.fields.dishLocalName')),
+            )}
+            {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
+          </>
+        ) : null}
       </ScrollView>
 
       <ConfirmDialog
@@ -415,6 +487,7 @@ export function RecipeForm({
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', alignItems: 'center' },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   banner: { padding: spacing.md, borderRadius: radius.md },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

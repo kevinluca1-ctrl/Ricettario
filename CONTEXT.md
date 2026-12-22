@@ -143,6 +143,24 @@ _Avoid_: Room, Place.
 Where everything deleted stays for 30 days, whole, until it is restored or removed.
 _Avoid_: Archive, Trash (only in code).
 
+## Help
+
+**Guide**:
+The bar that leads through a Chapter in the real app, step by step.
+_Avoid_: Tutorial, Tour (the tour is the overview on pictures).
+
+**Chapter**:
+One of the first steps the guide leads through, such as the first recipe. Done when the thing exists.
+_Avoid_: Lesson.
+
+**Mention**:
+A place in a step where an ingredient of the recipe is named; shown as a coloured word.
+_Avoid_: Tag, Link.
+
+**Name at home**:
+What a dish is called where it comes from. The other name is the one in the app's language.
+_Avoid_: Subtitle.
+
 ## AI
 
 **Said**:

@@ -580,7 +580,7 @@ export default function ImportRecipeScreen() {
   }
   if (stage.step === 'link') {
     const signedIn = email !== null;
-    const openSettings = () => router.push('/settings');
+    const openSettings = () => router.push('/settings/online');
     const section = {
       draft: () => (
         <DraftSection

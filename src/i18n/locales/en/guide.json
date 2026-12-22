@@ -1,0 +1,76 @@
+{
+  "title": "First steps",
+  "entry": "The app guides you: first recipe, first food at home",
+  "intro": "Tap a task. The app then shows you step by step where to tap.",
+  "count": "{{done}} of {{count}} done",
+  "progress": "{{title}} · Step {{step}} of {{count}}",
+  "doneMark": "Done",
+  "finished": "Well done!",
+  "close": "End the guide",
+  "hide": "Hide first steps",
+  "takeMe": "Take me there",
+  "enough": "Enough for now",
+  "next": "Next: {{title}}",
+  "helpHint": "The question mark at the top of a page explains at any time what you can do there.",
+  "chapters": {
+    "recipe": {
+      "title": "Your first recipe",
+      "about": "Add a dish with ingredients and steps",
+      "steps": {
+        "plus": "Tap the big plus at the bottom right.",
+        "write": "Tap \"Write it yourself\".",
+        "name": "Type the name of your dish into the \"Title\" field.",
+        "ingredient": "Tap \"Add ingredient\" and enter the first one.",
+        "step": "Tap \"Add step\" and write what to do first.",
+        "save": "More ingredients and steps work the same way. At the end, tap \"Save\" at the top right."
+      },
+      "done": "This is your first recipe. From now on you find it under \"Recipes\".",
+      "hints": {
+        "ingredient": "Type \"Flour\", for example. The amount is optional. Then tap \"OK\" below.",
+        "step": "One sentence is enough, for example \"Mix flour and eggs\". Then tap \"OK\" below."
+      }
+    },
+    "cook": {
+      "title": "Cook with the app",
+      "about": "Large text, one step after the other",
+      "steps": {
+        "open": "Tap one of your recipes.",
+        "start": "Tap \"Start cooking\" at the bottom. If the button is missing, the recipe has no steps yet: pick another one.",
+        "next": "Read the step and tap \"Next\" when you are done. The screen stays on."
+      },
+      "done": "This is how you cook any recipe. The list at the top right shows the ingredients."
+    },
+    "pantry": {
+      "title": "Your first food at home",
+      "about": "Note down what is in the fridge",
+      "steps": {
+        "open": "Tap \"Pantry\" at the bottom.",
+        "add": "Tap the big plus and then \"Type it in\"."
+      },
+      "done": "It is in your pantry. The app tells you what to use up soon and what you can cook with it.",
+      "hints": {
+        "menu": "Tap the first row here. You can try the other ways later.",
+        "dialog": "Type \"Milk\", for example. Everything else is optional. Then save below."
+      }
+    },
+    "shopping": {
+      "title": "Your shopping list",
+      "about": "Write it down and tick it off in the shop",
+      "steps": {
+        "open": "Open \"Pantry\" at the bottom, then tap \"To buy\" at the top.",
+        "add": "Type what you need into the field and tap the plus.",
+        "tick": "Imagine you are in the shop: tick the entry off. You can skip the question about the price."
+      },
+      "done": "Ticked off. The button at the bottom moves what you bought into your pantry."
+    },
+    "backup": {
+      "title": "Keep it safe",
+      "about": "So nothing is missing on a new phone",
+      "steps": {
+        "open": "Tap \"Settings\" at the bottom, then \"Back up and restore\".",
+        "make": "Tap \"Automatic backup\" and choose a place. Or tap \"Create backup\"."
+      },
+      "done": "Your recipes are backed up. On a new phone you bring them back here."
+    }
+  }
+}

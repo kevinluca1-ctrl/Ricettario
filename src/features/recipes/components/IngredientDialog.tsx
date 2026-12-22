@@ -20,6 +20,7 @@ import {
   IngredientUsageHints,
   useIngredientUsage,
 } from '@/features/suggestions/components/IngredientUsageHints';
+import { GuideHint } from '@/features/guide/GuideHint';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
 import { Check, Chip, Segmented } from '@/ui';
@@ -64,6 +65,7 @@ function IngredientDialogContent({
   servings = null,
 }: Props & { item: IngredientFormItem | null }) {
   const { t } = useTranslation('recipes');
+  const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
   const [draft, setDraft] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
@@ -130,6 +132,9 @@ function IngredientDialogContent({
         </Dialog.Title>
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+            <GuideHint chapter="recipe" step="ingredient">
+              {tg('chapters.recipe.hints.ingredient')}
+            </GuideHint>
             <StableTextInput
               label={t('form.ingredientDialog.name')}
               value={draft.rawText}

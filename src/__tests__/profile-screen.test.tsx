@@ -31,6 +31,7 @@ const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
   router: { push: (...args: unknown[]) => mockPush(...args), back: () => mockBack() },
+  Tabs: { Screen: () => null },
   Stack: { Screen: () => null },
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),

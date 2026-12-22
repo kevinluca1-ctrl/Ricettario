@@ -24,6 +24,9 @@ import {
   type TimerState,
 } from '@/features/cooking/timer';
 import { StepPhotos } from '@/features/cooking/StepPhotos';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { StepText } from '@/features/recipes/components/StepText';
 import { formatNumber } from '@/features/recipes/format';
@@ -56,6 +59,9 @@ export default function CookingModeScreen() {
   const titles = useViewTitles(view);
   const mentions = useMentions(detail?.ingredients ?? NO_LINES, readIn);
   const [index, setIndex] = useState(0);
+  useGuideFact('cookStep', index);
+  const stepCount = detail?.steps.length ?? 0;
+  useGuideFact('cookEnd', stepCount > 0 && index >= stepCount - 1);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
   const [timers, setTimers] = useState<Record<string, TimerState>>({});
@@ -123,12 +129,15 @@ export default function CookingModeScreen() {
           title: titles.title,
           headerTitle: () => <RecipeTitle titles={titles} variant="titleMedium" />,
           headerRight: () => (
-            <IconButton
-              icon="format-list-bulleted"
-              accessibilityLabel={t('cooking.ingredients')}
-              onPress={() => setShowIngredients(true)}
-              testID="cook-ingredients"
-            />
+            <View style={styles.actions}>
+              <HelpButton topic="cooking" />
+              <IconButton
+                icon="format-list-bulleted"
+                accessibilityLabel={t('cooking.ingredients')}
+                onPress={() => setShowIngredients(true)}
+                testID="cook-ingredients"
+              />
+            </View>
           ),
         }}
       />
@@ -214,16 +223,17 @@ export default function CookingModeScreen() {
         >
           {t('cooking.previous')}
         </Button>
-        <Button
-          mode="contained"
-          icon={isLast ? 'check' : 'chevron-right'}
-          onPress={() => (isLast ? router.back() : setIndex((i) => i + 1))}
-          style={styles.navButton}
-          contentStyle={[styles.navContent, !isLast && styles.iconRight]}
-          testID="cook-next"
-        >
-          {isLast ? t('cooking.finish') : t('cooking.next')}
-        </Button>
+        <GuideTarget chapter="cook" step="next" style={styles.navButton}>
+          <Button
+            mode="contained"
+            icon={isLast ? 'check' : 'chevron-right'}
+            onPress={() => (isLast ? router.back() : setIndex((i) => i + 1))}
+            contentStyle={[styles.navContent, !isLast && styles.iconRight]}
+            testID="cook-next"
+          >
+            {isLast ? t('cooking.finish') : t('cooking.next')}
+          </Button>
+        </GuideTarget>
       </BottomBar>
 
       <Portal>
@@ -255,6 +265,7 @@ export default function CookingModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row' },
   progress: { height: 4 },
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },

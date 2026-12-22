@@ -106,6 +106,8 @@ The app itself checks your words against each value, so the AI cannot pass off a
 <td width="62%" valign="top">
 
 - **Cooking mode:** one step at a time in large type, with photos and the ingredient list one tap away
+- **Ingredients stand out** in the text of every step
+- **Two names per dish:** the original and the one in your language, you choose which is large
 - **Timers** start from the step and keep running while you move on
 - **Servings stepper** with kitchen sense: whole eggs, quarter spoons, and salt that does not simply double
 - **Metric or imperial**, switched in the settings
@@ -246,6 +248,8 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 - **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
 - **Manual backup and restore** as one ZIP with recipes and photos
+- **A guide that takes you by the hand** through your first recipe, your first stock item, shopping and backup, in the real app
+- **A "?" on every important screen** that explains it in three lines
 - **Guided tour** through all features in twelve short steps, available again in the settings
 - **Light and dark** look, large text and screen reader support
 

@@ -12,6 +12,7 @@ import { listIngredients, localizedName, matchIngredients } from '@/db/repositor
 import { foodResolver } from '@/db/repositories/spellings';
 import type { ShoppingRow } from '@/db/repositories/pantry';
 import type { StoreRow } from '@/db/repositories/prices';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { formatMoney } from '@/features/prices/prices';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -139,12 +140,14 @@ export function ShoppingListView({
         testID={`shopping-${item.id}`}
       >
         <View style={styles.row}>
-          <Check
-            label={item.name}
-            checked={item.checked}
-            onPress={() => (selection.active ? selection.toggle(item.id) : onToggle(item))}
-            testID={`shopping-check-${item.id}`}
-          />
+          <GuideTarget chapter="shopping" step="tick">
+            <Check
+              label={item.name}
+              checked={item.checked}
+              onPress={() => (selection.active ? selection.toggle(item.id) : onToggle(item))}
+              testID={`shopping-check-${item.id}`}
+            />
+          </GuideTarget>
           <View style={styles.text}>
             <Text
               variant="titleMedium"
@@ -183,21 +186,24 @@ export function ShoppingListView({
   return (
     <View style={styles.list}>
       <View style={styles.add}>
-        <StableTextInput
-          key={round}
-          autoFocus={round > 0}
-          label={household ? t('shopping.addHouseholdLabel') : t('shopping.addLabel')}
-          value={text}
-          onChangeText={(next) => {
-            setText(next);
-            setSuggesting(true);
-          }}
-          onSubmitEditing={submit}
-          returnKeyType="done"
-          style={styles.addInput}
-          testID="shopping-add"
-          right={<StableTextInput.Icon icon="plus" onPress={submit} testID="shopping-add-button" />}
-        />
+        <GuideTarget chapter="shopping" step="add" style={styles.addInput}>
+          <StableTextInput
+            key={round}
+            autoFocus={round > 0}
+            label={household ? t('shopping.addHouseholdLabel') : t('shopping.addLabel')}
+            value={text}
+            onChangeText={(next) => {
+              setText(next);
+              setSuggesting(true);
+            }}
+            onSubmitEditing={submit}
+            returnKeyType="done"
+            testID="shopping-add"
+            right={
+              <StableTextInput.Icon icon="plus" onPress={submit} testID="shopping-add-button" />
+            }
+          />
+        </GuideTarget>
         <IconButton
           mode="contained-tonal"
           icon="barcode-scan"

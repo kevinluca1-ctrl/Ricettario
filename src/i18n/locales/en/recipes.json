@@ -45,7 +45,8 @@
     "addTitle": "New recipe",
     "addedMissing_one": "{{count}} missing ingredient added to the shopping list",
     "addedMissing_other": "{{count}} missing ingredients added to the shopping list",
-    "nothingMissing": "Everything for this is already at home."
+    "nothingMissing": "Everything for this is already at home.",
+    "showMe": "Show me how"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -129,9 +130,9 @@
       "sourceAttribution": "Source (book, person, website)",
       "dishLocalName": "Local name of the dish"
     },
-    "addIngredient": "Ingredient",
+    "addIngredient": "Add ingredient",
     "addGroup": "Group",
-    "addStep": "Step",
+    "addStep": "Add step",
     "emptyIngredients": "No ingredients yet.",
     "emptySteps": "No steps yet.",
     "dragHint": "Drag the handle to reorder.",
@@ -203,7 +204,11 @@
     "stepPhotoCount_one": "{{count}} photo",
     "stepPhotoCount_other": "{{count}} photos",
     "goodToKnowHint": "About the dish: origin, occasion, what sets it apart. One tap deeper in the recipe.",
-    "goodToKnowWrite": "Let the AI write it"
+    "goodToKnowWrite": "Let the AI write it",
+    "more": {
+      "title": "More details (optional)",
+      "hint": "Times, difficulty, cuisine, origin, equipment, notes"
+    }
   },
   "difficulty": {
     "easy": "Easy",
@@ -847,7 +852,10 @@
       "dictateRecipe": "Tell a recipe",
       "profile": "Your profile and top 10",
       "discoverArrange": "Customize Discover",
-      "discoverCollections": "All collections"
+      "discoverCollections": "All collections",
+      "titleFirst": "Which recipe name first",
+      "ingredientPills": "Mark ingredients in the steps",
+      "guide": "First steps and help"
     },
     "hint": "Try fewer words, or check the spelling."
   },

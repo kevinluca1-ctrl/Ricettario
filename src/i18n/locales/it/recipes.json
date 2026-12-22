@@ -45,7 +45,8 @@
     "addTitle": "Nuova ricetta",
     "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
     "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
-    "nothingMissing": "C'è già tutto in casa."
+    "nothingMissing": "C'è già tutto in casa.",
+    "showMe": "Mostrami come si fa"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -129,9 +130,9 @@
       "sourceAttribution": "Fonte (libro, persona, sito web)",
       "dishLocalName": "Nome locale del piatto"
     },
-    "addIngredient": "Ingrediente",
+    "addIngredient": "Aggiungi ingrediente",
     "addGroup": "Gruppo",
-    "addStep": "Passaggio",
+    "addStep": "Aggiungi passaggio",
     "emptyIngredients": "Ancora nessun ingrediente.",
     "emptySteps": "Ancora nessun passaggio.",
     "dragHint": "Trascina la maniglia per riordinare.",
@@ -203,7 +204,11 @@
     "stepPhotoCount_one": "{{count}} foto",
     "stepPhotoCount_other": "{{count}} foto",
     "goodToKnowHint": "Sul piatto: origine, occasione, particolarità. Nella ricetta è un tocco più in là.",
-    "goodToKnowWrite": "Falla scrivere all'IA"
+    "goodToKnowWrite": "Falla scrivere all'IA",
+    "more": {
+      "title": "Altri dettagli (facoltativi)",
+      "hint": "Tempi, difficoltà, cucina, origine, utensili, note"
+    }
   },
   "difficulty": {
     "easy": "Facile",
@@ -847,7 +852,10 @@
       "dictateRecipe": "Racconta una ricetta",
       "profile": "Il tuo profilo e la tua top 10",
       "discoverArrange": "Personalizza Scopri",
-      "discoverCollections": "Tutte le raccolte"
+      "discoverCollections": "Tutte le raccolte",
+      "titleFirst": "Quale nome della ricetta prima",
+      "ingredientPills": "Evidenzia gli ingredienti nei passaggi",
+      "guide": "Primi passi e aiuto"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },

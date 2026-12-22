@@ -64,6 +64,7 @@ describe('suggestions learn from the own archive', () => {
     createRecipe(db, { title: 'C', cuisine: 'cuisine.italian' });
     await openNewRecipe(db);
 
+    await press('form-more');
     await press('pick-cuisine');
     expect(screen.getByText('Your usual')).toBeTruthy();
     expect(screen.getByTestId('term-usual-cuisine.french')).toBeTruthy();
@@ -81,6 +82,7 @@ describe('suggestions learn from the own archive', () => {
     createRecipe(db, { title: 'A', tags: ['tag.quick'] });
     createRecipe(db, { title: 'B', tags: ['tag.quick'] });
     await openNewRecipe(db);
+    await press('form-more');
     await press('pick-tags');
     expect(screen.getByTestId('term-usual-tag.quick')).toBeTruthy();
     expect(screen.getByTestId('term-tag.quick')).toBeTruthy();

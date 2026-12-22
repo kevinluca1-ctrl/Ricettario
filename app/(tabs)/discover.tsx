@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
@@ -20,6 +20,7 @@ import { useCollectionChoices } from '@/features/discover/useCollectionChoices';
 import { useCollections } from '@/features/discover/useCollections';
 import { useDiscover } from '@/features/discover/useDiscover';
 import { useCookability } from '@/features/pantry/useCookability';
+import { HelpButton } from '@/features/help/HelpButton';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fromHome } from '@/features/profile/home';
 import { spacing } from '@/theme';
@@ -265,6 +266,7 @@ export default function DiscoverScreen() {
 
   return (
     <View style={styles.screen}>
+      <Tabs.Screen options={{ headerRight: () => <HelpButton topic="discover" /> }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.top}>
           <Chip
@@ -278,7 +280,7 @@ export default function DiscoverScreen() {
             <Chip
               icon="food-apple-outline"
               selected
-              onPress={() => router.push('/settings')}
+              onPress={() => router.push('/settings/food')}
               testID="discover-profile"
             >
               {t('profile.active')}

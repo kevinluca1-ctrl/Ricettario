@@ -1,7 +1,7 @@
 {
   "title": "La tua cucina in un libro",
   "body": "Raccogli ricette, cucina passo dopo passo e sappi sempre cosa c'è in casa.",
-  "startTour": "Fai il giro guidato",
+  "startTour": "Mostrami come si fa",
   "skip": "Inizia subito",
   "tour": {
     "progress": "Passo {{step}} di {{count}}",

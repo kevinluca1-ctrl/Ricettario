@@ -212,7 +212,7 @@ describe('recipe list screen', () => {
       await act(async () => {
         fireEvent.press(screen.getByTestId('app-result-backup'));
       });
-      expect(router.push).toHaveBeenCalledWith('/(tabs)/settings');
+      expect(router.push).toHaveBeenCalledWith('/settings/data');
     });
 
     it('sorts by quickest and filters favourites with the quick chips', async () => {

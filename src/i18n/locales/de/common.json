@@ -151,6 +151,45 @@
       },
       "failedNotice": "Die automatische Sicherung hat nicht geklappt.",
       "look": "Ansehen"
+    },
+    "sections": {
+      "help": "Hilfe",
+      "title": "Einstellungen",
+      "display": {
+        "title": "Sprache und Anzeige",
+        "hint": "Sprache, Rezeptnamen, Maßeinheiten"
+      },
+      "food": {
+        "title": "Ernährung und Allergien",
+        "hint": "Was du isst und was du meidest"
+      },
+      "shopping": {
+        "title": "Einkauf und Vorrat",
+        "hint": "Preise, Läden, eigene Zutaten"
+      },
+      "online": {
+        "title": "Konto und KI",
+        "hint": "Anmelden und was die App online nachschlägt"
+      },
+      "data": {
+        "title": "Sichern und wiederherstellen",
+        "hint": "Damit nichts verloren geht, auch der Papierkorb"
+      },
+      "about": {
+        "title": "Über die App",
+        "hint": "Version und Quellen"
+      }
+    },
+    "titles": {
+      "title": "Rezeptnamen",
+      "body": "Welcher Name groß steht. Der andere steht klein darüber, und die Suche findet beide.",
+      "translated": "In meiner Sprache",
+      "local": "Originalname",
+      "example": "So sieht es aus"
+    },
+    "pills": {
+      "title": "Zutaten in den Schritten markieren",
+      "description": "Zutaten sind im Text der Schritte farbig hinterlegt."
     }
   },
   "language": {

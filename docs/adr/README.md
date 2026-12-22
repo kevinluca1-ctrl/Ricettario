@@ -26,3 +26,6 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0020 | [Dictation separates what was said from what the AI added](0020-dictation-separates-said-from-added.md)                                        | Accepted |
 | 0021 | [The profile stays on the phone and travels in the backup](0021-the-profile-stays-on-the-phone-and-in-the-backup.md)                           | Accepted |
 | 0022 | [Discover is built from rules and the user's own choices](0022-discover-is-rules-and-the-users-choices.md)                                     | Accepted |
+| 0023 | [A dish shows two names, and the user picks the large one](0023-a-dish-has-two-names.md)                                                       | Accepted |
+| 0024 | [Ingredients in the steps are marked by rules, without a kind](0024-ingredients-are-marked-by-rules.md)                                        | Accepted |
+| 0025 | [The guide watches what is true instead of counting taps](0025-the-guide-watches-what-is-true.md)                                              | Accepted |

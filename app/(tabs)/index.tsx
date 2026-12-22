@@ -15,6 +15,10 @@ import {
   setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { GuideCard } from '@/features/guide/GuideCard';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { beginChapter } from '@/features/guide/useGuideProgress';
+import { HelpButton } from '@/features/help/HelpButton';
 import { useTitleChoice } from '@/features/titles/useTitles';
 import { listRecipeTexts } from '@/db/repositories/search';
 import { listRecipeAllergens } from '@/db/repositories/discover';
@@ -454,15 +458,19 @@ export default function RecipeListScreen() {
     <View style={styles.screen}>
       <Tabs.Screen
         options={{
-          headerRight: () =>
-            isEmptyArchive ? null : (
-              <IconButton
-                icon="dice-5-outline"
-                accessibilityLabel={t('list.random')}
-                onPress={openRandom}
-                testID="random-recipe"
-              />
-            ),
+          headerRight: () => (
+            <View style={styles.actions}>
+              {isEmptyArchive ? null : (
+                <IconButton
+                  icon="dice-5-outline"
+                  accessibilityLabel={t('list.random')}
+                  onPress={openRandom}
+                  testID="random-recipe"
+                />
+              )}
+              <HelpButton topic="recipes" />
+            </View>
+          ),
         }}
       />
       {!isEmptyArchive ? (
@@ -554,6 +562,7 @@ export default function RecipeListScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <>
+            {searching ? null : <GuideCard />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
               <Text
@@ -584,6 +593,14 @@ export default function RecipeListScreen() {
             >
               <Button
                 mode="contained"
+                icon="school-outline"
+                onPress={() => beginChapter('recipe')}
+                testID="empty-guide"
+              >
+                {t('list.showMe')}
+              </Button>
+              <Button
+                mode="outlined"
                 icon="plus"
                 onPress={() => router.push('/recipe/import')}
                 testID="empty-add"
@@ -670,20 +687,23 @@ export default function RecipeListScreen() {
       </Snackbar>
 
       {selection.active ? null : (
-        <FAB
-          icon="plus"
-          color={theme.colors.onPrimary}
-          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-          accessibilityLabel={t('list.addTitle')}
-          testID="add-menu"
-          onPress={() => router.push('/recipe/import')}
-        />
+        <GuideTarget chapter="recipe" step="plus" style={styles.fab}>
+          <FAB
+            icon="plus"
+            color={theme.colors.onPrimary}
+            style={{ backgroundColor: theme.colors.primary }}
+            accessibilityLabel={t('list.addTitle')}
+            testID="add-menu"
+            onPress={() => router.push('/recipe/import')}
+          />
+        </GuideTarget>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row' },
   screen: { flex: 1 },
   header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
   padded: { paddingHorizontal: spacing.md },

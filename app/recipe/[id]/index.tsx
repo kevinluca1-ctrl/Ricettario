@@ -16,6 +16,8 @@ import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
 import { GoodToKnow } from '@/features/recipes/components/GoodToKnow';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
@@ -158,6 +160,11 @@ export default function RecipeDetailScreen() {
           ),
           headerRight: () => (
             <View style={styles.headerActions}>
+              <HelpButton
+                topic="recipe"
+                containerColor={buttonGround}
+                style={styles.headerButton}
+              />
               <IconButton
                 icon={recipe.isFavorite ? 'star' : 'star-outline'}
                 mode="contained"
@@ -372,7 +379,7 @@ export default function RecipeDetailScreen() {
         ) : null}
         <GoodToKnow text={shown.recipe.goodToKnow ?? dishText} />
 
-        <Section title={t('nutrition.title')}>
+        <Section title={t('nutrition.title')} action={<HelpButton topic="nutrition" />}>
           <NutritionPanel
             inputs={nutritionInputs}
             baseServings={recipe.servingsBase}
@@ -386,25 +393,26 @@ export default function RecipeDetailScreen() {
 
       {detail.steps.length > 0 ? (
         <BottomBar>
-          <Button
-            mode="contained"
-            icon="chef-hat"
-            style={styles.cookButton}
-            contentStyle={styles.cookContent}
-            onPress={() =>
-              router.push({
-                pathname: '/recipe/[id]/cook',
-                params: {
-                  id: recipe.id,
-                  servings: String(servings),
-                  ...(readIn ? { lang: readIn } : {}),
-                },
-              })
-            }
-            testID="start-cooking"
-          >
-            {t('cooking.start')}
-          </Button>
+          <GuideTarget chapter="cook" step="start" style={styles.cookButton}>
+            <Button
+              mode="contained"
+              icon="chef-hat"
+              contentStyle={styles.cookContent}
+              onPress={() =>
+                router.push({
+                  pathname: '/recipe/[id]/cook',
+                  params: {
+                    id: recipe.id,
+                    servings: String(servings),
+                    ...(readIn ? { lang: readIn } : {}),
+                  },
+                })
+              }
+              testID="start-cooking"
+            >
+              {t('cooking.start')}
+            </Button>
+          </GuideTarget>
         </BottomBar>
       ) : null}
 

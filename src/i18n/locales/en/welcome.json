@@ -1,7 +1,7 @@
 {
   "title": "Your kitchen, in one book",
   "body": "Collect recipes, cook step by step and always know what is at home.",
-  "startTour": "Take the tour",
+  "startTour": "Show me how",
   "skip": "Start right away",
   "tour": {
     "progress": "Step {{step}} of {{count}}",
