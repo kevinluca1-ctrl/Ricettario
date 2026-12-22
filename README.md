@@ -186,6 +186,11 @@ The app itself checks your words against each value, so the AI cannot pass off a
 - Storage places with a spot: the freezer in the basement, the shelf in the garage
 - The pantry check and "what can I cook" follow the home you are in, or look at all of them
 
+**A place for you**
+
+- An optional profile with photo, origin and favourite cuisines, stored on the phone only
+- Your ten best recipes, in your own order
+
 **Many things at once**
 
 - Press and hold to select recipes, stock, list items or photos, then share, move or delete them together
@@ -327,7 +332,7 @@ In active development for private use, and not in the Play Store.
 |                     |                                                                    |
 | ------------------- | ------------------------------------------------------------------ |
 | ✅ **Built**        | Everything described above                                         |
-| 📝 **Planned next** | Your own profile with a top ten of recipes                         |
+| 📝 **Planned next** | A wider Discover you can arrange, and suggestions from the app     |
 | 💭 **Later**        | Syncing between devices                                            |
 | 💭 **Much later**   | Groups for family and friends to share recipes, private by default |
 
