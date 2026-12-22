@@ -17,8 +17,8 @@ shown in the review screen and becomes a Recipe only when the user taps Save.
 _Avoid_: Preview, Import (an import is the process, a Draft is its result).
 
 **Variant**:
-A new Recipe linked to a parent (regional, dietary or personal). Made by copying, then
-changing the copy. The parent is never edited.
+A new Recipe linked to a parent (regional, dietary or personal). Made by copying the parent
+and changing the copy, or imported from any source. The parent is never edited.
 _Avoid_: Version (suggests an edit history), Fork.
 
 **Supplied data**:
@@ -150,7 +150,8 @@ The bar that leads through a Chapter in the real app, step by step.
 _Avoid_: Tutorial, Tour (the tour is the overview on pictures).
 
 **Chapter**:
-One of the first steps the guide leads through, such as the first recipe. Done when the thing exists.
+One of the first steps the guide leads through, such as the first recipe, with one example. Done when
+the thing exists. Either about the basics (the AI keeps quiet) or about the AI. In the app: "task".
 _Avoid_: Lesson.
 
 **Mention**:

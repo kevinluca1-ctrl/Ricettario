@@ -1096,6 +1096,11 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 16.4 Settings as a short list of topics, each on its own page
 - [x] 16.5 Guide through the first recipe, cooking, stock, shopping and backup (ADR-0025)
 - [x] 16.6 A "?" on every screen where something needs explaining
+- [x] 16.7 Variants side by side at the top of the recipe and from the pill in the list
+- [x] 16.8 Step window: photo order, AI image, edits are not lost
+- [x] 16.9 Extra spaces are taken out on save (ADR-0027)
+- [x] 16.10 One import for recipes, variants and translations (ADR-0028)
+- [x] 16.11 Guide by example, without AI offers, and chapters about the AI (ADR-0029)
 
 ## 10. What you need to know (and what you can ignore)
 

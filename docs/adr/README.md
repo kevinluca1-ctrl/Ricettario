@@ -30,3 +30,6 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0024 | [Ingredients in the steps are marked by rules, without a kind](0024-ingredients-are-marked-by-rules.md)                                        | Accepted |
 | 0025 | [The guide watches what is true instead of counting taps](0025-the-guide-watches-what-is-true.md)                                              | Accepted |
 | 0026 | [Step photos are read from the page, and joined photos are cut apart](0026-step-photos-are-read-from-the-page.md)                              | Accepted |
+| 0027 | [Extra spaces are taken out when a text is saved](0027-extra-spaces-are-removed-on-save.md)                                                    | Accepted |
+| 0028 | [One import for recipes, variants and translations](0028-one-import-for-recipes-variants-and-translations.md)                                  | Accepted |
+| 0029 | [The guide teaches with one example, and the AI keeps quiet](0029-the-guide-teaches-with-one-example.md)                                       | Accepted |
