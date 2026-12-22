@@ -1,5 +1,5 @@
 // Reads behind the Discover tab and the learning cards.
-import { asc, eq, isNotNull } from 'drizzle-orm';
+import { asc, eq, isNotNull, sql } from 'drizzle-orm';
 
 import type { Matchable } from '@/features/discover/collections';
 
@@ -73,14 +73,24 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
 /** Allergens of the linked foods of every recipe. Lines without a link are not counted. */
 export function listRecipeAllergens(db: AppDb): Map<string, ReadonlySet<Allergen>> {
   const result = new Map<string, Set<Allergen>>();
+  const withAllergens = sql`json_array_length(${ingredients.allergens}) > 0`;
+  const allergensOf = new Map(
+    db
+      .select({ id: ingredients.id, allergens: ingredients.allergens })
+      .from(ingredients)
+      .where(withAllergens)
+      .all()
+      .map((food) => [food.id, food.allergens]),
+  );
   const rows = db
-    .select({ recipeId: recipeIngredients.recipeId, allergens: ingredients.allergens })
+    .selectDistinct({ recipeId: recipeIngredients.recipeId, foodId: ingredients.id })
     .from(recipeIngredients)
     .innerJoin(ingredients, eq(ingredients.id, recipeIngredients.ingredientId))
+    .where(withAllergens)
     .all();
   for (const row of rows) {
     const known = result.get(row.recipeId) ?? new Set<Allergen>();
-    row.allergens.forEach((allergen) => known.add(allergen));
+    allergensOf.get(row.foodId)?.forEach((allergen) => known.add(allergen));
     result.set(row.recipeId, known);
   }
   return result;
