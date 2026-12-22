@@ -848,6 +848,49 @@ estimate are pure functions with unit tests. Plan first, then implement.
 - Privacy policy + Impressum
 - If publishing: start the closed test with 12+ testers early, keep them opted in 14 days
 
+### Phase 11: Selecting, recycle bin, homes and dictation
+
+- [ ] Proposed 2026-12-22, waits for approval. Built in this order, one commit series each.
+
+**11.1 Recycle bin.** Recipes, stock and shopping lines get a `deleted_at` instead of being
+removed; then photos, own ingredients, shops and prices. Every delete asks first, then offers
+Undo. The bin (Settings) restores or deletes for good and empties itself after 30 days. Photo
+files stay until then. Deleted things vanish from lists, search, Discover, pantry checks, cost
+and counts; a test covers every query. Backups contain the bin.
+
+**11.2 Selecting.** Press and hold selects, taps add more, a bar shows the count and actions,
+Back ends it. One shared hook and bar for all lists, usable with a screen reader. Recipes: share
+(one text, PDF or Word file), favourite, add to the shopping list, delete. Stock: move, add to
+the shopping list, share, delete. Shopping: tick, share, delete. Other lists: delete.
+
+**11.3 Homes and storage places.** Tables `homes` and `storage_places` (home, kind: fridge,
+freezer, pantry or spices, own name, spot such as "Basement"). Stock points at a storage place.
+Everything stored today moves to a first home with today's four places. The pantry shows one
+home at a time, with a switcher and "All homes", grouped by spot and place. Called "home"
+because "household" already means non-food items in the app. Each home has its own shopping list;
+pantry check, cooking and Discover use the chosen home. No sharing between people (D15).
+
+**11.4 Dictate the stock.** Speech becomes text (`expo-speech-recognition`), the user can correct
+the text, mode `dictate_stock` splits it into lines: food, amount, date, storage place. A place
+said once counts until the next one. What was not said stays empty and is marked. Unknown places
+are offered as new. Relative dates ("next Friday") are worked out by our code. Review as for the
+shelf photo; nothing is saved before the tap.
+
+**11.5 Dictate a recipe.** A fourth way in the start screen (ADR-0015). Mode `dictate_recipe`
+fills all fields. Every value is "said", with the words it came from, or "added by the AI". Our
+code looks the words up in the transcript; without a match the value counts as added. Additions
+look different, start as not accepted, are approved one by one, per area or all, and are left out
+of the saved recipe otherwise.
+
+Speech: on the phone where Android 13+ has the language installed; else the phone's speech
+service, which may send audio to its maker, so the app asks once first. The app stores no audio;
+only the text goes to the Edge Function. New ADRs: bin, homes, dictation. Needs one new APK and
+one function deploy, no Supabase migration.
+
+Acceptance: a recipe spoken in German has all said values right and every addition marked; ten
+stock items spoken in one go land in the right places with amounts and dates; an upgrade keeps
+all stock; a deleted recipe comes back with photos, steps and translations.
+
 ---
 
 ## 10. What you need to know (and what you can ignore)
