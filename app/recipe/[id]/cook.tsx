@@ -25,7 +25,9 @@ import {
 } from '@/features/cooking/timer';
 import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { StepText } from '@/features/recipes/components/StepText';
 import { formatNumber } from '@/features/recipes/format';
+import { useMentions } from '@/features/recipes/useMentions';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { RecipeTitle } from '@/features/titles/RecipeTitle';
 import { useViewTitles } from '@/features/titles/useTitles';
@@ -35,6 +37,8 @@ import { BottomBar, Card, Chip } from '@/ui';
 
 /** Vibration when a timer is done: three long pulses. */
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
+
+const NO_LINES: never[] = [];
 
 export default function CookingModeScreen() {
   const {
@@ -50,6 +54,7 @@ export default function CookingModeScreen() {
   const view = useRecipeView(id, lang);
   const { shown: detail, language: readIn } = view;
   const titles = useViewTitles(view);
+  const mentions = useMentions(detail?.ingredients ?? NO_LINES, readIn);
   const [index, setIndex] = useState(0);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
@@ -135,12 +140,9 @@ export default function CookingModeScreen() {
         <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
           {t('cooking.stepOf', { current: index + 1, total: steps.length })}
         </Text>
-        <Text
-          style={[styles.stepText, { color: theme.colors.onBackground }]}
-          testID="cook-step-text"
-        >
+        <StepText mentions={mentions} size="cook" testID="cook-step-text">
           {step.text}
-        </Text>
+        </StepText>
         <StepPhotos key={step.id} photos={step.photos} />
         {step.temperatureC !== null ? (
           <Chip icon="thermometer" style={styles.chip}>
@@ -257,7 +259,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg },
-  stepText: { fontSize: 26, lineHeight: 36 },
   chip: { alignSelf: 'flex-start' },
   timer: { padding: spacing.md, alignItems: 'center', gap: spacing.xs },
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },

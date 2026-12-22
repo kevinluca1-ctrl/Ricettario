@@ -21,6 +21,7 @@ import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
+import { useMentions } from '@/features/recipes/useMentions';
 import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
@@ -38,6 +39,8 @@ import { ActionSheet, BottomBar, Section } from '@/ui';
 
 /** Scroll distance after which the photo no longer sits behind the bar. */
 const SOLID_BAR_AT = 220;
+
+const NO_LINES: never[] = [];
 
 export default function RecipeDetailScreen() {
   const { id, lang, share } = useLocalSearchParams<{
@@ -57,6 +60,7 @@ export default function RecipeDetailScreen() {
   const view = useRecipeView(id, lang);
   const { detail, shown } = view;
   const titles = useViewTitles(view);
+  const mentions = useMentions(shown?.ingredients ?? NO_LINES, view.language);
   const readIn = view.language ?? undefined;
   // A text saved about the dish in Discover shows in its recipes too.
   const dishText = useDbQuery(
@@ -355,7 +359,7 @@ export default function RecipeDetailScreen() {
 
         <Section title={t('detail.steps')}>
           {detail.steps.length > 0 ? (
-            <StepList steps={shown.steps} />
+            <StepList steps={shown.steps} mentions={mentions} />
           ) : (
             <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
           )}

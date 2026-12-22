@@ -26,12 +26,14 @@ export type RecipeTitles = {
 
 let byName: Map<string, DishSeed | null> | null = null;
 
-/** The dish of the built-in list with exactly this name; null when two dishes share it. */
+/** The dish of the built-in list with exactly this name or alias; null when two dishes share it. */
 export function dishNamed(title: string): DishSeed | null {
   if (!byName) {
     byName = new Map();
     for (const dish of DISH_SEED) {
-      const names = Object.values(dish.names).flatMap((name) => (name ? normalizeName(name) : []));
+      const names = [...Object.values(dish.names), ...dish.aliases].flatMap((name) =>
+        name ? normalizeName(name) : [],
+      );
       for (const name of new Set(names)) byName.set(name, byName.has(name) ? null : dish);
     }
   }
