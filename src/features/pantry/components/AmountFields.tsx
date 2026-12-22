@@ -42,6 +42,9 @@ export function AmountFields({
   const { t } = useTranslation('pantry');
   const { unitLabel } = useRecipeFormat();
   const [open, setOpen] = useState(false);
+  // Paper's menu plays its closing animation when it appears closed, and the end of it hides a menu
+  // opened meanwhile, for good. A new menu for every opening has no such animation running.
+  const [opening, setOpening] = useState(0);
   return (
     <View style={styles.row}>
       <StableTextInput
@@ -54,6 +57,7 @@ export function AmountFields({
         onChangeText={onQuantity}
       />
       <Menu
+        key={opening}
         visible={open}
         onDismiss={() => setOpen(false)}
         anchor={
@@ -61,7 +65,10 @@ export function AmountFields({
             mode="outlined"
             icon="chevron-down"
             contentStyle={styles.unitContent}
-            onPress={() => setOpen(true)}
+            onPress={() => {
+              setOpening(opening + 1);
+              setOpen(true);
+            }}
             testID={`${testID}-unit`}
           >
             {unit ? unitLabel(unit, 2) : t('dialog.unit')}
