@@ -76,7 +76,9 @@
     "title_other": "Share {{count}} recipes",
     "fileName_one": "Recipe",
     "fileName_other": "{{count}} recipes",
-    "fileHint": "One file, each recipe on its own page."
+    "fileHint": "One file, each recipe on its own page.",
+    "withoutPhotos": "With more than {{count}} recipes, photos are left out.",
+    "tooLong": "The text is too long to share. Use PDF or Word, or pick fewer recipes."
   },
   "preview": {
     "title": "Preview",

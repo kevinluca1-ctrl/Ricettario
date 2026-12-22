@@ -76,7 +76,9 @@
     "title_other": "{{count}} Rezepte teilen",
     "fileName_one": "Rezept",
     "fileName_other": "{{count}} Rezepte",
-    "fileHint": "Eine Datei, jedes Rezept auf einer eigenen Seite."
+    "fileHint": "Eine Datei, jedes Rezept auf einer eigenen Seite.",
+    "withoutPhotos": "Bei mehr als {{count}} Rezepten ohne Fotos.",
+    "tooLong": "Der Text ist zu lang zum Teilen. Nimm PDF oder Word, oder wähle weniger Rezepte."
   },
   "preview": {
     "title": "Vorschau",

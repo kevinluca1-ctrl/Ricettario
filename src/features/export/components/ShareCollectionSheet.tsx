@@ -11,7 +11,13 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { BottomSheet, Segmented } from '@/ui';
 
-import { collectRecipes, collectionToText, type CollectionEntry } from '../collection';
+import {
+  collectRecipes,
+  collectionToText,
+  MAX_MESSAGE,
+  MAX_WITH_PHOTOS,
+  type CollectionEntry,
+} from '../collection';
 import { shareFileName } from '../fileName';
 import { previewPictures } from '../preview';
 import { ExportPreview } from './ExportPreview';
@@ -37,7 +43,10 @@ async function shareFile(
 ) {
   const fileName = shareFileName(title, format, { author });
   const pages = [];
-  for (const entry of entries) pages.push({ ...entry, cover: await coverFor(entry.detail) });
+  const withPhotos = entries.length <= MAX_WITH_PHOTOS;
+  for (const entry of entries) {
+    pages.push({ ...entry, cover: withPhotos ? await coverFor(entry.detail) : null });
+  }
   if (format === 'docx') {
     await shareDocx(await recipesToDocx(pages), fileName, title);
     return;
@@ -59,7 +68,7 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
   const [layout, setLayout] = useState<PdfLayout>('print');
   const [format, setFormat] = useState<Format>('text');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<'failed' | 'tooLong' | null>(null);
   const count = ids?.length ?? 0;
   // One recipe is enough to see the look; many at once would take a moment.
   const first = useMemo(
@@ -68,15 +77,21 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
   );
 
   const send = async () => {
-    setFailed(false);
+    setProblem(null);
     setBusy(true);
     try {
       const entries = collectRecipes(db, ids ?? [], { language, unitSystem, titleFirst });
-      if (format === 'text') await Share.share({ message: collectionToText(entries) });
-      else await shareFile(entries, format, layout, t('collection.fileName', { count }), author);
+      if (format === 'text') {
+        const message = collectionToText(entries);
+        if (message.length > MAX_MESSAGE) {
+          setProblem('tooLong');
+          return;
+        }
+        await Share.share({ message });
+      } else await shareFile(entries, format, layout, t('collection.fileName', { count }), author);
       onDismiss();
     } catch {
-      setFailed(true);
+      setProblem('failed');
     } finally {
       setBusy(false);
     }
@@ -91,7 +106,10 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
         <View style={styles.top}>
           <Segmented
             value={format}
-            onChange={setFormat}
+            onChange={(value) => {
+              setFormat(value);
+              setProblem(null);
+            }}
             options={[
               { value: 'text', label: t('format.text'), testID: 'collection-text' },
               { value: 'pdf', label: t('format.pdf'), testID: 'collection-pdf' },
@@ -109,7 +127,11 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
                     style: { ...DEFAULT_PDF_STYLE, layout },
                     text: collectionToText([first]),
                     // Several recipes go out with their cover photo only.
-                    pictures: { cover: previewPictures(first.detail, '').cover, steps: [] },
+                    pictures: {
+                      cover:
+                        count <= MAX_WITH_PHOTOS ? previewPictures(first.detail, '').cover : null,
+                      steps: [],
+                    },
                   }
                 : null
             }
@@ -146,8 +168,15 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
         ) : null}
         <Text variant="bodySmall">
           {format === 'text' ? t('copyHint') : t('collection.fileHint')}
+          {format !== 'text' && count > MAX_WITH_PHOTOS
+            ? ` ${t('collection.withoutPhotos', { count: MAX_WITH_PHOTOS })}`
+            : null}
         </Text>
-        {failed ? <HelperText type="error">{t('pdf.failed')}</HelperText> : null}
+        {problem ? (
+          <HelperText type="error" testID="collection-problem">
+            {problem === 'failed' ? t('pdf.failed') : t('collection.tooLong')}
+          </HelperText>
+        ) : null}
       </View>
     </BottomSheet>
   );

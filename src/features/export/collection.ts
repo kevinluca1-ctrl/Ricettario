@@ -15,6 +15,11 @@ import { buildRecipeExport } from './buildExport';
 import { exportLabels, exportRecipeWords } from './labels';
 import { recipeToText, type ExportLabels, type RecipeExport } from './recipeText';
 
+/** Android hands a shared text over in one piece and refuses a very long one (about 1 MB in all). */
+export const MAX_MESSAGE = 150_000;
+/** Every photo of a PDF or Word file is in memory at once. */
+export const MAX_WITH_PHOTOS = 60;
+
 export type CollectionEntry = {
   recipe: RecipeExport;
   labels: ExportLabels;

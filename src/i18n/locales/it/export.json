@@ -76,7 +76,9 @@
     "title_other": "Condividi {{count}} ricette",
     "fileName_one": "Ricetta",
     "fileName_other": "{{count}} ricette",
-    "fileHint": "Un solo file, ogni ricetta su una pagina."
+    "fileHint": "Un solo file, ogni ricetta su una pagina.",
+    "withoutPhotos": "Con più di {{count}} ricette, senza foto.",
+    "tooLong": "Il testo è troppo lungo da condividere. Usa PDF o Word, oppure scegli meno ricette."
   },
   "preview": {
     "title": "Anteprima",
