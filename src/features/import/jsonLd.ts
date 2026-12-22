@@ -278,7 +278,7 @@ function readSteps(
     const text = clean(plainText(raw).replace(/\s+/g, ' '));
     if (!text) return;
     const labelled = section && !GENERIC_SECTION.test(section) ? `${section}: ${text}` : text;
-    steps.push({ text: labelled, imageUrl: image, ...stepNumbers(text) });
+    steps.push({ text: labelled, imageUrls: image ? [image] : [], ...stepNumbers(text) });
   };
   const visit = (item: Json | undefined, section: string | null, depth: number) => {
     if (depth > 4 || item === undefined || item === null) return;

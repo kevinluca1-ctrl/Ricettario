@@ -17,6 +17,7 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 const mockReplace = jest.fn();
+const mockLoadStepPhotos = jest.fn();
 const mockPush = jest.fn();
 let mockEmail: string | null = null;
 const mockReadWithAi = jest.fn();
@@ -28,6 +29,10 @@ jest.mock('@/features/account/useAccount', () => ({
 }));
 jest.mock('@/features/import/ai/aiClient', () => ({
   readWithAi: (...args: unknown[]) => mockReadWithAi(...args),
+}));
+jest.mock('@/features/import/coverPhotoClient', () => ({
+  downloadCoverPhoto: jest.fn(),
+  loadStepPhotos: (...args: unknown[]) => mockLoadStepPhotos(...args),
 }));
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}),
@@ -141,6 +146,41 @@ describe('website import screen', () => {
   });
 
   // F60: a link shared from the browser or WhatsApp opens the import screen already reading it.
+  it('saves the step photos when asked, shows how far it is, and says what is missing', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    serve(page('giallozafferano-tiramisu.html'));
+    let finish: (result: { failed: number }) => void = () => undefined;
+    mockLoadStepPhotos.mockImplementation((plan, save, { onLoaded }) => {
+      save(plan[0].stepId, [
+        { path: 'photos/1.jpg', thumbPath: null, width: 214, height: 170, attribution: null },
+      ]);
+      onLoaded(3);
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    });
+    setPendingShare({ kind: 'link', url: 'https://ricette.giallozafferano.it/Tiramisu.html' });
+    await open(db);
+    await waitFor(() => expect(screen.getByTestId('import-step-photos')).toBeTruthy());
+    expect(screen.getByText('Also use the step photos (5)')).toBeTruthy();
+    await act(async () =>
+      fireEvent(screen.getByTestId('import-step-photos-switch'), 'valueChange', true),
+    );
+    await press('save-recipe');
+    await waitFor(() => expect(screen.getByTestId('step-photo-progress')).toBeTruthy());
+    expect(screen.getByText('3 of 5 photos. Your recipe is already saved.')).toBeTruthy();
+    // The screen drew anew while loading: still one recipe.
+    expect(countRecipes(db).originals).toBe(1);
+    expect(mockReplace).not.toHaveBeenCalled();
+    await act(async () => finish({ failed: 2 }));
+    expect(screen.getByText('2 photos could not be loaded. Your recipe is saved.')).toBeTruthy();
+    await press('step-photo-continue');
+    const id = listRecipes(db, {})[0]?.id ?? '';
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/recipe/[id]', params: { id } });
+    expect(getRecipe(db, id)?.steps[0]?.photos).toHaveLength(1);
+  });
+
   it('reads a link that was shared into the app', async () => {
     serve(page('eatsmarter-carbonara.html'));
     setPendingShare({ kind: 'link', url: 'https://eatsmarter.de/rezepte/spaghetti-carbonara' });

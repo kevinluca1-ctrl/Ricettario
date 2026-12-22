@@ -115,6 +115,15 @@ describe('recipe as html', () => {
     expect(html).toContain('AI &lt;image&gt;');
   });
 
+  it('puts three pictures of a step in one row and gives a wide one the full width', () => {
+    const steps = [{ text: 'One', temperatureC: null, durationSec: null }];
+    const picture = { dataUri: 'data:image/jpeg;base64,BBBB', credit: null };
+    const page = (pictures: { dataUri: string; credit: null; wide?: boolean }[]) =>
+      recipeToHtml({ ...recipe, steps }, labels, style(), null, [pictures]);
+    expect(page([picture, picture, picture])).toContain('<div class="row3">');
+    expect(page([{ ...picture, wide: true }])).toContain('<figure class="wide">');
+  });
+
   it('has no em dash', () => {
     expect(recipeToHtml(recipe, labels)).not.toContain('\u2014');
   });

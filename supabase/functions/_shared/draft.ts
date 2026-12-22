@@ -66,8 +66,8 @@ export const draftStepSchema = z.object({
   text,
   durationMin: minutes,
   temperatureC: z.number().min(-50).max(400).nullable().default(null),
-  /** Step image of a web recipe (schema.org HowToStep.image), kept with the source credit. */
-  imageUrl: z.string().url().nullable().default(null),
+  /** Step images of a web recipe, in the page's order; kept with the source credit. */
+  imageUrls: z.array(z.string().url()).max(20).default([]),
   confidence: confidence.default('high'),
 });
 

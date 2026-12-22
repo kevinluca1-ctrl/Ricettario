@@ -600,7 +600,7 @@
       "coverTitle": "Use the website photo as cover",
       "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on.",
       "stepPhotosTitle": "Also use the step photos ({{count}})",
-      "stepPhotosNote": "Each photo is saved on its step with the site as credit. Steps you changed get none. Needs internet.",
+      "stepPhotosNote": "The photos are then saved on their steps, with the site as credit. Needs internet.",
       "translate": "Translate to {{language}} with AI",
       "translating": "Translating",
       "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
@@ -654,6 +654,14 @@
       "rewrite": "Write it again",
       "rewriteTitle": "Drop this draft?",
       "rewriteBody": "You go back to your wishes and can change them. This draft is lost."
+    },
+    "photos": {
+      "title": "Loading step photos",
+      "progress": "{{loaded}} of {{total}} photos. Your recipe is already saved.",
+      "skip": "Skip the rest",
+      "failed_one": "{{count}} photo could not be loaded. Your recipe is saved.",
+      "failed_other": "{{count}} photos could not be loaded. Your recipe is saved.",
+      "continue": "Open the recipe"
     }
   },
   "optimize": {

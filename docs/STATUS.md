@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (easier to use: two names, marked ingredients, settings, guide, help)
+Last updated: 2026-12-22 (easier to use; step photos of websites)
 
 ## Where we are
 
@@ -271,12 +271,14 @@ Last updated: 2026-12-22 (easier to use: two names, marked ingredients, settings
   for now" (`ai_limit`). If the table is missing the function answers 503 and makes no
   call (fails closed). Not done: CAPTCHA, own SMTP, deleting old usage rows.
 
-- Step photos from web pages (2026-12-19): when a page gives photos on its steps
-  (`steps[].imageUrl`), the review panel has a second switch (off by default, shows the
-  count, at most 12). On Save each photo is downloaded and added to its step with the site as
-  credit (`addStepPhotos`, source `import`). A photo goes only to a step whose saved text is
-  still the page's text (`stepPhotoPlan`), so edited, reordered-and-changed or translated
-  steps get none instead of a wrong photo. A failed download skips that photo only.
+- Step photos from web pages (2026-12-19, reworked 2026-12-22, ADR-0026): `stepImages.ts` finds
+  the images beside each step in the page when the recipe data names none, and removes the photo
+  numbers GialloZafferano leaves in its texts. The review panel shows a switch (off by default),
+  the count and a preview. On Save `loadStepPhotos` loads them behind a dialog with progress and
+  "Skip the rest"; joined photos (`_strip_1-3`) are cut into single ones. At most 60 per recipe.
+  Translated and edited steps keep their photos, reordered-and-changed ones get none.
+- Wide photos (more than 2:1): whole in cooking mode in a row that scrolls, turned on the full
+  screen, full width in the PDF. Three photos of a step share one row in PDF and Word.
 - Edge Function handler tests (`supabase/functions/ai-extract-recipe/__tests__/handler.test.ts`):
   run the real `index.ts` with fakes for Deno, Supabase, the model and TheMealDB. They cover
   auth (401), the spending limit (503 when the table is missing, 429, weights), every mode,

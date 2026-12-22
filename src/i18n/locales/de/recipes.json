@@ -600,7 +600,7 @@
       "coverTitle": "Foto der Website als Titelbild verwenden",
       "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist.",
       "stepPhotosTitle": "Auch die Schrittfotos verwenden ({{count}})",
-      "stepPhotosNote": "Jedes Foto wird mit der Website als Quelle am Schritt gespeichert. Geänderte Schritte bekommen keins. Braucht Internet.",
+      "stepPhotosNote": "Die Fotos stehen dann mit der Website als Quelle am passenden Schritt. Braucht Internet.",
       "translate": "Mit KI ins {{language}} übersetzen",
       "translating": "Wird übersetzt",
       "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
@@ -654,6 +654,14 @@
       "rewrite": "Neu schreiben lassen",
       "rewriteTitle": "Diesen Entwurf verwerfen?",
       "rewriteBody": "Du kommst zu deinen Wünschen zurück und kannst sie ändern. Dieser Entwurf geht verloren."
+    },
+    "photos": {
+      "title": "Schrittfotos laden",
+      "progress": "{{loaded}} von {{total}} Fotos. Dein Rezept ist schon gespeichert.",
+      "skip": "Rest überspringen",
+      "failed_one": "{{count}} Foto konnte nicht geladen werden. Dein Rezept ist gespeichert.",
+      "failed_other": "{{count}} Fotos konnten nicht geladen werden. Dein Rezept ist gespeichert.",
+      "continue": "Zum Rezept"
     }
   },
   "optimize": {

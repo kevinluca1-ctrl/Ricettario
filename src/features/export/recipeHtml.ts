@@ -66,7 +66,12 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export type PdfCover = { dataUri: string; credit: string | null };
+export type PdfCover = {
+  dataUri: string;
+  credit: string | null;
+  /** Much wider than high: takes the full width of the page. */
+  wide?: boolean;
+};
 /** The photos of each step, in the order of the steps. */
 export type StepPictures = readonly (readonly PdfCover[])[];
 
@@ -74,6 +79,8 @@ const PRINT_CSS = `
 ul { column-count: 2; column-gap: 18pt; }
 .cover img { max-height: 90mm; }
 .steps figure { display: inline-block; vertical-align: top; max-width: 48%; margin: 6pt 6pt 0 0; }
+.steps .row3 figure { max-width: 31%; }
+.steps figure.wide { max-width: 100%; }
 .steps img { max-height: 45mm; }`;
 
 const PHONE_CSS = `
@@ -147,9 +154,14 @@ export function recipeToHtml(
   const steps = recipe.steps.map((step, index) => {
     const extras = stepExtras(step, labels);
     const tail = extras.length > 0 ? ` <span class="note">(${e(extras.join(', '))})</span>` : '';
-    const pictures = (stepPictures[index] ?? []).map((picture) => figure(picture)).join('');
+    const photos = stepPictures[index] ?? [];
+    const pictures = photos
+      .map((picture) => figure(picture, picture.wide ? ' class="wide"' : ''))
+      .join('');
     // A block of its own: next to the text, a picture would cover the last line.
-    const block = pictures ? `<div>${pictures}</div>` : '';
+    const block = pictures
+      ? `<div${photos.length > 2 ? ' class="row3"' : ''}>${pictures}</div>`
+      : '';
     return `<li>${e(step.text)}${tail}${block}</li>`;
   });
   // The heading and the first step stay together, so no page ends with a bare heading.

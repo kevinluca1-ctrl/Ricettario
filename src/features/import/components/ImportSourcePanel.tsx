@@ -9,7 +9,7 @@ import { radius, spacing } from '@/theme';
 import { Card } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
-import type { CoverCandidate } from '../coverPhoto';
+import { photoCount, type CoverCandidate, type StepPicture } from '../coverPhoto';
 import type { DraftRecipe } from '../draft';
 import type { MappedDraft } from '../mapDraft';
 
@@ -21,7 +21,7 @@ type Props = {
   useCover?: boolean;
   onUseCoverChange?: (value: boolean) => void;
   /** Photos the page shows on its steps; `useStepPhotos` says whether they are kept on Save. */
-  stepPhotos?: number;
+  stepPhotos?: readonly StepPicture[];
   useStepPhotos?: boolean;
   onUseStepPhotosChange?: (value: boolean) => void;
   /** Scans the draft was read from; `onOpenScan` shows one in full next to the draft. */
@@ -48,7 +48,7 @@ export function ImportSourcePanel({
   cover = null,
   useCover = false,
   onUseCoverChange,
-  stepPhotos = 0,
+  stepPhotos = [],
   useStepPhotos = false,
   onUseStepPhotosChange,
   scans = [],
@@ -61,6 +61,7 @@ export function ImportSourcePanel({
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const { url } = draft.source;
+  const stepPhotosTitle = t('import.review.stepPhotosTitle', { count: photoCount(stepPhotos) });
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (
@@ -165,12 +166,10 @@ export function ImportSourcePanel({
           />
         </View>
       ) : null}
-      {stepPhotos > 0 ? (
+      {stepPhotos.length > 0 ? (
         <View style={styles.cover} testID="import-step-photos">
           <View style={styles.coverText}>
-            <Text variant="labelLarge">
-              {t('import.review.stepPhotosTitle', { count: stepPhotos })}
-            </Text>
+            <Text variant="labelLarge">{stepPhotosTitle}</Text>
             <Text variant="bodySmall" style={muted}>
               {t('import.review.stepPhotosNote')}
             </Text>
@@ -178,10 +177,27 @@ export function ImportSourcePanel({
           <Switch
             value={useStepPhotos}
             onValueChange={onUseStepPhotosChange}
-            accessibilityLabel={t('import.review.stepPhotosTitle', { count: stepPhotos })}
+            accessibilityLabel={stepPhotosTitle}
             testID="import-step-photos-switch"
           />
         </View>
+      ) : null}
+      {stepPhotos.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scanStrip}
+          testID="import-step-photos-preview"
+        >
+          {stepPhotos.slice(0, PREVIEWS).map((picture) => (
+            <Image
+              key={picture.url}
+              source={{ uri: picture.url }}
+              style={[styles.stepImage, { width: STEP_IMAGE_WIDTH * picture.photos }]}
+              accessible={false}
+            />
+          ))}
+        </ScrollView>
       ) : null}
       {open ? (
         <View style={styles.original} testID="import-original">
@@ -229,6 +245,10 @@ export function ImportSourcePanel({
   );
 }
 
+/** Enough to see what the photos are like; the rest would only cost data. */
+const PREVIEWS = 6;
+const STEP_IMAGE_WIDTH = 84;
+
 const styles = StyleSheet.create({
   original: { gap: spacing.xs },
   translate: { gap: spacing.xs },
@@ -237,6 +257,7 @@ const styles = StyleSheet.create({
   scanThumb: { width: 84, height: 112, borderRadius: radius.sm },
   cover: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   coverImage: { width: 64, height: 64, borderRadius: radius.sm },
+  stepImage: { height: 64, borderRadius: radius.sm },
   coverText: { flex: 1, gap: spacing.xs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

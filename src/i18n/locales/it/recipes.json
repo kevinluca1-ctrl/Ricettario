@@ -600,7 +600,7 @@
       "coverTitle": "Usa la foto del sito come copertina",
       "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo.",
       "stepPhotosTitle": "Usa anche le foto dei passaggi ({{count}})",
-      "stepPhotosNote": "Ogni foto viene salvata sul suo passaggio con il sito come fonte. I passaggi modificati non ne ricevono. Serve internet.",
+      "stepPhotosNote": "Le foto vengono salvate sul loro passaggio, con il sito come fonte. Serve internet.",
       "translate": "Traduci in {{language}} con l'IA",
       "translating": "Traduzione in corso",
       "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
@@ -654,6 +654,14 @@
       "rewrite": "Fai riscrivere",
       "rewriteTitle": "Scartare questa bozza?",
       "rewriteBody": "Torni ai tuoi desideri e puoi modificarli. Questa bozza va persa."
+    },
+    "photos": {
+      "title": "Carico le foto dei passaggi",
+      "progress": "{{loaded}} foto su {{total}}. La ricetta è già salvata.",
+      "skip": "Salta le altre",
+      "failed_one": "{{count}} foto non è stata caricata. La ricetta è salvata.",
+      "failed_other": "{{count}} foto non sono state caricate. La ricetta è salvata.",
+      "continue": "Apri la ricetta"
     }
   },
   "optimize": {

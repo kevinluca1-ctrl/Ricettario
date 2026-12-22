@@ -6,7 +6,12 @@ import { useTranslation } from 'react-i18next';
 
 import { palette, spacing } from '@/theme';
 
-export type ViewerPhoto = { key: string; uri: string };
+export type ViewerPhoto = {
+  key: string;
+  uri: string;
+  /** Much wider than high: shown turned on an upright screen, where it is far larger. */
+  wide?: boolean;
+};
 
 type Props = {
   photos: readonly ViewerPhoto[];
@@ -36,7 +41,7 @@ function ViewerPages({
   renderFooter,
 }: Omit<Props, 'index'> & { start: number }) {
   const { t } = useTranslation('recipes');
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [current, setCurrent] = useState(start);
 
   return (
@@ -50,14 +55,25 @@ function ViewerPages({
           setCurrent(Math.round(event.nativeEvent.contentOffset.x / width))
         }
       >
-        {photos.map((photo) => (
-          <Image
-            key={photo.key}
-            source={{ uri: photo.uri }}
-            style={[styles.page, { width }]}
-            contentFit="contain"
-          />
-        ))}
+        {photos.map((photo) =>
+          photo.wide && height > width ? (
+            <View key={photo.key} style={[styles.turned, { width, height }]}>
+              <Image
+                source={{ uri: photo.uri }}
+                style={[styles.quarterTurn, { width: height - 2 * TURNED_MARGIN, height: width }]}
+                contentFit="contain"
+                testID="photo-viewer-turned"
+              />
+            </View>
+          ) : (
+            <Image
+              key={photo.key}
+              source={{ uri: photo.uri }}
+              style={[styles.page, { width }]}
+              contentFit="contain"
+            />
+          ),
+        )}
       </ScrollView>
       <View style={styles.bar}>
         <IconButton
@@ -79,9 +95,14 @@ function ViewerPages({
   );
 }
 
+/** Keeps a turned photo clear of the buttons at the top and the edge below. */
+const TURNED_MARGIN = 88;
+
 const styles = StyleSheet.create({
   viewer: { flex: 1, backgroundColor: palette.black },
   page: { flex: 1 },
+  turned: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  quarterTurn: { transform: [{ rotate: '90deg' }] },
   bar: {
     position: 'absolute',
     top: spacing.xl,

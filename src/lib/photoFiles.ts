@@ -7,8 +7,10 @@ import {
   PHOTO_DIR,
   PHOTO_JPEG_QUALITY,
   photoResize,
+  photoRowRects,
   THUMB_MAX_EDGE,
   thumbPathFor,
+  type PixelRect,
 } from './photoSize';
 
 export type StoredPhoto = { path: string; thumbPath: string | null; width: number; height: number };
@@ -34,11 +36,17 @@ export function photoFileExists(stored: string): boolean {
 export async function importPhoto(
   sourceUri: string,
   size?: { width: number; height: number },
+  part?: PixelRect,
 ): Promise<StoredPhoto> {
   const context = ImageManipulator.manipulate(sourceUri);
-  const resize = size ? photoResize(size.width, size.height) : null;
+  if (part) context.crop(part);
+  const known = part ?? size;
+  const resize = known ? photoResize(known.width, known.height) : null;
   if (resize) context.resize(resize);
-  const image = await context.renderAsync();
+  let image = await context.renderAsync();
+  // A photo from the web comes without its size: it is known only now.
+  const late = known ? null : photoResize(image.width, image.height);
+  if (late) image = await ImageManipulator.manipulate(image).resize(late).renderAsync();
   const saved = await image.saveAsync({ compress: PHOTO_JPEG_QUALITY, format: SaveFormat.JPEG });
 
   const directory = new Directory(Paths.document, PHOTO_DIR);
@@ -50,6 +58,22 @@ export async function importPhoto(
     () => null,
   );
   return { path, thumbPath, width: saved.width, height: saved.height };
+}
+
+/** Like `importPhoto`, for an image that shows several photos side by side: one file each. */
+export async function importPhotoRow(sourceUri: string, photos: number): Promise<StoredPhoto[]> {
+  if (photos < 2) return [await importPhoto(sourceUri)];
+  const whole = await ImageManipulator.manipulate(sourceUri).renderAsync();
+  const parts = photoRowRects(whole.width, whole.height, photos);
+  if (!parts) return [await importPhoto(sourceUri, whole)];
+  const stored: StoredPhoto[] = [];
+  try {
+    for (const part of parts) stored.push(await importPhoto(sourceUri, undefined, part));
+  } catch (error) {
+    deletePhotoFiles(stored.map((photo) => photo.path));
+    throw error;
+  }
+  return stored;
 }
 
 /**

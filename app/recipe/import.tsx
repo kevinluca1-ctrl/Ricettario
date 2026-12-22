@@ -27,8 +27,14 @@ import {
 } from '@/features/import/ai/aiClient';
 import { MAX_FILES } from '@/features/import/ai/extract';
 import { searchMeals } from '@/features/import/ai/mealDbClient';
-import { coverCandidate, stepPhotoCount, stepPhotoPlan } from '@/features/import/coverPhoto';
-import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
+import {
+  coverCandidate,
+  photoCount,
+  stepPhotoPlan,
+  stepPictures,
+} from '@/features/import/coverPhoto';
+import { StepPhotoProgress } from '@/features/import/components/StepPhotoProgress';
+import { downloadCoverPhoto, loadStepPhotos } from '@/features/import/coverPhotoClient';
 import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
 import { ImportMealSection } from '@/features/import/components/ImportMealSection';
 import { ImportLinkSection } from '@/features/import/components/ImportLinkSection';
@@ -117,6 +123,8 @@ type Stage =
       aiFields: readonly SuggestibleField[];
     };
 
+type PhotoLoad = { total: number; loaded: number; failed: number };
+
 /** Everything of an AI draft is a suggestion, except the name the user gave it. */
 const DRAFT_FIELDS = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
 
@@ -133,6 +141,11 @@ export default function ImportRecipeScreen() {
   const { aiOnImport } = usePreferences();
   const [useCover, setUseCover] = useState(false);
   const [useStepPhotos, setUseStepPhotos] = useState(false);
+  const [photoLoad, setPhotoLoad] = useState<PhotoLoad | null>(null);
+  /** The form hands over its recipe again whenever this screen draws anew: save it once. */
+  const savedId = useRef<string | null>(null);
+  /** Ends the loading of step photos early; the recipe itself is saved already. */
+  const stopPhotos = useRef<() => void>(() => undefined);
   const [translation, setTranslation] = useState<{
     status: 'idle' | 'busy' | 'done';
     error: AiError | null;
@@ -494,13 +507,15 @@ export default function ImportRecipeScreen() {
   const draftLanguage =
     stage.step === 'review' && translation.status !== 'done' ? stage.draft.language : 'other';
   const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
-  const stepPhotos = stage.step === 'review' ? stepPhotoCount(stage.draft) : 0;
-  const reviewedDraft = stage.step === 'review' ? stage.draft : null;
+  const stepPhotos = stage.step === 'review' ? stepPictures(stage.draft) : [];
+  const reviewed = stage.step === 'review' ? stage : null;
   const scans = stage.step === 'review' && !document ? pages : NO_SCANS;
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
+      if (savedId.current) return;
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
       const id = mutate((tx) => createRecipe(tx, input, { languageOriginal }));
+      savedId.current = id;
       if (scans.length > 0) {
         savedRef.current = true;
         if (keepScans) {
@@ -530,17 +545,36 @@ export default function ImportRecipeScreen() {
           // Offline or refused: the recipe is saved without the photo.
         }
       }
-      if (reviewedDraft && useStepPhotos) {
+      if (reviewed && useStepPhotos) {
         const plan = stepPhotoPlan(
-          reviewedDraft,
+          reviewed.draft,
           getStepsWithPhotos(db, id).map((step) => ({ id: step.id, text: step.text })),
+          reviewed.values.steps.map((step) => step.text),
         );
-        for (const item of plan) {
-          try {
-            const stored = await downloadCoverPhoto(item.url, item.attribution);
-            mutate((tx) => addStepPhotos(tx, item.stepId, [stored]));
-          } catch {
-            // Offline or refused: this step stays without its photo.
+        const total = plan.reduce((sum, item) => sum + photoCount(item.pictures), 0);
+        if (total > 0) {
+          let stopped = false;
+          const stop = new Promise<null>((resolve) => {
+            stopPhotos.current = () => {
+              stopped = true;
+              resolve(null);
+            };
+          });
+          setPhotoLoad({ total, loaded: 0, failed: 0 });
+          const loading = loadStepPhotos(
+            plan,
+            (stepId, photos) => mutate((tx) => addStepPhotos(tx, stepId, photos)),
+            {
+              stopped: () => stopped,
+              onLoaded: (count) =>
+                setPhotoLoad((load) => load && { ...load, loaded: load.loaded + count }),
+            },
+          );
+          const result = await Promise.race([loading, stop]);
+          if (result && result.failed > 0) {
+            // The user reads how many are missing, then goes on to the recipe.
+            setPhotoLoad({ total, loaded: total, failed: result.failed });
+            return;
           }
         }
       }
@@ -553,7 +587,7 @@ export default function ImportRecipeScreen() {
       draftLanguage,
       cover,
       useCover,
-      reviewedDraft,
+      reviewed,
       useStepPhotos,
       scans,
       keepScans,
@@ -764,6 +798,17 @@ export default function ImportRecipeScreen() {
           )
         }
       />
+      {photoLoad ? (
+        <StepPhotoProgress
+          {...photoLoad}
+          onSkip={() => stopPhotos.current()}
+          onContinue={() => {
+            if (savedId.current) {
+              router.replace({ pathname: '/recipe/[id]', params: { id: savedId.current } });
+            }
+          }}
+        />
+      ) : null}
       <PhotoViewer
         photos={scans.map((scan) => ({ key: scan.path, uri: resolvePhotoUri(scan.path) }))}
         index={viewerIndex}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { RecipeStepWithPhotos } from '@/db/repositories/steps';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { resolvePhotoUri } from '@/lib/photoFiles';
+import { isWide } from '@/lib/photoSize';
 import { radius, spacing } from '@/theme';
 import { Chip } from '@/ui';
 import { formatNumber } from '../format';
@@ -69,6 +70,7 @@ export function StepList({
         photos={(viewing?.photos ?? []).map((photo) => ({
           key: photo.id,
           uri: resolvePhotoUri(photo.uriLocal),
+          wide: isWide(photo),
         }))}
         index={viewing ? 0 : null}
         onClose={() => setViewing(null)}

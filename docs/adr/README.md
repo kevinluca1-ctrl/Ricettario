@@ -29,3 +29,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0023 | [A dish shows two names, and the user picks the large one](0023-a-dish-has-two-names.md)                                                       | Accepted |
 | 0024 | [Ingredients in the steps are marked by rules, without a kind](0024-ingredients-are-marked-by-rules.md)                                        | Accepted |
 | 0025 | [The guide watches what is true instead of counting taps](0025-the-guide-watches-what-is-true.md)                                              | Accepted |
+| 0026 | [Step photos are read from the page, and joined photos are cut apart](0026-step-photos-are-read-from-the-page.md)                              | Accepted |

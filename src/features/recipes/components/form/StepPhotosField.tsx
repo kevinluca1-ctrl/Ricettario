@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+import { isWide, rowWidth } from '@/lib/photoSize';
 import { radius, spacing } from '@/theme';
 import type { StepPhotoInput } from '../../schema';
 
@@ -60,7 +61,7 @@ export function StepPhotosField({ photos, onChange, onStored }: Props) {
                 >
                   <Image
                     source={{ uri: resolvePhotoUri(photo.thumbPath ?? photo.path) }}
-                    style={styles.thumb}
+                    style={[styles.thumb, isWide(photo) && { width: rowWidth(photo, THUMB) }]}
                     contentFit="cover"
                   />
                 </Pressable>
@@ -110,6 +111,7 @@ export function StepPhotosField({ photos, onChange, onStored }: Props) {
         photos={photos.map((photo) => ({
           key: photo.id ?? photo.path,
           uri: resolvePhotoUri(photo.path),
+          wide: isWide(photo),
         }))}
         index={viewing}
         onClose={() => setViewing(null)}
