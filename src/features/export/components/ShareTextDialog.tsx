@@ -10,7 +10,8 @@ import type { FamilyView } from '@/db/repositories/families';
 import { alsoKnownAs as familyNames } from '@/db/repositories/families';
 import { localizedName } from '@/db/repositories/ingredients';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
+import { pdfAuthor } from '@/db/repositories/profile';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
 import { translateDetail } from '@/features/translation/recipeTexts';
@@ -81,6 +82,7 @@ export function ShareTextDialog({
   const { language: uiLanguage } = useLanguage();
   const { unitSystem } = usePreferences();
   const { places } = useAtlas();
+  const author = useDbQuery(pdfAuthor);
   const [language, setLanguage] = useState<Language>(view.language ?? uiLanguage);
   const original = view.detail;
   const texts = view.translations.find((row) => row.language === language)?.texts;
@@ -134,11 +136,13 @@ export function ShareTextDialog({
       alsoKnownAs: aka,
       nutritionInputs,
       originName: place ? localizedName(place.names, language) : null,
+      author,
       alsoKnownAsNames: family ? familyNames(family, original.recipe) : [],
       goodToKnow,
     });
   }, [
     aka,
+    author,
     detail,
     dietRules,
     diets,

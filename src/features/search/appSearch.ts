@@ -13,6 +13,7 @@ export type AppTarget =
         | '/pantry/shelf'
         | '/pantry/dictate'
         | '/privacy'
+        | '/profile'
         | '/trash'
         | '/pantry/homes'
         | '/tour'
@@ -249,6 +250,29 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'cestino',
       'eliminati',
       'ripristina',
+    ],
+  },
+  {
+    id: 'profile',
+    kind: 'setting',
+    icon: 'account-outline',
+    target: { type: 'route', href: '/profile' },
+    keywords: [
+      'profil',
+      'profile',
+      'profilo',
+      'uber mich',
+      'about me',
+      'su di me',
+      'name',
+      'nome',
+      'herkunft',
+      'country',
+      'paese',
+      'top 10',
+      'lieblingsrezepte',
+      'favorite recipes',
+      'ricette preferite',
     ],
   },
   {

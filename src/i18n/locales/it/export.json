@@ -25,7 +25,8 @@
     "optional": "facoltativo",
     "shoppingTitle": "Lista della spesa",
     "minutes": "{{count}} min",
-    "goodToKnow": "Buono a sapersi"
+    "goodToKnow": "Buono a sapersi",
+    "sharedBy": "Condivisa da {{name}}"
   },
   "pdf": {
     "theme": {

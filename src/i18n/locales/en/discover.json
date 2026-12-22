@@ -73,5 +73,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "inRecipes": "Also shown in your recipes of this dish."
+  },
+  "home": {
+    "title": "From home: {{place}}"
   }
 }

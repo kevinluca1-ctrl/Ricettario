@@ -25,7 +25,8 @@
     "optional": "optional",
     "shoppingTitle": "Shopping list",
     "minutes": "{{count}} min",
-    "goodToKnow": "Good to know"
+    "goodToKnow": "Good to know",
+    "sharedBy": "Shared by {{name}}"
   },
   "pdf": {
     "theme": {

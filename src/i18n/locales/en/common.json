@@ -174,7 +174,7 @@
     "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
     "phone": {
       "title": "On your phone",
-      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app. What you delete stays in the recycle bin for 30 days."
+      "body": "Recipes, photos, stock, shopping list, prices, your profile with its photo, and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app. What you delete stays in the recycle bin for 30 days."
     },
     "account": {
       "title": "Sign-in (optional)",
@@ -276,6 +276,57 @@
       "cancel": "Cancel",
       "download": "Download language",
       "allow": "Allow"
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "entry": "Photo, origin, favorite cuisines and your top 10",
+    "private": "Your profile stays on this phone. Everything is optional.",
+    "edit": "Edit profile",
+    "save": "Save",
+    "cancel": "Cancel",
+    "leave": "Your changes to the profile will be lost.",
+    "aboutMe": "About me",
+    "notGiven": "Not given",
+    "search": "Search",
+    "noMatch": "Nothing found",
+    "barcodes": "Barcodes are currently looked up for this region: {{region}}.",
+    "barcodesUse": "Switch to {{region}}",
+    "nameOnPdfHint": "The title is then followed by “Shared by” and your name.",
+    "photo": {
+      "title": "Profile photo",
+      "add": "Add a photo",
+      "change": "Change photo",
+      "remove": "Remove photo"
+    },
+    "fields": {
+      "name": "Name",
+      "about": "A few words about you",
+      "homeCountry": "Country of residence",
+      "originCountry": "Country of origin",
+      "region": "Region",
+      "languages": "Languages I cook in",
+      "cuisines": "Favorite cuisines",
+      "level": "Cooking experience",
+      "nameOnPdf": "My name on shared PDFs"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "regular": "I cook regularly",
+      "expert": "Very experienced"
+    },
+    "top": {
+      "title": "My top 10",
+      "hint": "{{count}} of {{limit}} recipes",
+      "add": "Add a recipe",
+      "sort": "Change order",
+      "remove": "Take {{title}} out of the top 10",
+      "menuAdd": "Add to my top 10",
+      "menuRemove": "Remove from my top 10",
+      "added": "Now in your top 10",
+      "removed": "No longer in your top 10",
+      "fullTitle": "Which recipe makes room?",
+      "fullBody": "Your top 10 is full. “{{title}}” takes the place of the recipe you tap."
     }
   }
 }

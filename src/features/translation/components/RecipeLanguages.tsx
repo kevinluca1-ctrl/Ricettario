@@ -6,8 +6,10 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbMutation } from '@/db/DatabaseProvider';
+import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
+import { getProfile } from '@/db/repositories/profile';
 import { setOriginalLanguage } from '@/db/repositories/translations';
+import { cookingLanguagesFirst } from '@/features/profile/home';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { spacing } from '@/theme';
 import { BottomSheet, Chip, ListRow, Segmented } from '@/ui';
@@ -22,6 +24,7 @@ export function RecipeLanguages({ recipeId, view }: Props) {
   const theme = useTheme();
   const mutate = useDbMutation();
   const [open, setOpen] = useState(false);
+  const cooking = useDbQuery(getProfile).languages;
   const { original, languages, language, current } = view;
   const muted = { color: theme.colors.onSurfaceVariant };
 
@@ -88,7 +91,7 @@ export function RecipeLanguages({ recipeId, view }: Props) {
       ) : null}
 
       <BottomSheet visible={open} onDismiss={() => setOpen(false)} title={t('languages.title')}>
-        {SUPPORTED_LANGUAGES.map((option, index) => (
+        {cookingLanguagesFirst(SUPPORTED_LANGUAGES, cooking).map((option, index) => (
           <ListRow
             key={option}
             divider={index > 0}

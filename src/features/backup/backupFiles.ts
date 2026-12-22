@@ -16,6 +16,7 @@ import {
 } from '@/db/backup/backup';
 import type { AppDb } from '@/db/types';
 import { photoFilesChanged } from '@/features/photos/photoFilesRevision';
+import { readPersonalSettings, writePersonalSettings } from '@/features/preferences/personal';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { PHOTO_DIR } from '@/lib/photoSize';
 
@@ -49,7 +50,8 @@ export async function buildBackup(
     if (file.exists) images.set(name, await file.bytes());
     else missing.add(name);
   }
-  const data = withoutPhotos(snapshot(db), missing);
+  const settings = await readPersonalSettings();
+  const data = { ...withoutPhotos(snapshot(db), missing), settings };
   const zip = await createBackupZip(data, images, { appVersion: appVersion() });
   return {
     zip,
@@ -128,6 +130,7 @@ async function restoreFiles(db: AppDb, backup: OpenedBackup): Promise<void> {
     deletePhotoFiles(written);
     throw error;
   }
+  await writePersonalSettings(backup.data.settings);
   // Open screens may still show the files as missing: let them load again.
   photoFilesChanged();
 }

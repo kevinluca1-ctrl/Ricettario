@@ -307,13 +307,3 @@ export function issuerOf(gtin: Gtin): Issuer {
   }
   return { kind: 'unknown' };
 }
-
-/** The country's name in the user's language; the code itself where the phone has no names. */
-export function countryName(country: string, language: string): string {
-  const iso = country.toUpperCase();
-  try {
-    return new Intl.DisplayNames([language], { type: 'region' }).of(iso) ?? iso;
-  } catch {
-    return iso;
-  }
-}

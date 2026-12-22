@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,6 +30,8 @@ import { spacing } from '@/theme';
 import { emptyFields } from '@/features/recipes/fillWithAi';
 import { toFormValues } from '@/features/recipes/form';
 import { requestTrash } from '@/features/trash/requestTrash';
+import { listTopRecipeIds, removeTopRecipe } from '@/db/repositories/profile';
+import { useAddToTopTen } from '@/features/profile/useTopTen';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { ActionSheet, BottomBar, Section } from '@/ui';
 
@@ -67,6 +69,12 @@ export default function RecipeDetailScreen() {
   const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
+  const { t: tc } = useTranslation();
+  const [topMessage, setTopMessage] = useState<string | null>(null);
+  const topIds = useDbQuery(listTopRecipeIds);
+  const { add: addToTop, question: topQuestion } = useAddToTopTen(() =>
+    setTopMessage(tc('profile.top.added')),
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -92,6 +100,7 @@ export default function RecipeDetailScreen() {
   }
 
   const { recipe } = detail;
+  const inTop = topIds.includes(recipe.id);
   const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
     router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
   const openPantryCheck = () =>
@@ -199,6 +208,20 @@ export default function RecipeDetailScreen() {
               testID: 'menu-pantry',
             },
             {
+              key: 'top',
+              icon: inTop ? 'trophy' : 'trophy-outline',
+              title: inTop ? tc('profile.top.menuRemove') : tc('profile.top.menuAdd'),
+              onPress: () => {
+                if (!inTop) {
+                  addToTop(recipe.id);
+                  return;
+                }
+                mutate((db) => removeTopRecipe(db, recipe.id));
+                setTopMessage(tc('profile.top.removed'));
+              },
+              testID: 'menu-top',
+            },
+            {
               key: 'family',
               icon: 'family-tree',
               title: t('family.menu'),
@@ -267,6 +290,7 @@ export default function RecipeDetailScreen() {
         ]}
       />
 
+      {topQuestion}
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -378,6 +402,15 @@ export default function RecipeDetailScreen() {
         </BottomBar>
       ) : null}
 
+      <Snackbar
+        visible={topMessage !== null}
+        onDismiss={() => setTopMessage(null)}
+        duration={3000}
+        wrapperStyle={styles.aboveBar}
+      >
+        {topMessage ?? ''}
+      </Snackbar>
+
       {shareOpen ? (
         <ShareTextDialog
           visible
@@ -426,6 +459,7 @@ export default function RecipeDetailScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  aboveBar: { bottom: 80 + spacing.md },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
   headerButton: { margin: 2 },

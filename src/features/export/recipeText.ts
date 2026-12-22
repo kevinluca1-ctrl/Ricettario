@@ -10,6 +10,7 @@ export type ExportLabels = {
   tip: string;
   goodToKnow: string;
   createdWith: string;
+  sharedBy: (name: string) => string;
   perPortion: string;
   kcal: string;
   protein: string;
@@ -37,6 +38,8 @@ export type RecipeExport = {
   servings: number;
   totalMin: number | null;
   origin: string | null;
+  /** Name of the user, on PDFs only and only when they asked for it. */
+  author?: string | null;
   alsoKnownAs: readonly string[];
   /** Names of the diets the recipe fits. */
   diets: readonly string[];

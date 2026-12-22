@@ -12,8 +12,10 @@ import {
   text,
 } from 'drizzle-orm/sqlite-core';
 
+import type { Language } from '../../i18n/languages';
 import type {
   Allergen,
+  CookingLevel,
   DietDefinitionType,
   DietFlag,
   DietStatus,
@@ -630,6 +632,40 @@ export const ingredientSpellings = sqliteTable('ingredient_spellings', {
     .notNull()
     .references(() => ingredients.id, { onDelete: 'cascade' }),
   learnedAt: timestamp('learned_at').notNull(),
+});
+
+// ---------- Profile (Phase 12): about the user, on this phone only ----------
+
+/** One row (id "me"). The photo is in `photos` with owner type "profile". */
+export const userProfile = sqliteTable('user_profile', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull().default(''),
+  about: text('about').notNull().default(''),
+  /** ISO 3166-1 code in capitals, for example "DE". */
+  homeCountry: text('home_country'),
+  originCountry: text('origin_country'),
+  /** Region of the atlas inside the country of origin. */
+  originPlaceId: text('origin_place_id').references(() => places.id, { onDelete: 'set null' }),
+  languages: json<Language[]>('languages')
+    .notNull()
+    .default(sql`'[]'`),
+  /** Term ids of favourite cuisines. */
+  cuisines: json<string[]>('cuisines')
+    .notNull()
+    .default(sql`'[]'`),
+  level: text('level').$type<CookingLevel>(),
+  /** Put the name on shared PDFs. */
+  nameOnPdf: bool('name_on_pdf').notNull().default(false),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
+/** The user's ten best recipes in their order; not the same as the star, which has no limit. */
+export const topRecipes = sqliteTable('top_recipes', {
+  recipeId: text('recipe_id')
+    .primaryKey()
+    .references(() => recipes.id, { onDelete: 'cascade' }),
+  sortOrder: integer('sort_order').notNull().default(0),
+  addedAt: timestamp('added_at').notNull(),
 });
 
 // ---------- Recycle bin ----------

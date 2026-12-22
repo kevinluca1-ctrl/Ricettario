@@ -8,7 +8,8 @@ type Props = {
   title: string;
   /** Shown at the end of the title row, e.g. a button. */
   action?: ReactNode;
-  children: ReactNode;
+  /** Left out when what follows needs the full width of the screen. */
+  children?: ReactNode;
   testID?: string;
 };
 

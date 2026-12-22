@@ -101,6 +101,16 @@ _Avoid_: Synonym, Alias (used in code for the table, see ADR-0008).
 
 ## Kitchen
 
+**Profile**:
+What the user says about themselves: photo, name, countries, languages, favourite cuisines. One per
+phone, never sent anywhere. Diet and allergens are settings and are only shown there.
+_Avoid_: Account (that is the optional sign-in).
+
+**Top 10**:
+Up to ten Recipes in the user's own order, in the Profile. The star marks favourites without limit
+and without order.
+_Avoid_: Favourites.
+
 **Home**:
 A flat or house with its own storage places, stock and shopping list. The pantry shows one Home or
 all of them.

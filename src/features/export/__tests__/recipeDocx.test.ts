@@ -14,6 +14,7 @@ const labels: ExportLabels = {
   tip: 'Tip',
   goodToKnow: 'Good to know',
   createdWith: 'Made with Ricettario',
+  sharedBy: (name: string) => `Shared by ${name}`,
   perPortion: 'Per portion',
   kcal: 'kcal',
   protein: 'protein',

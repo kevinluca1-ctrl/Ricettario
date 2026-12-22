@@ -16,6 +16,8 @@ import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 
 import type { UnitSystem } from '@/features/scaling/units';
 
+import { onPersonalSettings } from './personal';
+
 export type Preferences = {
   /** Show the estimated WW points in the nutrition section. Off by default. */
   showWwPoints: boolean;
@@ -96,6 +98,10 @@ const BOOLEAN_KEYS = [
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Preferences>(DEFAULTS);
 
+  // A restored backup brings its own diet and allergens: read everything again.
+  const [restores, setRestores] = useState(0);
+  useEffect(() => onPersonalSettings(() => setRestores((n) => n + 1)), []);
+
   useEffect(() => {
     let active = true;
     void Promise.all([
@@ -120,8 +126,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         stored.householdItems = household;
       }
       if (season === 'de' || season === 'it') stored.seasonCountry = season;
-      if (diets) stored.dietProfile = diets.split(',');
-      if (avoid) {
+      if (diets !== null) stored.dietProfile = diets ? diets.split(',') : [];
+      if (avoid !== null) {
         const listed = avoid.split(',');
         stored.avoidAllergens = ALLERGENS.filter((allergen) => listed.includes(allergen));
       }
@@ -132,7 +138,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [restores]);
 
   const setPreference = useCallback(
     <K extends keyof Preferences>(key: K, value: Preferences[K]) => {

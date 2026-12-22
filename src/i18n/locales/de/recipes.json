@@ -844,7 +844,8 @@
       "homes": "Zuhause und Lagerorte",
       "dictateStock": "Vorrat diktieren",
       "speechService": "Sprachdienst beim Diktieren",
-      "dictateRecipe": "Rezept erzählen"
+      "dictateRecipe": "Rezept erzählen",
+      "profile": "Dein Profil und deine Top 10"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },

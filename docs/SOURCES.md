@@ -138,3 +138,8 @@ claim below was checked on the provider's page. Re-read before a Play Store rele
   README screenshots show the same photos.
 - **Logo:** drawn from Oleo Script, SIL Open Font License; the licence text is in
   `assets/brand/OleoScript-OFL.txt`. The font itself is not in the app.
+
+## Country names
+
+`src/lib/countryNames.ts` is generated from the Unicode CLDR names that ship with Node (Unicode
+License v3, free to use with the licence notice). Nothing is requested online.

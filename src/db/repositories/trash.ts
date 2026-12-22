@@ -12,6 +12,7 @@ import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
 import { ensureHomes } from './homes';
 import { deleteRecipePhoto, setCoverPhoto } from './photos';
+import { keepTopTen } from './profile';
 
 /** After this many days a deleted thing is gone for good. */
 export const TRASH_DAYS = 30;
@@ -289,7 +290,11 @@ function restoreOne(
       .where(and(inArray(id, link.ids), isNull(columnOf(table, link.column))))
       .run();
   }
-  if (item.kind === 'recipe') refreshRecipeFacts(db, [String(mainRow.id)]);
+  if (item.kind === 'recipe') {
+    refreshRecipeFacts(db, [String(mainRow.id)]);
+    // Its place among the ten best may have been given away meanwhile.
+    keepTopTen(db, String(mainRow.id));
+  }
   if (item.kind === 'photo' && mainRow.ownerType === 'recipe') {
     const recipe = db
       .select({ cover: recipes.coverPhotoId })

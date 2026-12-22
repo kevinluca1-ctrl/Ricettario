@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName } from '@/db/repositories/ingredients';
+import { useDbQuery } from '@/db/DatabaseProvider';
+import { getProfile } from '@/db/repositories/profile';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { collectionsFor, inCollection } from '@/features/discover/collections';
 import { DishList } from '@/features/discover/components/DishList';
@@ -16,6 +18,7 @@ import { useDiscover } from '@/features/discover/useDiscover';
 import { foodIcon } from '@/features/pantry/foodIcons';
 import { useCookability } from '@/features/pantry/useCookability';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
+import { fromHome } from '@/features/profile/home';
 import { radius, spacing } from '@/theme';
 import { Card, Chip, ListRow, Section, Segmented } from '@/ui';
 
@@ -26,7 +29,8 @@ export default function DiscoverScreen() {
   const { t } = useTranslation('discover');
   const { t: tr } = useTranslation('recipes');
   const theme = useTheme();
-  const { places } = useAtlas();
+  const { places, placeName } = useAtlas();
+  const profile = useDbQuery(getProfile);
   const { seasonCountry, dietProfile, avoidAllergens, setPreference } = usePreferences();
   const {
     language,
@@ -47,12 +51,33 @@ export default function DiscoverScreen() {
   const month = new Date().getMonth() + 1;
 
   const recipes = useMemo(() => recipeItems.map((item) => item.recipe), [recipeItems]);
-  const tonight = useMemo(() => recipesTonight(recipes, cook).slice(0, 8), [recipes, cook]);
+  const liked = useCallback(
+    ({ cuisine }: { cuisine: string | null }) =>
+      cuisine !== null && profile.cuisines.includes(cuisine),
+    [profile.cuisines],
+  );
+  const tonight = useMemo(
+    () => recipesTonight(recipes, cook, { liked }).slice(0, 8),
+    [recipes, cook, liked],
+  );
   const newDishes = useMemo(
     () => dishItems.map((item) => item.dish).filter((dish) => !isOwn(dish)),
     [dishItems, isOwn],
   );
-  const ideas = useMemo(() => dishesTonight(newDishes, atHome).slice(0, 5), [newDishes, atHome]);
+  const ideas = useMemo(
+    () => dishesTonight(newDishes, atHome, liked).slice(0, 5),
+    [newDishes, atHome, liked],
+  );
+  const home = useMemo(
+    () =>
+      fromHome(
+        profile,
+        places.children.get(null) ?? [],
+        recipeItems,
+        dishItems.filter((item) => !isOwn(item.dish)),
+      ),
+    [profile, places, recipeItems, dishItems, isOwn],
+  );
   const season = inSeason(seasonCountry, month);
   const collections = useMemo(
     () =>
@@ -172,6 +197,28 @@ export default function DiscoverScreen() {
             </Button>
           </View>
         </View>
+
+        {home ? (
+          <>
+            <Section
+              title={t('home.title', { place: placeName(home.placeId) })}
+              testID="discover-home"
+            />
+            {home.recipes.length > 0 ? (
+              <View style={styles.strip}>
+                <RecipeStrip
+                  testID="home-recipes"
+                  items={home.recipes.slice(0, 8).map(({ recipe }) => ({ recipe }))}
+                />
+              </View>
+            ) : null}
+            <View style={styles.block}>
+              {home.dishes.length > 0 ? (
+                <DishList testID="home-dishes" dishes={home.dishes} limit={3} />
+              ) : null}
+            </View>
+          </>
+        ) : null}
 
         <Section title={t('season.title')} testID="discover-season">
           <Segmented

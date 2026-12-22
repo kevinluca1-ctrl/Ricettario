@@ -138,6 +138,7 @@ footer { margin-top: 20pt; font-size: 8pt; color: #888; }
 <body>
 <h1>${e(recipe.title)}</h1>
 <p class="facts">${e(facts.join(' · '))}</p>
+${recipe.author ? `<p class="aka">${e(labels.sharedBy(recipe.author))}</p>` : ''}
 ${recipe.alsoKnownAs.length > 0 ? `<p class="aka">${e(labels.alsoKnownAs)}: ${e(recipe.alsoKnownAs.join(', '))}</p>` : ''}
 ${recipe.diets.length > 0 ? `<p class="macros">${e(recipe.diets.join(' · '))}</p>` : ''}
 ${macros}

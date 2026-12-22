@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (Phase 11: recycle bin, selecting, homes, dictation)
+Last updated: 2026-12-22 (Phase 12: profile and top 10; plans for Discover and suggestions)
 
 ## Where we are
 
@@ -550,6 +550,20 @@ themselves on the phone.
 - Phone checks 63 to 75.
 - Next: Phase 12 (profile) waits for approval in `docs/PLAN.md`. Phase 13 (groups, feed) is an idea for
   much later.
+
+## Profile and top 10 (Phase 12, 2026-12-22)
+
+Branch `phase12/profile`. Needs no new APK, no function deploy, no SQL; migration 0021 runs by itself.
+
+- Tables `user_profile` (one row) and `top_recipes`; repository `src/db/repositories/profile.ts`.
+  The photo is a row in `photos` with owner type `profile`. Screens `app/profile/`, parts in
+  `src/features/profile/`. Entry: top of Settings, search, recipe menu (top 10).
+- A backup now also carries diet and allergens (`src/features/preferences/personal.ts`, ADR-0021).
+- Country names are generated (`scripts/build-countries.mjs`): Hermes is not known to have
+  `Intl.DisplayNames`, without which barcode scans show "IT" instead of "Italy" (not checked on the phone).
+- Proposed, not approved: Phase 14 (Discover) and Phase 15 (suggestions from the app).
+- Not checked on a phone: camera and gallery with the round cut, dragging, keyboard in the pickers
+  (AUDIT 76 to 80).
 
 ## Waiting for the user
 
