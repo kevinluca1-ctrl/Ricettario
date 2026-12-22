@@ -8,7 +8,7 @@ the language of the test phone.
 
 | Checks                  | State                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 117               | **Open.** Start here                                                                |
+| 88 to 132               | **Open.** Start with 118 to 124                                                     |
 | 63 to 87                | Passed                                                                              |
 | 1, 2, 12, 30            | Passed                                                                              |
 | the others from 3 to 62 | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
@@ -18,7 +18,8 @@ the language of the test phone.
 1. Metro runs and the phone is in the same Wi-Fi (docs/STATUS.md, Working notes).
 2. For AI checks: signed in under Settings, Account.
 3. Needs of a check ("new APK", "redeployed function") refer to the time it was written. The current
-   development build and the deployed function cover everything up to 117.
+   development build and the deployed function cover everything up to 117. Checks 118 to 132 need the APK of
+   the first release.
 
 A bug found here gets a regression test before the fix.
 
@@ -193,6 +194,26 @@ A bug found here gets a regression test before the fix.
 | 115 | Optimize: overwrite               | The same with "Rezept überschreiben". A question comes first; "Abbrechen" changes nothing. After "Überschreiben" the recipe has the new method, and photos of steps are still at their steps.                                                                             |
 | 116 | Main recipe                       | Open a variant, menu, "Zum Hauptrezept machen". It comes first in the row under the title and shows in the overview. "Rückgängig" in the message restores it. Then from the main recipe: menu, "Hauptrezept wählen".                                                      |
 | 117 | Spice level                       | Edit a recipe, "Weitere Angaben", tap the fourth chilli: "Sehr scharf" with an example appears. Save: the recipe shows it next to the difficulty. Filter the list by "Schärfe". Edit again and tap "Entfernen": it is gone everywhere. A recipe without it shows nothing. |
+
+## First release (Phase 17)
+
+| #   | Check                    | Steps and expected result                                                                                                                                                      |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 118 | Backup before the update | Old app, Settings, Back up and restore, Create backup: save it outside the phone, for example in Google Drive.                                                                 |
+| 119 | Install over the old app | Open the APK of the draft release. Android offers an update, not a second app. Afterwards all recipes, photos and stock are there. If Android refuses, stop: do not uninstall. |
+| 120 | Backup with photos       | Create backup in the new app: it counts the photos, the file opens on the computer as a ZIP.                                                                                   |
+| 121 | Restore                  | Restore this file: it counts up, then everything is as before. Once more from Google Drive.                                                                                    |
+| 122 | Automatic backup         | Switch it on, choose a file in Google Drive, change a recipe, close the app. The next day the settings show the new date and the file has the right size.                      |
+| 123 | Damaged file             | Pick any other ZIP or a photo as a backup: a clear message, nothing is changed.                                                                                                |
+| 124 | New version in the app   | With a second release (v1.0.1): Settings, About the app, Look for a new version. Download, allow the installation once, install. Recipes are still there.                      |
+| 125 | Obtainium                | Add the address of the repository: it finds the release and installs it.                                                                                                       |
+| 126 | Offline                  | Aeroplane mode: open the app, look for a new version: "GitHub cannot be reached", everything else works.                                                                       |
+| 127 | Export preview           | Share a recipe: the small picture changes with Text, PDF, Word, colour and font. Tap it for the large view. The finished file looks about the same.                            |
+| 128 | Many recipes in one file | Select all recipes, share as PDF: the file opens. With more than 60 recipes a note says that photos are left out.                                                              |
+| 129 | Large text               | Android settings, largest font: list, recipe, pantry, sharing and settings. No word is cut in the middle, no button is out of reach.                                           |
+| 130 | Dark mode                | Change between tabs and pages in dark mode: nothing flashes white.                                                                                                             |
+| 131 | Back gesture             | Go back from every kind of page and sheet with the gesture: always one step, never out of the app by surprise.                                                                 |
+| 132 | Other recipe apps        | Import a real export file with photos. A file that is no export gives a clear message.                                                                                         |
 
 ## Still to judge
 

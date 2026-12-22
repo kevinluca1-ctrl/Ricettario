@@ -208,6 +208,10 @@ An image made by an image model for one step, labelled "AI image, not a real pho
 only on a tap. Never a cover, never contains numbers or text (ADR-0011, ADR-0017).
 _Avoid_: Step photo (that is the user's own photo or one from an import).
 
+**Release**:
+One numbered version of the whole app (v1.2.3) with its APK on GitHub (ADR-0031).
+_Avoid_: Version for anything about a recipe (see Variant).
+
 **Final number**:
 A scaled amount, unit conversion, nutrition value, diet verdict, inventory difference or
 cost. Always computed by a pure function with tests, never taken from a model.

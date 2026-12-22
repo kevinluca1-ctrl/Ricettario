@@ -1098,6 +1098,16 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 16.13 Make any variant the main recipe, and back (ADR-0030)
 - [x] 16.14 Optional spice level, 1 (lots of pepper) to 5 (Carolina Reaper), with filter and exports
 
+### Phase 17: First release (built 2026-12-22, phone checks 118 to 132 open)
+
+- [x] 17.1 Every screen checked in three languages, light and dark, narrow and with large text
+- [x] 17.2 A crash takes down one screen, not the app; wrong links and a broken database are explained
+- [x] 17.3 One kind of switch, tick box, row, date field, message and window everywhere
+- [x] 17.4 Preview of an export as text, PDF or Word before it is made
+- [x] 17.5 Releases on GitHub, found and installed by the app or by Obtainium (ADR-0031)
+- [x] 17.6 Stress test with 3,300 recipes; backups photo by photo (ADR-0032); limits for sharing very many
+- [ ] 17.7 The first release, v1.0.0 (docs/RELEASING.md)
+
 ## 10. What you need to know (and what you can ignore)
 
 ### Need to know

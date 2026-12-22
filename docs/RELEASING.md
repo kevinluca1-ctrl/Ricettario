@@ -60,7 +60,8 @@ to a release with the tag `v1.0.1`.
 
 - **The same key, always.** Android refuses an update that is signed with another one.
 - **The same package name**, `app.ricettario`. A development build has the same name and key, so a release
-  installs over it and keeps the recipes. Going back works the same way.
+  installs over it and keeps the recipes. The way back needs a development build made after
+  that release (`npx eas-cli build --platform android --profile development`): Android refuses older files.
 - The internal version number is counted at Expo (`appVersionSource: remote`) and rises with every release
   build.
 - Tags have the form `v1.2.3`, the release has exactly one `.apk`, and it is not marked as a pre-release.

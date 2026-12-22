@@ -246,7 +246,7 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 
 ### Share and keep safe
 
-- **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has
+- **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has. A preview shows how it will look
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
 - **Manual backup and restore** as one ZIP with recipes and photos
 - **A guide that takes you by the hand** in the real app, one small example per chapter, with chapters of their own for the AI
@@ -366,6 +366,7 @@ Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 | [AUDIT](docs/AUDIT.md)                 | Checks to run on the phone             |
 | [ENGINEERING](docs/ENGINEERING.md)     | How it is built, and the speed budgets |
 | [Decision records](docs/adr/README.md) | Why things are the way they are        |
+| [RELEASING](docs/RELEASING.md)         | How a new version gets to the phones   |
 | [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
 | [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
 | [PRIVACY](docs/PRIVACY.md)             | What leaves the phone, and when        |

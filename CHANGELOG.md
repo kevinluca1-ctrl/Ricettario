@@ -24,7 +24,7 @@ German, English and Italian.
 
 **Discover**
 
-- Seasonal calendar, collections by rules, and more than 400 dishes with a map of where they come from.
+- Seasonal calendar, collections by rules, and more than 400 dishes with the place they come from.
 
 **Share and keep safe**
 

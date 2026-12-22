@@ -77,7 +77,9 @@ to Phase 2.5; that work is finished, and this page describes the result.
 ## 5. Performance budgets
 
 Measured by `npm run bench` on the 300-recipe archive (Mac, Node). CI fails above budget.
-Each timing is the median of five batch averages. The bench first
+Each timing is the median of five batch averages. A second bench with 3,300 recipes, 2,000 items in stock and
+500 recipes in the bin (`large.bench.ts`) shows where the app stops being quick; its limits are generous.
+The bench first
 times a fixed piece of work without app code (1.1 ms on the Mac) and stretches the budgets by how
 much slower the machine is: at least `BENCH_BUDGET_FACTOR` (2 in CI), at most 4. The 0 ms row is
 checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
