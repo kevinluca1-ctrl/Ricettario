@@ -123,7 +123,7 @@ phone is roughly 3 to 5 times slower):
 
 ### D. Tooling and process
 
-- **Development build** with EAS (`eas build --profile development`), installed once on the
+- **Development build** with EAS (`npx eas-cli build --profile development`), installed once on the
   phone; Expo Go stays possible for quick checks while we only use Expo Go modules.
 - **Sentry** (`@sentry/react-native`) for crash and performance reports from the phone, without
   personal data.

@@ -57,7 +57,7 @@ Extra check (F60 share into the app, needs the new development APK): from the br
 
 Before starting: run `supabase/migrations/20261220000000_ai_usage_modes.sql` in the SQL
 Editor, redeploy `ai-extract-recipe` (see SUPABASE.md), and for F60 install a new development
-APK (`eas build --profile development --platform android`). Sign in first; every check below
+APK (`npx eas-cli build --profile development --platform android`). Sign in first; every check below
 except 12 needs an account.
 
 | #   | Check                           | Steps and expected result                                                                                                                                                                                                                                                                                                                                                       |

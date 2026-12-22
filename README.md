@@ -235,7 +235,7 @@ npm run dev
 The camera scanner, sharing into the app and some other native parts need the development build, made with EAS:
 
 ```bash
-eas build --profile development --platform android
+npx eas-cli build --profile development --platform android
 ```
 
 To look at the app in a browser (local use, for design checks):

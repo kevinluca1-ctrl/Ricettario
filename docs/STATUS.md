@@ -320,7 +320,7 @@ Last updated: 2026-12-22 (welcome screen, tour, step images, one field design, b
   opens the import screen: a link is read at once, shared text waits for the AI button, a
   PDF or Word file and photos fill the files section. Nothing goes to the AI before the
   user taps. Needs a NEW development APK (native module and intent filters):
-  `eas build --profile development --platform android`, install, then share a link from
+  `npx eas-cli build --profile development --platform android`, install, then share a link from
   the browser and a PDF from Files. Expo Go ignores the bridge.
 
 - Phase 4 and the second half of Phase 3 (2026-12-19, branch `phase4/ai-enrichment`, built
@@ -547,7 +547,7 @@ Cloud sync was decided against for now. Phone check 48.
    cancel keeps the old order, done saves the new one.
 5. For 2.5.8, account steps only you can do:
    `npm i -g eas-cli`, `eas login`, `eas init` (adds the project id to app.json, commit
-   it), then `eas build --profile development --platform android` and install the APK.
+   it), then `npx eas-cli build --profile development --platform android` and install the APK.
    Start Metro with `npx expo start --dev-client`. Optional: create a Sentry project and
    put its DSN in `.env` as `EXPO_PUBLIC_SENTRY_DSN=...`. Install Maestro and run
    `maestro test .maestro` against a `preview` build.
