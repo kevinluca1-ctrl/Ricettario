@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
@@ -9,7 +9,7 @@ import { archiveCandidates, dishCandidates } from '@/features/suggestions/candid
 import { matchDishes, normalizeName } from '@/features/suggestions/match';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { CardGroup, Chip, ListRow, StableTextInput } from '@/ui';
+import { FormScroll, CardGroup, Chip, ListRow, StableTextInput } from '@/ui';
 
 /** The ways to a new recipe that open below their line on the start screen. */
 const DISH_METHODS = ['draft', 'find'] as const;
@@ -88,7 +88,7 @@ export function StartStep({
   );
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+    <FormScroll contentContainerStyle={styles.content}>
       <CardGroup title={t('start.dishTitle')}>
         <View style={styles.name}>
           <StableTextInput
@@ -148,7 +148,7 @@ export function StartStep({
           testID="start-recognize"
         />
       </CardGroup>
-    </ScrollView>
+    </FormScroll>
   );
 }
 

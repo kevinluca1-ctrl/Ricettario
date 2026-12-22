@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import type { ComponentType } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { DietProfileSection } from '@/features/diets/DietProfileSection';
@@ -12,6 +12,7 @@ import { OnlineSettings } from '@/features/settings/OnlineSettings';
 import { SETTINGS_SECTIONS, type SettingsSection } from '@/features/settings/sections';
 import { ShoppingSettings } from '@/features/settings/ShoppingSettings';
 import { spacing } from '@/theme';
+import { FormScroll } from '@/ui';
 
 const PAGES: Record<SettingsSection, ComponentType> = {
   display: DisplaySettings,
@@ -37,9 +38,9 @@ export default function SettingsSectionScreen() {
             key === 'online' || key === 'data' ? <HelpButton topic={key} /> : null,
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll contentContainerStyle={styles.content}>
         <Page />
-      </ScrollView>
+      </FormScroll>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +18,7 @@ import { TermField } from '@/features/recipes/components/TermPicker';
 import { SUPPORTED_LANGUAGES } from '@/i18n/languages';
 import { countryName, listCountries } from '@/lib/countries';
 import { spacing } from '@/theme';
-import { BottomBar, Card, Chip, ListRow, StableTextInput, SwitchRow } from '@/ui';
+import { FormScroll, BottomBar, Card, Chip, ListRow, StableTextInput, SwitchRow } from '@/ui';
 
 const NAME_MAX = 60;
 const ABOUT_MAX = 300;
@@ -63,7 +63,7 @@ export default function EditProfileScreen() {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: t('profile.edit') }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.content}>
         <ProfilePhotoButton profile={{ name: draft.name, photo: profile.photo }} />
         <Text variant="bodySmall" style={[styles.center, muted]}>
           {t('profile.private')}
@@ -188,7 +188,7 @@ export default function EditProfileScreen() {
             testID="profile-name-on-pdf"
           />
         </Card>
-      </ScrollView>
+      </FormScroll>
       <BottomBar>
         <Button
           mode="contained"

@@ -8,6 +8,8 @@ export { Check } from './Check';
 export { Chip } from './Chip';
 export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
+export { FormScroll } from './FormScroll';
+export { useKeyboardSpace } from './keyboardSpace';
 export { ListRow } from './ListRow';
 export { Overline } from './Overline';
 export { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from './Pill';

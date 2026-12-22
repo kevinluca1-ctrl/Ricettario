@@ -51,6 +51,7 @@ import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import {
+  FormScroll,
   ActionSheet,
   BottomBar,
   ChoiceSheet,
@@ -289,7 +290,7 @@ export default function PantryScreen() {
           />
         </GuideTarget>
       </View>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.content}>
         {segment === 'stock' ? (
           items.length === 0 ? (
             <EmptyState
@@ -392,7 +393,7 @@ export default function PantryScreen() {
             ) : null}
           </>
         )}
-      </ScrollView>
+      </FormScroll>
       {segment === 'shopping' && doneCount > 0 && !selection.active ? (
         <BottomBar aboveTabs>
           <Button

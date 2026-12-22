@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -18,7 +18,7 @@ import { SuggestionPanel } from '@/features/suggestions/components/SuggestionPan
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
 import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
-import { Card, Chip, ConfirmDialog, ListRow } from '@/ui';
+import { FormScroll, Card, Chip, ConfirmDialog, ListRow } from '@/ui';
 import { parseQuantity } from '../format';
 import { emptyFields, needsWriting } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
@@ -218,7 +218,7 @@ export function RecipeForm({
           ),
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll contentContainerStyle={styles.content}>
         {saveFailed ? (
           <Surface
             style={[styles.banner, { backgroundColor: theme.colors.errorContainer }]}
@@ -469,7 +469,7 @@ export function RecipeForm({
             {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
           </>
         ) : null}
-      </ScrollView>
+      </FormScroll>
 
       <ConfirmDialog
         visible={leave.asking}

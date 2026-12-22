@@ -279,6 +279,9 @@ Last updated: 2026-12-22 (easier to use; step photos of websites)
   Translated and edited steps keep their photos, reordered-and-changed ones get none.
 - Wide photos (more than 2:1): whole in cooking mode in a row that scrolls, turned on the full
   screen, full width in the PDF. Three photos of a step share one row in PDF and Word.
+- Keyboard (2026-12-22): Android draws the app from edge to edge and no longer shrinks a page for the
+  keyboard. Pages with text fields use `FormScroll` from `@/ui` instead of `ScrollView`: it ends
+  where the keyboard begins and scrolls the active field into view. Dialogs do not use it yet.
 - Edge Function handler tests (`supabase/functions/ai-extract-recipe/__tests__/handler.test.ts`):
   run the real `index.ts` with fakes for Deno, Supabase, the model and TheMealDB. They cover
   auth (401), the spending limit (503 when the table is missing, 429, weights), every mode,

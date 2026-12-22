@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +20,7 @@ import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
 import { isLanguage, type Language } from '@/i18n/languages';
 import { HelpButton } from '@/features/help/HelpButton';
 import { spacing } from '@/theme';
-import { Card, ConfirmDialog, StableTextInput } from '@/ui';
+import { FormScroll, Card, ConfirmDialog, StableTextInput } from '@/ui';
 
 /**
  * A recipe in another language: every text of the original with a field below it. Signed in, the
@@ -161,7 +161,7 @@ function Translate({ detail, to, share }: Props) {
           ),
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll contentContainerStyle={styles.content}>
         <Card padded testID="translate-status">
           <Text variant="bodyMedium">{t('translate.body')}</Text>
           {busy ? (
@@ -232,7 +232,7 @@ function Translate({ detail, to, share }: Props) {
             {t('translate.delete')}
           </Button>
         ) : null}
-      </ScrollView>
+      </FormScroll>
 
       <ConfirmDialog
         visible={asking}

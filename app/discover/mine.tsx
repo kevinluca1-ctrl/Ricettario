@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +20,7 @@ import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { PickDialog } from '@/features/profile/PickDialog';
 import { TermField } from '@/features/recipes/components/TermPicker';
 import { spacing } from '@/theme';
-import { BottomBar, Chip, Segmented, StableTextInput } from '@/ui';
+import { FormScroll, BottomBar, Chip, Segmented, StableTextInput } from '@/ui';
 
 const NAME_MAX = 60;
 const MINUTES = [15, 30, 60, 120];
@@ -89,7 +89,7 @@ export default function MyCollectionScreen() {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: t(id ? 'mine.edit' : 'mine.new') }} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.content}>
         <StableTextInput
           label={t('mine.name')}
           value={draft.name}
@@ -210,7 +210,7 @@ export default function MyCollectionScreen() {
             </View>
           </>
         )}
-      </ScrollView>
+      </FormScroll>
       <BottomBar>
         <Text variant="bodyMedium" style={styles.count} testID="mine-count">
           {isEmpty ? t('mine.empty') : t('dishCount', { count })}
