@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { getRecipe, type RecipeDetail } from '@/db/repositories/recipes';
@@ -38,14 +39,7 @@ export default function TranslateScreen() {
   const db = useDb();
   // Read once: what is typed here must not be replaced by a refresh.
   const [detail] = useState(() => getRecipe(db, id));
-  const { t } = useTranslation('recipes');
-  if (!detail || !isLanguage(to)) {
-    return (
-      <View style={styles.center}>
-        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
-      </View>
-    );
-  }
+  if (!detail || !isLanguage(to)) return <MissingPage kind="recipe" />;
   return <Translate key={to} detail={detail} to={to} share={share === '1'} />;
 }
 
@@ -299,7 +293,6 @@ function Translate({ detail, to, share }: Props) {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   text: { gap: 4 },
   busy: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

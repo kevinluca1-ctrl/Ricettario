@@ -199,7 +199,7 @@
   },
   "database": {
     "errorTitle": "The database could not be opened",
-    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, send this message to the developer:"
+    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message."
   },
   "tabs": {
     "recipes": "Recipes",
@@ -367,5 +367,28 @@
       "fullTitle": "Which recipe makes room?",
       "fullBody": "Your top 10 is full. “{{title}}” takes the place of the recipe you tap."
     }
+  },
+  "error": {
+    "title": "Something went wrong here",
+    "body": "Your recipes are safely stored on this phone. Please try again.",
+    "retry": "Try again",
+    "home": "Go to recipes",
+    "report": "Report a problem",
+    "details": "Technical message"
+  },
+  "missing": {
+    "page": {
+      "title": "This page does not exist",
+      "body": "The link is old or incomplete."
+    },
+    "recipe": {
+      "title": "This recipe no longer exists",
+      "body": "Deleted recipes stay in the recycle bin for 30 days.",
+      "trash": "Open recycle bin"
+    }
+  },
+  "signIn": {
+    "title": "Sign in for free",
+    "body": "Needed for AI and the TheMealDB search. Only your email address, no password."
   }
 }

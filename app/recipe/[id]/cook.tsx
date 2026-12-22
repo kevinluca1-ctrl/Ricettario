@@ -23,6 +23,7 @@ import {
   tickTimer,
   type TimerState,
 } from '@/features/cooking/timer';
+import { MissingPage } from '@/components/MissingPage';
 import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
@@ -103,7 +104,8 @@ export default function CookingModeScreen() {
   }, [anyRunning]);
 
   const steps = detail?.steps ?? [];
-  if (!detail || steps.length === 0) {
+  if (!detail) return <MissingPage kind="recipe" />;
+  if (steps.length === 0) {
     return (
       <View style={styles.center}>
         <Stack.Screen options={{ title: t('cooking.title') }} />

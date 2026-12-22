@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, HelperText, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipe } from '@/db/repositories/recipes';
 import { useAccount } from '@/features/account/useAccount';
@@ -46,7 +48,7 @@ export default function OptimizeScreen() {
   const [method, setMethod] = useState<OptimizedMethod | null>(null);
   const [accepted, setAccepted] = useState<boolean[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
 
   const originals: OriginalStep[] = detail.steps.map((step) => ({
     id: step.id,
@@ -132,11 +134,7 @@ export default function OptimizeScreen() {
       <Text variant="bodyMedium" style={muted}>
         {t('optimize.body')}
       </Text>
-      {email === null ? (
-        <HelperText type="info" testID="optimize-sign-in">
-          {t('import.errors.ai_sign_in')}
-        </HelperText>
-      ) : null}
+      {email === null ? <SignInHint testID="optimize-sign-in" /> : null}
       {detail.steps.length === 0 ? (
         <Text testID="optimize-no-steps">{t('optimize.noSteps')}</Text>
       ) : (

@@ -1,12 +1,13 @@
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { ErrorCatcher } from '@/components/ErrorCatcher';
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
@@ -39,9 +40,11 @@ function RootLayout() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const preference = await loadLanguagePreference();
+      // Unreadable settings must not keep the app from starting: then the phone's language counts.
+      const preference = await loadLanguagePreference().catch(() => 'system' as const);
       const language = await initI18n(preference);
-      await warmUpDatabase();
+      // A database that cannot be opened is reported by DatabaseProvider.
+      await warmUpDatabase().catch(() => undefined);
       if (active) setBoot({ preference, language });
     })();
     return () => {
@@ -57,16 +60,23 @@ function RootLayout() {
       <LanguageProvider initialPreference={boot.preference} initialLanguage={boot.language}>
         <PaperProvider theme={theme}>
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-          <PreferencesProvider>
-            <DatabaseProvider>
-              <AppStack />
-            </DatabaseProvider>
-          </PreferencesProvider>
+          <ErrorCatcher outermost>
+            <PreferencesProvider>
+              <DatabaseProvider>
+                <AppStack />
+              </DatabaseProvider>
+            </PreferencesProvider>
+          </ErrorCatcher>
         </PaperProvider>
       </LanguageProvider>
     </GestureHandlerRootView>
   );
 }
+
+/** One broken screen shows its own message; the way back and the rest of the app stay. */
+const catchErrors = ({ children }: { children: ReactElement }) => (
+  <ErrorCatcher>{children}</ErrorCatcher>
+);
 
 /** The "?" in the bar of a screen. */
 const help = (topic: HelpTopic) =>
@@ -91,6 +101,7 @@ function AppStack() {
       <TrashHost />
       <GuideFrame>
         <Stack
+          screenLayout={catchErrors}
           screenOptions={{
             headerStyle: { backgroundColor: theme.colors.background },
             headerTintColor: theme.colors.onSurface,
@@ -99,7 +110,7 @@ function AppStack() {
             contentStyle: { backgroundColor: theme.colors.background },
           }}
         >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: tc('app.name') }} />
           <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="guide" options={{ title: tg('title') }} />
           <Stack.Screen name="settings/[section]" options={{ title: '' }} />

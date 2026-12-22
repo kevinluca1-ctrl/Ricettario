@@ -1,9 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native-paper';
-import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { getRecipe, toRecipeInput, updateRecipe } from '@/db/repositories/recipes';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
@@ -19,7 +17,6 @@ import { deletePhotoFiles } from '@/lib/photoFiles';
  */
 export default function EditRecipeScreen() {
   const { id, ai } = useLocalSearchParams<{ id: string; ai?: string }>();
-  const { t } = useTranslation('recipes');
   const { language } = useLanguage();
   const db = useDb();
   const mutate = useDbMutation();
@@ -39,15 +36,7 @@ export default function EditRecipeScreen() {
   );
 
   if (!values) {
-    return (
-      <View style={styles.center}>
-        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
-      </View>
-    );
+    return <MissingPage kind="recipe" />;
   }
   return <RecipeForm initialValues={values} autoFill={ai === '1'} onSubmit={onSubmit} />;
 }
-
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});

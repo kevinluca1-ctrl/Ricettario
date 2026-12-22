@@ -68,7 +68,6 @@
     "deleteVariantsNote_one": "Its variant stays in your archive.",
     "deleteVariantsNote_other": "Its {{count}} variants stay in your archive.",
     "cancel": "Cancel",
-    "notFound": "This recipe does not exist anymore.",
     "optional": "optional",
     "noIngredients": "No ingredients yet.",
     "noSteps": "No steps yet.",
@@ -572,9 +571,7 @@
       "typeInstead": "Type the recipe in instead",
       "readWithAi": "Read with AI",
       "readingWithAi": "Reading with AI",
-      "aiHint": "Paste the recipe text above to have the AI read it.",
-      "signInHint": "AI features need a free account. Sign in under Settings.",
-      "openSettings": "Open settings"
+      "aiHint": "Paste the recipe text above to have the AI read it."
     },
     "errors": {
       "invalid_url": "That is not a web address. It should start with https://",

@@ -1,10 +1,12 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ErrorCatcher } from '@/components/ErrorCatcher';
 import type { StepId } from '@/features/guide/chapters';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 
@@ -14,6 +16,10 @@ const SETTINGS_STEPS: readonly StepId[] = [
   'aiText.signIn',
   'aiFill.signIn',
 ];
+
+const catchErrors = ({ children }: { children: ReactElement }) => (
+  <ErrorCatcher>{children}</ErrorCatcher>
+);
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -43,6 +49,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      screenLayout={catchErrors}
       screenOptions={{
         headerStyle: { backgroundColor: theme.colors.surface },
         headerTintColor: theme.colors.onSurface,

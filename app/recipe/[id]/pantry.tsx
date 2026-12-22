@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   addToShopping,
@@ -102,7 +103,7 @@ export default function RecipePantryScreen() {
       estimateCost(needs, (key) => priceStats.get(key) ?? null, factsOf, servingsNow, priceMode),
     [needs, priceStats, factsOf, servingsNow, priceMode],
   );
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
 
   const buy = toBuy(checks);
   const amountText = (quantity: number | null, unit: string | null) =>

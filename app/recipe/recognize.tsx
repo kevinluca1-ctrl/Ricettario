@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, RadioButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useAccount } from '@/features/account/useAccount';
 import { recognizeDishWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Recognition } from '@/features/import/ai/recognize';
@@ -103,11 +104,7 @@ export default function RecognizeScreen() {
       <Stack.Screen options={{ title: t('recognize.title') }} />
       {result ? null : (
         <EmptyState icon="camera-iris" title={t('recognize.entry')} body={t('recognize.body')}>
-          {email === null ? (
-            <HelperText type="info" testID="recognize-sign-in">
-              {t('import.errors.ai_sign_in')}
-            </HelperText>
-          ) : null}
+          {email === null ? <SignInHint testID="recognize-sign-in" /> : null}
           <Button
             mode="contained"
             icon="camera-outline"

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listDishes } from '@/db/repositories/dishes';
 import { localizedName } from '@/db/repositories/ingredients';
@@ -27,7 +28,7 @@ export default function DishScreen() {
   const { label } = useTerms();
   const { formatMinutes } = useRecipeFormat();
   const { recipeItems, atHome, foodName } = useDiscover();
-  if (!dish) return null;
+  if (!dish) return <MissingPage />;
 
   const name = localizedName(dish.names, language);
   const others = [

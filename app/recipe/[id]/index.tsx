@@ -5,6 +5,7 @@ import { Button, IconButton, Snackbar, Text, useTheme } from 'react-native-paper
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
@@ -97,6 +98,7 @@ function RecipeDetail({ id, lang, share }: Params) {
     setTopMessage(tc('profile.top.added')),
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   useGuideFact('menu', menuOpen ? 'recipe' : null);
   const [variantOpen, setVariantOpen] = useState(false);
   const kindOf = useVariantLabel();
@@ -117,12 +119,8 @@ function RecipeDetail({ id, lang, share }: Params) {
   const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
   if (!detail || !shown) {
-    return (
-      <View style={styles.center}>
-        <Stack.Screen options={{ title: '' }} />
-        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
-      </View>
-    );
+    // Just deleted here: nothing to say while the screen slides away.
+    return leaving ? null : <MissingPage kind="recipe" />;
   }
 
   const { recipe } = detail;
@@ -159,7 +157,10 @@ function RecipeDetail({ id, lang, share }: Params) {
         detail.variants.length > 0
           ? t('detail.deleteVariantsNote', { count: detail.variants.length })
           : undefined,
-      onDone: () => router.back(),
+      onDone: () => {
+        setLeaving(true);
+        router.back();
+      },
     });
 
   return (
@@ -570,7 +571,6 @@ function RecipeDetail({ id, lang, share }: Params) {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   aboveBar: { bottom: 80 + spacing.md },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },

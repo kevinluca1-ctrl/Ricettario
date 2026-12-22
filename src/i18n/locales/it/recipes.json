@@ -68,7 +68,6 @@
     "deleteVariantsNote_one": "La sua variante resta nel tuo archivio.",
     "deleteVariantsNote_other": "Le sue {{count}} varianti restano nel tuo archivio.",
     "cancel": "Annulla",
-    "notFound": "Questa ricetta non esiste più.",
     "optional": "facoltativo",
     "noIngredients": "Ancora nessun ingrediente.",
     "noSteps": "Ancora nessun passaggio.",
@@ -572,9 +571,7 @@
       "typeInstead": "Scrivi la ricetta a mano",
       "readWithAi": "Leggi con l'IA",
       "readingWithAi": "L'IA sta leggendo",
-      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
-      "signInHint": "Le funzioni IA richiedono un account gratuito. Accedi dalle Impostazioni.",
-      "openSettings": "Apri le impostazioni"
+      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga."
     },
     "errors": {
       "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",

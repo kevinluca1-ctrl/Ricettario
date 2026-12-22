@@ -1,24 +1,34 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Button, HelperText } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-/** Shown instead of an AI action while nobody is signed in. */
+import { Card, ListRow } from '@/ui';
+
+export const openAccount = () => router.push('/settings/online');
+
+/**
+ * Stands in place of an AI action while nobody is signed in: says why, and leads there. The same
+ * everywhere, so nobody meets a grey button without a way on.
+ */
 export function SignInHint({
-  onOpenSettings,
+  onOpenSettings = openAccount,
+  inCard = false,
   testID,
 }: {
-  onOpenSettings: () => void;
+  onOpenSettings?: () => void;
+  /** Already on a card: only the row. */
+  inCard?: boolean;
   testID: string;
 }) {
-  const { t } = useTranslation('recipes');
-  return (
-    <View>
-      <HelperText type="info" testID={testID}>
-        {t('import.link.signInHint')}
-      </HelperText>
-      <Button icon="cog-outline" onPress={onOpenSettings} testID={`${testID}-settings`}>
-        {t('import.link.openSettings')}
-      </Button>
-    </View>
+  const { t } = useTranslation();
+  const row = (
+    <ListRow
+      icon="account-circle-outline"
+      title={t('signIn.title')}
+      description={t('signIn.body')}
+      onPress={onOpenSettings}
+      testID={`${testID}-settings`}
+    />
   );
+  return inCard ? <View testID={testID}>{row}</View> : <Card testID={testID}>{row}</Card>;
 }

@@ -68,7 +68,6 @@
     "deleteVariantsNote_one": "Seine Variante bleibt in deinem Archiv.",
     "deleteVariantsNote_other": "Seine {{count}} Varianten bleiben in deinem Archiv.",
     "cancel": "Abbrechen",
-    "notFound": "Dieses Rezept gibt es nicht mehr.",
     "optional": "optional",
     "noIngredients": "Noch keine Zutaten.",
     "noSteps": "Noch keine Schritte.",
@@ -572,9 +571,7 @@
       "typeInstead": "Rezept lieber selbst eintippen",
       "readWithAi": "Mit KI lesen",
       "readingWithAi": "KI liest",
-      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
-      "signInHint": "KI-Funktionen brauchen ein kostenloses Konto. Melde dich in den Einstellungen an.",
-      "openSettings": "Einstellungen öffnen"
+      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest."
     },
     "errors": {
       "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",

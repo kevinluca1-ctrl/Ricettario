@@ -4,6 +4,8 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipe } from '@/db/repositories/recipes';
 import { useAccount } from '@/features/account/useAccount';
@@ -30,7 +32,7 @@ export default function IllustrateScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<AiError | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
 
   const muted = { color: theme.colors.onSurfaceVariant };
   const steps = detail.steps;
@@ -81,11 +83,7 @@ export default function IllustrateScreen() {
       <HelperText type="info">
         {t('illustrate.costNote', { cost: CALL_COST.illustrate })}
       </HelperText>
-      {email === null ? (
-        <HelperText type="info" testID="illustrate-sign-in">
-          {t('import.errors.ai_sign_in')}
-        </HelperText>
-      ) : null}
+      {email === null ? <SignInHint testID="illustrate-sign-in" /> : null}
       {steps.length === 0 ? (
         <Text testID="illustrate-no-steps">{t('illustrate.noSteps')}</Text>
       ) : (

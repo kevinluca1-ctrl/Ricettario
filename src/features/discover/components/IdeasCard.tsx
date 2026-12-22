@@ -7,13 +7,12 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { suggestIdeasWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Ideas } from '@/features/import/ai/ideas';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Card, ListRow } from '@/ui';
-
-const SIGN_IN = 'import.errors.ai_sign_in';
 
 type Idea = Ideas['ideas'][number];
 type Props = {
@@ -54,6 +53,13 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
     setSeen((before) => [...answer.data.map((idea) => idea.name), ...before]);
   };
 
+  if (email === null) {
+    return (
+      <Card testID="ideas-card">
+        <SignInHint inCard testID="ideas-sign-in" />
+      </Card>
+    );
+  }
   return (
     <Card testID="ideas-card">
       {ideas.map((idea, index) => (
@@ -77,7 +83,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
       <Button
         icon="creation-outline"
         loading={busy}
-        disabled={busy || email === null || foods.length === 0}
+        disabled={busy || foods.length === 0}
         onPress={() => void ask()}
         contentStyle={styles.button}
         testID="ideas-ask"
@@ -86,7 +92,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
       </Button>
       {ideas.length === 0 ? (
         <Text variant="bodySmall" style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-          {email === null ? tr(SIGN_IN) : foods.length === 0 ? t('ideas.noStock') : t('ideas.hint')}
+          {foods.length === 0 ? t('ideas.noStock') : t('ideas.hint')}
         </Text>
       ) : null}
       {error ? (

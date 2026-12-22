@@ -199,7 +199,7 @@
   },
   "database": {
     "errorTitle": "Die Datenbank konnte nicht geöffnet werden",
-    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, schicke diese Meldung an die Entwicklung:"
+    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung."
   },
   "tabs": {
     "recipes": "Rezepte",
@@ -367,5 +367,28 @@
       "fullTitle": "Welches Rezept macht Platz?",
       "fullBody": "Deine Top 10 sind voll. „{{title}}“ übernimmt den Platz des Rezepts, das du antippst."
     }
+  },
+  "error": {
+    "title": "Hier ist etwas schiefgelaufen",
+    "body": "Deine Rezepte sind sicher auf dem Handy gespeichert. Versuche es noch einmal.",
+    "retry": "Erneut versuchen",
+    "home": "Zu den Rezepten",
+    "report": "Problem melden",
+    "details": "Technische Meldung"
+  },
+  "missing": {
+    "page": {
+      "title": "Diese Seite gibt es nicht",
+      "body": "Der Link ist veraltet oder unvollständig."
+    },
+    "recipe": {
+      "title": "Dieses Rezept gibt es nicht mehr",
+      "body": "Gelöschte Rezepte bleiben 30 Tage im Papierkorb.",
+      "trash": "Papierkorb öffnen"
+    }
+  },
+  "signIn": {
+    "title": "Kostenlos anmelden",
+    "body": "Nötig für die KI und die Suche in TheMealDB. Nur deine E-Mail-Adresse, kein Passwort."
   }
 }

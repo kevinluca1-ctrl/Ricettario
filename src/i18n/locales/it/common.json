@@ -199,7 +199,7 @@
   },
   "database": {
     "errorTitle": "Impossibile aprire il database",
-    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, invia questo messaggio allo sviluppatore:"
+    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, segnala il problema con il messaggio tecnico."
   },
   "tabs": {
     "recipes": "Ricette",
@@ -367,5 +367,28 @@
       "fullTitle": "Quale ricetta lascia il posto?",
       "fullBody": "La tua top 10 è piena. «{{title}}» prende il posto della ricetta che tocchi."
     }
+  },
+  "error": {
+    "title": "Qualcosa è andato storto",
+    "body": "Le tue ricette sono al sicuro sul telefono. Riprova.",
+    "retry": "Riprova",
+    "home": "Vai alle ricette",
+    "report": "Segnala un problema",
+    "details": "Messaggio tecnico"
+  },
+  "missing": {
+    "page": {
+      "title": "Questa pagina non esiste",
+      "body": "Il link è vecchio o incompleto."
+    },
+    "recipe": {
+      "title": "Questa ricetta non esiste più",
+      "body": "Le ricette eliminate restano nel cestino per 30 giorni.",
+      "trash": "Apri il cestino"
+    }
+  },
+  "signIn": {
+    "title": "Accedi gratis",
+    "body": "Serve per l'IA e la ricerca in TheMealDB. Solo il tuo indirizzo e-mail, senza password."
   }
 }

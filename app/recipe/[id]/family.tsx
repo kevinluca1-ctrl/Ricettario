@@ -4,6 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import {
   getRecipeFamily,
@@ -60,7 +62,7 @@ export default function FamilyScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [draft, setDraft] = useState<FamilySuggestion | null>(null);
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
   const muted = { color: theme.colors.onSurfaceVariant };
 
   const ask = async () => {
@@ -195,11 +197,7 @@ export default function FamilyScreen() {
         </Text>
       )}
 
-      {email === null ? (
-        <HelperText type="info" testID="family-sign-in">
-          {t('import.errors.ai_sign_in')}
-        </HelperText>
-      ) : null}
+      {email === null ? <SignInHint testID="family-sign-in" /> : null}
       <Button
         mode="contained"
         icon="creation-outline"

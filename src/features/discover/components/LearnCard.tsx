@@ -13,13 +13,12 @@ import {
   saveLearnCard,
 } from '@/db/repositories/discover';
 import { useAccount } from '@/features/account/useAccount';
+import { openAccount } from '@/features/import/components/SignInHint';
 import { writeLearnCardWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { LearnSubject } from '@/features/import/ai/learn';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Card, StableTextInput, SwitchRow } from '@/ui';
-
-const SIGN_IN = 'import.errors.ai_sign_in';
 
 type Props = {
   subject: LearnSubject;
@@ -34,6 +33,7 @@ type Draft = { text: string; sources: string; reviewed: boolean; fromAi: boolean
 export function LearnCard({ subject, refId, name, context = '' }: Props) {
   const { t } = useTranslation('discover');
   const { t: tr } = useTranslation('recipes');
+  const { t: tc } = useTranslation();
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
@@ -99,16 +99,27 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
             {t('learn.empty')}
           </Text>
           <View style={styles.buttons}>
-            <Button
-              mode="contained-tonal"
-              icon="creation-outline"
-              loading={busy}
-              disabled={busy || email === null}
-              onPress={() => void write()}
-              testID="learn-write"
-            >
-              {busy ? t('learn.working') : t('learn.write')}
-            </Button>
+            {email === null ? (
+              <Button
+                mode="contained-tonal"
+                icon="account-circle-outline"
+                onPress={openAccount}
+                testID="learn-sign-in"
+              >
+                {tc('signIn.title')}
+              </Button>
+            ) : (
+              <Button
+                mode="contained-tonal"
+                icon="creation-outline"
+                loading={busy}
+                disabled={busy}
+                onPress={() => void write()}
+                testID="learn-write"
+              >
+                {busy ? t('learn.working') : t('learn.write')}
+              </Button>
+            )}
             <Button
               icon="pencil-outline"
               onPress={() => setDraft({ text: '', sources: '', reviewed: false, fromAi: false })}
@@ -117,7 +128,6 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
               {t('learn.own')}
             </Button>
           </View>
-          {email === null ? <HelperText type="info">{tr(SIGN_IN)}</HelperText> : null}
           {error ? (
             <HelperText type="error" testID="learn-error">
               {tr(`import.errors.${error}`)}

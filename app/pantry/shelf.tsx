@@ -12,6 +12,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listStock } from '@/db/repositories/pantry';
@@ -174,11 +175,7 @@ export default function ShelfScreen() {
         {!rows && !busy ? (
           <EmptyState icon="fridge-outline" title={t('shelf.intro')} body={t('shelf.body')}>
             <PlacePicker from={places} value={where} onChange={setWhere} testID="shelf-place" />
-            {email === null ? (
-              <HelperText type="info" testID="shelf-sign-in">
-                {t('shelf.signIn')}
-              </HelperText>
-            ) : null}
+            {email === null ? <SignInHint testID="shelf-sign-in" /> : null}
             <Button
               mode="contained"
               icon="camera-outline"
