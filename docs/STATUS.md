@@ -145,6 +145,10 @@ Last updated: 2026-12-07 (session 4)
   in-memory engines), save incl. facts 3.8 ms, full rebuild 163 ms (once after an update,
   roughly 0.5 to 0.8 s on the phone at startup).
 
+- `brand/logo-and-icons` (on `main`): new Ricettario icons (Android adaptive and themed, iOS
+  light, dark and tinted, favicon) and `expo-splash-screen` with a light and a dark splash.
+  Colours come from `src/theme`. Needs a new native build; not checked on the phone yet.
+
 ## Waiting for the user
 
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
