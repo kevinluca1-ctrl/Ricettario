@@ -38,11 +38,29 @@ export function wordMatch(query: string, word: string): number {
   return 0;
 }
 
+export type Matcher = (query: string, word: string) => number;
+
+/** `wordMatch` that judges each pair once: recipes share most of their words. For one search. */
+export function rememberingMatcher(): Matcher {
+  const byQuery = new Map<string, Map<string, number>>();
+  return (query, word) => {
+    let known = byQuery.get(query);
+    if (!known) byQuery.set(query, (known = new Map()));
+    let score = known.get(word);
+    if (score === undefined) known.set(word, (score = wordMatch(query, word)));
+    return score;
+  };
+}
+
 /** The best score of a typed word against any word of a list. */
-export function bestMatch(query: string, words: readonly string[]): number {
+export function bestMatch(
+  query: string,
+  words: readonly string[],
+  match: Matcher = wordMatch,
+): number {
   let best = 0;
   for (const word of words) {
-    const score = wordMatch(query, word);
+    const score = match(query, word);
     if (score > best) best = score;
     if (best === 1) break;
   }

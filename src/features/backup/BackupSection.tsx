@@ -13,9 +13,9 @@ import { spacing } from '@/theme';
 import { ConfirmDialog, ListRow, Message } from '@/ui';
 import { momentOf } from '@/lib/days';
 import { backupErrorKey } from './backupErrors';
-import { exportBackup, pickBackup, restoreBackup } from './backupFiles';
+import { exportBackup, forgetPicked, pickBackup, restoreBackup } from './backupFiles';
 
-type Busy = 'exporting' | 'restoring' | null;
+type Busy = 'exporting' | 'opening' | 'restoring' | null;
 
 const LINE_BREAK = '\n';
 
@@ -26,6 +26,8 @@ export function BackupSection() {
   const db = useDb();
   const refresh = useDbRefresh();
   const [busy, setBusy] = useState<Busy>(null);
+  const [photos, setPhotos] = useState<{ done: number; total: number } | null>(null);
+  const onProgress = (done: number, total: number) => setPhotos({ done, total });
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<OpenedBackup | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(null);
@@ -43,7 +45,7 @@ export function BackupSection() {
   const onExport = async () => {
     setBusy('exporting');
     try {
-      const counts = await exportBackup(db);
+      const counts = await exportBackup(db, { onProgress });
       const now = Date.now();
       setLastBackupAt(now);
       await writeSetting(SETTING_KEYS.lastBackupAt, String(now));
@@ -57,15 +59,20 @@ export function BackupSection() {
       setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
     } finally {
       setBusy(null);
+      setPhotos(null);
     }
   };
 
   const onPick = async () => {
+    setBusy('opening');
     try {
       const backup = await pickBackup();
       if (backup) setPending(backup);
     } catch (error) {
+      forgetPicked();
       setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -75,13 +82,15 @@ export function BackupSection() {
     if (!backup) return;
     setBusy('restoring');
     try {
-      await restoreBackup(db, backup);
+      await restoreBackup(db, backup, onProgress);
       setMessage(t('settings.backup.restored', backup.manifest.counts));
     } catch (error) {
       setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
     } finally {
       refresh();
+      forgetPicked();
       setBusy(null);
+      setPhotos(null);
     }
   };
 
@@ -116,7 +125,10 @@ export function BackupSection() {
       {busy ? (
         <View style={styles.busy}>
           <ActivityIndicator size="small" />
-          <Text variant="bodySmall">{t(`settings.backup.${busy}`)}</Text>
+          <Text variant="bodySmall" style={styles.busyText}>
+            {t(`settings.backup.${busy}`)}
+            {photos ? ` ${t('settings.backup.photoOf', photos)}` : null}
+          </Text>
         </View>
       ) : null}
       <ConfirmDialog
@@ -132,7 +144,10 @@ export function BackupSection() {
         }
         cancelLabel={t('settings.backup.cancel')}
         confirmLabel={t('settings.backup.confirm')}
-        onCancel={() => setPending(null)}
+        onCancel={() => {
+          setPending(null);
+          forgetPicked();
+        }}
         onConfirm={onConfirmRestore}
         confirmTestID="backup-confirm-restore"
       />
@@ -151,4 +166,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingBottom: 12,
   },
+  busyText: { flex: 1 },
 });

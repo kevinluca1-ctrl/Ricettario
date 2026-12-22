@@ -394,7 +394,8 @@ function escapeLike(value: string): string {
 
 function filterConditions(filter: RecipeFilter): SQL[] {
   const conditions: SQL[] = [];
-  const search = filter.search?.trim();
+  // SQLite refuses very long patterns; nobody types more than this.
+  const search = filter.search?.trim().slice(0, 200);
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
     conditions.push(sql`(

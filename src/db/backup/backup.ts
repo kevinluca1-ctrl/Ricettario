@@ -3,10 +3,10 @@
 // File access on the phone lives in `src/features/backup`.
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
-import JSZip from 'jszip';
 import { z } from 'zod';
 
 import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
+import { bytesSource, readZip, writeZip, ZipError, type ZipEntry, type ZipSource } from '@/lib/zip';
 import journal from '../migrations/meta/_journal.json';
 import { ensureHomes } from '../repositories/homes';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
@@ -189,64 +189,97 @@ function allPhotoUris(db: AppDb): string[] {
   return [...live.map((row) => row.uri), ...binned.flatMap((row) => trashPhotoUris(row.payload))];
 }
 
-export async function createBackupZip(
+/** A photo of the backup. It is read when its turn comes, so they are never in memory together. */
+export type BackupPhoto = { name: string; read: () => Promise<Uint8Array> | Uint8Array };
+
+type Meta = { appVersion: string; now?: () => number; onPhoto?: (done: number) => void };
+
+/** Writes the ZIP piece by piece and returns its length. */
+export async function writeBackup(
+  write: (bytes: Uint8Array) => Promise<void> | void,
   data: BackupData,
-  images: ReadonlyMap<string, Uint8Array>,
-  meta: { appVersion: string; now?: () => number },
-): Promise<Uint8Array> {
+  photos: readonly BackupPhoto[],
+  meta: Meta,
+): Promise<number> {
+  const now = (meta.now ?? Date.now)();
   const manifest: BackupManifest = {
     format: BACKUP_FORMAT,
     formatVersion: BACKUP_FORMAT_VERSION,
     schemaVersion: SCHEMA_VERSION,
     appVersion: meta.appVersion,
-    createdAt: (meta.now ?? Date.now)(),
+    createdAt: now,
     counts: {
       recipes: data.tables.recipes?.length ?? 0,
       photos: data.tables.photos?.length ?? 0,
     },
   };
-  const zip = new JSZip();
-  zip.file(MANIFEST, JSON.stringify(manifest, null, 2));
-  zip.file(DATA, JSON.stringify(data));
-  for (const [name, bytes] of images) {
-    // Photos are already JPEG: storing them uncompressed is faster and no bigger.
-    zip.file(`${IMAGES}${name}`, bytes, { compression: 'STORE' });
+  const texts = [
+    { name: MANIFEST, text: JSON.stringify(manifest, null, 2) },
+    { name: DATA, text: JSON.stringify(data) },
+  ];
+  return writeZip(
+    write,
+    [...texts, ...photos.map(({ name, read }) => ({ name: `${IMAGES}${name}`, read }))],
+    {
+      date: new Date(now),
+      onEntry: (done) => {
+        if (done > texts.length) meta.onPhoto?.(done - texts.length);
+      },
+    },
+  );
+}
+
+/** The same in memory, for tests and small archives. */
+export async function createBackupZip(
+  data: BackupData,
+  images: ReadonlyMap<string, Uint8Array>,
+  meta: Meta,
+): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  const photos = [...images].map(([name, bytes]) => ({ name, read: () => bytes }));
+  const length = await writeBackup((bytes) => void parts.push(bytes), data, photos, meta);
+  const zip = new Uint8Array(length);
+  let at = 0;
+  for (const part of parts) {
+    zip.set(part, at);
+    at += part.length;
   }
-  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+  return zip;
 }
 
 export type OpenedBackup = {
   manifest: BackupManifest;
   data: BackupData;
-  images: Map<string, Uint8Array>;
+  /** Photo files by name. Each is read from the backup when it is needed. */
+  images: Map<string, ZipEntry>;
 };
 
-/** Reads and checks a backup ZIP without touching the database. */
-export async function openBackupZip(bytes: Uint8Array): Promise<OpenedBackup> {
-  let zip: JSZip;
+/** Reads and checks a backup without touching the database. */
+export async function openBackup(source: ZipSource): Promise<OpenedBackup> {
+  let files: Map<string, ZipEntry>;
   try {
-    zip = await JSZip.loadAsync(bytes);
-  } catch {
-    throw new BackupError('notABackup', 'Not a ZIP file');
+    files = await readZip(source);
+  } catch (error) {
+    if (error instanceof ZipError) throw new BackupError('notABackup', 'Not a ZIP file');
+    throw error;
   }
-  const manifestFile = zip.file(MANIFEST);
-  const dataFile = zip.file(DATA);
+  const manifestFile = files.get(MANIFEST);
+  const dataFile = files.get(DATA);
   if (!manifestFile || !dataFile) throw new BackupError('notABackup', 'Missing manifest or data');
 
-  const manifestResult = manifestSchema.safeParse(safeJson(await manifestFile.async('string')));
+  const manifestResult = manifestSchema.safeParse(safeJson(await textOf(manifestFile)));
   if (!manifestResult.success) throw new BackupError('notABackup', 'Invalid manifest');
   const manifest = manifestResult.data as BackupManifest;
   if (manifest.formatVersion > BACKUP_FORMAT_VERSION || manifest.schemaVersion > SCHEMA_VERSION) {
     throw new BackupError('newerVersion', 'Backup was made with a newer app version');
   }
 
-  const dataResult = dataSchema.safeParse(safeJson(await dataFile.async('string')));
+  const dataResult = dataSchema.safeParse(safeJson(await textOf(dataFile)));
   if (!dataResult.success) throw new BackupError('damaged', 'Invalid data');
 
-  const images = new Map<string, Uint8Array>();
-  for (const entry of Object.values(zip.files)) {
-    if (entry.dir || !entry.name.startsWith(IMAGES)) continue;
-    images.set(entry.name.slice(IMAGES.length), await entry.async('uint8array'));
+  const images = new Map<string, ZipEntry>();
+  for (const [name, file] of files) {
+    if (name.startsWith(IMAGES)) images.set(name.slice(IMAGES.length), file);
   }
   for (const photo of dataResult.data.tables.photos ?? []) {
     const name = imageName(String(photo.uriLocal));
@@ -254,6 +287,22 @@ export async function openBackupZip(bytes: Uint8Array): Promise<OpenedBackup> {
   }
   return { manifest, data: dataResult.data, images };
 }
+
+export const openBackupZip = (bytes: Uint8Array): Promise<OpenedBackup> =>
+  openBackup(bytesSource(bytes));
+
+/** The contents of one file of the backup; "damaged" when it cannot be unpacked. */
+export async function readBackupFile(file: ZipEntry): Promise<Uint8Array> {
+  try {
+    return await file.read();
+  } catch (error) {
+    if (error instanceof ZipError) throw new BackupError('damaged', error.message);
+    throw error;
+  }
+}
+
+const textOf = async (file: ZipEntry): Promise<string> =>
+  new TextDecoder().decode(await readBackupFile(file));
 
 function safeJson(text: string): unknown {
   try {

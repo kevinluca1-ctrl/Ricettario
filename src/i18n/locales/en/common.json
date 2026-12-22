@@ -33,7 +33,9 @@
         "unknown": "Something went wrong. Nothing was changed."
       },
       "dataTitle": "Your data",
-      "restoreHint": "Replaces everything now in the app. You are asked first."
+      "restoreHint": "Replaces everything now in the app. You are asked first.",
+      "photoOf": "Photo {{done}} of {{total}}",
+      "opening": "Opening backup…"
     },
     "about": {
       "title": "About and sources",

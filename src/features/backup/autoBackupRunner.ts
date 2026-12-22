@@ -6,7 +6,7 @@ import { File, FileMode } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import { openBackupZip, snapshot } from '@/db/backup/backup';
+import { openBackup, snapshot } from '@/db/backup/backup';
 import type { AppDb } from '@/db/types';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 import {
@@ -16,7 +16,14 @@ import {
   type AutoBackupState,
   type BackupInterval,
 } from './autoBackup';
-import { buildBackup, exclusive } from './backupFiles';
+import {
+  buildBackup,
+  emptyFile,
+  exclusive,
+  fileSource,
+  localCopy,
+  clearFolder,
+} from './backupFiles';
 
 /** Other systems hand the app a copy of the picked file, so the original would never change. */
 export const canBackUpAutomatically = (): boolean => Platform.OS === 'android';
@@ -66,14 +73,16 @@ const CHUNK = 1024 * 1024;
 const TAIL = 64 * 1024;
 
 /**
- * Replaces the content of the document. "Truncate" matters: the plain write mode may leave
- * the end of a longer older file behind, and that end is where a ZIP keeps its directory.
+ * Replaces the content of the document with that of the file. "Truncate" matters: the plain write
+ * mode may leave the end of a longer older file behind, and that end is where a ZIP keeps its
+ * directory.
  */
-async function overwrite(uri: string, bytes: Uint8Array): Promise<void> {
+async function overwrite(uri: string, file: File): Promise<void> {
+  const from = fileSource(file);
   const handle = new File(uri).open(FileMode.Truncate);
   try {
-    for (let at = 0; at < bytes.length; at += CHUNK) {
-      await handle.writeBytes(bytes.slice(at, at + CHUNK));
+    for (let at = 0; at < from.size; at += CHUNK) {
+      await handle.writeBytes(await from.read(at, Math.min(CHUNK, from.size - at)));
     }
   } finally {
     handle.close();
@@ -81,22 +90,23 @@ async function overwrite(uri: string, bytes: Uint8Array): Promise<void> {
 }
 
 /** Length and directory (it holds a checksum of every entry) as written. */
-async function holds(uri: string, bytes: Uint8Array): Promise<boolean> {
-  const read = await new File(uri).bytes();
-  if (read.length !== bytes.length) return false;
-  for (let i = Math.max(0, bytes.length - TAIL); i < bytes.length; i += 1) {
-    if (read[i] !== bytes[i]) return false;
-  }
-  return true;
+async function holds(uri: string, file: File): Promise<boolean> {
+  const written = fileSource(await localCopy(new File(uri), 'backup-check'));
+  const wanted = fileSource(file);
+  if (written.size !== wanted.size) return false;
+  const length = Math.min(TAIL, wanted.size);
+  const a = await written.read(written.size - length, length);
+  const b = await wanted.read(wanted.size - length, length);
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A cloud app may need a moment before it shows the new content. */
-async function verified(uri: string, bytes: Uint8Array, waitMs: number): Promise<boolean> {
+async function verified(uri: string, file: File, waitMs: number): Promise<boolean> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     if (attempt > 0) await pause(waitMs);
-    if (await holds(uri, bytes)) return true;
+    if (await holds(uri, file)) return true;
   }
   return false;
 }
@@ -138,9 +148,11 @@ async function run(db: AppDb, options: RunOptions): Promise<RunResult> {
     if (!force && same && new File(state.uri).exists) {
       return await finish('unchanged', {});
     }
-    const backup = await buildBackup(db);
-    await overwrite(state.uri, backup.zip);
-    if (!(await verified(state.uri, backup.zip, waitMs))) {
+    // Finished on the phone first: the file in the cloud is only open while it is copied.
+    const file = emptyFile('backup-auto', 'backup.zip');
+    const backup = await buildBackup(db, file);
+    await overwrite(state.uri, file);
+    if (!(await verified(state.uri, file, waitMs))) {
       throw new Error('The file does not hold what was written');
     }
     return await finish('saved', {
@@ -154,6 +166,8 @@ async function run(db: AppDb, options: RunOptions): Promise<RunResult> {
     // Without a fingerprint the next run writes again: the file may be half written.
     return finish('unreachable', { problem: 'unreachable', fingerprint: null });
   } finally {
+    clearFolder('backup-auto');
+    clearFolder('backup-check');
     publish({ running: false });
   }
 }
@@ -171,7 +185,10 @@ export async function chooseAutoBackupFile(): Promise<boolean> {
     mimeTypes: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
   });
   if (picked.canceled) return false;
-  const { manifest } = await openBackupZip(await picked.result.bytes());
+  const copy = await localCopy(picked.result, 'backup-check');
+  const { manifest } = await openBackup(fileSource(copy)).finally(() =>
+    clearFolder('backup-check'),
+  );
   const before = await load();
   await save({
     uri: picked.result.uri,

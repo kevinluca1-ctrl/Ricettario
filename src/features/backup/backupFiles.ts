@@ -1,17 +1,19 @@
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import {
   backupImageName,
-  createBackupZip,
-  openBackupZip,
+  openBackup,
   orphanedPhotos,
   photoFilesToBackup,
+  readBackupFile,
   restoreSnapshot,
   snapshot,
   withoutPhotos,
+  writeBackup,
+  type BackupPhoto,
   type OpenedBackup,
 } from '@/db/backup/backup';
 import type { AppDb } from '@/db/types';
@@ -19,6 +21,7 @@ import { photoFilesChanged } from '@/features/photos/photoFilesRevision';
 import { readPersonalSettings, writePersonalSettings } from '@/features/preferences/personal';
 import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
 import { PHOTO_DIR } from '@/lib/photoSize';
+import type { ZipSource } from '@/lib/zip';
 
 function appVersion(): string {
   return Constants.expoConfig?.version ?? 'unknown';
@@ -39,24 +42,82 @@ export function exclusive<T>(work: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** The whole archive as ZIP. Photos whose file is gone are left out and counted in `missing`. */
+export type Progress = (done: number, total: number) => void;
+
+/** A new file in a folder of its own in the cache. What was in that folder goes. */
+export function emptyFile(folder: string, name: string): File {
+  const directory = new Directory(Paths.cache, folder);
+  if (directory.exists) directory.delete();
+  directory.create({ intermediates: true, idempotent: true });
+  return new File(directory, name);
+}
+
+export function clearFolder(folder: string): void {
+  const directory = new Directory(Paths.cache, folder);
+  if (directory.exists) directory.delete();
+}
+
+/** Reads a file of the phone in parts. */
+export const fileSource = (file: File): ZipSource => ({
+  size: file.size,
+  read: async (at, length) => {
+    const handle = file.open(FileMode.ReadOnly);
+    try {
+      handle.offset = at;
+      return await handle.readBytes(length);
+    } finally {
+      handle.close();
+    }
+  },
+});
+
+/**
+ * A copy of a document of another app (Downloads, a cloud) that can be read in parts. The system
+ * copies it without bringing it into memory; a provider that cannot do that is read as a whole.
+ */
+export async function localCopy(document: File, folder: string): Promise<File> {
+  const copy = emptyFile(folder, 'copy.zip');
+  try {
+    await document.copy(copy);
+  } catch {
+    const bytes = await document.bytes();
+    if (!copy.exists) copy.create();
+    await copy.write(bytes);
+  }
+  return copy;
+}
+
+/**
+ * Writes the whole archive into `target`, one photo after the other: hundreds of them do not fit
+ * into memory. Photos whose file is gone are left out and counted in `missing`.
+ */
 export async function buildBackup(
   db: AppDb,
-): Promise<{ zip: Uint8Array; recipes: number; photos: number; missing: number }> {
-  const images = new Map<string, Uint8Array>();
+  target: File,
+  onProgress?: Progress,
+): Promise<{ recipes: number; photos: number; missing: number }> {
+  const photos = new Map<string, BackupPhoto>();
   const missing = new Set<string>();
   for (const { stored, name } of photoFilesToBackup(db)) {
     const file = new File(resolvePhotoUri(stored));
-    if (file.exists) images.set(name, await file.bytes());
+    if (file.exists) photos.set(name, { name, read: () => file.bytes() });
     else missing.add(name);
   }
   const settings = await readPersonalSettings();
   const data = { ...withoutPhotos(snapshot(db), missing), settings };
-  const zip = await createBackupZip(data, images, { appVersion: appVersion() });
+  if (!target.exists) target.create();
+  const handle = target.open(FileMode.Truncate);
+  try {
+    await writeBackup((bytes) => handle.writeBytes(bytes), data, [...photos.values()], {
+      appVersion: appVersion(),
+      onPhoto: (done) => onProgress?.(done, photos.size),
+    });
+  } finally {
+    handle.close();
+  }
   return {
-    zip,
     recipes: data.tables.recipes?.length ?? 0,
-    photos: images.size,
+    photos: photos.size,
     missing: missing.size,
   };
 }
@@ -67,14 +128,13 @@ export async function buildBackup(
  */
 export function exportBackup(
   db: AppDb,
-  fileName: string = backupFileName(new Date()),
+  options: { fileName?: string; onProgress?: Progress } = {},
 ): Promise<{ recipes: number; photos: number; missing: number }> {
+  const { fileName = backupFileName(new Date()), onProgress } = options;
   return exclusive(async () => {
-    const { zip, ...counts } = await buildBackup(db);
-    const target = new File(Paths.cache, fileName);
-    if (target.exists) target.delete();
-    target.create();
-    await target.write(zip);
+    // It stays there until the next one: the app it is shared with may still be reading.
+    const target = emptyFile('backup-shared', fileName);
+    const counts = await buildBackup(db, target, onProgress);
     await Sharing.shareAsync(target.uri, {
       mimeType: 'application/zip',
       UTI: 'public.zip-archive',
@@ -82,6 +142,8 @@ export function exportBackup(
     return counts;
   });
 }
+
+const PICKED = 'backup-picked';
 
 /**
  * Lets the user pick a backup file and checks it. Null if the picker was cancelled.
@@ -95,34 +157,45 @@ export async function pickBackup(): Promise<OpenedBackup | null> {
     multiple: false,
   });
   if (result.canceled || !result.assets[0]) return null;
-  const bytes = await new File(result.assets[0].uri).bytes();
-  return openBackupZip(bytes);
+  return openBackup(fileSource(await localCopy(new File(result.assets[0].uri), PICKED)));
 }
+
+/** The copy of the picked file goes once it is restored or the user decided against it. */
+export const forgetPicked = (): void => clearFolder(PICKED);
 
 /**
  * Restores a checked backup: photo files first, then the database in one
  * transaction. If the database step fails, the newly written files are removed
  * again and the archive stays as it was.
  */
-export function restoreBackup(db: AppDb, backup: OpenedBackup): Promise<void> {
-  return exclusive(() => restoreFiles(db, backup));
+export function restoreBackup(
+  db: AppDb,
+  backup: OpenedBackup,
+  onProgress?: Progress,
+): Promise<void> {
+  return exclusive(() => restoreFiles(db, backup, onProgress));
 }
 
-async function restoreFiles(db: AppDb, backup: OpenedBackup): Promise<void> {
+async function restoreFiles(db: AppDb, backup: OpenedBackup, onProgress?: Progress): Promise<void> {
   const directory = new Directory(Paths.document, PHOTO_DIR);
   directory.create({ idempotent: true, intermediates: true });
 
   const written: string[] = [];
+  let done = 0;
   try {
-    for (const [name, bytes] of backup.images) {
+    for (const [name, image] of backup.images) {
+      done += 1;
+      onProgress?.(done, backup.images.size);
       const safe = backupImageName(name);
       const file = new File(directory, safe);
       // Photos are named by UUID: a file with this name is the same picture. Check the
       // file itself, not the database: a row can outlive its file (Expo Go storage moves).
       if (file.exists) continue;
+      const bytes = await readBackupFile(image);
       file.create();
-      await file.write(bytes);
+      // Noted before it is filled, so half a file is cleaned up too.
       written.push(`${PHOTO_DIR}/${safe}`);
+      await file.write(bytes);
     }
     const { previousPhotos } = restoreSnapshot(db, backup.data);
     deletePhotoFiles(orphanedPhotos(previousPhotos, backup.data));

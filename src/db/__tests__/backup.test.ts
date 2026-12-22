@@ -140,7 +140,9 @@ describe('backup and restore', () => {
       createdAt: 42,
       counts: { recipes: 2, photos: 7 },
     });
-    expect(new TextDecoder().decode(opened.images.get('cover.jpg'))).toBe('jpeg:cover.jpg');
+    expect(new TextDecoder().decode(await opened.images.get('cover.jpg')!.read())).toBe(
+      'jpeg:cover.jpg',
+    );
 
     restoreSnapshot(fresh, opened.data);
 
@@ -151,7 +153,9 @@ describe('backup and restore', () => {
     expect(getRecipe(fresh, parent)?.steps[0]?.photos.map((p) => p.uriLocal)).toEqual([
       'photos/dough.jpg',
     ]);
-    expect(new TextDecoder().decode(opened.images.get('dough2.jpg'))).toBe('jpeg:dough2.jpg');
+    expect(new TextDecoder().decode(await opened.images.get('dough2.jpg')!.read())).toBe(
+      'jpeg:dough2.jpg',
+    );
     expect(listRecipes(fresh, { placeId: 'it.sardegna', themeId: 'carnival' })).toHaveLength(2);
     expect(listTerms(fresh, 'tag').filter((term) => !term.isSeeded)).toHaveLength(1);
     expect(listRecipeFacets(fresh).spiceLevels).toEqual([3]);

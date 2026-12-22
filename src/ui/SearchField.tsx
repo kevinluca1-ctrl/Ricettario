@@ -19,6 +19,8 @@ export function SearchField({ value, placeholder, onChangeText, testID }: Props)
       value={value}
       elevation={0}
       onChangeText={onChangeText}
+      maxLength={200}
+      returnKeyType="search"
       style={[
         styles.field,
         {

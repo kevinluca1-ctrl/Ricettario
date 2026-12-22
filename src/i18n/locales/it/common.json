@@ -33,7 +33,9 @@
         "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
       },
       "dataTitle": "I tuoi dati",
-      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto."
+      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto.",
+      "photoOf": "Foto {{done}} di {{total}}",
+      "opening": "Apertura del backup…"
     },
     "about": {
       "title": "Informazioni e fonti",

@@ -169,7 +169,7 @@ export function AutoBackupSection() {
                 disabled={working}
                 onPress={() =>
                   void guarded(async () => {
-                    await exportBackup(db, AUTO_BACKUP_FILE);
+                    await exportBackup(db, { fileName: AUTO_BACKUP_FILE });
                     return null;
                   })
                 }

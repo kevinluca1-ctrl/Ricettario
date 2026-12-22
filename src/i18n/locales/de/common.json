@@ -33,7 +33,9 @@
         "unknown": "Etwas ist schiefgegangen. Es wurde nichts verändert."
       },
       "dataTitle": "Deine Daten",
-      "restoreHint": "Ersetzt alles, was jetzt in der App ist. Du wirst vorher gefragt."
+      "restoreHint": "Ersetzt alles, was jetzt in der App ist. Du wirst vorher gefragt.",
+      "photoOf": "Foto {{done}} von {{total}}",
+      "opening": "Sicherung wird geöffnet …"
     },
     "about": {
       "title": "Über die App und Quellen",
