@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { GuideHint } from '@/features/guide/GuideHint';
+import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
 import { parseOptionalNumber } from '../format';
 import { emptyStep, type StepFormRow } from '../form';
-import { StepPhotosField } from './form/StepPhotosField';
+import { EditDialogActions } from './form/EditDialogActions';
+import { StepPhotosField, type AiImageState } from './form/StepPhotosField';
 
 type Props = {
   step: StepFormRow | null | undefined;
+  /** Title of the recipe, for the AI image. */
+  title: string;
   onDismiss: () => void;
   onSave: (step: StepFormRow) => void;
   onRemove?: () => void;
@@ -27,6 +31,7 @@ export function StepDialog({ step, ...rest }: Props) {
 
 function StepDialogContent({
   step,
+  title,
   onDismiss,
   onSave,
   onRemove,
@@ -34,8 +39,9 @@ function StepDialogContent({
 }: Props & { step: StepFormRow | null }) {
   const { t } = useTranslation('recipes');
   const { t: tg } = useTranslation('guide');
-  const theme = useTheme();
-  const [draft, setDraft] = useState<StepFormRow>(() => step ?? emptyStep());
+  const [start] = useState<StepFormRow>(() => step ?? emptyStep());
+  const [draft, setDraft] = useState(start);
+  const [image, setImage] = useState<AiImageState>('none');
   const [submitted, setSubmitted] = useState(false);
 
   const temperature = parseOptionalNumber(draft.temperature);
@@ -43,15 +49,23 @@ function StepDialogContent({
   const minutesValid = minutes.ok && (minutes.value === null || minutes.value >= 0);
   const textError = submitted && draft.text.trim() === '';
 
+  const changed = JSON.stringify(draft) !== JSON.stringify(start);
   const save = () => {
     setSubmitted(true);
     if (draft.text.trim() === '' || !temperature.ok || !minutesValid) return;
-    onSave({ ...draft, text: draft.text.trim() });
+    onSave({ ...draft, text: tidyText(draft.text) });
+  };
+  // A tap beside the window or the back button keeps what was entered. An AI image that is
+  // being made or not decided on yet keeps the window open.
+  const close = () => {
+    if (image !== 'none') return;
+    if (changed) save();
+    else onDismiss();
   };
 
   return (
     <Portal>
-      <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
+      <Dialog visible onDismiss={close} style={styles.dialog}>
         <Dialog.Title>
           {step ? t('form.stepDialog.editTitle') : t('form.stepDialog.addTitle')}
         </Dialog.Title>
@@ -102,23 +116,23 @@ function StepDialogContent({
               />
             </View>
             <StepPhotosField
+              title={title}
+              stepText={draft.text}
               photos={draft.photos}
+              onImageState={setImage}
               onChange={(photos) => setDraft((d) => ({ ...d, photos }))}
               onStored={onPhotosStored}
             />
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          {onRemove ? (
-            <Button textColor={theme.colors.error} onPress={onRemove} style={styles.remove}>
-              {t('form.remove')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('form.cancel')}</Button>
-          <Button onPress={save} testID="step-ok">
-            {t('form.ok')}
-          </Button>
-        </Dialog.Actions>
+        <EditDialogActions
+          changed={changed}
+          onRemove={onRemove}
+          onDiscard={onDismiss}
+          onKeep={save}
+          keepDisabled={image === 'undecided'}
+          keepTestID="step-ok"
+        />
       </Dialog>
     </Portal>
   );
@@ -132,5 +146,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  remove: { marginRight: 'auto' },
 });

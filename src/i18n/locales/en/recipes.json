@@ -73,8 +73,6 @@
     "noSteps": "No steps yet.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variant of",
-    "variants": "Variants",
     "variantBadge": "{{type}} variant",
     "short": {
       "prep": "Prep",
@@ -128,7 +126,8 @@
       "restMin": "Rest (min)",
       "notes": "Notes",
       "sourceAttribution": "Source (book, person, website)",
-      "dishLocalName": "Local name of the dish"
+      "dishLocalName": "Local name of the dish",
+      "origins": "Origin"
     },
     "addIngredient": "Add ingredient",
     "addGroup": "Group",
@@ -177,7 +176,10 @@
       "photosHint": "Shown large with this step while cooking.",
       "camera": "Camera",
       "gallery": "Gallery",
-      "removePhoto": "Remove photo {{index}}"
+      "removePhoto": "Remove photo {{index}}",
+      "ai": "Generate with AI",
+      "aiWorking": "Generating image",
+      "aiBadge": "AI"
     },
     "ok": "OK",
     "cancel": "Cancel",
@@ -208,7 +210,8 @@
     "more": {
       "title": "More details (optional)",
       "hint": "Times, difficulty, cuisine, origin, equipment, notes"
-    }
+    },
+    "keep": "Keep changes"
   },
   "difficulty": {
     "easy": "Easy",
@@ -356,7 +359,10 @@
     "confirm": "Create",
     "cancel": "Cancel",
     "creating": "Creating variant…",
-    "failed": "The variant could not be created."
+    "failed": "The variant could not be created.",
+    "group": "Original and variants",
+    "original": "Original",
+    "difference": "Different here: {{text}}"
   },
   "scaling": {
     "fewer": "Fewer servings",
@@ -790,8 +796,7 @@
     "nothing": "The AI found nothing to add.",
     "button": "Fill empty fields with AI",
     "writes": "Writes missing ingredients, steps and details. What you entered stays.",
-    "details_one": "{{count}} detail is missing. What you entered stays.",
-    "details_other": "{{count}} details are missing. What you entered stays."
+    "details": "Still empty: {{fields}}. What you entered stays."
   },
   "search": {
     "placeholder": "Search recipes, ingredients, settings",

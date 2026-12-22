@@ -22,12 +22,14 @@ import {
 } from '@/features/suggestions/components/IngredientUsageHints';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
+import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
 import { Check, Chip, Segmented } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
 import { useRecipeFormat } from '../useRecipeFormat';
+import { EditDialogActions } from './form/EditDialogActions';
 
 /** "To taste" is set through the unit, so it is not offered here. */
 const SCALING_CHOICES = ['linear', 'sublinear', 'fixed'] as const;
@@ -68,7 +70,8 @@ function IngredientDialogContent({
   const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
-  const [draft, setDraft] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
+  const [start] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
+  const [draft, setDraft] = useState(start);
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -107,26 +110,28 @@ function IngredientDialogContent({
   const update = (patch: Partial<IngredientFormItem>) =>
     setDraft((current) => ({ ...current, ...patch }));
 
+  // A tap beside the window or the back button keeps what was entered.
+  const changed = altText.trim() !== '' || JSON.stringify(draft) !== JSON.stringify(start);
   const save = () => {
     setSubmitted(true);
     if (draft.rawText.trim() === '' || !quantity.ok) return;
     // Text typed in the alternatives field but not yet added still counts.
-    const pending = altText.trim();
+    const pending = tidyText(altText);
     const alternatives =
       pending && !draft.alternatives.some((alt) => alt.rawText === pending)
         ? [...draft.alternatives, { ingredientId: null, rawText: pending }]
         : draft.alternatives;
     onSave({
       ...draft,
-      rawText: draft.rawText.trim(),
-      preparation: draft.preparation.trim(),
+      rawText: tidyText(draft.rawText),
+      preparation: tidyText(draft.preparation),
       alternatives,
     });
   };
 
   return (
     <Portal>
-      <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
+      <Dialog visible onDismiss={changed ? save : onDismiss} style={styles.dialog}>
         <Dialog.Title>
           {item ? t('form.ingredientDialog.editTitle') : t('form.ingredientDialog.addTitle')}
         </Dialog.Title>
@@ -328,17 +333,13 @@ function IngredientDialogContent({
             ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          {onRemove ? (
-            <Button textColor={theme.colors.error} onPress={onRemove} style={styles.remove}>
-              {t('form.remove')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('form.cancel')}</Button>
-          <Button onPress={save} testID="ingredient-ok">
-            {t('form.ok')}
-          </Button>
-        </Dialog.Actions>
+        <EditDialogActions
+          changed={changed}
+          onRemove={onRemove}
+          onDiscard={onDismiss}
+          onKeep={save}
+          keepTestID="ingredient-ok"
+        />
       </Dialog>
     </Portal>
   );
@@ -356,6 +357,5 @@ const styles = StyleSheet.create({
   unitGroup: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, opacity: 0.7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
-  remove: { marginRight: 'auto' },
   altChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 });

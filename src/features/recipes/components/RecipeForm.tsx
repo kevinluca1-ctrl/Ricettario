@@ -20,7 +20,7 @@ import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/use
 import { radius, spacing } from '@/theme';
 import { FormScroll, Card, Chip, ConfirmDialog, ListRow } from '@/ui';
 import { parseQuantity } from '../format';
-import { emptyFields, needsWriting } from '../fillWithAi';
+import { emptyFields, needsWriting, type GapField } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
 import type { RecipeInput } from '../schema';
 import { suggestedAreas } from '../suggestedAreas';
@@ -106,6 +106,7 @@ export function RecipeForm({
   const filler = useGapFiller(form, suggestions, autoFill);
   const values = useWatch({ control }) as RecipeFormValues;
   const missing = emptyFields(values);
+  const nothingToAdd = filler.state.status === 'done' && filler.state.count === 0;
   const { title, servings: servingsText, steps: stepRows } = values;
   const servingsValue = parseQuantity(servingsText);
   const servings = servingsValue.ok && servingsValue.value ? servingsValue.value : null;
@@ -167,6 +168,11 @@ export function RecipeForm({
     setSaved(result.input);
   });
 
+  // Without ingredients or steps the panel says so in a sentence of its own.
+  const fieldName = (name: GapField) =>
+    name === 'ingredients' || name === 'steps'
+      ? t(`form.sections.${name}`)
+      : t(`form.fields.${name}`);
   const fieldError = (field: RecipeFormField) => errorText(errors[field]?.message);
 
   const textField = (
@@ -252,13 +258,18 @@ export function RecipeForm({
           onKeepAll={suggestions.confirmAll}
           onRemoveAll={suggestions.removeAll}
           fill={
-            filler.signedIn && title.trim().length > 2 && missing.length > 0
-              ? { missing: missing.length, writes: needsWriting(values), onPress: filler.run }
+            // Once the AI had nothing to add, asking again would only repeat that.
+            filler.signedIn && title.trim().length > 2 && missing.length > 0 && !nothingToAdd
+              ? {
+                  missing: missing.map((name) => fieldName(name)),
+                  writes: needsWriting(values),
+                  onPress: filler.run,
+                }
               : null
           }
           busy={filler.state.status === 'busy'}
           error={filler.state.status === 'error' ? filler.state.error : null}
-          nothing={filler.state.status === 'done' && filler.state.count === 0}
+          nothing={nothingToAdd}
         />
         <View style={styles.row}>
           <View style={formStyles.flex}>
@@ -296,6 +307,7 @@ export function RecipeForm({
             suggestable(
               'steps',
               <StepEditor
+                title={title}
                 steps={field.value}
                 onChange={field.onChange}
                 error={fieldError('steps')}

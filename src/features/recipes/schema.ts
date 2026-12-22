@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { DIFFICULTIES, ORIGIN_ROLES, SCALING_RULES } from '@/db/schema/types';
+import { DIFFICULTIES, ORIGIN_ROLES, PHOTO_SOURCES, SCALING_RULES } from '@/db/schema/types';
 import { UNIT_CODES } from './units';
 
 // Error messages are i18n keys in the `recipes` namespace (validation.*).
@@ -59,6 +59,16 @@ export const stepPhotoInputSchema = z.object({
   thumbPath: z.string().min(1).nullable().default(null),
   width: z.number().int().positive().nullable().default(null),
   height: z.number().int().positive().nullable().default(null),
+  /** Where it comes from; left out for the user's own photos. */
+  attribution: z
+    .object({
+      source: z.enum(PHOTO_SOURCES).exclude(['own']),
+      author: z.string().nullable(),
+      license: z.string().nullable(),
+      licenseUrl: z.string().nullable(),
+      sourceUrl: z.string().nullable(),
+    })
+    .optional(),
 });
 
 export const recipeStepInputSchema = z.object({

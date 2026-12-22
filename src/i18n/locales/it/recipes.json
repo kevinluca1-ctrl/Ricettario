@@ -73,8 +73,6 @@
     "noSteps": "Ancora nessun passaggio.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variante di",
-    "variants": "Varianti",
     "variantBadge": "Variante {{type}}",
     "short": {
       "prep": "Prep.",
@@ -128,7 +126,8 @@
       "restMin": "Riposo (min)",
       "notes": "Note",
       "sourceAttribution": "Fonte (libro, persona, sito web)",
-      "dishLocalName": "Nome locale del piatto"
+      "dishLocalName": "Nome locale del piatto",
+      "origins": "Origine"
     },
     "addIngredient": "Aggiungi ingrediente",
     "addGroup": "Gruppo",
@@ -177,7 +176,10 @@
       "photosHint": "Mostrate in grande con questo passaggio mentre cucini.",
       "camera": "Fotocamera",
       "gallery": "Galleria",
-      "removePhoto": "Rimuovi foto {{index}}"
+      "removePhoto": "Rimuovi foto {{index}}",
+      "ai": "Genera con l'IA",
+      "aiWorking": "Genero l'immagine",
+      "aiBadge": "IA"
     },
     "ok": "OK",
     "cancel": "Annulla",
@@ -208,7 +210,8 @@
     "more": {
       "title": "Altri dettagli (facoltativi)",
       "hint": "Tempi, difficoltà, cucina, origine, utensili, note"
-    }
+    },
+    "keep": "Applica"
   },
   "difficulty": {
     "easy": "Facile",
@@ -356,7 +359,10 @@
     "confirm": "Crea",
     "cancel": "Annulla",
     "creating": "Creazione della variante…",
-    "failed": "Non è stato possibile creare la variante."
+    "failed": "Non è stato possibile creare la variante.",
+    "group": "Originale e varianti",
+    "original": "Originale",
+    "difference": "Cosa cambia: {{text}}"
   },
   "scaling": {
     "fewer": "Meno porzioni",
@@ -790,8 +796,7 @@
     "nothing": "L'IA non ha trovato nulla da aggiungere.",
     "button": "Compila i campi vuoti con l'IA",
     "writes": "Scrive ingredienti, passaggi e dettagli mancanti. Quello che hai inserito resta.",
-    "details_one": "Manca {{count}} dettaglio. Quello che hai inserito resta.",
-    "details_other": "Mancano {{count}} dettagli. Quello che hai inserito resta."
+    "details": "Ancora vuoti: {{fields}}. Quello che hai inserito resta."
   },
   "search": {
     "placeholder": "Cerca ricette, ingredienti, impostazioni",

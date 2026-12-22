@@ -6,6 +6,7 @@ import type { RecipeStepInput, StepPhotoInput } from '@/features/recipes/schema'
 import { newId } from '@/lib/id';
 import { photos, recipeSteps } from '../schema/tables';
 import type { AppDb } from '../types';
+import { photoAttribution } from './photos';
 
 type PhotoRow = typeof photos.$inferSelect;
 type NewPhotoRow = typeof photos.$inferInsert;
@@ -56,12 +57,14 @@ export function getStepsWithPhotos(db: AppDb, recipeId: string): RecipeStepWithP
 
 /** A saved step photo as form input (used to edit a recipe). */
 export function toStepPhotoInput(row: PhotoRow): StepPhotoInput {
+  const attribution = photoAttribution(row);
   return {
     id: row.id,
     path: row.uriLocal,
     thumbPath: row.thumbUri,
     width: row.width,
     height: row.height,
+    ...(attribution ? { attribution } : {}),
   };
 }
 
@@ -107,6 +110,7 @@ export function replaceSteps(
           height: photo.height,
           orderIndex: order,
           createdAt: now,
+          ...(photo.attribution ?? { source: 'own' as const }),
         });
       }
     });

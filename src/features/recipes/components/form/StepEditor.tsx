@@ -12,11 +12,14 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 export function StepEditor({
+  title,
   steps,
   onChange,
   error,
   onPhotosStored,
 }: {
+  /** Title of the recipe, for AI images. */
+  title: string;
   steps: StepFormRow[];
   onChange: (steps: StepFormRow[]) => void;
   error: string | undefined;
@@ -100,6 +103,7 @@ export function StepEditor({
       </View>
       <StepDialog
         step={editing ? editing.step : undefined}
+        title={title}
         onDismiss={() => setEditing(null)}
         onSave={save}
         onRemove={editing?.index != null ? remove : undefined}

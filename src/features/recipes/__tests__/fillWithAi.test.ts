@@ -64,6 +64,17 @@ describe('fill in details with AI', () => {
     expect(emptyFields({ ...base(), cuisine: 'cuisine.italian' })).not.toContain('cuisine');
   });
 
+  // Found on the phone: a finished recipe always said "1 detail is missing" (its description),
+  // which the AI is never asked for.
+  it('counts nothing as missing that the AI cannot answer or that is rightly empty', () => {
+    const missing = emptyFields(base());
+    expect(missing).not.toContain('description');
+    expect(missing).not.toContain('themeIds');
+    // Tiramisu is prepared, not cooked.
+    expect(emptyFields({ ...base(), prepMin: '30' })).not.toContain('cookMin');
+    expect(emptyFields({ ...base(), cookMin: '30' })).toContain('prepMin');
+  });
+
   it('turns the enrich answer into values placed in the library, never the title', () => {
     const values = draftValues(enrichmentDraft(enrichment, 'en'), 'en', catalog);
     expect(values).toMatchObject({

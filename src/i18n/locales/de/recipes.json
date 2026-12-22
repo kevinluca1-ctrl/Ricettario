@@ -73,8 +73,6 @@
     "noSteps": "Noch keine Schritte.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variante von",
-    "variants": "Varianten",
     "variantBadge": "Variante: {{type}}",
     "short": {
       "prep": "Vorb.",
@@ -128,7 +126,8 @@
       "restMin": "Ruhen (Min.)",
       "notes": "Notizen",
       "sourceAttribution": "Quelle (Buch, Person, Website)",
-      "dishLocalName": "Lokaler Name des Gerichts"
+      "dishLocalName": "Lokaler Name des Gerichts",
+      "origins": "Herkunft"
     },
     "addIngredient": "Zutat hinzufügen",
     "addGroup": "Gruppe",
@@ -177,7 +176,10 @@
       "photosHint": "Werden beim Kochen groß bei diesem Schritt gezeigt.",
       "camera": "Kamera",
       "gallery": "Galerie",
-      "removePhoto": "Foto {{index}} entfernen"
+      "removePhoto": "Foto {{index}} entfernen",
+      "ai": "Mit KI erzeugen",
+      "aiWorking": "Bild wird erzeugt",
+      "aiBadge": "KI"
     },
     "ok": "OK",
     "cancel": "Abbrechen",
@@ -208,7 +210,8 @@
     "more": {
       "title": "Weitere Angaben (freiwillig)",
       "hint": "Zeiten, Schwierigkeit, Küche, Herkunft, Geräte, Notizen"
-    }
+    },
+    "keep": "Übernehmen"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -356,7 +359,10 @@
     "confirm": "Erstellen",
     "cancel": "Abbrechen",
     "creating": "Variante wird erstellt …",
-    "failed": "Die Variante konnte nicht erstellt werden."
+    "failed": "Die Variante konnte nicht erstellt werden.",
+    "group": "Original und Varianten",
+    "original": "Original",
+    "difference": "Anders hier: {{text}}"
   },
   "scaling": {
     "fewer": "Weniger Portionen",
@@ -790,8 +796,7 @@
     "nothing": "Die KI hat nichts zu ergänzen gefunden.",
     "button": "Leere Felder mit KI füllen",
     "writes": "Schreibt fehlende Zutaten, Schritte und Angaben. Was du eingetragen hast, bleibt.",
-    "details_one": "{{count}} Angabe fehlt. Was du eingetragen hast, bleibt.",
-    "details_other": "{{count}} Angaben fehlen. Was du eingetragen hast, bleibt."
+    "details": "Noch leer: {{fields}}. Was du eingetragen hast, bleibt."
   },
   "search": {
     "placeholder": "Rezepte, Zutaten, Einstellungen suchen",

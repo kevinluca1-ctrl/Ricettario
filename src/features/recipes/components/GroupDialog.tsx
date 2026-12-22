@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { Button, Dialog, HelperText, Portal, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { newId } from '@/lib/id';
+import { tidyText } from '@/lib/tidyText';
 import type { GroupFormItem } from '../form';
+import { EditDialogActions } from './form/EditDialogActions';
 
 type Props = {
   group: GroupFormItem | null | undefined;
@@ -27,14 +28,21 @@ function GroupDialogContent({
   onRemove,
 }: Props & { group: GroupFormItem | null }) {
   const { t } = useTranslation('recipes');
-  const theme = useTheme();
   const [label, setLabel] = useState(group?.label ?? '');
   const [submitted, setSubmitted] = useState(false);
   const error = submitted && label.trim() === '';
+  const changed = label !== (group?.label ?? '');
+  // A tap beside the window or the back button keeps what was typed.
+  const keep = () => {
+    setSubmitted(true);
+    const clean = tidyText(label);
+    if (clean === '') return;
+    onSave({ key: group?.key ?? newId(), kind: 'group', label: clean });
+  };
 
   return (
     <Portal>
-      <Dialog visible onDismiss={onDismiss}>
+      <Dialog visible onDismiss={changed ? keep : onDismiss}>
         <Dialog.Title>
           {group ? t('form.groupDialog.editTitle') : t('form.groupDialog.addTitle')}
         </Dialog.Title>
@@ -49,29 +57,14 @@ function GroupDialogContent({
           />
           {error ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
         </Dialog.Content>
-        <Dialog.Actions>
-          {onRemove ? (
-            <Button textColor={theme.colors.error} onPress={onRemove} style={styles.remove}>
-              {t('form.remove')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('form.cancel')}</Button>
-          <Button
-            testID="group-ok"
-            onPress={() => {
-              setSubmitted(true);
-              if (label.trim() === '') return;
-              onSave({ key: group?.key ?? newId(), kind: 'group', label: label.trim() });
-            }}
-          >
-            {t('form.ok')}
-          </Button>
-        </Dialog.Actions>
+        <EditDialogActions
+          changed={changed}
+          onRemove={onRemove}
+          onDiscard={onDismiss}
+          onKeep={keep}
+          keepTestID="group-ok"
+        />
       </Dialog>
     </Portal>
   );
 }
-
-const styles = StyleSheet.create({
-  remove: { marginRight: 'auto' },
-});
