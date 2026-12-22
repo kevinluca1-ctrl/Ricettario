@@ -46,7 +46,15 @@
     },
     "photo": "Titelfoto",
     "create": "PDF erstellen",
-    "failed": "Die Datei konnte nicht erstellt werden."
+    "failed": "Die Datei konnte nicht erstellt werden.",
+    "stepPhotos": "Bilder der Schritte",
+    "layout": {
+      "label": "Gedacht für",
+      "print": "Drucken",
+      "phone": "Handy",
+      "printHint": "DIN A4, weißer Hintergrund, Zutaten in zwei Spalten.",
+      "phoneHint": "Schmale Seiten mit großer Schrift, ohne Zoomen lesbar."
+    }
   },
   "format": {
     "text": "Text",

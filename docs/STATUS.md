@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (Phase 14: Discover, wider and your own)
+Last updated: 2026-12-22 (shared files: names, print or phone, step pictures)
 
 ## Where we are
 
@@ -547,7 +547,6 @@ themselves on the phone.
 - **Shops:** added from the shop list, and the shop can be noted when typing in stock.
 - **Fixed:** the unit list could stay shut after a quick tap (Paper's menu hides itself at the end of
   its first animation).
-- Phone checks 63 to 75.
 - Next: Phase 12 (profile) waits for approval in `docs/PLAN.md`. Phase 13 (groups, feed) is an idea for
   much later.
 
@@ -578,8 +577,22 @@ migration 0022 runs by itself. Decisions: ADR-0022.
 - Dish names, times and key foods were written from general knowledge and checked by tests for
   form, not by a cook from each country. Corrections are welcome.
 - The user's name and year stand at the very bottom of Settings.
-- Not checked on a phone: AUDIT 81 to 87.
+- Confirmed on the phone 2026-12-22 (AUDIT 63 to 87).
 - Proposed, not approved: Phase 15 (suggestions from the app).
+
+## Shared files (2026-12-22)
+
+- Names come from `shareFileName` (`src/features/export/fileName.ts`): recipe, the profile name when
+  it may stand on a PDF, date, for example `Spaghetti-alla-carbonara_Kevin_2026-12-22.pdf`. The recipe
+  comes first because chats cut the end of long names. Before, a PDF had the random name of the
+  print service.
+- `PdfStyle.layout`: `print` (A4, white, two columns; before it was US Letter) or `phone` (360 x 720
+  points, one column, large text). Also for several recipes at once.
+- Step pictures (`stepPicturesFor`): shrunk to 1000 pixels, in PDF and Word, on by default, the
+  switch shows only when a step has one. AI images carry their label. Several recipes at once still
+  go out without step pictures.
+- Not checked on a phone: AUDIT 88 to 90. The pages were looked at in the Mac's WebKit; Android
+  prints with Chromium, so page breaks may fall differently.
 
 ## Waiting for the user
 

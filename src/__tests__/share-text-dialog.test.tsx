@@ -17,6 +17,15 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { lightTheme } from '@/theme';
 
+jest.mock('@/features/export/pdf', () => ({
+  coverFor: async () => null,
+  stepPicturesFor: async (detail: { steps: unknown[] }, aiLabel: string) =>
+    detail.steps.map(() => [{ dataUri: 'data:image/jpeg;base64,STEP', credit: aiLabel }]),
+  renderPdf: jest.fn(),
+  shareDocx: jest.fn(),
+  sharePdf: jest.fn(),
+}));
+
 function viewOf(
   detail: RecipeDetail,
   translations: TranslationRow[] = [],
@@ -131,8 +140,10 @@ describe('share as text', () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId('share-file'));
     });
-    const [html, title] = makePdf.mock.calls[0] as [string, string];
-    expect(title).toBe('Soup');
+    const [html, fileName] = makePdf.mock.calls[0] as [string, string];
+    expect(fileName).toMatch(/^Soup_\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(html).toContain('column-count: 2');
+    expect(screen.queryByTestId('pdf-step-photos')).toBeNull();
     expect(html).toContain('<h1>Soup</h1>');
     expect(html).toContain('#8a3b12');
     expect(html).toContain('Helvetica');
@@ -198,5 +209,56 @@ describe('share as text', () => {
     expect(message).toContain('• 200 ml Milch');
     expect(message).toContain('1. 5 Minuten braten.');
     expect(message).not.toContain('Fry');
+  });
+
+  it('makes a phone page, with the step pictures only when they are wanted', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const id = createRecipe(db, {
+      title: 'Käse & Brot',
+      ingredients: [{ rawText: 'Brot' }],
+      steps: [
+        {
+          text: 'Schneiden.',
+          photos: [{ path: 'photos/a.jpg' }],
+        },
+      ],
+    });
+    const makePdf = jest.fn().mockResolvedValue(undefined);
+    await initI18n('en');
+    await render(
+      <LanguageProvider initialPreference="en" initialLanguage="en">
+        <PaperProvider theme={lightTheme}>
+          <StaticDatabaseProvider db={db}>
+            <PreferencesProvider>
+              <ShareTextDialog
+                visible
+                view={viewOf(getRecipe(db, id)!)}
+                onTranslate={jest.fn()}
+                servings={4}
+                nutritionInputs={[]}
+                family={null}
+                onDismiss={jest.fn()}
+                makePdf={makePdf}
+              />
+            </PreferencesProvider>
+          </StaticDatabaseProvider>
+        </PaperProvider>
+      </LanguageProvider>,
+    );
+    const press = async (testID: string) =>
+      act(async () => fireEvent.press(screen.getByTestId(testID)));
+    await press('share-format-pdf');
+    await press('pdf-layout-phone');
+    await press('share-file');
+    const [withPictures, fileName] = makePdf.mock.calls[0] as [string, string];
+    expect(fileName).toMatch(/^Käse-Brot_\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(withPictures).not.toContain('column-count');
+    expect(withPictures).toContain('base64,STEP');
+    expect(withPictures).toContain('AI image, not a real photo');
+
+    await act(async () => fireEvent(screen.getByTestId('pdf-step-photos'), 'valueChange', false));
+    await press('share-file');
+    expect(makePdf.mock.calls[1]?.[0]).not.toContain('base64,STEP');
   });
 });

@@ -46,7 +46,15 @@
     },
     "photo": "Cover photo",
     "create": "Create PDF",
-    "failed": "The file could not be created."
+    "failed": "The file could not be created.",
+    "stepPhotos": "Step pictures",
+    "layout": {
+      "label": "Made for",
+      "print": "Printing",
+      "phone": "Phone",
+      "printHint": "A4 pages, white background, ingredients in two columns.",
+      "phoneHint": "Narrow pages with large text, readable without zooming."
+    }
   },
   "format": {
     "text": "Text",

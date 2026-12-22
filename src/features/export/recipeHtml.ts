@@ -6,6 +6,15 @@ import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './r
 export const PDF_THEMES = ['classic', 'modern', 'rustic'] as const;
 export type PdfTheme = (typeof PDF_THEMES)[number];
 export type PdfFont = 'serif' | 'sans';
+/** A4 to print, or narrow pages with large text to read on a phone without zooming. */
+export const PDF_LAYOUTS = ['print', 'phone'] as const;
+export type PdfLayout = (typeof PDF_LAYOUTS)[number];
+
+/** Page size in points, for the print service. */
+export const PAGE_SIZE: Record<PdfLayout, { width: number; height: number }> = {
+  print: { width: 595, height: 842 },
+  phone: { width: 360, height: 720 },
+};
 
 export type PdfStyle = {
   theme: PdfTheme;
@@ -13,6 +22,7 @@ export type PdfStyle = {
   accent: string | null;
   /** null keeps the theme's own. */
   font: PdfFont | null;
+  layout: PdfLayout;
 };
 
 type Tokens = { accent: string; font: PdfFont; paper: string; rule: string };
@@ -28,7 +38,12 @@ const FONT_STACK: Record<PdfFont, string> = {
   sans: "'Helvetica Neue', Arial, sans-serif",
 };
 
-export const DEFAULT_PDF_STYLE: PdfStyle = { theme: 'classic', accent: null, font: null };
+export const DEFAULT_PDF_STYLE: PdfStyle = {
+  theme: 'classic',
+  accent: null,
+  font: null,
+  layout: 'print',
+};
 
 export const isHexColor = (value: string): boolean => /^#[0-9a-fA-F]{6}$/.test(value);
 
@@ -52,6 +67,25 @@ export function escapeHtml(text: string): string {
 }
 
 export type PdfCover = { dataUri: string; credit: string | null };
+/** The photos of each step, in the order of the steps. */
+export type StepPictures = readonly (readonly PdfCover[])[];
+
+const PRINT_CSS = `
+ul { column-count: 2; column-gap: 18pt; }
+.cover img { max-height: 90mm; }
+.steps figure { display: inline-block; vertical-align: top; max-width: 48%; margin: 6pt 6pt 0 0; }
+.steps img { max-height: 45mm; }`;
+
+const PHONE_CSS = `
+body { font-size: 14pt; }
+h1 { font-size: 23pt; line-height: 1.2; }
+h2 { font-size: 17pt; }
+.facts { font-size: 13pt; } .aka, .macros { font-size: 12pt; }
+figcaption, footer { font-size: 10pt; }
+ul li { margin-bottom: 6pt; } ol li { margin-bottom: 12pt; }
+.cover img { max-height: 240pt; }
+.steps figure { margin: 8pt 0 0; }
+.steps img { max-height: 190pt; }`;
 
 /** Several recipes as one page after another, each made by `recipeToHtml` with the same style. */
 export function joinPages(pages: readonly string[]): string {
@@ -66,12 +100,19 @@ export function joinPages(pages: readonly string[]): string {
   return `${head}${sections.join('')}</body></html>`;
 }
 
+const figure = (picture: PdfCover, attributes = ''): string =>
+  `<figure${attributes}><img src="${picture.dataUri}" alt="" />${
+    picture.credit ? `<figcaption>${escapeHtml(picture.credit)}</figcaption>` : ''
+  }</figure>`;
+
 export function recipeToHtml(
   recipe: RecipeExport,
   labels: ExportLabels,
   style: PdfStyle = DEFAULT_PDF_STYLE,
   cover: PdfCover | null = null,
+  stepPictures: StepPictures = [],
 ): string {
+  const phone = style.layout === 'phone';
   const base = pdfTokens(style);
   const accent = base.accent;
   const font = FONT_STACK[base.font];
@@ -103,37 +144,45 @@ export function recipeToHtml(
     })
     .join('');
 
-  const steps = recipe.steps
-    .map((step) => {
-      const extras = stepExtras(step, labels);
-      const tail = extras.length > 0 ? ` <span class="note">(${e(extras.join(', '))})</span>` : '';
-      return `<li>${e(step.text)}${tail}</li>`;
-    })
-    .join('');
-
-  const photo = cover
-    ? `<figure><img src="${cover.dataUri}" alt="" />${cover.credit ? `<figcaption>${e(cover.credit)}</figcaption>` : ''}</figure>`
+  const steps = recipe.steps.map((step, index) => {
+    const extras = stepExtras(step, labels);
+    const tail = extras.length > 0 ? ` <span class="note">(${e(extras.join(', '))})</span>` : '';
+    const pictures = (stepPictures[index] ?? []).map((picture) => figure(picture)).join('');
+    // A block of its own: next to the text, a picture would cover the last line.
+    const block = pictures ? `<div>${pictures}</div>` : '';
+    return `<li>${e(step.text)}${tail}${block}</li>`;
+  });
+  // The heading and the first step stay together, so no page ends with a bare heading.
+  const [firstStep, ...otherSteps] = steps;
+  const method = firstStep
+    ? `<div class="keep"><h2>${e(labels.method)}</h2><ol class="steps">${firstStep}</ol></div>${
+        otherSteps.length > 0 ? `<ol class="steps" start="2">${otherSteps.join('')}</ol>` : ''
+      }`
     : '';
+
+  const photo = cover ? figure(cover, ' class="cover"') : '';
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8" />
 <style>
-@page { margin: 18mm; }
-body { font-family: ${font}; color: #222; background: ${base.paper}; line-height: 1.45; font-size: 11pt; margin: 0; }
+@page { margin: ${phone ? '16pt' : '18mm'}; }
+body { font-family: ${font}; color: #222; background: ${phone ? base.paper : '#ffffff'}; line-height: 1.45; font-size: 11pt; margin: 0; }
 h1 { color: ${accent}; font-size: 24pt; margin: 0 0 4pt; }
 h2 { color: ${accent}; font-size: 13pt; border-bottom: 1.5pt solid ${base.rule}; padding-bottom: 2pt; margin: 18pt 0 8pt; }
 .facts { color: #555; margin: 0 0 8pt; }
 .aka, .macros { color: #555; margin: 2pt 0; font-size: 10pt; }
-figure { margin: 10pt 0; } img { width: 100%; max-height: 90mm; object-fit: cover; border-radius: 4pt; }
+figure { margin: 10pt 0; } img { border-radius: 4pt; max-width: 100%; }
+.cover img { width: 100%; object-fit: cover; }
+.steps li { break-inside: avoid-page; } figure, .tip, .keep { break-inside: avoid; } h2 { break-after: avoid; }
 figcaption { font-size: 8pt; color: #777; margin-top: 2pt; }
-ul { list-style: none; padding: 0; margin: 0; column-count: 2; column-gap: 18pt; }
+ul { list-style: none; padding: 0; margin: 0; }
 ul li { break-inside: avoid; margin: 0 0 3pt; }
 li.group { font-weight: bold; color: ${accent}; margin-top: 6pt; }
 .amount { font-weight: bold; }
 .note { color: #666; }
 ol { padding-left: 18pt; margin: 0; } ol li { margin: 0 0 6pt; padding-left: 2pt; }
 .tip { background: ${base.rule}55; border-left: 3pt solid ${accent}; padding: 6pt 8pt; margin-top: 14pt; }
-footer { margin-top: 20pt; font-size: 8pt; color: #888; }
+footer { margin-top: 20pt; font-size: 8pt; color: #888; }${phone ? PHONE_CSS : PRINT_CSS}
 </style></head>
 <body>
 <h1>${e(recipe.title)}</h1>
@@ -145,7 +194,7 @@ ${macros}
 ${photo}
 <h2>${e(labels.ingredients)}</h2>
 <ul>${lines}</ul>
-${steps ? `<h2>${e(labels.method)}</h2><ol>${steps}</ol>` : ''}
+${method}
 ${recipe.tip ? `<div class="tip"><strong>${e(labels.tip)}:</strong> ${e(recipe.tip)}</div>` : ''}
 ${recipe.goodToKnow ? `<div class="tip"><strong>${e(labels.goodToKnow)}:</strong> ${e(recipe.goodToKnow)}</div>` : ''}
 <footer>${recipe.source ? `${e(labels.source)}: ${e(recipe.source)} · ` : ''}${e(labels.createdWith)}</footer>

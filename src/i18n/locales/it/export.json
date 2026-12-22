@@ -46,7 +46,15 @@
     },
     "photo": "Foto di copertina",
     "create": "Crea PDF",
-    "failed": "Impossibile creare il file."
+    "failed": "Impossibile creare il file.",
+    "stepPhotos": "Foto dei passaggi",
+    "layout": {
+      "label": "Pensato per",
+      "print": "Stampa",
+      "phone": "Telefono",
+      "printHint": "Pagine A4, sfondo bianco, ingredienti su due colonne.",
+      "phoneHint": "Pagine strette con testo grande, leggibili senza zoom."
+    }
   },
   "format": {
     "text": "Testo",

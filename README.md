@@ -243,7 +243,7 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 
 ### Share and keep safe
 
-- **Share** as text for WhatsApp, as a PDF in three looks, or as a Word file, in any language the recipe has
+- **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
 - **Manual backup and restore** as one ZIP with recipes and photos
 - **Guided tour** through all features in twelve short steps, available again in the settings

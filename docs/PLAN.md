@@ -850,8 +850,8 @@ estimate are pure functions with unit tests. Plan first, then implement.
 
 ### Phase 11: Selecting, recycle bin, homes and dictation
 
-- [ ] Approved 2026-12-22 and built the same day in this order (ADR-0018, 0019, 0020). Ticked after
-  phone checks 63 to 72.
+- [x] Approved 2026-12-22 and built the same day in this order (ADR-0018, 0019, 0020). Phone checks
+  63 to 72 passed.
 
 **11.1 Recycle bin.** What is deleted moves whole into one table (ADR-0018): recipes, stock,
 shopping lines, photos, own ingredients, shops, prices, homes and places. Every delete asks first, then offers
@@ -894,7 +894,7 @@ all stock; a deleted recipe comes back with photos, steps and translations.
 
 ### Phase 12: Your profile
 
-- [ ] Approved and built 2026-12-22; the phone checks 76 to 80 in docs/AUDIT.md are open.
+- [x] Approved and built 2026-12-22. Phone checks 76 to 80 passed.
 
 A page about the user, stored on the phone like everything else. It needs no account and nothing
 is sent anywhere; Phase 13 can later show parts of it to others, each only when switched on.
@@ -993,7 +993,7 @@ an account the app is unchanged.
 
 ### Phase 14: Discover, wider and your own
 
-- [x] Approved and built 2026-12-22. Phone checks 81 to 87 are open.
+- [x] Approved and built 2026-12-22. Phone checks 81 to 87 passed.
 
 Different from the plan: 274 new dishes instead of 250. Nine season calendars instead of ten: no
 public source for Poland covers the whole year in readable form, so the app says so and offers

@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { escapeHtml, isHexColor, recipeToHtml, type PdfStyle } from '../recipeHtml';
+import { escapeHtml, isHexColor, PAGE_SIZE, recipeToHtml, type PdfStyle } from '../recipeHtml';
 import type { ExportLabels, RecipeExport } from '../recipeText';
 
 const labels: ExportLabels = {
@@ -43,6 +43,7 @@ const style = (extra: Partial<PdfStyle> = {}): PdfStyle => ({
   theme: 'classic',
   accent: null,
   font: null,
+  layout: 'print',
   ...extra,
 });
 
@@ -87,6 +88,31 @@ describe('recipe as html', () => {
     expect(withPhoto).toContain('<img src="data:image/jpeg;base64,AAAA"');
     expect(withPhoto).toContain('Jane Doe, CC BY-SA 4.0');
     expect(recipeToHtml(recipe, labels)).not.toContain('<img');
+  });
+
+  it('has a phone layout: one column, large text, narrow page', () => {
+    const print = recipeToHtml(recipe, labels, style());
+    const phone = recipeToHtml(recipe, labels, style({ layout: 'phone', theme: 'rustic' }));
+    expect(print).toContain('column-count: 2');
+    expect(phone).not.toContain('column-count');
+    expect(phone).toContain('body { font-size: 14pt; }');
+    expect(phone).toContain('#fbf6ee');
+    // Printed pages stay white: a tinted one costs ink.
+    expect(recipeToHtml(recipe, labels, style({ theme: 'rustic' }))).not.toContain('#fbf6ee');
+    expect(PAGE_SIZE.phone.width).toBeLessThan(PAGE_SIZE.print.width);
+  });
+
+  it('puts the pictures of a step under that step, with their credit', () => {
+    const steps = [{ text: 'One' }, { text: 'Two' }].map((step) => ({
+      ...step,
+      temperatureC: null,
+      durationSec: null,
+    }));
+    const picture = { dataUri: 'data:image/jpeg;base64,BBBB', credit: 'AI <image>' };
+    const html = recipeToHtml({ ...recipe, steps }, labels, style(), null, [[], [picture]]);
+    expect(html).toContain('<li>One</li></ol></div><ol class="steps" start="2">');
+    expect(html).toMatch(/<li>Two<div><figure><img src="data:image\/jpeg;base64,BBBB"/);
+    expect(html).toContain('AI &lt;image&gt;');
   });
 
   it('has no em dash', () => {
