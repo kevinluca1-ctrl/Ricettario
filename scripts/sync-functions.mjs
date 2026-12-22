@@ -29,6 +29,8 @@ const FILES = [
   'src/features/import/ai/ideas.ts',
   'src/features/import/ai/learn.ts',
   'src/features/import/ai/compose.ts',
+  'src/features/import/ai/dictateStock.ts',
+  'src/features/import/ai/dictateRecipe.ts',
   'src/features/import/ai/modes.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');

@@ -39,6 +39,7 @@ export default function SettingsScreen() {
     unitSystem,
     onlineSuggestions,
     aiOnImport,
+    speechService,
     askPriceOnCheck,
     scanRegion,
     householdItems,
@@ -161,6 +162,15 @@ export default function SettingsScreen() {
             value={aiOnImport}
             onChange={(value) => setPreference('aiOnImport', value)}
             testID="toggle-ai-on-import"
+          />
+          <SwitchRow
+            divider
+            icon="microphone-outline"
+            title={t('settings.online.speechService')}
+            description={t('settings.online.speechServiceDescription')}
+            value={speechService}
+            onChange={(value) => setPreference('speechService', value)}
+            testID="toggle-speech-service"
           />
         </CardGroup>
 

@@ -841,7 +841,9 @@
       "tour": "Giro guidato dell'app",
       "privacy": "Privacy",
       "trash": "Cestino",
-      "homes": "Case e dispense"
+      "homes": "Case e dispense",
+      "dictateStock": "Detta la dispensa",
+      "speechService": "Servizio vocale per dettare"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },

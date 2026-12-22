@@ -458,6 +458,8 @@ export type StockArrival = {
   priceCents: number | null;
   storeId: string | null;
   barcode: string | null;
+  /** Something with a date is always its own row. */
+  expiresOn?: string | null;
 };
 
 /** The usual place of a food; a food the library does not know is placed by its name. */
@@ -486,8 +488,9 @@ export function putInStock(tx: Writer, arrival: StockArrival, now: number): void
     },
     arrival.homeId,
   );
+  const expiresOn = arrival.expiresOn ?? null;
   const same =
-    arrival.kind === 'food'
+    arrival.kind === 'food' && expiresOn === null
       ? tx
           .select()
           .from(inventoryItems)
@@ -534,7 +537,7 @@ export function putInStock(tx: Writer, arrival: StockArrival, now: number): void
       unit,
       location,
       placeId,
-      expiresOn: null,
+      expiresOn,
       note: null,
       priceCents: arrival.priceCents,
       storeId: arrival.storeId,

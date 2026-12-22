@@ -431,6 +431,14 @@ export default function PantryScreen() {
               testID: 'stock-scan',
             },
             {
+              key: 'dictate',
+              icon: 'microphone-outline',
+              title: t('dictate.title'),
+              description: t('addMenu.dictateHint'),
+              onPress: () => router.push('/pantry/dictate'),
+              testID: 'stock-dictate',
+            },
+            {
               key: 'shelf',
               icon: 'fridge-outline',
               title: t('shelf.title'),

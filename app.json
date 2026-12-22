@@ -69,7 +69,14 @@
           "androidMultiIntentFilters": ["image/*"]
         }
       ],
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "The microphone is used only while you dictate a recipe or your stock.",
+          "speechRecognitionPermission": "Your speech is turned into text so you do not have to type."
+        }
+      ]
     ],
     "scheme": "ricettario",
     "experiments": {

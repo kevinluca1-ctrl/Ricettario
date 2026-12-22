@@ -8,6 +8,8 @@ import { recognizeDish, recognizeRequestSchema } from './recognize';
 import { inventoryRequestSchema, recognizeInventory } from './inventory';
 import { ideasRequestSchema, suggestIdeas } from './ideas';
 import { composeRecipe, composeRequestSchema } from './compose';
+import { dictateRecipe, dictateRecipeRequestSchema } from './dictateRecipe';
+import { dictateStock, dictateStockRequestSchema } from './dictateStock';
 import { learnRequestSchema, writeLearnCard } from './learn';
 import { readReceipt, receiptRequestSchema } from './receipt';
 import { familyRequestSchema, suggestFamily } from './family';
@@ -19,7 +21,14 @@ export type ModeAnswer = { status: number; body: unknown };
 const bad: ModeAnswer = { status: 400, body: { error: 'bad_request' } };
 
 function failed(
-  reason: 'invalid' | 'model_error' | 'not_a_dish' | 'not_a_receipt' | 'nothing_seen' | 'not_known',
+  reason:
+    | 'invalid'
+    | 'model_error'
+    | 'not_a_recipe'
+    | 'not_a_dish'
+    | 'not_a_receipt'
+    | 'nothing_seen'
+    | 'not_known',
 ): ModeAnswer {
   return { status: reason === 'model_error' ? 502 : 422, body: { error: reason } };
 }
@@ -129,6 +138,26 @@ export async function handleMode(
     return {
       status: 200,
       body: { recipe: result.recipe, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'dictate_recipe') {
+    const request = dictateRecipeRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await dictateRecipe(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { recipe: result.recipe, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'dictate_stock') {
+    const request = dictateStockRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await dictateStock(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { stock: result.stock, promptVersion: result.promptVersion, model: result.model },
     };
   }
   if (body.mode === 'learn') {

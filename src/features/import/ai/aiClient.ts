@@ -12,6 +12,12 @@ import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredi
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
 import { ideasSchema, type Ideas } from './ideas';
+import {
+  dictatedRecipeSchema,
+  type DictatedRecipe,
+  type DictateRecipeRequest,
+} from './dictateRecipe';
+import { dictatedStockSchema, type DictatedStock, type DictateStockRequest } from './dictateStock';
 import { composedSchema, type Composed, type ComposeRequest } from './compose';
 import { learnSchema, type LearnSubject, type LearnText } from './learn';
 import { inventorySchema, type SeenInventory } from './inventory';
@@ -347,5 +353,35 @@ export async function composeWithAi(
   client: SupabaseClient | null = getSupabase(),
 ): Promise<CallResult<Composed>> {
   const result = await callMode({ mode: 'compose', ...input }, composeAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.recipe } : result;
+}
+
+const dictateStockAnswerSchema = z.object({ stock: dictatedStockSchema });
+
+/** Sorts a spoken inventory into foods. The app checks every value against the words. */
+export async function dictateStockWithAi(
+  input: DictateStockRequest,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<DictatedStock>> {
+  const result = await callMode(
+    { mode: 'dictate_stock', ...input },
+    dictateStockAnswerSchema,
+    client,
+  );
+  return result.ok ? { ok: true, data: result.data.stock } : result;
+}
+
+const dictateRecipeAnswerSchema = z.object({ recipe: dictatedRecipeSchema });
+
+/** Writes a spoken recipe down, with quotes for what was said and none for what was added. */
+export async function dictateRecipeWithAi(
+  input: DictateRecipeRequest,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<DictatedRecipe>> {
+  const result = await callMode(
+    { mode: 'dictate_recipe', ...input },
+    dictateRecipeAnswerSchema,
+    client,
+  );
   return result.ok ? { ok: true, data: result.data.recipe } : result;
 }

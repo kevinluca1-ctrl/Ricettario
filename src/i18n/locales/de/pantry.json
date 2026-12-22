@@ -267,7 +267,8 @@
     "typeHint": "Name, Menge, Ort, Haltbarkeit",
     "scanHint": "Die Packung wird für dich ausgefüllt",
     "receiptHint": "Der ganze Einkauf mit Preisen auf einmal",
-    "shelfHint": "Die KI listet auf, was sie sieht"
+    "shelfHint": "Die KI listet auf, was sie sieht",
+    "dictateHint": "Vorlesen, was da ist"
   },
   "shelf": {
     "title": "Vorrat fotografieren",
@@ -388,5 +389,26 @@
     "deleteHomeNote": "Vorräte darin: {{items}}, Zeilen auf der Einkaufsliste: {{lines}}. Sie gehen mit in den Papierkorb.",
     "deletePlaceNote_one": "{{count}} Eintrag darin geht mit in den Papierkorb.",
     "deletePlaceNote_other": "{{count}} Einträge darin gehen mit in den Papierkorb."
+  },
+  "dictate": {
+    "title": "Vorrat diktieren",
+    "body": "Lies vor, was da ist: Menge, Lebensmittel, Datum und Ort. Ein Ort gilt, bis du den nächsten nennst.",
+    "example": "Zum Beispiel: \"Im Kühlschrank zwei Liter Milch bis 15. März und ein Stück Butter. Im Gefrierschrank im Keller drei Packungen Erbsen.\"",
+    "label": "Was ist da?",
+    "read": "Liste erstellen",
+    "working": "Die KI ordnet, was du gesagt hast.",
+    "nothing": "Im Text ist kein Lebensmittel zu finden. Ergänze ihn und versuche es noch einmal.",
+    "found_one": "{{count}} Sache erkannt",
+    "found_other": "{{count}} Sachen erkannt",
+    "hint": "Was du nicht gesagt hast, bleibt leer und ist farbig markiert. Tippe auf eine Zeile, um sie zu ändern.",
+    "newPlaces": "Neue Lagerorte anlegen",
+    "placeMissing": "Ort nicht genannt: {{place}}",
+    "until": "Haltbar bis {{date}}",
+    "noDate": "Kein Datum genannt",
+    "household": "Haushaltsartikel. Mit dem Speichern werden Haushaltsartikel im Vorrat angezeigt.",
+    "notHeard": "So nicht im Text gefunden, bitte prüfen",
+    "again": "Zurück zum Text",
+    "leave": "Es ist noch nichts gespeichert. Der gesprochene Text geht verloren.",
+    "newPlace": "Neuer Lagerort: {{place}}"
   }
 }

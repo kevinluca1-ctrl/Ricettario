@@ -67,7 +67,7 @@ const minutes = z
   .transform((value) => (value ? Math.round(value) : null));
 
 /** A unit the app does not know ("handful") moves to `unitText`; an amount of 0 is no amount. */
-function tidyItem(value: unknown): unknown {
+export function tidyItem(value: unknown): unknown {
   if (typeof value !== 'object' || value === null) return value;
   const item = { ...(value as Record<string, unknown>) };
   if (item.quantity === 0) item.quantity = null;
@@ -78,20 +78,18 @@ function tidyItem(value: unknown): unknown {
   return item;
 }
 
-const itemSchema = z.preprocess(
-  tidyItem,
-  z.object({
-    name: text(120),
-    quantity: optionalNumber(z.number().positive().max(100000)),
-    unit: z
-      .enum(UNIT_CODES)
-      .nullish()
-      .transform((value) => value ?? null),
-    unitText: optionalText(40),
-    preparation: optionalText(160),
-    optional: z.boolean().nullish().transform(Boolean),
-  }),
-);
+export const itemShape = {
+  name: text(120),
+  quantity: optionalNumber(z.number().positive().max(100000)),
+  unit: z
+    .enum(UNIT_CODES)
+    .nullish()
+    .transform((value) => value ?? null),
+  unitText: optionalText(40),
+  preparation: optionalText(160),
+  optional: z.boolean().nullish().transform(Boolean),
+};
+const itemSchema = z.preprocess(tidyItem, z.object(itemShape));
 
 export const composedSchema = z.object({
   localDishName: optionalText(120),

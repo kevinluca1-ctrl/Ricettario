@@ -267,7 +267,8 @@
     "typeHint": "Nome, quantità, luogo, scadenza",
     "scanHint": "La confezione viene compilata per te",
     "receiptHint": "Tutta la spesa con i prezzi in una volta",
-    "shelfHint": "L'IA elenca quello che vede"
+    "shelfHint": "L'IA elenca quello che vede",
+    "dictateHint": "Elenca a voce quello che c'è"
   },
   "shelf": {
     "title": "Fotografa la dispensa",
@@ -388,5 +389,26 @@
     "deleteHomeNote": "Scorte: {{items}}, righe della lista: {{lines}}. Vanno nel cestino insieme.",
     "deletePlaceNote_one": "{{count}} elemento al suo interno va nel cestino insieme.",
     "deletePlaceNote_other": "{{count}} elementi al suo interno vanno nel cestino insieme."
+  },
+  "dictate": {
+    "title": "Detta la dispensa",
+    "body": "Elenca quello che c'è: quantità, alimento, data e posto. Un posto vale finché non ne dici un altro.",
+    "example": "Per esempio: \"In frigo due litri di latte fino al 15 marzo e un pezzo di burro. Nel congelatore in cantina tre confezioni di piselli.\"",
+    "label": "Che cosa c'è?",
+    "read": "Crea la lista",
+    "working": "L'IA ordina quello che hai detto.",
+    "nothing": "Nel testo non c'è nessun alimento. Completalo e riprova.",
+    "found_one": "{{count}} articolo trovato",
+    "found_other": "{{count}} articoli trovati",
+    "hint": "Quello che non hai detto resta vuoto ed è evidenziato a colori. Tocca una riga per modificarla.",
+    "newPlaces": "Aggiungi nuovi posti",
+    "placeMissing": "Posto non detto: {{place}}",
+    "until": "Da consumare entro {{date}}",
+    "noDate": "Nessuna data detta",
+    "household": "Articolo per la casa. Se lo salvi, gli articoli per la casa compaiono nella dispensa.",
+    "notHeard": "Non trovato così nel testo, controlla",
+    "again": "Torna al testo",
+    "leave": "Non è ancora salvato nulla. Quello che hai detto andrà perso.",
+    "newPlace": "Nuovo posto: {{place}}"
   }
 }

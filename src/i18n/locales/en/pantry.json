@@ -267,7 +267,8 @@
     "typeHint": "Name, amount, place, best before",
     "scanHint": "The pack is filled in for you",
     "receiptHint": "The whole shop with prices at once",
-    "shelfHint": "The AI lists what it can see"
+    "shelfHint": "The AI lists what it can see",
+    "dictateHint": "Read out what is there"
   },
   "shelf": {
     "title": "Photograph a shelf",
@@ -388,5 +389,26 @@
     "deleteHomeNote": "Items in it: {{items}}, lines on its shopping list: {{lines}}. They go to the recycle bin with it.",
     "deletePlaceNote_one": "{{count}} item in it goes to the recycle bin with it.",
     "deletePlaceNote_other": "{{count}} items in it go to the recycle bin with it."
+  },
+  "dictate": {
+    "title": "Dictate your stock",
+    "body": "Read out what is there: amount, food, date and place. A place counts until you name the next one.",
+    "example": "For example: \"In the fridge two litres of milk until 15 March and a piece of butter. In the freezer in the basement three packs of peas.\"",
+    "label": "What is there?",
+    "read": "Make the list",
+    "working": "The AI is sorting what you said.",
+    "nothing": "No food was found in the text. Add to it and try again.",
+    "found_one": "{{count}} item found",
+    "found_other": "{{count}} items found",
+    "hint": "What you did not say stays empty and is shown in colour. Tap a line to change it.",
+    "newPlaces": "Add new storage places",
+    "placeMissing": "Place not said: {{place}}",
+    "until": "Best before {{date}}",
+    "noDate": "No date said",
+    "household": "Household item. Saving it switches household items on in your stock.",
+    "notHeard": "Not found in the text like this, please check",
+    "again": "Back to the text",
+    "leave": "Nothing is saved yet. What you said will be lost.",
+    "newPlace": "New storage place: {{place}}"
   }
 }

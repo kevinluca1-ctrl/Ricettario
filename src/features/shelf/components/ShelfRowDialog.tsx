@@ -1,7 +1,7 @@
 // One food from a photo of a shelf, opened to correct it: name and food, amount and place.
 import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
+import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
@@ -15,6 +15,7 @@ import { StableTextInput } from '@/ui';
 
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
+import { isIsoDate } from '@/features/pantry/components/InventoryDialog';
 import { usePlaces } from '@/features/pantry/usePlaces';
 import type { ShelfRow } from '../shelf';
 
@@ -37,6 +38,11 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
   const [unit, setUnit] = useState<string | null>(row.unit);
   const places = usePlaces();
   const [where, setWhere] = useState<WhereToPut>(row);
+  const [placeChosen, setPlaceChosen] = useState(false);
+  const newPlace = placeChosen ? null : row.newPlace;
+  const dated = row.expiresOn !== undefined;
+  const [expires, setExpires] = useState(row.expiresOn ?? '');
+  const dateBad = expires.trim() !== '' && !isIsoDate(expires.trim());
 
   const parsed = parseQuantity(quantity);
   const quantityBad = !parsed.ok || (parsed.value !== null && parsed.value <= 0);
@@ -46,7 +52,7 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
   const suggestions = suggest ? matchIngredients(foods, name, language, 4) : [];
 
   const apply = () => {
-    if (quantityBad || nameBad) return;
+    if (quantityBad || nameBad || dateBad) return;
     const amount = parsed.ok ? parsed.value : null;
     onApply({
       ...row,
@@ -57,6 +63,8 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
       unit: amount === null ? null : (unit ?? 'pc'),
       location: where.location,
       placeId: where.placeId,
+      ...(dated ? { expiresOn: expires.trim() || null } : {}),
+      ...(placeChosen ? { newPlace: null } : {}),
       include: true,
     });
   };
@@ -102,12 +110,39 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
               testID="shelf-line-amount"
             />
             <Text variant="titleSmall">{t('dialog.location')}</Text>
+            {newPlace ? (
+              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                {t('dictate.newPlace', {
+                  place: newPlace.spot
+                    ? t('homes.placeAt', {
+                        place: t(`locations.${newPlace.kind}`),
+                        spot: newPlace.spot,
+                      })
+                    : t(`locations.${newPlace.kind}`),
+                })}
+              </Text>
+            ) : null}
             <PlacePicker
               from={places}
-              value={where}
-              onChange={setWhere}
+              value={newPlace ? null : where}
+              onChange={(next) => {
+                setWhere(next);
+                setPlaceChosen(true);
+              }}
               testID="shelf-line-place"
             />
+            {dated ? (
+              <StableTextInput
+                label={t('dialog.expires')}
+                value={expires}
+                error={dateBad}
+                autoCapitalize="none"
+                keyboardType="numbers-and-punctuation"
+                testID="shelf-line-expires"
+                onChangeText={setExpires}
+              />
+            ) : null}
+            {dateBad ? <HelperText type="error">{t('dialog.invalidDate')}</HelperText> : null}
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

@@ -30,6 +30,7 @@ export const SETTING_KEYS = {
   onlineSuggestions: 'settings.onlineSuggestions',
   onlineNoticeSeen: 'settings.onlineNoticeSeen',
   aiOnImport: 'settings.aiOnImport',
+  speechService: 'settings.speechService',
   askPriceOnCheck: 'settings.askPriceOnCheck',
   scanRegion: 'settings.scanRegion',
   householdItems: 'settings.householdItems',

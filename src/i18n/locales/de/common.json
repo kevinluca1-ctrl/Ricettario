@@ -59,7 +59,9 @@
       "suggestions": "Online-Vorschläge",
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts.",
       "aiOnImport": "KI-Angaben beim Import",
-      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Das nutzt einen Teil deines KI-Kontingents."
+      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Das nutzt einen Teil deines KI-Kontingents.",
+      "speechService": "Sprachdienst des Handys",
+      "speechServiceDescription": "Beim Diktieren, wenn das Handy die Sprache nicht selbst erkennen kann. Der Dienst kann den Ton an seinen Anbieter senden."
     },
     "account": {
       "title": "Konto (optional)",
@@ -247,5 +249,29 @@
     "undo": "Rückgängig",
     "moved_one": "{{count}} Eintrag im Papierkorb",
     "moved_other": "{{count}} Einträge im Papierkorb"
+  },
+  "speech": {
+    "start": "Sprechen",
+    "more": "Weitersprechen",
+    "stop": "Fertig",
+    "listening": "Ich höre zu ...",
+    "noModule": "Sprechen geht erst mit der neuen App-Version. Du kannst den Text eintippen oder das Mikrofon deiner Tastatur nutzen.",
+    "openSettings": "Einstellungen öffnen",
+    "downloading": "Die Sprache wird geladen. Tippe danach noch einmal auf Sprechen.",
+    "problems": {
+      "permission": "Ohne Erlaubnis für das Mikrofon geht es nicht.",
+      "unavailable": "Dieses Handy hat keine Spracherkennung. Tippe den Text ein.",
+      "network": "Die Spracherkennung braucht hier Internet. Was schon da steht, bleibt.",
+      "language": "Die Spracherkennung dieses Handys kann diese Sprache nicht.",
+      "failed": "Das Zuhören hat nicht geklappt. Versuche es noch einmal."
+    },
+    "service": {
+      "title": "Spracherkennung erlauben?",
+      "body": "Auf diesem Handy ist diese Sprache nicht für die Erkennung ohne Internet geladen. Der Sprachdienst des Handys kann deine Aufnahme an seinen Anbieter senden, zum Beispiel Google. Ricettario speichert keinen Ton.",
+      "downloadBody": "Oder lade die Sprache herunter, dann bleibt alles auf dem Handy.",
+      "cancel": "Abbrechen",
+      "download": "Sprache laden",
+      "allow": "Erlauben"
+    }
   }
 }

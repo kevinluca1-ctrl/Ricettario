@@ -34,6 +34,10 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   // A whole recipe is the longest text the free model writes: if the drafts are not good
   // enough, set AI_PROVIDER_COMPOSE=anthropic in the function's secrets.
   compose: 'cloudflare',
+  // If the free model mixes up what was said and what it added, set
+  // AI_PROVIDER_DICTATE_RECIPE=anthropic (or _STOCK) in the function's secrets.
+  dictate_stock: 'cloudflare',
+  dictate_recipe: 'cloudflare',
 };
 
 export function providerFor(

@@ -11,6 +11,7 @@ export type AppTarget =
         | '/(tabs)/pantry'
         | '/(tabs)/discover'
         | '/pantry/shelf'
+        | '/pantry/dictate'
         | '/privacy'
         | '/trash'
         | '/pantry/homes'
@@ -300,6 +301,20 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'ideas',
       'idee',
     ],
+  },
+  {
+    id: 'speechService',
+    kind: 'setting',
+    icon: 'microphone-outline',
+    target: { type: 'route', href: SETTINGS },
+    keywords: ['sprache', 'speech', 'voce', 'mikrofon', 'microphone', 'microfono', 'datenschutz'],
+  },
+  {
+    id: 'dictateStock',
+    kind: 'action',
+    icon: 'microphone-outline',
+    target: { type: 'route', href: '/pantry/dictate' },
+    keywords: ['diktieren', 'dictate', 'dettare', 'sprechen', 'speak', 'parlare', 'inventur'],
   },
   {
     id: 'shelfPhoto',

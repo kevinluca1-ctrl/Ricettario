@@ -145,7 +145,7 @@ export type PlaceInput = { kind: StorageLocation; name: string | null; spot: str
 const clean = (text: string | null) => text?.trim() || null;
 
 export function addPlace(
-  db: AppDb,
+  db: Writer,
   homeId: string,
   input: PlaceInput,
   now: number = Date.now(),

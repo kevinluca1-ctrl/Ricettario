@@ -4,6 +4,9 @@ import type { Place } from '@/features/pantry/aisles';
 import { convertAmount } from '@/features/pantry/stock';
 import { fold } from '@/features/search/text';
 
+export type NewPlace = { kind: Place; spot: string | null };
+export const newPlaceKey = (place: NewPlace): string => `${place.kind}:${fold(place.spot ?? '')}`;
+
 export type ShelfRow = {
   key: string;
   name: string;
@@ -19,6 +22,11 @@ export type ShelfRow = {
   include: boolean;
   /** The stock item this food already has at home; ticking the row corrects its amount. */
   existingId: string | null;
+  /** Only a dictated list has dates and may name a storage place the home does not have yet. */
+  expiresOn?: string | null;
+  newPlace?: NewPlace | null;
+  /** Not food: goes to the household part of the stock. */
+  household?: boolean;
 };
 
 export type KnownStock = {

@@ -27,6 +27,8 @@ export type Preferences = {
   onlineNoticeSeen: boolean;
   /** Let the AI fill gaps while a TheMealDB recipe is imported (Phase 4b). On by default. */
   aiOnImport: boolean;
+  /** The phone's speech service may be used; it can send the audio to its maker. Off by default. */
+  speechService: boolean;
   /** Offer to enter the price when an item is checked off the shopping list (Phase 8). */
   askPriceOnCheck: boolean;
   /** Region the barcode lookup prefers names from. The code itself means the same everywhere. */
@@ -49,6 +51,7 @@ const DEFAULTS: Preferences = {
   onlineSuggestions: true,
   onlineNoticeSeen: false,
   aiOnImport: true,
+  speechService: false,
   askPriceOnCheck: true,
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
@@ -70,6 +73,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
+  speechService: SETTING_KEYS.speechService,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
   scanRegion: SETTING_KEYS.scanRegion,
   householdItems: SETTING_KEYS.householdItems,
@@ -84,6 +88,7 @@ const BOOLEAN_KEYS = [
   'onlineSuggestions',
   'onlineNoticeSeen',
   'aiOnImport',
+  'speechService',
   'askPriceOnCheck',
 ] as const;
 

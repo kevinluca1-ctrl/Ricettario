@@ -841,7 +841,9 @@
       "tour": "Rundgang durch die App",
       "privacy": "Datenschutz",
       "trash": "Papierkorb",
-      "homes": "Zuhause und Lagerorte"
+      "homes": "Zuhause und Lagerorte",
+      "dictateStock": "Vorrat diktieren",
+      "speechService": "Sprachdienst beim Diktieren"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },

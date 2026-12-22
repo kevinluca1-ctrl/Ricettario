@@ -59,7 +59,9 @@
       "suggestions": "Suggerimenti online",
       "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
       "aiOnImport": "Dettagli IA all'importazione",
-      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Usa parte della tua quota IA."
+      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Usa parte della tua quota IA.",
+      "speechService": "Servizio vocale del telefono",
+      "speechServiceDescription": "Per dettare quando il telefono non riconosce la lingua da solo. Il servizio può inviare l'audio al suo fornitore."
     },
     "account": {
       "title": "Account (facoltativo)",
@@ -247,5 +249,29 @@
     "undo": "Annulla",
     "moved_one": "{{count}} elemento nel cestino",
     "moved_other": "{{count}} elementi nel cestino"
+  },
+  "speech": {
+    "start": "Parla",
+    "more": "Continua a parlare",
+    "stop": "Fatto",
+    "listening": "Ti ascolto ...",
+    "noModule": "Per parlare serve la nuova versione dell'app. Puoi scrivere il testo o usare il microfono della tastiera.",
+    "openSettings": "Apri le impostazioni",
+    "downloading": "La lingua viene scaricata. Poi tocca di nuovo Parla.",
+    "problems": {
+      "permission": "Serve il permesso di usare il microfono.",
+      "unavailable": "Questo telefono non ha il riconoscimento vocale. Scrivi il testo.",
+      "network": "Il riconoscimento vocale qui richiede internet. Il testo già scritto resta.",
+      "language": "Il riconoscimento vocale di questo telefono non conosce questa lingua.",
+      "failed": "L'ascolto non ha funzionato. Riprova."
+    },
+    "service": {
+      "title": "Consentire il riconoscimento vocale?",
+      "body": "Su questo telefono la lingua non è scaricata per il riconoscimento senza internet. Il servizio vocale del telefono può inviare la registrazione al suo fornitore, per esempio Google. Ricettario non salva l'audio.",
+      "downloadBody": "Oppure scarica la lingua: così tutto resta sul telefono.",
+      "cancel": "Annulla",
+      "download": "Scarica lingua",
+      "allow": "Consenti"
+    }
   }
 }

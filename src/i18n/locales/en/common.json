@@ -59,7 +59,9 @@
       "suggestions": "Online suggestions",
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
       "aiOnImport": "AI details on import",
-      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance."
+      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance.",
+      "speechService": "The phone's speech service",
+      "speechServiceDescription": "For dictating when the phone cannot recognize the language itself. The service may send the audio to its provider."
     },
     "account": {
       "title": "Account (optional)",
@@ -247,5 +249,29 @@
     "undo": "Undo",
     "moved_one": "{{count}} item in the recycle bin",
     "moved_other": "{{count}} items in the recycle bin"
+  },
+  "speech": {
+    "start": "Speak",
+    "more": "Keep speaking",
+    "stop": "Done",
+    "listening": "Listening ...",
+    "noModule": "Speaking needs the new version of the app. You can type the text or use the microphone of your keyboard.",
+    "openSettings": "Open settings",
+    "downloading": "The language is being downloaded. Then tap Speak again.",
+    "problems": {
+      "permission": "This needs permission to use the microphone.",
+      "unavailable": "This phone has no speech recognition. Type the text in.",
+      "network": "Speech recognition needs internet here. The text so far stays.",
+      "language": "Speech recognition on this phone does not know this language.",
+      "failed": "Listening did not work. Try again."
+    },
+    "service": {
+      "title": "Allow speech recognition?",
+      "body": "This language is not downloaded for offline recognition on this phone. The phone's speech service may send the recording to its provider, for example Google. Ricettario stores no audio.",
+      "downloadBody": "Or download the language, then everything stays on the phone.",
+      "cancel": "Cancel",
+      "download": "Download language",
+      "allow": "Allow"
+    }
   }
 }
