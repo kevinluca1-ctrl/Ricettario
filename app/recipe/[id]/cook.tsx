@@ -122,7 +122,10 @@ export default function CookingModeScreen() {
           ),
         }}
       />
-      <ProgressBar progress={(index + 1) / steps.length} />
+      {/* A fixed height: in the browser the bar would otherwise fill the page. */}
+      <View style={styles.progress}>
+        <ProgressBar progress={(index + 1) / steps.length} />
+      </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
           {t('cooking.stepOf', { current: index + 1, total: steps.length })}
@@ -245,6 +248,7 @@ export default function CookingModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  progress: { height: 4 },
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg },
