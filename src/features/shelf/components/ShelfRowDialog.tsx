@@ -1,7 +1,7 @@
 // One food from a photo of a shelf, opened to correct it: name and food, amount and place.
 import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
-import { Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
@@ -11,7 +11,7 @@ import { AmountFields } from '@/features/pantry/components/AmountFields';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { StableTextInput } from '@/ui';
+import { DialogActions, StableTextInput } from '@/ui';
 
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
@@ -135,12 +135,10 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
             ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={onCancel}>{t('dialog.cancel')}</Button>
-          <Button mode="contained" onPress={apply} testID="shelf-line-apply">
-            {t('receipt.apply')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          cancel={{ label: t('dialog.cancel'), onPress: onCancel }}
+          main={{ label: t('receipt.apply'), onPress: apply, testID: 'shelf-line-apply' }}
+        />
       </Dialog>
     </Portal>
   );

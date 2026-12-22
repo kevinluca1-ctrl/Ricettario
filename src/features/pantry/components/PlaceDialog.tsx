@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { PlaceInput, PlaceRow } from '@/db/repositories/homes';
 import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { spacing } from '@/theme';
-import { Chip, StableTextInput } from '@/ui';
+import { Chip, DialogActions, StableTextInput } from '@/ui';
 
 import { PLACE_ICONS } from '../placeIcons';
 
@@ -24,7 +24,6 @@ type Props = {
 /** What kind of storage it is, where it stands, and a name of its own if wanted. */
 export function PlaceDialog({ place, onDismiss, onSave, onDelete }: Props) {
   const { t } = useTranslation('pantry');
-  const theme = useTheme();
   const [kind, setKind] = useState<StorageLocation>(place?.kind ?? 'freezer');
   const [name, setName] = useState(place?.name ?? '');
   const [spot, setSpot] = useState(place?.spot ?? '');
@@ -84,17 +83,19 @@ export function PlaceDialog({ place, onDismiss, onSave, onDelete }: Props) {
             />
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          {onDelete ? (
-            <Button onPress={onDelete} textColor={theme.colors.error} testID="place-delete">
-              {t('dialog.delete')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('dialog.cancel')}</Button>
-          <Button onPress={() => onSave({ kind, name, spot })} testID="place-save">
-            {t('dialog.save')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          remove={
+            onDelete
+              ? { label: t('dialog.delete'), onPress: onDelete, testID: 'place-delete' }
+              : null
+          }
+          cancel={{ label: t('dialog.cancel'), onPress: onDismiss }}
+          main={{
+            label: t('dialog.save'),
+            onPress: () => onSave({ kind, name, spot }),
+            testID: 'place-save',
+          }}
+        />
       </Dialog>
     </Portal>
   );

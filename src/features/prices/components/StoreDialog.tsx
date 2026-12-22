@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { storeNameTaken, type StoreRow } from '@/db/repositories/prices';
 import { STORE_KINDS, type StoreKind } from '@/db/schema/types';
 import { spacing } from '@/theme';
-import { Chip, StableTextInput, SwitchRow } from '@/ui';
+import { Chip, DialogActions, StableTextInput, SwitchRow } from '@/ui';
 
 export type StoreChanges = Pick<StoreRow, 'name' | 'kind' | 'isFavorite' | 'isHidden'>;
 
@@ -112,17 +112,15 @@ export function StoreDialog({ store, all, onCancel, onSave, onMove, onDelete }: 
             ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={onCancel}>{t('dialog.cancel')}</Button>
-          <Button
-            mode="contained"
-            disabled={empty || taken}
-            onPress={() => onSave({ name, kind, isFavorite: favorite, isHidden: !shown })}
-            testID="store-save"
-          >
-            {store ? t('receipt.apply') : t('dialog.save')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          cancel={{ label: t('dialog.cancel'), onPress: onCancel }}
+          main={{
+            label: store ? t('receipt.apply') : t('dialog.save'),
+            disabled: empty || taken,
+            onPress: () => onSave({ name, kind, isFavorite: favorite, isHidden: !shown }),
+            testID: 'store-save',
+          }}
+        />
       </Dialog>
     </Portal>
   );

@@ -18,7 +18,7 @@ import { writeLearnCardWithAi, type AiError } from '@/features/import/ai/aiClien
 import type { LearnSubject } from '@/features/import/ai/learn';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Card, StableTextInput, SwitchRow } from '@/ui';
+import { Card, DialogActions, StableTextInput, SwitchRow } from '@/ui';
 
 type Props = {
   subject: LearnSubject;
@@ -169,24 +169,24 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
                 </View>
               </ScrollView>
             </Dialog.ScrollArea>
-            <Dialog.Actions>
-              {card ? (
-                <Button
-                  textColor={theme.colors.error}
-                  onPress={() => {
-                    deleteLearnCard(db, id);
-                    setDraft(null);
-                  }}
-                  testID="learn-delete"
-                >
-                  {t('learn.delete')}
-                </Button>
-              ) : null}
-              <Button onPress={() => setDraft(null)}>{t('learn.cancel')}</Button>
-              <Button
-                mode="contained"
-                disabled={draft.text.trim() === ''}
-                onPress={() => {
+            <DialogActions
+              remove={
+                card
+                  ? {
+                      label: t('learn.delete'),
+                      onPress: () => {
+                        deleteLearnCard(db, id);
+                        setDraft(null);
+                      },
+                      testID: 'learn-delete',
+                    }
+                  : null
+              }
+              cancel={{ label: t('learn.cancel'), onPress: () => setDraft(null) }}
+              main={{
+                label: t('learn.save'),
+                disabled: draft.text.trim() === '',
+                onPress: () => {
                   saveLearnCard(db, {
                     id,
                     text: draft.text,
@@ -195,12 +195,10 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
                     fromAi: draft.fromAi,
                   });
                   setDraft(null);
-                }}
-                testID="learn-save"
-              >
-                {t('learn.save')}
-              </Button>
-            </Dialog.Actions>
+                },
+                testID: 'learn-save',
+              }}
+            />
           </Dialog>
         </Portal>
       ) : null}

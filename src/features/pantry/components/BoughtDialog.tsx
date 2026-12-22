@@ -3,7 +3,7 @@
 // price is for the whole pack; the unit price shows while typing.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -14,7 +14,7 @@ import { formatAmount, numberToInput, parseQuantity } from '@/features/recipes/f
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
 
-import { Chip } from '@/ui';
+import { Chip, DialogActions } from '@/ui';
 import { useUnitPrice } from '@/features/prices/useUnitPrice';
 
 import { AISLES, type Aisle } from '../aisles';
@@ -172,19 +172,15 @@ function Content({
             ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          {item.checked ? (
-            <Button onPress={onUnbuy} testID="bought-undo" textColor={theme.colors.error}>
-              {t('bought.unbuy')}
-            </Button>
-          ) : null}
-          <Button onPress={onCancel} testID="bought-cancel">
-            {t('bought.skip')}
-          </Button>
-          <Button mode="contained" onPress={save} testID="bought-save">
-            {t('bought.done')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          remove={
+            item.checked
+              ? { label: t('bought.unbuy'), onPress: onUnbuy, testID: 'bought-undo' }
+              : null
+          }
+          cancel={{ label: t('bought.skip'), onPress: onCancel, testID: 'bought-cancel' }}
+          main={{ label: t('bought.done'), onPress: save, testID: 'bought-save' }}
+        />
       </Dialog>
     </Portal>
   );

@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
-import { Button, Dialog, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { StepId } from '@/features/guide/chapters';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { DialogActions } from '@/ui';
 
 type Props = {
   /** Something was changed: leaving without keeping it is then called "Discard". */
@@ -29,34 +29,29 @@ export function EditDialogActions({
   guide = [],
 }: Props) {
   const { t } = useTranslation('recipes');
-  const theme = useTheme();
   return (
-    <Dialog.Actions>
-      {onRemove ? (
-        <Button textColor={theme.colors.error} onPress={onRemove} style={styles.remove}>
-          {t('form.remove')}
-        </Button>
-      ) : null}
-      <Button onPress={onDiscard} testID={`${keepTestID}-discard`}>
-        {changed ? t('form.discard') : t('form.cancel')}
-      </Button>
-      <GuideTarget at={guide} shape="pill" style={styles.frame}>
-        <Button
-          mode="contained"
-          onPress={onKeep}
-          disabled={keepDisabled}
-          style={styles.keep}
-          testID={keepTestID}
-        >
-          {t('form.keep')}
-        </Button>
-      </GuideTarget>
-    </Dialog.Actions>
+    <DialogActions
+      remove={onRemove ? { label: t('form.remove'), onPress: onRemove } : null}
+      cancel={{
+        label: changed ? t('form.discard') : t('form.cancel'),
+        onPress: onDiscard,
+        testID: `${keepTestID}-discard`,
+      }}
+      main={{
+        label: t('form.keep'),
+        onPress: onKeep,
+        disabled: keepDisabled,
+        testID: keepTestID,
+      }}
+      wrapMain={(button) => (
+        <GuideTarget at={guide} shape="pill" style={styles.frame}>
+          {button}
+        </GuideTarget>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  remove: { marginRight: 'auto' },
-  keep: { paddingHorizontal: 8 },
   frame: { marginLeft: 8 },
 });

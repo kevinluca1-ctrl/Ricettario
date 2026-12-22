@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -8,6 +8,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { DialogActions } from '@/ui';
 import type { FactFilter, MacroFilterKey } from './recipeFacts';
 
 /** Which bound each field sets: limits people usually look for. */
@@ -78,12 +79,15 @@ export function NutritionFilterDialog({ ranges, onApply, onDismiss }: Props) {
             {invalid ? <HelperText type="error">{t('validation.invalidNumber')}</HelperText> : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={() => onApply({})}>{t('list.nutritionFilter.clear')}</Button>
-          <Button onPress={apply} disabled={invalid} testID="range-apply">
-            {t('list.nutritionFilter.apply')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          cancel={{ label: t('list.nutritionFilter.clear'), onPress: () => onApply({}) }}
+          main={{
+            label: t('list.nutritionFilter.apply'),
+            disabled: invalid,
+            onPress: apply,
+            testID: 'range-apply',
+          }}
+        />
       </Dialog>
     </Portal>
   );

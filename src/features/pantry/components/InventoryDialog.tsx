@@ -2,7 +2,7 @@
 // matches nothing is kept exactly as typed.
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -19,7 +19,7 @@ import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
-import { RevealScroll, SwitchRow } from '@/ui';
+import { DialogActions, RevealScroll, SwitchRow } from '@/ui';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
@@ -214,19 +214,20 @@ function Content({
             <StorePicker stores={stores} value={store} onChange={setStore} testID="pantry-store" />
           </RevealScroll>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          {item && onDelete ? (
-            <Button onPress={onDelete} testID="pantry-delete" textColor={theme.colors.error}>
-              {t('dialog.delete')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('dialog.cancel')}</Button>
-          <GuideTarget at="pantry.keep" shape="pill" style={styles.save}>
-            <Button onPress={save} testID="pantry-save">
-              {t('dialog.save')}
-            </Button>
-          </GuideTarget>
-        </Dialog.Actions>
+        <DialogActions
+          remove={
+            item && onDelete
+              ? { label: t('dialog.delete'), onPress: onDelete, testID: 'pantry-delete' }
+              : null
+          }
+          cancel={{ label: t('dialog.cancel'), onPress: onDismiss }}
+          main={{ label: t('dialog.save'), onPress: save, testID: 'pantry-save' }}
+          wrapMain={(button) => (
+            <GuideTarget at="pantry.keep" shape="pill" style={styles.save}>
+              {button}
+            </GuideTarget>
+          )}
+        />
       </Dialog>
     </Portal>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -18,7 +18,16 @@ import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Card, Chip, EmptyState, ListRow, SelectionBar, StableTextInput, useSelection } from '@/ui';
+import {
+  Card,
+  Chip,
+  DialogActions,
+  EmptyState,
+  ListRow,
+  SelectionBar,
+  StableTextInput,
+  useSelection,
+} from '@/ui';
 
 const CATEGORIES = [
   'vegetable',
@@ -177,22 +186,20 @@ export default function OwnFoodsScreen() {
                 </Text>
               </ScrollView>
             </Dialog.ScrollArea>
-            <Dialog.Actions>
-              <Button
-                textColor={theme.colors.error}
-                onPress={() => {
+            <DialogActions
+              remove={{
+                label: t('dialog.delete'),
+                onPress: () => {
                   setDraft(null);
                   binFoods([draft.food]);
-                }}
-                style={styles.delete}
-                testID="own-food-delete"
-              >
-                {t('dialog.delete')}
-              </Button>
-              <Button onPress={() => setDraft(null)}>{t('dialog.cancel')}</Button>
-              <Button
-                disabled={SUPPORTED_LANGUAGES.every((code) => draft.names[code].trim() === '')}
-                onPress={() => {
+                },
+                testID: 'own-food-delete',
+              }}
+              cancel={{ label: t('dialog.cancel'), onPress: () => setDraft(null) }}
+              main={{
+                label: t('dialog.save'),
+                disabled: SUPPORTED_LANGUAGES.every((code) => draft.names[code].trim() === ''),
+                onPress: () => {
                   mutate((db) =>
                     updateOwnFood(db, draft.food.id, {
                       names: draft.names,
@@ -200,12 +207,10 @@ export default function OwnFoodsScreen() {
                     }),
                   );
                   setDraft(null);
-                }}
-                testID="own-food-save"
-              >
-                {t('dialog.save')}
-              </Button>
-            </Dialog.Actions>
+                },
+                testID: 'own-food-save',
+              }}
+            />
           </Dialog>
         </Portal>
       ) : null}
@@ -219,5 +224,4 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 0 },
   form: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  delete: { marginRight: 'auto' },
 });

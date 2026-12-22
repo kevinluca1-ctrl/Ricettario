@@ -7,6 +7,7 @@ export { ChoiceSheet } from './ChoiceSheet';
 export { Check } from './Check';
 export { Chip } from './Chip';
 export { ConfirmDialog } from './ConfirmDialog';
+export { DialogActions } from './DialogActions';
 export { EmptyState } from './EmptyState';
 export { FormScroll } from './FormScroll';
 export { useKeyboardHeight, useKeyboardSpace } from './keyboardSpace';

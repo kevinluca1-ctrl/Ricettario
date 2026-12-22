@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
-import { ActivityIndicator, Button, Dialog, HelperText, Portal, Text } from 'react-native-paper';
+import { ActivityIndicator, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { VARIANT_TYPES, type VariantType } from '@/db/schema/types';
 import { spacing } from '@/theme';
-import { Segmented } from '@/ui';
+import { DialogActions, Segmented } from '@/ui';
 
 const STARTS = ['copy', 'import'] as const;
 
@@ -77,22 +77,18 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onImport, o
           {failed ? <HelperText type="error">{t('variant.failed')}</HelperText> : null}
           {busy ? <ActivityIndicator /> : null}
         </Dialog.Content>
-        <Dialog.Actions>
-          <Button onPress={onDismiss} disabled={busy}>
-            {t('variant.cancel')}
-          </Button>
-          <Button
-            disabled={busy || titleMissing}
-            testID="variant-create"
-            onPress={() =>
+        <DialogActions
+          cancel={{ label: t('variant.cancel'), onPress: onDismiss, disabled: busy }}
+          main={{
+            label: copying ? t('variant.confirm') : t('variant.next'),
+            disabled: busy || titleMissing,
+            onPress: () =>
               copying
                 ? onCreate({ variantType, title: title.trim(), variantSummary: summary })
-                : onImport({ variantType, summary })
-            }
-          >
-            {copying ? t('variant.confirm') : t('variant.next')}
-          </Button>
-        </Dialog.Actions>
+                : onImport({ variantType, summary }),
+            testID: 'variant-create',
+          }}
+        />
       </Dialog>
     </Portal>
   );

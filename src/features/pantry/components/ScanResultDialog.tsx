@@ -3,7 +3,7 @@
 // and remembered. Saving never needs a price.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -21,7 +21,7 @@ import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Chip, DialogActions } from '@/ui';
 
 import { defaultLocation } from '../aisles';
 import { AmountFields } from './AmountFields';
@@ -253,14 +253,14 @@ function Content({
             ) : null}
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={onCancel} testID="scan-cancel">
-            {t('dialog.cancel')}
-          </Button>
-          <Button mode="contained" onPress={save} testID="scan-save">
-            {destination === 'list' ? t('scan.saveList') : t('scan.saveStock')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          cancel={{ label: t('dialog.cancel'), onPress: onCancel, testID: 'scan-cancel' }}
+          main={{
+            label: destination === 'list' ? t('scan.saveList') : t('scan.saveStock'),
+            onPress: save,
+            testID: 'scan-save',
+          }}
+        />
       </Dialog>
     </Portal>
   );
