@@ -60,11 +60,21 @@ export function recipeTitles(
   { language, first }: TitleChoice,
 ): RecipeTitles {
   const dish = dishNamed(source.title);
-  const known = source.languageOriginal === language;
+  const own = normalizeName(source.title);
+  // "Carbonara" is what the user calls their "Spaghetti alla carbonara": the list never makes the
+  // name they chose longer, and a short name of unknown language is taken as theirs.
+  const nickname =
+    dish !== null && !Object.values(dish.names).some((name) => name && normalizeName(name) === own);
+  const listed = (name: string | undefined) =>
+    name && nickname && normalizeName(name).includes(own) ? source.title : name;
+  const known =
+    source.languageOriginal === language || (nickname && source.languageOriginal === null);
   const here =
-    (known ? null : translated?.trim() || dish?.names[language] || source.titleNames[language]) ||
-    source.title;
-  const local = source.dishLocalName?.trim() || (dish && localNameOf(dish)) || source.title;
+    translated?.trim() && source.languageOriginal !== language
+      ? translated.trim()
+      : (known ? null : listed(dish?.names[language]) || source.titleNames[language]) ||
+        source.title;
+  const local = source.dishLocalName?.trim() || (dish && listed(localNameOf(dish))) || source.title;
   const [title, otherTitle] = first === 'translated' ? [here, local] : [local, here];
   return {
     title,

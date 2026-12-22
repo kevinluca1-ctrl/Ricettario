@@ -16,9 +16,15 @@ const show = (mentions: Parameters<typeof StepText>[0]['mentions']) =>
   );
 
 describe('step text', () => {
+  it('claims no kind of food: a paprika may be the vegetable or the spice', async () => {
+    await show(prepareMentions([onion]));
+    // The word alone, nothing beside it.
+    expect(screen.getByTestId('mention-onion').children).toHaveLength(1);
+  });
+
   it('marks a mentioned ingredient and is read out as one sentence', async () => {
     await show(prepareMentions([onion]));
-    expect(screen.getByTestId('mention-onion')).toHaveTextContent(/onions/);
+    expect(screen.getByTestId('mention-onion')).toHaveTextContent('onions');
     expect(screen.getByLabelText('Fry the onions, then rest.')).toBeTruthy();
   });
 

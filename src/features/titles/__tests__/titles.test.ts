@@ -46,6 +46,17 @@ describe('the two names of a recipe', () => {
     expect(needsTitle(recipe, null, 'de')).toBe(false);
   });
 
+  it('never swaps the short name the user chose for the long one of the list', () => {
+    for (const title of ['Carbonara', 'Stollen']) {
+      for (const languageOriginal of [null, 'de', 'en']) {
+        for (const first of ['translated', 'local'] as const) {
+          const recipe = source({ title, languageOriginal });
+          expect(recipeTitles(recipe, null, { language: 'de', first }).title).toBe(title);
+        }
+      }
+    }
+  });
+
   it('asks for a title only where there is none', () => {
     expect(needsTitle(source({}), null, 'de')).toBe(false);
     expect(needsTitle(source({}), null, 'en')).toBe(true);

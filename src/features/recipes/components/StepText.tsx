@@ -1,7 +1,6 @@
 import { StyleSheet, View, type TextStyle } from 'react-native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 
-import { foodIcon } from '@/features/pantry/foodIcons';
 import { radius, spacing } from '@/theme';
 
 import { findMentions, flowPieces, type Mentions } from '../mentions';
@@ -20,7 +19,10 @@ type Props = {
   testID?: string;
 };
 
-/** The text of a step, with the ingredients it mentions as pills with their icon. */
+/**
+ * The text of a step, with the ingredients it mentions as pills. The word only, no icon: "paprika"
+ * is a vegetable or a spice, and an icon would claim one of the two.
+ */
 export function StepText({ children, mentions, size = 'list', testID }: Props) {
   const theme = useTheme();
   const type: TextStyle = {
@@ -56,11 +58,6 @@ export function StepText({ children, mentions, size = 'list', testID }: Props) {
               style={[styles.pill, { backgroundColor: theme.colors.secondaryContainer }]}
               testID={`mention-${piece.food.id}`}
             >
-              <Icon
-                source={foodIcon(piece.food.category)}
-                size={SIZES[size].fontSize}
-                color={pill}
-              />
               <Text style={[type, styles.name, { color: pill }]}>{piece.text}</Text>
             </View>
             {piece.after ? <Text style={type}>{piece.after}</Text> : null}
@@ -76,9 +73,6 @@ const styles = StyleSheet.create({
   break: { width: '100%', height: spacing.xs },
   food: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
   pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
     paddingHorizontal: 7,
     borderRadius: radius.md,
     flexShrink: 1,
