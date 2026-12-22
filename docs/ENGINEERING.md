@@ -157,8 +157,9 @@ and import) follows 2.5 and needs the development build for the share intent.
 ## 5. Performance budgets
 
 Measured by `npm run bench` on the 300-recipe archive (Mac, Node). CI fails above budget.
-Each timing is the median of five batch averages. CI runs the bench with
-`BENCH_BUDGET_FACTOR=2` because shared runners are slower than a Mac; the 0 ms row is
+Each timing is the median of five batch averages. The bench first
+times a fixed piece of work without app code (1.1 ms on the Mac) and stretches the budgets by how
+much slower the machine is: at least `BENCH_BUDGET_FACTOR` (2 in CI), at most 4. The 0 ms row is
 checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
 
 | Operation                                               | Budget |

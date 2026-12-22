@@ -124,8 +124,17 @@ claim below was checked on the provider's page. Re-read before a Play Store rele
   Google improve its products with the prompts, with human review.
 - **Cloudflare Workers AI:** chosen first. 10,000 Neurons per day free, reset 00:00 UTC; the
   data-usage page says Customer Content is not used to train models. Text, vision (Mistral
-  Small 3.1) and image (FLUX.1 schnell) models. Model licences to be checked per model before
+  Small 3.1) and image (FLUX.2 klein 4B, before 2026-12-22 FLUX.1 schnell) models. Model licences to be checked per model before
   use; Llama 3.2 Vision is not used because its licence excludes EU-based users.
 - **Not used:** OpenRouter free models (50 calls a day), Z.ai (servers in China), NVIDIA NIM
   (prototyping only), Stability and Leonardo (small or one-time allowances), Hugging Face
   (pay-as-you-go credits).
+
+## Photos and font in the app
+
+- **Welcome screen and tour:** 15 photos from Unsplash in `assets/welcome/`, scaled to 400x500.
+  The Unsplash License (https://unsplash.com/license, read 2026-12-22) allows free use without
+  naming the author, but not selling the photos or building a competing photo service. The
+  README screenshots show the same photos.
+- **Logo:** drawn from Oleo Script, SIL Open Font License; the licence text is in
+  `assets/brand/OleoScript-OFL.txt`. The font itself is not in the app.

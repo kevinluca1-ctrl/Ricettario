@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (creating, translating, own ingredients)
+Last updated: 2026-12-22 (welcome screen, tour, step images, one field design, brand)
 
 ## Where we are
 
@@ -588,6 +588,23 @@ own exports map and harmless.
 Then the online levels after the user has answered the decisions in docs/SOURCES.md
 (sources, licenses, what is sent). Import (Phase 3) needs the
 development build from step 2.5.8 for the share intent.
+
+- Welcome, brand and step images (2026-12-22):
+  - **Step images** (ADR-0017): a scene is described first, FLUX.2 klein makes the image, a
+    vision check throws away anything with writing. Needs a redeploy; not run live yet.
+  - **Welcome screen** (`app/welcome.tsx`, `src/features/welcome/`): moving photo collage with
+    the logo. `WelcomeGate` opens it once, only without recipes. Then the tour (`app/tour.tsx`,
+    12 steps, skippable as a whole or per step, "Show me" opens the feature). Again under
+    Settings, "Tour of the app", and in the search.
+  - **One field design:** `StableTextInput` owns the look (pill, long texts rounded); screens
+    can no longer choose one. Paper sets its own top corners, so all four are set by name.
+  - **Empty state:** its title was cut off on Android ("Your recipe book is"); it now has the
+    full width.
+  - **Brand kit** (pull request 3 merged into this branch): icons, splash screen, wordmark. The
+    splash background is the app's own background, so nothing jumps at the start. Icons and
+    splash need a new APK. Dedication at the bottom of Settings.
+  - **Bench** stretches its budgets by the measured speed of the machine.
+  - **README** rewritten with screenshots from the web preview (demo recipes, `docs/screenshots/`).
 
 ## Working notes
 
