@@ -25,3 +25,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0019 | [Homes hold storage places](0019-homes-hold-storage-places.md)                                                                                 | Accepted |
 | 0020 | [Dictation separates what was said from what the AI added](0020-dictation-separates-said-from-added.md)                                        | Accepted |
 | 0021 | [The profile stays on the phone and travels in the backup](0021-the-profile-stays-on-the-phone-and-in-the-backup.md)                           | Accepted |
+| 0022 | [Discover is built from rules and the user's own choices](0022-discover-is-rules-and-the-users-choices.md)                                     | Accepted |

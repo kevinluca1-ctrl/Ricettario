@@ -1,10 +1,16 @@
 // The settings that describe the person and not the phone. They travel in a backup, so the
-// allergens someone avoids are not forgotten on a new phone.
+// allergens someone avoids and the way they arranged Discover are not lost on a new phone.
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 
 const PERSONAL = {
   dietProfile: SETTING_KEYS.dietProfile,
   avoidAllergens: SETTING_KEYS.avoidAllergens,
+  seasonCountry: SETTING_KEYS.seasonCountry,
+  seasonRecent: SETTING_KEYS.seasonRecent,
+  discoverOrder: SETTING_KEYS.discoverOrder,
+  discoverHidden: SETTING_KEYS.discoverHidden,
+  pinnedCollections: SETTING_KEYS.pinnedCollections,
+  hiddenCollections: SETTING_KEYS.hiddenCollections,
 } as const;
 const NAMES = Object.keys(PERSONAL) as (keyof typeof PERSONAL)[];
 

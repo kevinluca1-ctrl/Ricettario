@@ -71,16 +71,25 @@ export function useDiscover() {
           food.allergens.some((allergen) => avoidAllergens.includes(allergen)))
       );
     };
+    // Limits on carbohydrates and the like need a full recipe: such a diet is never claimed.
+    const fits = (dish: DishRow, rule: (typeof rules)[number]) =>
+      Object.keys(rule.thresholds).length === 0 &&
+      dish.keyIngredientIds.length > 0 &&
+      !dish.keyIngredientIds.some((id) =>
+        foodById.get(id)?.dietFlags.some((flag) => rule.excludedFlags.includes(flag)),
+      );
     return allDishes
       .filter((dish) => !dish.keyIngredientIds.some(ruledOut))
       .map((dish) => ({
         dish,
         match: {
+          cuisine: dish.cuisine,
           course: dish.course,
           placeIds: dish.placeId ? withParents([dish.placeId]) : [],
           ingredientIds: dish.keyIngredientIds,
           themeIds: dish.themeIds,
           minutes: (dish.prepMin ?? 0) + (dish.cookMin ?? 0) || null,
+          dietIds: rules.filter((rule) => fits(dish, rule)).map((rule) => rule.id),
         },
       }));
   }, [allDishes, rules, dietProfile, avoidAllergens, foodById, withParents]);

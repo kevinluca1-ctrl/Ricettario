@@ -71,6 +71,7 @@ const TABLES: readonly TableSpec[] = [
   { name: 'ingredient_spellings', table: t.ingredientSpellings },
   { name: 'user_profile', table: t.userProfile },
   { name: 'top_recipes', table: t.topRecipes },
+  { name: 'my_collections', table: t.myCollections },
   { name: 'recipe_origins', table: t.recipeOrigins },
   { name: 'recipe_themes', table: t.recipeThemes },
   { name: 'dish_family_members', table: t.dishFamilyMembers },
@@ -88,7 +89,7 @@ type Row = Record<string, unknown>;
 
 export type BackupData = {
   tables: Record<string, Row[]>;
-  /** Settings that belong to the person, not the phone (diet, allergens). Absent in old backups. */
+  /** Settings that belong to the person, not the phone (diet, allergens, Discover). Absent in old backups. */
   settings?: Record<string, string>;
 };
 

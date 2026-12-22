@@ -668,6 +668,36 @@ export const topRecipes = sqliteTable('top_recipes', {
   addedAt: timestamp('added_at').notNull(),
 });
 
+// ---------- Discover (Phase 14) ----------
+
+/**
+ * A collection the user made: a rule over cuisines, courses, foods, time and diets, or recipes
+ * picked by hand. Recipe ids are kept when a recipe goes to the bin, so restoring brings it back.
+ */
+export const myCollections = sqliteTable('my_collections', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind').$type<'rule' | 'picked'>().notNull(),
+  cuisines: json<string[]>('cuisines')
+    .notNull()
+    .default(sql`'[]'`),
+  courses: json<string[]>('courses')
+    .notNull()
+    .default(sql`'[]'`),
+  ingredientIds: json<string[]>('ingredient_ids')
+    .notNull()
+    .default(sql`'[]'`),
+  maxMinutes: integer('max_minutes'),
+  dietIds: json<string[]>('diet_ids')
+    .notNull()
+    .default(sql`'[]'`),
+  recipeIds: json<string[]>('recipe_ids')
+    .notNull()
+    .default(sql`'[]'`),
+  createdAt: timestamp('created_at').notNull(),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
 // ---------- Recycle bin ----------
 
 /**

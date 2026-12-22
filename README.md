@@ -50,7 +50,7 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 - **Coming from another app?** Import from Paprika or Mealie.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
-- **Write it yourself** with suggestions from 149 known dishes, your own habits and Wikidata.
+- **Write it yourself** with suggestions from 423 known dishes, your own habits and Wikidata.
 
 **Everything a recipe needs**
 
@@ -213,8 +213,10 @@ The app itself checks your words against each value, so the AI cannot pass off a
 <td width="62%" valign="top">
 
 - **What can I cook tonight?** Your recipes and known dishes, ranked by what is at home
-- **What is in season** in Germany and Italy
-- **253 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
+- **What is in season** in nine European countries, starting with yours
+- **Collections** by cuisine, season, food and time, different ones every week. Pin the ones you like and make your own
+- **Arrange it:** choose which sections you see and in which order
+- **270 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
 - **40 themes:** traditions, seasons, festivals and occasions
 - **Dish families:** how a dish travels and changes, with disputed origins stated openly
 - **Good to know:** the story behind a dish, one tap below the recipe
@@ -332,7 +334,7 @@ In active development for private use, and not in the Play Store.
 |                     |                                                                    |
 | ------------------- | ------------------------------------------------------------------ |
 | ✅ **Built**        | Everything described above                                         |
-| 📝 **Planned next** | A wider Discover you can arrange, and suggestions from the app     |
+| 📝 **Planned next** | Suggestions from the app                                           |
 | 💭 **Later**        | Syncing between devices                                            |
 | 💭 **Much later**   | Groups for family and friends to share recipes, private by default |
 

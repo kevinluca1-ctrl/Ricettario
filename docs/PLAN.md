@@ -993,9 +993,13 @@ an account the app is unchanged.
 
 ### Phase 14: Discover, wider and your own
 
-- [ ] Proposed 2026-12-22, waits for approval.
+- [x] Approved and built 2026-12-22. Phone checks 81 to 87 are open.
 
-**What is wrong today.** Season knows two countries only. Of 14 fixed collections
+Different from the plan: 274 new dishes instead of 250. Nine season calendars instead of ten: no
+public source for Poland covers the whole year in readable form, so the app says so and offers
+Germany's.
+
+**What was wrong.** Season knows two countries only. Of 14 fixed collections
 seven are places in Italy or Germany. "Sardinian feast days" is not a collection of its own:
 it is the sweets, cookies, cakes and breads out of "The Sardinian table", shown in the months around
 Christmas and Easter, so the same dishes stand on two tiles, and nothing in it is really tied to a

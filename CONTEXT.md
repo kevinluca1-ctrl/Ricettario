@@ -106,6 +106,21 @@ What the user says about themselves: photo, name, countries, languages, favourit
 phone, never sent anywhere. Diet and allergens are settings and are only shown there.
 _Avoid_: Account (that is the optional sign-in).
 
+**Collection**:
+Dishes and recipes that fit one rule (cuisine, season or feast, food, time). Nobody keeps a list.
+_Avoid_: Category, Folder.
+
+**My collection**:
+A Collection the user made, by rule or from recipes picked by hand.
+_Avoid_: List (that is shopping), Favorites.
+
+**Pinned**:
+A Collection that always stands on Discover. The opposite is hidden: never suggested there.
+
+**Season calendar**:
+The usual months of foods in one country, from the source named in docs/SOURCES.md.
+_Avoid_: Season theme (that is a Theme).
+
 **Top 10**:
 Up to ten Recipes in the user's own order, in the Profile. The star marks favourites without limit
 and without order.

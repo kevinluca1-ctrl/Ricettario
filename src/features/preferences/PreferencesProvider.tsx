@@ -1,6 +1,6 @@
 import { DEFAULT_REGION, LOOKUP_REGIONS, type LookupRegion } from '@/features/barcode/regions';
 import { ALLERGENS, type Allergen } from '@/db/schema/types';
-import type { SeasonCountry } from '@/features/discover/season';
+import { isSeasonCountry, type SeasonCountry } from '@/features/discover/season';
 import type { HouseholdMode } from '@/features/receipt/receipt';
 import {
   createContext,
@@ -39,8 +39,16 @@ export type Preferences = {
   householdItems: HouseholdMode;
   /** The shop the list is sorted for; empty for any shop. */
   shoppingStoreId: string;
-  /** Whose harvest calendar "in season" shows. */
-  seasonCountry: SeasonCountry;
+  /** Whose harvest calendar "in season" shows; empty for the country the user lives in. */
+  seasonCountry: SeasonCountry | '';
+  /** Calendars looked at before, latest first. */
+  seasonRecent: readonly string[];
+  /** Sections of Discover in the user's order, and the ones switched off. */
+  discoverOrder: readonly string[];
+  discoverHidden: readonly string[];
+  /** Collections that always, or never, stand on Discover. */
+  pinnedCollections: readonly string[];
+  hiddenCollections: readonly string[];
   /** Diets the user follows (F47): preselected in the recipe list and in Discover. */
   dietProfile: readonly string[];
   /** Allergens the user avoids. */
@@ -58,7 +66,12 @@ const DEFAULTS: Preferences = {
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
   shoppingStoreId: '',
-  seasonCountry: 'de',
+  seasonCountry: '',
+  seasonRecent: [],
+  discoverOrder: [],
+  discoverHidden: [],
+  pinnedCollections: [],
+  hiddenCollections: [],
   dietProfile: [],
   avoidAllergens: [],
 };
@@ -81,6 +94,11 @@ const STORAGE: Record<keyof Preferences, string> = {
   householdItems: SETTING_KEYS.householdItems,
   shoppingStoreId: SETTING_KEYS.shoppingStoreId,
   seasonCountry: SETTING_KEYS.seasonCountry,
+  seasonRecent: SETTING_KEYS.seasonRecent,
+  discoverOrder: SETTING_KEYS.discoverOrder,
+  discoverHidden: SETTING_KEYS.discoverHidden,
+  pinnedCollections: SETTING_KEYS.pinnedCollections,
+  hiddenCollections: SETTING_KEYS.hiddenCollections,
   dietProfile: SETTING_KEYS.dietProfile,
   avoidAllergens: SETTING_KEYS.avoidAllergens,
 };
@@ -92,6 +110,16 @@ const BOOLEAN_KEYS = [
   'aiOnImport',
   'speechService',
   'askPriceOnCheck',
+] as const;
+
+/** Lists of ids, stored with commas between them. */
+const LIST_KEYS = [
+  'dietProfile',
+  'seasonRecent',
+  'discoverOrder',
+  'discoverHidden',
+  'pinnedCollections',
+  'hiddenCollections',
 ] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */
@@ -110,10 +138,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.householdItems),
       readSetting(STORAGE.shoppingStoreId),
       readSetting(STORAGE.seasonCountry),
-      readSetting(STORAGE.dietProfile),
       readSetting(STORAGE.avoidAllergens),
+      Promise.all(LIST_KEYS.map((key) => readSetting(STORAGE[key]))),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, region, household, shop, season, diets, avoid, ...flags]) => {
+    ]).then(([units, region, household, shop, season, avoid, lists, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
@@ -125,8 +153,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       if (household === 'ask' || household === 'on' || household === 'off') {
         stored.householdItems = household;
       }
-      if (season === 'de' || season === 'it') stored.seasonCountry = season;
-      if (diets !== null) stored.dietProfile = diets ? diets.split(',') : [];
+      if (season && isSeasonCountry(season)) stored.seasonCountry = season;
+      LIST_KEYS.forEach((key, index) => {
+        const value = lists[index];
+        if (value !== null && value !== undefined) stored[key] = value ? value.split(',') : [];
+      });
       if (avoid !== null) {
         const listed = avoid.split(',');
         stored.avoidAllergens = ALLERGENS.filter((allergen) => listed.includes(allergen));

@@ -20,6 +20,19 @@ describe('settings that travel in a backup', () => {
     expect(heard).toHaveBeenCalledTimes(1);
   });
 
+  it('carries how Discover was arranged', async () => {
+    const arranged = {
+      seasonCountry: 'es',
+      discoverOrder: 'atlas,tonight',
+      discoverHidden: 'season',
+      pinnedCollections: 'cuisine.thai',
+      hiddenCollections: 'christmas',
+    };
+    await writePersonalSettings(arranged);
+    expect(await AsyncStorage.getItem(SETTING_KEYS.discoverOrder)).toBe('atlas,tonight');
+    expect(await readPersonalSettings()).toEqual(arranged);
+  });
+
   it('an old backup without them, or with an unknown one, clears nothing', async () => {
     await AsyncStorage.setItem(SETTING_KEYS.avoidAllergens, 'nuts');
     await writePersonalSettings(undefined);

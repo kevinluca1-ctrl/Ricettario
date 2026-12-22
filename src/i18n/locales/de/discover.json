@@ -14,7 +14,8 @@
     "keysHome": "Hauptzutaten zu Hause",
     "missing_one": "{{count}} Zutat fehlt",
     "missing_other": "{{count}} Zutaten fehlen",
-    "missingList": "Fehlt: {{list}}"
+    "missingList": "Fehlt: {{list}}",
+    "more": "Etwas anderes"
   },
   "ideas": {
     "ask": "Ideen von der KI",
@@ -30,13 +31,39 @@
   },
   "season": {
     "title": "Jetzt in Saison",
-    "de": "Deutschland",
-    "it": "Italien",
     "last": "{{name}} (letzter Monat)",
-    "note": "Übliche Erntezeit im Freiland. Je nach Region und Jahr verschieden."
+    "note": "Übliche Erntezeit im Freiland. Je nach Region und Jahr verschieden.",
+    "more": "Mehr Länder",
+    "choose": "Saison in welchem Land?",
+    "missing": "Für {{country}} gibt es noch keinen Kalender. Gezeigt wird {{shown}}.",
+    "includes": {
+      "stored": "Übliche Monate, zum Teil auch Lagerware. Je nach Region und Jahr verschieden.",
+      "greenhouse": "Übliche Monate, auch aus dem Gewächshaus. Was es dort das ganze Jahr gibt, fehlt hier.",
+      "harvest": "Nur frische Ernte, im Winter ist das wenig. Je nach Region und Jahr verschieden."
+    },
+    "months": "Saison: {{country}}"
   },
   "collections": {
-    "title": "Sammlungen"
+    "title": "Sammlungen",
+    "all": "Alle Sammlungen",
+    "hint": "Entdecken zeigt sechs Sammlungen, jede Woche andere. Angeheftete stehen immer dort.",
+    "groups": {
+      "mine": "Eigene",
+      "season": "Jahreszeiten und Feste",
+      "cuisine": "Küchen der Welt",
+      "food": "Zutaten",
+      "time": "Nach Zeit"
+    },
+    "noneMine": "Noch keine eigene Sammlung.",
+    "isHidden": "Erscheint nicht in Entdecken",
+    "pin": "Anheften",
+    "unpin": "Nicht mehr anheften",
+    "hide": "Nicht vorschlagen",
+    "show": "Wieder vorschlagen",
+    "pinNamed": "{{name}} anheften",
+    "unpinNamed": "{{name}} nicht mehr anheften",
+    "hideNamed": "{{name}} nicht vorschlagen",
+    "showNamed": "{{name}} wieder vorschlagen"
   },
   "atlas": {
     "title": "Kulinarischer Atlas",
@@ -76,5 +103,43 @@
   },
   "home": {
     "title": "Aus der Heimat: {{place}}"
+  },
+  "arrange": {
+    "title": "Anpassen",
+    "hint": "Was Entdecken zeigt und in welcher Reihenfolge.",
+    "sort": "Reihenfolge ändern",
+    "needsOrigin": "Erscheint, sobald dein Profil ein Herkunftsland hat",
+    "sections": {
+      "tonight": "Was koche ich heute?",
+      "home": "Aus der Heimat",
+      "season": "Jetzt Saison",
+      "collections": "Sammlungen",
+      "atlas": "Kulinarischer Atlas"
+    }
+  },
+  "mine": {
+    "new": "Neue Sammlung",
+    "edit": "Sammlung ändern",
+    "name": "Name",
+    "byRule": "Nach Regeln",
+    "byHand": "Selbst gewählt",
+    "byRuleHint": "Alles, was auf jede Zeile passt, kommt von selbst hinein: eigene Rezepte und Gerichte zum Entdecken.",
+    "byHandHint": "Nur die Rezepte, die du auswählst.",
+    "cuisines": "Küchen",
+    "courses": "Gänge",
+    "foods": "Mit einer dieser Zutaten",
+    "time": "Höchstens",
+    "minutes": "{{count}} Min.",
+    "diets": "Passt zu",
+    "recipes": "Rezepte",
+    "add": "Hinzufügen",
+    "remove": "{{name}} entfernen",
+    "empty": "Noch nichts gewählt",
+    "save": "Speichern",
+    "leave": "Deine Änderungen an der Sammlung gehen verloren.",
+    "change": "Ändern",
+    "delete": "Löschen",
+    "deleteTitle": "{{name}} löschen?",
+    "deleteBody": "Nur die Sammlung verschwindet. Deine Rezepte bleiben."
   }
 }

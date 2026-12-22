@@ -10,6 +10,8 @@ export type AppTarget =
         | '/(tabs)/settings'
         | '/(tabs)/pantry'
         | '/(tabs)/discover'
+        | '/discover/arrange'
+        | '/discover/collections'
         | '/pantry/shelf'
         | '/pantry/dictate'
         | '/privacy'
@@ -301,6 +303,20 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'allergeni',
       'intolleranza',
     ],
+  },
+  {
+    id: 'discoverArrange',
+    kind: 'setting',
+    icon: 'tune-variant',
+    target: { type: 'route', href: '/discover/arrange' },
+    keywords: ['entdecken anpassen', 'customize discover', 'personalizza scopri'],
+  },
+  {
+    id: 'discoverCollections',
+    kind: 'action',
+    icon: 'bookmark-outline',
+    target: { type: 'route', href: '/discover/collections' },
+    keywords: ['sammlung', 'collection', 'raccolta', 'küchen der welt', 'cuisines'],
   },
   {
     id: 'discover',

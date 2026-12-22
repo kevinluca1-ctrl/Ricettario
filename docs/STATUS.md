@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (Phase 12: profile and top 10; plans for Discover and suggestions)
+Last updated: 2026-12-22 (Phase 14: Discover, wider and your own)
 
 ## Where we are
 
@@ -561,9 +561,25 @@ Branch `phase12/profile`. Needs no new APK, no function deploy, no SQL; migratio
 - A backup now also carries diet and allergens (`src/features/preferences/personal.ts`, ADR-0021).
 - Country names are generated (`scripts/build-countries.mjs`): Hermes is not known to have
   `Intl.DisplayNames`, without which barcode scans show "IT" instead of "Italy" (not checked on the phone).
-- Proposed, not approved: Phase 14 (Discover) and Phase 15 (suggestions from the app).
 - Not checked on a phone: camera and gallery with the round cut, dragging, keyboard in the pickers
   (AUDIT 76 to 80).
+
+## Discover, wider and your own (Phase 14, 2026-12-22)
+
+Branch `phase14/discover`, on top of `phase12/profile`. Needs no new APK, no function deploy, no SQL;
+migration 0022 runs by itself. Decisions: ADR-0022.
+
+- `src/features/discover/`: `collections.ts` (rules), `tiles.ts` (which six are shown), `sections.ts`
+  (order), `season.ts` (nine calendars). Screens `/discover/collections`, `/discover/arrange`,
+  `/discover/mine`. Table `my_collections`.
+- 274 more dishes in `src/db/seed/dishesWorld.ts`, 423 in all; every cuisine has at least ten. 193
+  of the new ones have a Wikidata entry. The others had none that was certain, or the service did
+  not answer for the name: worth a second look some day.
+- Dish names, times and key foods were written from general knowledge and checked by tests for
+  form, not by a cook from each country. Corrections are welcome.
+- The user's name and year stand at the very bottom of Settings.
+- Not checked on a phone: AUDIT 81 to 87.
+- Proposed, not approved: Phase 15 (suggestions from the app).
 
 ## Waiting for the user
 

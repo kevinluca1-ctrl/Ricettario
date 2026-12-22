@@ -3,6 +3,7 @@
 // difficulty and times, key ingredients. Ids are stable slugs: never rename one.
 // Times are typical values for a home cook and always shown as suggestions.
 import type { Difficulty } from '../schema/types';
+import { DISH_THEMES, WORLD_DISHES } from './dishesWorld';
 import { DISH_WIKIDATA } from './dishWikidata';
 
 export type DishSeed = {
@@ -12,6 +13,8 @@ export type DishSeed = {
   cuisine: string | null;
   course: string | null;
   placeId: string | null;
+  /** Feasts it is made for. */
+  themeIds: string[];
   difficulty: Difficulty | null;
   prepMin: number | null;
   cookMin: number | null;
@@ -40,6 +43,7 @@ function dish(id: string, de: string, en: string, it: string, o: Options = {}): 
     cuisine: o.cuisine ? `cuisine.${o.cuisine}` : null,
     course: o.course ? `course.${o.course}` : null,
     placeId: o.place ?? null,
+    themeIds: Object.keys(DISH_THEMES).filter((theme) => DISH_THEMES[theme]?.includes(id)),
     difficulty: o.difficulty ?? null,
     prepMin: o.prep ?? null,
     cookMin: o.cook ?? null,
@@ -1669,4 +1673,17 @@ export const DISH_SEED: readonly DishSeed[] = [
   ...ITALY,
   ...GERMAN_SPEAKING,
   ...INTERNATIONAL,
+  ...WORLD_DISHES.map(
+    ([id, de, en, it, cuisine, course, place, difficulty, prep, cook, key, more]) =>
+      dish(id, de, en, it, {
+        ...more,
+        cuisine,
+        course,
+        place: place ?? undefined,
+        difficulty,
+        prep,
+        cook,
+        key: key.split(' '),
+      }),
+  ),
 ];

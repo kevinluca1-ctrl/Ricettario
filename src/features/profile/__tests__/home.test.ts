@@ -6,7 +6,15 @@ import { recipesTonight } from '@/features/discover/tonight';
 import { cookingLanguagesFirst, fromHome } from '../home';
 
 const at = (...placeIds: string[]): { match: Matchable } => ({
-  match: { placeIds, course: null, ingredientIds: [], themeIds: [], minutes: null },
+  match: {
+    placeIds,
+    cuisine: null,
+    dietIds: [],
+    course: null,
+    ingredientIds: [],
+    themeIds: [],
+    minutes: null,
+  },
 });
 const countries = [
   { id: 'it', isoCode: 'IT' },

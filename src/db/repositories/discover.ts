@@ -1,14 +1,17 @@
 // Reads behind the Discover tab and the learning cards.
-import { eq, isNotNull } from 'drizzle-orm';
+import { asc, eq, isNotNull } from 'drizzle-orm';
 
 import type { Matchable } from '@/features/discover/collections';
 
+import { newId } from '@/lib/id';
 import { normalizeName } from '@/features/suggestions/match';
 
 import {
   dishes,
   ingredients,
   learnCards,
+  myCollections,
+  recipeDiets,
   recipeIngredients,
   recipeOrigins,
   recipes,
@@ -23,6 +26,7 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
     db
       .select({
         id: recipes.id,
+        cuisine: recipes.cuisine,
         course: recipes.course,
         prep: recipes.prepMin,
         cook: recipes.cookMin,
@@ -33,11 +37,13 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
       .map((row) => [
         row.id,
         {
+          cuisine: row.cuisine,
           course: row.course,
           minutes: (row.prep ?? 0) + (row.cook ?? 0) + (row.rest ?? 0) || null,
           placeIds: [] as string[],
           themeIds: [] as string[],
           ingredientIds: [] as string[],
+          dietIds: [] as string[],
         },
       ]),
   );
@@ -55,6 +61,12 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
   for (const line of lines) {
     if (line.foodId) traits.get(line.recipeId)?.ingredientIds.push(line.foodId);
   }
+  const fitting = db
+    .select({ recipeId: recipeDiets.recipeId, dietId: recipeDiets.dietId })
+    .from(recipeDiets)
+    .where(eq(recipeDiets.status, 'compliant'))
+    .all();
+  for (const row of fitting) traits.get(row.recipeId)?.dietIds.push(row.dietId);
   return traits;
 }
 
@@ -130,4 +142,33 @@ export function dishTextFor(
         ),
     );
   return dish ? dishText(db, dish, language) : '';
+}
+
+export type MyCollection = typeof myCollections.$inferSelect;
+export type MyCollectionInput = Omit<MyCollection, 'id' | 'createdAt' | 'updatedAt'>;
+
+export const listMyCollections = (db: AppDb): MyCollection[] =>
+  db.select().from(myCollections).orderBy(asc(myCollections.createdAt)).all();
+
+/** Creates (`id` null) or changes a collection. Returns its id. */
+export function saveMyCollection(
+  db: AppDb,
+  id: string | null,
+  input: MyCollectionInput,
+  now: number = Date.now(),
+): string {
+  const values = { ...input, name: input.name.trim(), updatedAt: now };
+  if (id) {
+    db.update(myCollections).set(values).where(eq(myCollections.id, id)).run();
+    return id;
+  }
+  const created = newId();
+  db.insert(myCollections)
+    .values({ id: created, createdAt: now, ...values })
+    .run();
+  return created;
+}
+
+export function deleteMyCollection(db: AppDb, id: string): void {
+  db.delete(myCollections).where(eq(myCollections.id, id)).run();
 }

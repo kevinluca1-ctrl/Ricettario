@@ -346,6 +346,23 @@ const COUNTRIES: readonly (readonly [string, string, string, string])[] = [
   ['br', 'Brasilien', 'Brazil', 'Brasile'],
   ['ar', 'Argentinien', 'Argentina', 'Argentina'],
   ['pe', 'Peru', 'Peru', 'Perù'],
+  ['fi', 'Finnland', 'Finland', 'Finlandia'],
+  ['ge', 'Georgien', 'Georgia', 'Georgia'],
+  ['sy', 'Syrien', 'Syria', 'Siria'],
+  ['ng', 'Nigeria', 'Nigeria', 'Nigeria'],
+  ['gh', 'Ghana', 'Ghana', 'Ghana'],
+  ['sn', 'Senegal', 'Senegal', 'Senegal'],
+  ['za', 'Südafrika', 'South Africa', 'Sudafrica'],
+  ['my', 'Malaysia', 'Malaysia', 'Malaysia'],
+  ['sg', 'Singapur', 'Singapore', 'Singapore'],
+  ['ph', 'Philippinen', 'Philippines', 'Filippine'],
+  ['ve', 'Venezuela', 'Venezuela', 'Venezuela'],
+  ['co', 'Kolumbien', 'Colombia', 'Colombia'],
+  ['cl', 'Chile', 'Chile', 'Cile'],
+  ['jm', 'Jamaika', 'Jamaica', 'Giamaica'],
+  ['cu', 'Kuba', 'Cuba', 'Cuba'],
+  ['pr', 'Puerto Rico', 'Puerto Rico', 'Porto Rico'],
+  ['tt', 'Trinidad und Tobago', 'Trinidad and Tobago', 'Trinidad e Tobago'],
 ];
 
 function parentOf(id: string): string | null {
