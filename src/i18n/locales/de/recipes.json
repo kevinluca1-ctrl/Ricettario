@@ -843,7 +843,8 @@
       "trash": "Papierkorb",
       "homes": "Zuhause und Lagerorte",
       "dictateStock": "Vorrat diktieren",
-      "speechService": "Sprachdienst beim Diktieren"
+      "speechService": "Sprachdienst beim Diktieren",
+      "dictateRecipe": "Rezept erzählen"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },
@@ -886,6 +887,10 @@
     "apps": {
       "title": "Andere Rezept-App",
       "hint": "Export aus Paprika oder Mealie"
+    },
+    "dictate": {
+      "title": "Rezept erzählen",
+      "hint": "Sprechen, die KI schreibt es auf"
     }
   },
   "languages": {
@@ -921,6 +926,58 @@
       "notes": "Notizen",
       "goodToKnow": "Gut zu wissen",
       "variantSummary": "Über die Variante"
+    }
+  },
+  "dictate": {
+    "body": "Erzähle das Rezept, wie du es einem Freund erklären würdest: Zutaten, Mengen, Schritte. Was fehlt, schlägt die KI vor, und du entscheidest.",
+    "label": "Dein Rezept",
+    "read": "Rezept erstellen",
+    "busy": "Die KI schreibt dein Rezept auf. Das kann eine Minute dauern.",
+    "sourceName": "Diktiert",
+    "reviewTitle": "Gesagt und ergänzt",
+    "reviewBody_one": "Die KI hat {{count}} Ergänzung. Sie kommt nur ins Rezept, wenn du sie ankreuzt.",
+    "reviewBody_other": "Die KI hat {{count}} Ergänzungen. Sie kommen nur ins Rezept, wenn du sie ankreuzt.",
+    "reviewNone": "Alles hier hast du gesagt.",
+    "heard": "Gesagt: \"{{words}}\"",
+    "byAi": "Von der KI ergänzt: {{label}}",
+    "addition": "Von der KI ergänzt, {{label}}: {{value}}",
+    "takeAll_one": "{{count}} Ergänzung übernehmen",
+    "takeAll_other": "Alle {{count}} Ergänzungen übernehmen",
+    "dropAll": "Doch nicht übernehmen",
+    "areas": {
+      "details": "Angaben",
+      "ingredients": "Zutaten",
+      "steps": "Zubereitung"
+    },
+    "again": "Zurück zum Text",
+    "next": "Weiter zum Formular",
+    "leave": "Es ist noch nichts gespeichert. Das gesprochene Rezept geht verloren.",
+    "kinds": {
+      "title": "Titel",
+      "description": "Kurzbeschreibung",
+      "servings": "Portionen",
+      "yieldNote": "Ergibt",
+      "prepMin": "Vorbereitungszeit",
+      "cookMin": "Kochzeit",
+      "restMin": "Ruhezeit",
+      "difficulty": "Schwierigkeit",
+      "cuisine": "Küche",
+      "course": "Gang",
+      "origin": "Herkunft",
+      "localDishName": "Name vor Ort",
+      "notes": "Notizen",
+      "goodToKnow": "Gut zu wissen",
+      "tag": "Tag",
+      "theme": "Thema",
+      "appliance": "Gerät",
+      "group": "Überschrift der Zutaten",
+      "ingredient": "Zutat",
+      "amount": "Menge",
+      "preparation": "Vorbereitung der Zutat",
+      "step": "Schritt {{step}}",
+      "wording": "Text für Schritt {{step}}",
+      "duration": "Dauer von Schritt {{step}}",
+      "temperature": "Temperatur von Schritt {{step}}"
     }
   }
 }

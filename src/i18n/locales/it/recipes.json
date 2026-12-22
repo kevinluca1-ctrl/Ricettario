@@ -843,7 +843,8 @@
       "trash": "Cestino",
       "homes": "Case e dispense",
       "dictateStock": "Detta la dispensa",
-      "speechService": "Servizio vocale per dettare"
+      "speechService": "Servizio vocale per dettare",
+      "dictateRecipe": "Racconta una ricetta"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },
@@ -886,6 +887,10 @@
     "apps": {
       "title": "Un'altra app di ricette",
       "hint": "Esportazione da Paprika o Mealie"
+    },
+    "dictate": {
+      "title": "Racconta la ricetta",
+      "hint": "Tu parli, l'IA la scrive"
     }
   },
   "languages": {
@@ -921,6 +926,58 @@
       "notes": "Note",
       "goodToKnow": "Buono a sapersi",
       "variantSummary": "Sulla variante"
+    }
+  },
+  "dictate": {
+    "body": "Racconta la ricetta come la spiegheresti a un amico: ingredienti, quantità, passaggi. L'IA propone quello che manca e decidi tu.",
+    "label": "La tua ricetta",
+    "read": "Crea la ricetta",
+    "busy": "L'IA scrive la tua ricetta. Può volerci un minuto.",
+    "sourceName": "Dettata",
+    "reviewTitle": "Detto e aggiunto",
+    "reviewBody_one": "L'IA propone {{count}} aggiunta. Entra nella ricetta solo se la selezioni.",
+    "reviewBody_other": "L'IA propone {{count}} aggiunte. Entrano nella ricetta solo se le selezioni.",
+    "reviewNone": "Hai detto tutto quello che vedi qui.",
+    "heard": "Hai detto: \"{{words}}\"",
+    "byAi": "Aggiunto dall'IA: {{label}}",
+    "addition": "Aggiunto dall'IA, {{label}}: {{value}}",
+    "takeAll_one": "Accetta {{count}} aggiunta",
+    "takeAll_other": "Accetta tutte le {{count}} aggiunte",
+    "dropAll": "Non accettarle",
+    "areas": {
+      "details": "Dettagli",
+      "ingredients": "Ingredienti",
+      "steps": "Preparazione"
+    },
+    "again": "Torna al testo",
+    "next": "Vai al modulo",
+    "leave": "Non è ancora salvato nulla. La ricetta raccontata andrà persa.",
+    "kinds": {
+      "title": "Titolo",
+      "description": "Breve descrizione",
+      "servings": "Porzioni",
+      "yieldNote": "Resa",
+      "prepMin": "Tempo di preparazione",
+      "cookMin": "Tempo di cottura",
+      "restMin": "Tempo di riposo",
+      "difficulty": "Difficoltà",
+      "cuisine": "Cucina",
+      "course": "Portata",
+      "origin": "Origine",
+      "localDishName": "Nome locale",
+      "notes": "Note",
+      "goodToKnow": "Buono a sapersi",
+      "tag": "Etichetta",
+      "theme": "Tema",
+      "appliance": "Attrezzatura",
+      "group": "Titolo degli ingredienti",
+      "ingredient": "Ingrediente",
+      "amount": "Quantità",
+      "preparation": "Come prepararlo",
+      "step": "Passaggio {{step}}",
+      "wording": "Testo del passaggio {{step}}",
+      "duration": "Durata del passaggio {{step}}",
+      "temperature": "Temperatura del passaggio {{step}}"
     }
   }
 }

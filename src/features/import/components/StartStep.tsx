@@ -12,7 +12,7 @@ import { CardGroup, Chip, ListRow, StableTextInput } from '@/ui';
 
 /** The ways to a new recipe that open below their line on the start screen. */
 const DISH_METHODS = ['draft', 'find'] as const;
-const SOURCE_METHODS = ['link', 'files', 'apps'] as const;
+const SOURCE_METHODS = ['dictate', 'link', 'files', 'apps'] as const;
 export type StartMethod = (typeof DISH_METHODS)[number] | (typeof SOURCE_METHODS)[number];
 
 const DISH_CHIPS = 4;
@@ -36,6 +36,7 @@ type Props = {
 const ICONS: Record<StartMethod, string> = {
   draft: 'creation-outline',
   find: 'magnify',
+  dictate: 'microphone-outline',
   link: 'link-variant',
   files: 'file-image-outline',
   apps: 'file-import-outline',

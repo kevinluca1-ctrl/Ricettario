@@ -18,6 +18,7 @@ export type AppTarget =
         | '/tour'
         | '/recipe/new'
         | '/recipe/import'
+        | '/recipe/import?start=dictate'
         | '/recipe/recognize'
         | '/pantry/scan'
         | '/pantry/receipt'
@@ -443,6 +444,13 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'ricetta',
       'schreiben',
     ],
+  },
+  {
+    id: 'dictateRecipe',
+    kind: 'action',
+    icon: 'microphone-outline',
+    target: { type: 'route', href: '/recipe/import?start=dictate' },
+    keywords: ['diktieren', 'dictate', 'dettare', 'sprechen', 'speak', 'parlare', 'rezept'],
   },
   {
     id: 'importWeb',

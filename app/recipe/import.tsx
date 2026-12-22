@@ -18,6 +18,7 @@ import {
 } from '@/features/import/applyAnswers';
 import {
   composeWithAi,
+  dictateRecipeWithAi,
   enrichWithAi,
   readFilesWithAi,
   readWithAi,
@@ -49,6 +50,16 @@ import {
   type ComposeWishes,
 } from '@/features/import/composed';
 import { AiDraftPanel } from '@/features/import/components/AiDraftPanel';
+import { DictatedReview } from '@/features/dictation/components/DictatedReview';
+import { DictateSection } from '@/features/dictation/components/DictateSection';
+import {
+  dictatedDraft,
+  NO_TITLE,
+  recipePieces,
+  type Piece,
+} from '@/features/dictation/recipePieces';
+import type { DictatedRecipe } from '@/features/import/ai/dictateRecipe';
+import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { DraftSection } from '@/features/import/components/DraftSection';
 import { StartStep, type StartMethod } from '@/features/import/components/StartStep';
 import { checkProfile } from '@/features/diets/profileConflicts';
@@ -83,6 +94,12 @@ type Stage =
       error: UrlImportError | AiError | null;
       /** Visible text of a page that loaded but had no recipe data: input for the AI reader. */
       pageText: string | null;
+    }
+  | {
+      /** A spoken recipe: what was said, and what the AI added to approve. */
+      step: 'dictated';
+      recipe: DictatedRecipe;
+      pieces: readonly Piece[];
     }
   | {
       step: 'questions';
@@ -151,6 +168,7 @@ export default function ImportRecipeScreen() {
   });
   /** Counts the requests, so an answer that was cancelled is ignored. */
   const writingId = useRef(0);
+  const [spoken, setSpoken] = useState('');
   const [meals, setMeals] = useState<Meal[] | null>(null);
   const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
     loading: false,
@@ -294,9 +312,30 @@ export default function ImportRecipeScreen() {
     proceed(draft, DRAFT_FIELDS);
   };
 
+  /** The spoken recipe in order; every value is checked against the words before it is shown. */
+  const readSpoken = async () => {
+    const id = ++writingId.current;
+    const transcript = spoken.trim();
+    setWriting({ busy: true, error: null });
+    const result = await dictateRecipeWithAi({
+      transcript,
+      uiLanguage: language,
+      catalog: composeCatalog(db, language),
+    });
+    if (id !== writingId.current) return;
+    setWriting({ busy: false, error: result.ok ? null : result.error });
+    if (!result.ok) return;
+    setStage({
+      step: 'dictated',
+      recipe: result.data,
+      pieces: recipePieces(result.data, transcript),
+    });
+  };
+
   const openMethod = (method: StartMethod | null) => {
     setOpen(method);
     if (stage.step === 'link' && stage.error) setStage({ ...stage, error: null });
+    if (writing.error) setWriting({ busy: false, error: null });
     // The name is known, so the search runs without another tap.
     if (method === 'find' && email !== null && mealQuery.length >= 2) void findMeals(mealQuery);
   };
@@ -378,6 +417,12 @@ export default function ImportRecipeScreen() {
     setTranslation({ status: 'done', error: null });
   };
 
+  const formValues = (input: ReturnType<typeof applyAnswers>): RecipeFormValues => {
+    const values = toFormValues(input, language);
+    // A title that was neither said nor taken is for the user to type.
+    return values.title === NO_TITLE ? { ...values, title: name.trim() } : values;
+  };
+
   const proceed = (draft: DraftRecipe, aiFields: readonly SuggestibleField[] = []) => {
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
@@ -396,7 +441,7 @@ export default function ImportRecipeScreen() {
         step: 'review',
         draft,
         mapped,
-        values: toFormValues(input, language),
+        values: formValues(input),
         aiFields,
       });
     }
@@ -515,6 +560,24 @@ export default function ImportRecipeScreen() {
     ],
   );
 
+  const leaveSpoken = <LeaveQuestion active={spoken.trim() !== ''} body={t('dictate.leave')} />;
+  if (stage.step === 'dictated') {
+    const { recipe, pieces } = stage;
+    const draftOf = (taken: ReadonlySet<string>) =>
+      dictatedDraft(recipe, pieces, taken, { language, sourceName: t('dictate.sourceName') });
+    return (
+      <>
+        <DictatedReview
+          recipe={recipe}
+          pieces={pieces}
+          temperatures={coreTemperatureWarnings(draftOf(new Set(pieces.map((piece) => piece.key))))}
+          onDone={(taken) => proceed(draftOf(taken))}
+          onBack={() => setStage({ step: 'link', loading: false, error: null, pageText: null })}
+        />
+        {leaveSpoken}
+      </>
+    );
+  }
   if (stage.step === 'link') {
     const signedIn = email !== null;
     const openSettings = () => router.push('/settings');
@@ -546,6 +609,21 @@ export default function ImportRecipeScreen() {
           onSearch={(query) => void findMeals(query)}
           onPick={(id) => void pickMeal(id)}
           onDraftInstead={() => openMethod('draft')}
+          onOpenSettings={openSettings}
+        />
+      ),
+      dictate: () => (
+        <DictateSection
+          text={spoken}
+          onTextChange={setSpoken}
+          signedIn={signedIn}
+          busy={writing.busy}
+          error={writing.error}
+          onRead={() => void readSpoken()}
+          onCancel={() => {
+            writingId.current += 1;
+            setWriting({ busy: false, error: null });
+          }}
           onOpenSettings={openSettings}
         />
       ),
@@ -595,23 +673,26 @@ export default function ImportRecipeScreen() {
       ),
     };
     return (
-      <StartStep
-        name={name}
-        onNameChange={setName}
-        open={open}
-        onOpen={openMethod}
-        busy={stage.loading || mealState.loading || writing.busy || appsBusy}
-        onWrite={() =>
-          router.replace({
-            pathname: '/recipe/new',
-            params: dish ? { dish: dish.id } : { title: name.trim() },
-          })
-        }
-        onRecognize={() => router.push('/recipe/recognize')}
-        onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
-      >
-        {open ? section[open]() : null}
-      </StartStep>
+      <>
+        <StartStep
+          name={name}
+          onNameChange={setName}
+          open={open}
+          onOpen={openMethod}
+          busy={stage.loading || mealState.loading || writing.busy || appsBusy}
+          onWrite={() =>
+            router.replace({
+              pathname: '/recipe/new',
+              params: dish ? { dish: dish.id } : { title: name.trim() },
+            })
+          }
+          onRecognize={() => router.push('/recipe/recognize')}
+          onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
+        >
+          {open ? section[open]() : null}
+        </StartStep>
+        {leaveSpoken}
+      </>
     );
   }
   if (stage.step === 'questions') {
@@ -622,7 +703,7 @@ export default function ImportRecipeScreen() {
         draft,
         mapped,
         aiFields,
-        values: toFormValues(applyAnswers(mapped, answers), language),
+        values: formValues(applyAnswers(mapped, answers)),
       });
     return (
       <ImportQuestionsStep

@@ -843,7 +843,8 @@
       "trash": "Recycle bin",
       "homes": "Homes and storage places",
       "dictateStock": "Dictate your stock",
-      "speechService": "Speech service for dictating"
+      "speechService": "Speech service for dictating",
+      "dictateRecipe": "Tell a recipe"
     },
     "hint": "Try fewer words, or check the spelling."
   },
@@ -886,6 +887,10 @@
     "apps": {
       "title": "Another recipe app",
       "hint": "Export from Paprika or Mealie"
+    },
+    "dictate": {
+      "title": "Tell the recipe",
+      "hint": "You speak, the AI writes it down"
     }
   },
   "languages": {
@@ -921,6 +926,58 @@
       "notes": "Notes",
       "goodToKnow": "Good to know",
       "variantSummary": "About the variant"
+    }
+  },
+  "dictate": {
+    "body": "Tell the recipe the way you would explain it to a friend: ingredients, amounts, steps. The AI suggests what is missing, and you decide.",
+    "label": "Your recipe",
+    "read": "Make the recipe",
+    "busy": "The AI is writing your recipe down. This can take a minute.",
+    "sourceName": "Dictated",
+    "reviewTitle": "Said and added",
+    "reviewBody_one": "The AI has {{count}} addition. It only goes into the recipe if you tick it.",
+    "reviewBody_other": "The AI has {{count}} additions. They only go into the recipe if you tick them.",
+    "reviewNone": "You said everything shown here.",
+    "heard": "You said: \"{{words}}\"",
+    "byAi": "Added by the AI: {{label}}",
+    "addition": "Added by the AI, {{label}}: {{value}}",
+    "takeAll_one": "Take {{count}} addition",
+    "takeAll_other": "Take all {{count}} additions",
+    "dropAll": "Leave them out",
+    "areas": {
+      "details": "Details",
+      "ingredients": "Ingredients",
+      "steps": "Method"
+    },
+    "again": "Back to the text",
+    "next": "On to the form",
+    "leave": "Nothing is saved yet. The recipe you told will be lost.",
+    "kinds": {
+      "title": "Title",
+      "description": "Short description",
+      "servings": "Servings",
+      "yieldNote": "Makes",
+      "prepMin": "Preparation time",
+      "cookMin": "Cooking time",
+      "restMin": "Resting time",
+      "difficulty": "Difficulty",
+      "cuisine": "Cuisine",
+      "course": "Course",
+      "origin": "Origin",
+      "localDishName": "Local name",
+      "notes": "Notes",
+      "goodToKnow": "Good to know",
+      "tag": "Tag",
+      "theme": "Theme",
+      "appliance": "Equipment",
+      "group": "Ingredient heading",
+      "ingredient": "Ingredient",
+      "amount": "Amount",
+      "preparation": "How to prepare it",
+      "step": "Step {{step}}",
+      "wording": "Wording of step {{step}}",
+      "duration": "Time of step {{step}}",
+      "temperature": "Temperature of step {{step}}"
     }
   }
 }

@@ -143,6 +143,9 @@ const sentence = (text: string): string => {
 export const spokenStep = (step: DictatedRecipe['steps'][number]): string =>
   sentence(step.heard ?? step.text);
 
+/** Stands for the title while the user has not taken the one the AI made up. */
+export const NO_TITLE = '-';
+
 /** The recipe from what was said and the additions the user took. */
 export function dictatedDraft(
   recipe: DictatedRecipe,
@@ -201,7 +204,7 @@ export function dictatedDraft(
   });
 
   return draftRecipeSchema.parse({
-    title: { value: field('title') ?? '-', confidence: 'high' },
+    title: { value: field('title') ?? NO_TITLE, confidence: 'high' },
     description: field('description'),
     language: options.language,
     servings: { value: servings, confidence: servings === null ? 'low' : 'high' },
