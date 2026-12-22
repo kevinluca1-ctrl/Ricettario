@@ -14,7 +14,8 @@
     "keysHome": "Main ingredients at home",
     "missing_one": "{{count}} item missing",
     "missing_other": "{{count}} items missing",
-    "missingList": "Missing: {{list}}"
+    "missingList": "Missing: {{list}}",
+    "more": "Something else"
   },
   "ideas": {
     "ask": "Ideas from the AI",
@@ -30,13 +31,39 @@
   },
   "season": {
     "title": "In season now",
-    "de": "Germany",
-    "it": "Italy",
     "last": "{{name}} (last month)",
-    "note": "Usual open-air harvest. It varies by region and year."
+    "note": "Usual open-air harvest. It varies by region and year.",
+    "more": "More countries",
+    "choose": "Season in which country?",
+    "missing": "There is no calendar for {{country}} yet. Showing {{shown}} instead.",
+    "includes": {
+      "stored": "Usual months, partly including stored goods. They vary by region and year.",
+      "greenhouse": "Usual months, greenhouses included. What grows there all year is left out.",
+      "harvest": "Fresh harvest only, which is little in winter. It varies by region and year."
+    },
+    "months": "Season: {{country}}"
   },
   "collections": {
-    "title": "Collections"
+    "title": "Collections",
+    "all": "All collections",
+    "hint": "Discover shows six collections, different ones every week. Pinned ones always stay there.",
+    "groups": {
+      "mine": "My own",
+      "season": "Seasons and feasts",
+      "cuisine": "Cuisines",
+      "food": "Foods",
+      "time": "By time"
+    },
+    "noneMine": "No collection of your own yet.",
+    "isHidden": "Not shown on Discover",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "hide": "Do not suggest",
+    "show": "Suggest again",
+    "pinNamed": "Pin {{name}}",
+    "unpinNamed": "Unpin {{name}}",
+    "hideNamed": "Do not suggest {{name}}",
+    "showNamed": "Suggest {{name}} again"
   },
   "atlas": {
     "title": "Culinary atlas",
@@ -73,5 +100,46 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "inRecipes": "Also shown in your recipes of this dish."
+  },
+  "home": {
+    "title": "From home: {{place}}"
+  },
+  "arrange": {
+    "title": "Customize",
+    "hint": "What Discover shows, and in which order.",
+    "sort": "Change order",
+    "needsOrigin": "Appears once your profile has a country of origin",
+    "sections": {
+      "tonight": "What can I cook tonight?",
+      "home": "From home",
+      "season": "In season now",
+      "collections": "Collections",
+      "atlas": "Culinary atlas"
+    }
+  },
+  "mine": {
+    "new": "New collection",
+    "edit": "Edit collection",
+    "name": "Name",
+    "byRule": "By rules",
+    "byHand": "Hand-picked",
+    "byRuleHint": "Whatever fits every line joins by itself: your recipes and dishes to discover.",
+    "byHandHint": "Only the recipes you choose.",
+    "cuisines": "Cuisines",
+    "courses": "Courses",
+    "foods": "With one of these foods",
+    "time": "At most",
+    "minutes": "{{count}} min",
+    "diets": "Suits",
+    "recipes": "Recipes",
+    "add": "Add",
+    "remove": "Remove {{name}}",
+    "empty": "Nothing chosen yet",
+    "save": "Save",
+    "leave": "Your changes to the collection will be lost.",
+    "change": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "Only the collection goes. Your recipes stay."
   }
 }

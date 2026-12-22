@@ -19,6 +19,7 @@ import { AccountSection } from '@/features/account/AccountSection';
 import { AutoBackupSection } from '@/features/backup/AutoBackupSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
+import { ProfileCard } from '@/features/profile/ProfileCard';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
@@ -56,6 +57,8 @@ export default function SettingsScreen() {
   return (
     <>
       <ScrollView contentContainerStyle={styles.container}>
+        <ProfileCard />
+
         <CardGroup title={t('settings.display.title')}>
           <ListRow
             icon="translate"
@@ -236,6 +239,13 @@ export default function SettingsScreen() {
             {t('settings.about.dedicationBody')}
           </Text>
         </View>
+        <Text
+          variant="bodySmall"
+          style={[styles.center, { color: theme.colors.onSurfaceVariant }]}
+          testID="settings-copyright"
+        >
+          {COPYRIGHT}
+        </Text>
       </ScrollView>
       <ChoiceSheet
         visible={sheet === 'language'}
@@ -264,6 +274,9 @@ export default function SettingsScreen() {
     </>
   );
 }
+
+/** A name and a year: the same in every language. */
+const COPYRIGHT = '© KEVIN L. FULKS-ANGIUS · 2026';
 
 const styles = StyleSheet.create({
   container: { padding: spacing.md, gap: 20, paddingBottom: spacing.xl },

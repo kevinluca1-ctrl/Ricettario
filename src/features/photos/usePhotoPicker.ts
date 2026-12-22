@@ -5,12 +5,21 @@ import { deletePhotoFiles, importPhoto, type StoredPhoto } from '@/lib/photoFile
 
 export type PhotoImportError = 'cameraDenied' | 'importFailed';
 
+const ROUND = {
+  allowsEditing: true,
+  aspect: [1, 1],
+  shape: 'oval',
+} satisfies Partial<ImagePicker.ImagePickerOptions>;
+
 /**
  * Takes photos with the camera or picks them from the gallery and stores them in the
  * app (shrunk JPEG plus list thumbnail). `onStored` decides where they belong; if it
  * throws, the stored files are deleted again.
  */
-export function usePhotoPicker(onStored: (photos: StoredPhoto[]) => void) {
+export function usePhotoPicker(
+  onStored: (photos: StoredPhoto[]) => void,
+  { round = false }: { /** One photo, cut to a circle first (profile). */ round?: boolean } = {},
+) {
   const [importing, setImporting] = useState(0);
   const [error, setError] = useState<PhotoImportError | null>(null);
 
@@ -41,19 +50,22 @@ export function usePhotoPicker(onStored: (photos: StoredPhoto[]) => void) {
       setError('cameraDenied');
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      quality: 1,
+      ...(round ? ROUND : {}),
+    });
     if (!result.canceled) await store(result.assets);
-  }, [store]);
+  }, [store, round]);
 
   const fromGallery = useCallback(async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsMultipleSelection: true,
-      selectionLimit: 10,
+      ...(round ? ROUND : { allowsMultipleSelection: true, selectionLimit: 10 }),
       quality: 1,
     });
     if (!result.canceled) await store(result.assets);
-  }, [store]);
+  }, [store, round]);
 
   return { fromCamera, fromGallery, importing, error, clearError: () => setError(null) };
 }

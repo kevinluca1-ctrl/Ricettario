@@ -4,6 +4,7 @@ import type { RecipeDetail } from '@/db/repositories/recipes';
 import { getRecipe } from '@/db/repositories/recipes';
 import { getRecipeNutritionInputs } from '@/db/repositories/nutrition';
 import { listTranslations } from '@/db/repositories/translations';
+import { pdfAuthor } from '@/db/repositories/profile';
 import type { AppDb } from '@/db/types';
 import { translateDetail } from '@/features/translation/recipeTexts';
 import type { UnitSystem } from '@/features/scaling/units';
@@ -26,6 +27,7 @@ export function collectRecipes(
   ids: readonly string[],
   options: { language: Language; unitSystem: UnitSystem },
 ): CollectionEntry[] {
+  const author = pdfAuthor(db);
   return ids.flatMap((id) => {
     const original = getRecipe(db, id);
     if (!original) return [];
@@ -43,6 +45,7 @@ export function collectRecipes(
       alsoKnownAs: false,
       nutritionInputs: getRecipeNutritionInputs(db, id),
       originName: null,
+      author,
       alsoKnownAsNames: [],
       diets: [],
     });

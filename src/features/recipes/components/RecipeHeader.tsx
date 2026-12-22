@@ -8,7 +8,8 @@ import type { TermRow } from '@/db/repositories/terms';
 import { radius, spacing } from '@/theme';
 import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import { formatNumber } from '../format';
-import { termIcon, type TermIcon } from '../termIcons';
+import { termIcon } from '../termIcons';
+import { TermGlyph } from './TermGlyph';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
 
@@ -20,14 +21,6 @@ const DIFFICULTY_ICONS = {
   medium: 'signal-cellular-2',
   hard: 'signal-cellular-3',
 } as const;
-
-function TermGlyph({ icon, size, color }: { icon: TermIcon; size: number; color: string }) {
-  if (icon.kind === 'emoji')
-    return (
-      <Text style={{ fontSize: size - 2, lineHeight: size + 2, marginRight: 2 }}>{icon.value}</Text>
-    );
-  return <Icon source={icon.name} size={size} color={color} />;
-}
 
 /**
  * Top of the recipe card: cuisine and course as one line, the title, a compact

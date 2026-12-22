@@ -844,7 +844,10 @@
       "homes": "Case e dispense",
       "dictateStock": "Detta la dispensa",
       "speechService": "Servizio vocale per dettare",
-      "dictateRecipe": "Racconta una ricetta"
+      "dictateRecipe": "Racconta una ricetta",
+      "profile": "Il tuo profilo e la tua top 10",
+      "discoverArrange": "Personalizza Scopri",
+      "discoverCollections": "Tutte le raccolte"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },

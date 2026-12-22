@@ -174,7 +174,7 @@
     "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
     "phone": {
       "title": "Sul tuo telefono",
-      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app. Quello che elimini resta nel cestino per 30 giorni."
+      "body": "Ricette, foto, dispensa, lista della spesa, prezzi, il tuo profilo con la foto e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app. Quello che elimini resta nel cestino per 30 giorni."
     },
     "account": {
       "title": "Accesso (facoltativo)",
@@ -276,6 +276,57 @@
       "cancel": "Annulla",
       "download": "Scarica lingua",
       "allow": "Consenti"
+    }
+  },
+  "profile": {
+    "title": "Il tuo profilo",
+    "entry": "Foto, origine, cucine preferite e la tua top 10",
+    "private": "Il tuo profilo resta su questo telefono. Tutto è facoltativo.",
+    "edit": "Modifica profilo",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "leave": "Le modifiche al profilo andranno perse.",
+    "aboutMe": "Su di me",
+    "notGiven": "Non indicato",
+    "search": "Cerca",
+    "noMatch": "Nessun risultato",
+    "barcodes": "I codici a barre vengono cercati per questa regione: {{region}}.",
+    "barcodesUse": "Passa a {{region}}",
+    "nameOnPdfHint": "Sotto il titolo compare «Condivisa da» e il tuo nome.",
+    "photo": {
+      "title": "Foto del profilo",
+      "add": "Aggiungi una foto",
+      "change": "Cambia foto",
+      "remove": "Rimuovi foto"
+    },
+    "fields": {
+      "name": "Nome",
+      "about": "Qualche parola su di te",
+      "homeCountry": "Paese di residenza",
+      "originCountry": "Paese d'origine",
+      "region": "Regione",
+      "languages": "Lingue in cui cucino",
+      "cuisines": "Cucine preferite",
+      "level": "Esperienza in cucina",
+      "nameOnPdf": "Il mio nome sui PDF condivisi"
+    },
+    "levels": {
+      "beginner": "Alle prime armi",
+      "regular": "Cucino regolarmente",
+      "expert": "Molta esperienza"
+    },
+    "top": {
+      "title": "La mia top 10",
+      "hint": "{{count}} di {{limit}} ricette",
+      "add": "Aggiungi una ricetta",
+      "sort": "Cambia ordine",
+      "remove": "Togli {{title}} dalla top 10",
+      "menuAdd": "Aggiungi alla mia top 10",
+      "menuRemove": "Togli dalla mia top 10",
+      "added": "Ora è nella tua top 10",
+      "removed": "Non è più nella tua top 10",
+      "fullTitle": "Quale ricetta lascia il posto?",
+      "fullBody": "La tua top 10 è piena. «{{title}}» prende il posto della ricetta che tocchi."
     }
   }
 }

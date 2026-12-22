@@ -93,6 +93,33 @@ export async function createThumbnail(
   return path;
 }
 
+/** Longest edge of a photo inside a shared document. */
+const DOCUMENT_MAX_EDGE = 1000;
+
+/** A stored photo as base64 JPEG, shrunk for a document. The stored file is not touched. */
+export async function photoAsBase64(
+  stored: string,
+  size: { width: number | null; height: number | null },
+): Promise<string> {
+  const context = ImageManipulator.manipulate(resolvePhotoUri(stored));
+  const resize =
+    size.width && size.height ? photoResize(size.width, size.height, DOCUMENT_MAX_EDGE) : null;
+  if (resize) context.resize(resize);
+  const image = await context.renderAsync();
+  const saved = await image.saveAsync({
+    base64: true,
+    compress: PHOTO_JPEG_QUALITY,
+    format: SaveFormat.JPEG,
+  });
+  try {
+    new File(saved.uri).delete();
+  } catch {
+    // Only a temporary copy: the system clears it.
+  }
+  if (!saved.base64) throw new Error('photo_not_readable');
+  return saved.base64;
+}
+
 /** Duplicates a stored photo, e.g. for a recipe variant, so each recipe owns its files. */
 export async function copyPhotoFile(stored: string): Promise<string> {
   const directory = new Directory(Paths.document, PHOTO_DIR);

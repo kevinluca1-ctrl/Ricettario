@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import JSZip from 'jszip';
 
+import { listMyCollections, saveMyCollection } from '@/db/repositories/discover';
 import {
   BACKUP_FORMAT,
   BackupError,
@@ -92,6 +93,21 @@ async function fillArchive(db: AppDb) {
     },
     () => 200,
   );
+  saveMyCollection(
+    db,
+    null,
+    {
+      name: 'Sundays',
+      kind: 'picked',
+      cuisines: [],
+      courses: [],
+      ingredientIds: [],
+      maxMinutes: null,
+      dietIds: [],
+      recipeIds: [parent],
+    },
+    300,
+  );
   return { parent, variant, custom };
 }
 
@@ -128,6 +144,7 @@ describe('backup and restore', () => {
     restoreSnapshot(fresh, opened.data);
 
     expect(snapshot(fresh)).toEqual(snapshot(source));
+    expect(listMyCollections(fresh)).toMatchObject([{ name: 'Sundays', recipeIds: [parent] }]);
     expect(getRecipe(fresh, parent)).toEqual(getRecipe(source, parent));
     expect(getRecipe(fresh, variant)?.parent?.id).toBe(parent);
     expect(getRecipe(fresh, parent)?.steps[0]?.photos.map((p) => p.uriLocal)).toEqual([

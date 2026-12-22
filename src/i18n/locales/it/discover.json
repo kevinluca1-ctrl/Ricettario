@@ -14,7 +14,8 @@
     "keysHome": "Ingredienti principali in casa",
     "missing_one": "Manca {{count}} ingrediente",
     "missing_other": "Mancano {{count}} ingredienti",
-    "missingList": "Manca: {{list}}"
+    "missingList": "Manca: {{list}}",
+    "more": "Qualcos'altro"
   },
   "ideas": {
     "ask": "Idee dall'IA",
@@ -30,13 +31,39 @@
   },
   "season": {
     "title": "Di stagione ora",
-    "de": "Germania",
-    "it": "Italia",
     "last": "{{name}} (ultimo mese)",
-    "note": "Raccolta abituale in campo aperto. Varia per regione e anno."
+    "note": "Raccolta abituale in campo aperto. Varia per regione e anno.",
+    "more": "Altri paesi",
+    "choose": "Stagione di quale paese?",
+    "missing": "Per {{country}} non c'è ancora un calendario. Vedi quello di {{shown}}.",
+    "includes": {
+      "stored": "Mesi abituali, in parte anche prodotti conservati. Variano per regione e anno.",
+      "greenhouse": "Mesi abituali, serre comprese. Manca ciò che lì si trova tutto l'anno.",
+      "harvest": "Solo raccolto fresco, d'inverno poca cosa. Varia per regione e anno."
+    },
+    "months": "Stagione: {{country}}"
   },
   "collections": {
-    "title": "Raccolte"
+    "title": "Raccolte",
+    "all": "Tutte le raccolte",
+    "hint": "Scopri mostra sei raccolte, ogni settimana diverse. Quelle fissate restano sempre.",
+    "groups": {
+      "mine": "Le mie",
+      "season": "Stagioni e feste",
+      "cuisine": "Cucine del mondo",
+      "food": "Ingredienti",
+      "time": "In base al tempo"
+    },
+    "noneMine": "Ancora nessuna raccolta tua.",
+    "isHidden": "Non compare in Scopri",
+    "pin": "Fissa",
+    "unpin": "Non fissare più",
+    "hide": "Non proporre",
+    "show": "Proponi di nuovo",
+    "pinNamed": "Fissa {{name}}",
+    "unpinNamed": "Non fissare più {{name}}",
+    "hideNamed": "Non proporre {{name}}",
+    "showNamed": "Proponi di nuovo {{name}}"
   },
   "atlas": {
     "title": "Atlante culinario",
@@ -73,5 +100,46 @@
     "cancel": "Annulla",
     "delete": "Elimina",
     "inRecipes": "Compare anche nelle tue ricette di questo piatto."
+  },
+  "home": {
+    "title": "Da casa: {{place}}"
+  },
+  "arrange": {
+    "title": "Personalizza",
+    "hint": "Che cosa mostra Scopri e in quale ordine.",
+    "sort": "Cambia ordine",
+    "needsOrigin": "Compare quando il tuo profilo ha un paese d'origine",
+    "sections": {
+      "tonight": "Cosa cucino stasera?",
+      "home": "Da casa mia",
+      "season": "Di stagione",
+      "collections": "Raccolte",
+      "atlas": "Atlante culinario"
+    }
+  },
+  "mine": {
+    "new": "Nuova raccolta",
+    "edit": "Modifica raccolta",
+    "name": "Nome",
+    "byRule": "Con regole",
+    "byHand": "Scelte a mano",
+    "byRuleHint": "Entra da sé tutto ciò che corrisponde a ogni riga: le tue ricette e i piatti da scoprire.",
+    "byHandHint": "Solo le ricette che scegli.",
+    "cuisines": "Cucine",
+    "courses": "Portate",
+    "foods": "Con uno di questi ingredienti",
+    "time": "Al massimo",
+    "minutes": "{{count}} min",
+    "diets": "Adatta a",
+    "recipes": "Ricette",
+    "add": "Aggiungi",
+    "remove": "Rimuovi {{name}}",
+    "empty": "Ancora nessuna scelta",
+    "save": "Salva",
+    "leave": "Le modifiche alla raccolta andranno perse.",
+    "change": "Modifica",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare {{name}}?",
+    "deleteBody": "Sparisce solo la raccolta. Le tue ricette restano."
   }
 }

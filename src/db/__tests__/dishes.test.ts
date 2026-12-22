@@ -7,6 +7,7 @@ import { createRecipe } from '../repositories/recipes';
 import { appMeta, dishes } from '../schema/tables';
 import { runSeed } from '../seed';
 import { DISH_SEED } from '../seed/dishes';
+import { DISH_THEMES } from '../seed/dishesWorld';
 import { INGREDIENT_SEED } from '../seed/ingredients';
 import { PLACE_SEED } from '../seed/places';
 import { TERM_SEED } from '../seed/terms';
@@ -57,6 +58,22 @@ describe('dish dictionary seed', () => {
         (dish.prepMin ?? 0) + (dish.cookMin ?? 0) > 8 * 60,
     ).map((dish) => dish.id);
     expect(odd).toEqual([]);
+  });
+});
+
+describe('wider library', () => {
+  it('has no name twice in a language, and feasts name known dishes', () => {
+    for (const language of ['de', 'en', 'it'] as const) {
+      const names = DISH_SEED.map((dish) => dish.names[language]?.toLowerCase());
+      expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+    }
+    const ids = new Set(DISH_SEED.map((dish) => dish.id));
+    expect(ids.size).toBe(DISH_SEED.length);
+    expect(
+      Object.values(DISH_THEMES)
+        .flat()
+        .filter((id) => !ids.has(id)),
+    ).toEqual([]);
   });
 });
 

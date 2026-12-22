@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-22 (Phase 11: recycle bin, selecting, homes, dictation)
+Last updated: 2026-12-22 (shared files: names, print or phone, step pictures)
 
 ## Where we are
 
@@ -547,9 +547,52 @@ themselves on the phone.
 - **Shops:** added from the shop list, and the shop can be noted when typing in stock.
 - **Fixed:** the unit list could stay shut after a quick tap (Paper's menu hides itself at the end of
   its first animation).
-- Phone checks 63 to 75.
 - Next: Phase 12 (profile) waits for approval in `docs/PLAN.md`. Phase 13 (groups, feed) is an idea for
   much later.
+
+## Profile and top 10 (Phase 12, 2026-12-22)
+
+Branch `phase12/profile`. Needs no new APK, no function deploy, no SQL; migration 0021 runs by itself.
+
+- Tables `user_profile` (one row) and `top_recipes`; repository `src/db/repositories/profile.ts`.
+  The photo is a row in `photos` with owner type `profile`. Screens `app/profile/`, parts in
+  `src/features/profile/`. Entry: top of Settings, search, recipe menu (top 10).
+- A backup now also carries diet and allergens (`src/features/preferences/personal.ts`, ADR-0021).
+- Country names are generated (`scripts/build-countries.mjs`): Hermes is not known to have
+  `Intl.DisplayNames`, without which barcode scans show "IT" instead of "Italy" (not checked on the phone).
+- Not checked on a phone: camera and gallery with the round cut, dragging, keyboard in the pickers
+  (AUDIT 76 to 80).
+
+## Discover, wider and your own (Phase 14, 2026-12-22)
+
+Branch `phase14/discover`, on top of `phase12/profile`. Needs no new APK, no function deploy, no SQL;
+migration 0022 runs by itself. Decisions: ADR-0022.
+
+- `src/features/discover/`: `collections.ts` (rules), `tiles.ts` (which six are shown), `sections.ts`
+  (order), `season.ts` (nine calendars). Screens `/discover/collections`, `/discover/arrange`,
+  `/discover/mine`. Table `my_collections`.
+- 274 more dishes in `src/db/seed/dishesWorld.ts`, 423 in all; every cuisine has at least ten. 193
+  of the new ones have a Wikidata entry. The others had none that was certain, or the service did
+  not answer for the name: worth a second look some day.
+- Dish names, times and key foods were written from general knowledge and checked by tests for
+  form, not by a cook from each country. Corrections are welcome.
+- The user's name and year stand at the very bottom of Settings.
+- Confirmed on the phone 2026-12-22 (AUDIT 63 to 87).
+- Proposed, not approved: Phase 15 (suggestions from the app).
+
+## Shared files (2026-12-22)
+
+- Names come from `shareFileName` (`src/features/export/fileName.ts`): recipe, the profile name when
+  it may stand on a PDF, date, for example `Spaghetti-alla-carbonara_Kevin_2026-12-22.pdf`. The recipe
+  comes first because chats cut the end of long names. Before, a PDF had the random name of the
+  print service.
+- `PdfStyle.layout`: `print` (A4, white, two columns; before it was US Letter) or `phone` (360 x 720
+  points, one column, large text). Also for several recipes at once.
+- Step pictures (`stepPicturesFor`): shrunk to 1000 pixels, in PDF and Word, on by default, the
+  switch shows only when a step has one. AI images carry their label. Several recipes at once still
+  go out without step pictures.
+- Not checked on a phone: AUDIT 88 to 90. The pages were looked at in the Mac's WebKit; Android
+  prints with Chromium, so page breaks may fall differently.
 
 ## Waiting for the user
 

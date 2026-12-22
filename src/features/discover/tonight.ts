@@ -5,11 +5,15 @@ import type { Cookability } from '@/features/pantry/stock';
 
 export type TonightRecipe<T> = { recipe: T; missing: number; total: number };
 
-/** Own recipes that are nearly at home: at most `maxMissing` lines to buy, fewest first. */
+/** Own recipes that are nearly at home: at most `maxMissing` lines to buy, fewest first. Among equals the
+ * ones the user likes (favourite cuisines) come first. */
 export function recipesTonight<T extends { id: string }>(
   recipes: readonly T[],
   cook: ReadonlyMap<string, Cookability>,
-  maxMissing = 3,
+  {
+    maxMissing = 3,
+    liked = () => false,
+  }: { maxMissing?: number; liked?: (recipe: T) => boolean } = {},
 ): TonightRecipe<T>[] {
   return recipes
     .flatMap((recipe) => {
@@ -19,7 +23,12 @@ export function recipesTonight<T extends { id: string }>(
       if (state.missing >= state.total) return [];
       return [{ recipe, missing: state.missing, total: state.total }];
     })
-    .sort((a, b) => a.missing - b.missing || b.total - a.total);
+    .sort(
+      (a, b) =>
+        a.missing - b.missing ||
+        Number(liked(b.recipe)) - Number(liked(a.recipe)) ||
+        b.total - a.total,
+    );
 }
 
 /** A food counts as at home when it, or one of its kinds, is there. */
@@ -33,6 +42,7 @@ export type DishIdea<T> = { dish: T; have: string[]; missing: string[] };
 export function dishesTonight<T extends { id: string; keyIngredientIds: readonly string[] }>(
   dishes: readonly T[],
   atHome: ReadonlySet<string>,
+  liked: (dish: T) => boolean = () => false,
 ): DishIdea<T>[] {
   return dishes
     .map((dish) => ({
@@ -41,5 +51,10 @@ export function dishesTonight<T extends { id: string; keyIngredientIds: readonly
       missing: dish.keyIngredientIds.filter((id) => !hasFood(id, atHome)),
     }))
     .filter((idea) => idea.have.length >= 2 && idea.have.length >= idea.missing.length)
-    .sort((a, b) => a.missing.length - b.missing.length || b.have.length - a.have.length);
+    .sort(
+      (a, b) =>
+        a.missing.length - b.missing.length ||
+        Number(liked(b.dish)) - Number(liked(a.dish)) ||
+        b.have.length - a.have.length,
+    );
 }

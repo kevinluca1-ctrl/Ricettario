@@ -1,6 +1,8 @@
 /** @jest-environment node */
 import { checkDigit, displayGtin, expandUpcE, parseGtin } from '../gtin';
-import { countryName, DEFAULT_REGION, issuerOf, regionOfCountry } from '../regions';
+import { countryName } from '@/lib/countries';
+
+import { DEFAULT_REGION, issuerOf, regionOfCountry } from '../regions';
 
 describe('check digit and parsing', () => {
   it('computes the GS1 check digit', () => {
@@ -68,6 +70,6 @@ describe('issuing country and region', () => {
 describe('country names', () => {
   it('names a country in the language, or falls back to its code', () => {
     expect(countryName('de', 'en')).toBe('Germany');
-    expect(countryName('xx', 'en')).toMatch(/XX|Unknown/);
+    expect(countryName('xx', 'en')).toBe('XX');
   });
 });

@@ -13,6 +13,8 @@ type Props = {
   title: string;
   description?: string;
   icon?: string;
+  /** In place of the icon: a picture or a number. */
+  start?: ReactNode;
   /** Value or control at the end (a switch, an amount). */
   end?: ReactNode;
   /** Current choice shown at the end in quiet text, before the arrow. */
@@ -42,6 +44,7 @@ export function ListRow({
   title,
   description,
   icon,
+  start,
   end,
   value,
   onPress,
@@ -61,6 +64,7 @@ export function ListRow({
   const muted = theme.colors.onSurfaceVariant;
   const row = (
     <View style={styles.row}>
+      {start}
       {icon || marked !== undefined ? (
         <Icon
           source={marked === undefined ? icon : marked ? MARKED : UNMARKED}

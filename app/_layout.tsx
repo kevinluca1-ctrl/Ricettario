@@ -68,6 +68,7 @@ function RootLayout() {
 function AppStack() {
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
+  const { t: td } = useTranslation('discover');
   const { t: tc } = useTranslation();
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
@@ -106,11 +107,16 @@ function AppStack() {
         <Stack.Screen name="pantry/prices" options={{ title: tp('prices.title') }} />
         <Stack.Screen name="pantry/foods" options={{ title: tp('foods.title') }} />
         <Stack.Screen name="pantry/homes" options={{ title: tp('homes.title') }} />
+        <Stack.Screen name="profile/index" options={{ title: tc('profile.title') }} />
+        <Stack.Screen name="profile/edit" options={{ title: tc('profile.edit') }} />
         <Stack.Screen name="trash" options={{ title: tc('trash.title') }} />
         <Stack.Screen name="privacy" options={{ title: tc('privacy.title') }} />
         <Stack.Screen name="pantry/dictate" options={{ title: tp('dictate.title') }} />
         <Stack.Screen name="pantry/shelf" options={{ title: tp('shelf.title') }} />
         <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />
+        <Stack.Screen name="discover/collections" options={{ title: td('collections.title') }} />
+        <Stack.Screen name="discover/arrange" options={{ title: td('arrange.title') }} />
+        <Stack.Screen name="discover/mine" options={{ title: '' }} />
         <Stack.Screen name="discover/dish/[id]" options={{ title: '' }} />
         <Stack.Screen name="pantry/receipt" options={{ title: tp('receipt.title') }} />
         <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />

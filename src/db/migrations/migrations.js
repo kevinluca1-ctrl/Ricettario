@@ -22,6 +22,8 @@ import m0017 from './0017_learn_cards.sql';
 import m0018 from './0018_recipe_translations.sql';
 import m0019 from './0019_recycle_bin.sql';
 import m0020 from './0020_homes_and_places.sql';
+import m0021 from './0021_user_profile.sql';
+import m0022 from './0022_my_collections.sql';
 
   export default {
     journal,
@@ -46,7 +48,9 @@ m0016,
 m0017,
 m0018,
 m0019,
-m0020
+m0020,
+m0021,
+m0022
     }
   }
   

@@ -2,7 +2,13 @@
 // is needed. Pure apart from zipping. Same looks, colours and fonts as the PDF (recipeHtml.ts).
 import JSZip from 'jszip';
 
-import { pdfTokens, type PdfCover, type PdfStyle, DEFAULT_PDF_STYLE } from './recipeHtml';
+import {
+  pdfTokens,
+  type PdfCover,
+  type PdfStyle,
+  type StepPictures,
+  DEFAULT_PDF_STYLE,
+} from './recipeHtml';
 import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './recipeText';
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -57,34 +63,38 @@ export function jpegSize(bytes: Uint8Array): { width: number; height: number } |
 const EMU_PER_MM = 36_000;
 const MAX_WIDTH_MM = 170;
 const MAX_HEIGHT_MM = 90;
+const STEP_HEIGHT_MM = 60;
 
-function picture(size: { width: number; height: number }, index: number): string {
-  const scale = Math.min(MAX_WIDTH_MM / size.width, MAX_HEIGHT_MM / size.height);
+/** A photo that is in the file; `id` counts through the whole document. */
+type Placed = {
+  size: { width: number; height: number };
+  credit: string | null;
+  relation: string;
+  id: number;
+};
+
+function picture({ size, relation, id }: Placed, maxHeight: number, keepNext = false): string {
+  const scale = Math.min(MAX_WIDTH_MM / size.width, maxHeight / size.height);
   const cx = Math.round(size.width * scale * EMU_PER_MM);
   const cy = Math.round(size.height * scale * EMU_PER_MM);
-  return `<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${index + 1}" name="Cover"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${index + 1}" name="cover.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdCover${index}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  return `<w:p>${keepNext ? '<w:pPr><w:keepNext/></w:pPr>' : ''}<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Photo ${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="photo${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relation}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
 const MUTED = '666666';
 
-type PlacedCover = { size: { width: number; height: number }; credit: string | null } | null;
-export type DocxPage = { recipe: RecipeExport; labels: ExportLabels; cover: PdfCover | null };
-
-/** The body of the document. Exported for tests. */
-export function documentXml(
-  recipe: RecipeExport,
-  labels: ExportLabels,
-  style: PdfStyle,
-  cover: PlacedCover,
-): string {
-  return wrapDocument(recipeParts(recipe, labels, style, cover, 0));
-}
+export type DocxPage = {
+  recipe: RecipeExport;
+  labels: ExportLabels;
+  cover: PdfCover | null;
+  stepPictures?: StepPictures;
+};
 
 function recipeParts(
   recipe: RecipeExport,
   labels: ExportLabels,
   style: PdfStyle,
-  cover: PlacedCover,
+  cover: Placed | null,
+  steps: readonly (readonly Placed[])[],
   index: number,
 ): string {
   const tokens = pdfTokens(style);
@@ -120,7 +130,7 @@ function recipeParts(
   if (recipe.diets.length > 0) parts.push(quiet(recipe.diets.join(' · ')));
   if (recipe.macros) parts.push(quiet(macroLine(recipe.macros, labels)));
   if (cover) {
-    parts.push(picture(cover.size, index));
+    parts.push(picture(cover, MAX_HEIGHT_MM, !!cover.credit));
     if (cover.credit) parts.push(quiet(cover.credit, 16));
   }
 
@@ -155,9 +165,13 @@ function recipeParts(
             { text: step.text },
             ...(extras.length > 0 ? [{ text: ` (${extras.join(', ')})`, color: MUTED }] : []),
           ],
-          '<w:ind w:left="360" w:hanging="360"/>',
+          `${steps[index]?.length ? '<w:keepNext/>' : ''}<w:ind w:left="360" w:hanging="360"/>`,
         ),
       );
+      for (const photo of steps[index] ?? []) {
+        parts.push(picture(photo, STEP_HEIGHT_MM, !!photo.credit));
+        if (photo.credit) parts.push(quiet(photo.credit, 16));
+      }
     });
   }
   if (recipe.tip) {
@@ -210,8 +224,9 @@ export function recipeToDocx(
   labels: ExportLabels,
   style: PdfStyle = DEFAULT_PDF_STYLE,
   cover: PdfCover | null = null,
+  stepPictures: StepPictures = [],
 ): Promise<Uint8Array> {
-  return recipesToDocx([{ recipe, labels, cover }], style);
+  return recipesToDocx([{ recipe, labels, cover, stepPictures }], style);
 }
 
 /** One Word file with each recipe on a page of its own. */
@@ -222,23 +237,37 @@ export async function recipesToDocx(
   const zip = new JSZip();
   const bodies: string[] = [];
   const pictures: string[] = [];
-  for (const [index, { recipe, labels, cover }] of pages.entries()) {
-    const base64 = cover?.dataUri.split(',')[1];
-    let placed: PlacedCover = null;
-    if (cover && base64) {
-      const name = `cover${index}.jpg`;
-      zip.file(`word/media/${name}`, base64, { base64: true });
-      const size = jpegSize(
-        (await zip.file(`word/media/${name}`)?.async('uint8array')) ?? new Uint8Array(),
-      );
-      if (size) {
-        placed = { size, credit: cover.credit };
-        pictures.push(
-          `<Relationship Id="rIdCover${index}" Type="${OFFICE}/image" Target="media/${name}"/>`,
-        );
-      } else zip.remove(`word/media/${name}`);
+  let count = 0;
+  /** Puts a JPEG into the file; null when it is not one. */
+  const place = async (photo: PdfCover | null, name: string): Promise<Placed | null> => {
+    const base64 = photo?.dataUri.split(',')[1];
+    if (!photo || !base64) return null;
+    const path = `word/media/${name}.jpg`;
+    zip.file(path, base64, { base64: true });
+    const size = jpegSize((await zip.file(path)?.async('uint8array')) ?? new Uint8Array());
+    if (!size) {
+      zip.remove(path);
+      return null;
     }
-    bodies.push(recipeParts(recipe, labels, style, placed, index));
+    const relation = `rId_${name}`;
+    pictures.push(
+      `<Relationship Id="${relation}" Type="${OFFICE}/image" Target="media/${name}.jpg"/>`,
+    );
+    count += 1;
+    return { size, credit: photo.credit, relation, id: count };
+  };
+  for (const [index, { recipe, labels, cover, stepPictures = [] }] of pages.entries()) {
+    const placedCover = await place(cover, `cover${index}`);
+    const steps: Placed[][] = [];
+    for (const [step, photos] of stepPictures.entries()) {
+      const placed: Placed[] = [];
+      for (const [number, photo] of photos.entries()) {
+        const one = await place(photo, `step${index}_${step}_${number}`);
+        if (one) placed.push(one);
+      }
+      steps.push(placed);
+    }
+    bodies.push(recipeParts(recipe, labels, style, placedCover, steps, index));
   }
   zip.file(
     '[Content_Types].xml',

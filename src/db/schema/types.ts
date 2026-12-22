@@ -7,6 +7,10 @@ export type I18nText = Partial<Record<Language, string>> & { local?: string };
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+/** How the user describes their own cooking; shown in the profile only. */
+export const COOKING_LEVELS = ['beginner', 'regular', 'expert'] as const;
+export type CookingLevel = (typeof COOKING_LEVELS)[number];
+
 export const SOURCE_TYPES = ['manual', 'photo_text', 'pdf', 'docx', 'url', 'dish_photo'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
@@ -26,7 +30,7 @@ export type ItemKind = (typeof ITEM_KINDS)[number];
 export const STORE_KINDS = ['supermarket', 'discount', 'drugstore', 'market', 'other'] as const;
 export type StoreKind = (typeof STORE_KINDS)[number];
 
-export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan'] as const;
+export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan', 'profile'] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 
 /**

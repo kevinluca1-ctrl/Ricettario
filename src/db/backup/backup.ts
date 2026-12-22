@@ -69,6 +69,9 @@ const TABLES: readonly TableSpec[] = [
   { name: 'learn_cards', table: t.learnCards },
   { name: 'food_aisles', table: t.foodAisles },
   { name: 'ingredient_spellings', table: t.ingredientSpellings },
+  { name: 'user_profile', table: t.userProfile },
+  { name: 'top_recipes', table: t.topRecipes },
+  { name: 'my_collections', table: t.myCollections },
   { name: 'recipe_origins', table: t.recipeOrigins },
   { name: 'recipe_themes', table: t.recipeThemes },
   { name: 'dish_family_members', table: t.dishFamilyMembers },
@@ -86,6 +89,8 @@ type Row = Record<string, unknown>;
 
 export type BackupData = {
   tables: Record<string, Row[]>;
+  /** Settings that belong to the person, not the phone (diet, allergens, Discover). Absent in old backups. */
+  settings?: Record<string, string>;
 };
 
 export type BackupManifest = {
@@ -108,6 +113,7 @@ const manifestSchema = z.object({
 
 const dataSchema = z.object({
   tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+  settings: z.record(z.string(), z.string()).optional(),
 });
 
 export class BackupError extends Error {
@@ -160,6 +166,7 @@ export function withoutPhotos(data: BackupData, missing: ReadonlySet<string>): B
     photos.filter((row) => missing.has(imageName(String(row.uriLocal)))).map((row) => row.id),
   );
   return {
+    ...data,
     tables: {
       ...data.tables,
       photos: photos.filter((row) => !dropped.has(row.id)),

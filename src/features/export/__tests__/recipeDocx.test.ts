@@ -14,6 +14,7 @@ const labels: ExportLabels = {
   tip: 'Tip',
   goodToKnow: 'Good to know',
   createdWith: 'Made with Ricettario',
+  sharedBy: (name: string) => `Shared by ${name}`,
   perPortion: 'Per portion',
   kcal: 'kcal',
   protein: 'protein',
@@ -68,9 +69,26 @@ describe('recipe as a Word file', () => {
     expect(body).toContain('Vegetarian');
     expect(body).toContain('(180 °C, 8 min)');
     expect(body).toContain('Boil.</w:t><w:br/>');
-    expect(body).toContain('rIdCover');
+    expect(body).toContain('rId_cover0');
     expect(await part(bytes, 'word/styles.xml')).toContain('0b6e6e');
     expect(await part(bytes, 'word/_rels/document.xml.rels')).toContain('media/cover0.jpg');
+  });
+
+  it('puts step pictures under their step, each with an id of its own', async () => {
+    const photo = { dataUri, credit: null };
+    const bytes = await recipeToDocx(recipe, labels, DEFAULT_PDF_STYLE, photo, [
+      [photo, { dataUri, credit: 'AI image' }],
+    ]);
+    const body = (await part(bytes, 'word/document.xml')) ?? '';
+    expect(body.indexOf('Boil.')).toBeLessThan(body.indexOf('rId_step0_0_0'));
+    expect(body).toContain('AI image');
+    expect([...body.matchAll(/docPr id="(\d+)"/g)].map((match) => match[1])).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
+    const relations = await part(bytes, 'word/_rels/document.xml.rels');
+    expect(relations).toContain('media/step0_0_1.jpg');
   });
 
   it('leaves a photo out that is not a JPEG', async () => {
@@ -78,7 +96,7 @@ describe('recipe as a Word file', () => {
       dataUri: 'data:image/jpeg;base64,AAAA',
       credit: null,
     });
-    expect(await part(bytes, 'word/document.xml')).not.toContain('rIdCover');
+    expect(await part(bytes, 'word/document.xml')).not.toContain('rId_cover0');
     expect(await part(bytes, 'word/_rels/document.xml.rels')).not.toContain('cover');
   });
 });

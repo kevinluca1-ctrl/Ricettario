@@ -174,7 +174,7 @@
     "intro": "Ricettario ist eine private App ohne Werbung und ohne Tracking. Deine Rezepte liegen auf deinem Handy.",
     "phone": {
       "title": "Auf deinem Handy",
-      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten. Was du löschst, bleibt 30 Tage im Papierkorb."
+      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise, dein Profil mit Foto und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten. Was du löschst, bleibt 30 Tage im Papierkorb."
     },
     "account": {
       "title": "Anmeldung (freiwillig)",
@@ -276,6 +276,57 @@
       "cancel": "Abbrechen",
       "download": "Sprache laden",
       "allow": "Erlauben"
+    }
+  },
+  "profile": {
+    "title": "Dein Profil",
+    "entry": "Foto, Herkunft, Lieblingsküchen und deine Top 10",
+    "private": "Dein Profil bleibt auf diesem Handy. Alles ist freiwillig.",
+    "edit": "Profil bearbeiten",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "leave": "Deine Änderungen am Profil gehen verloren.",
+    "aboutMe": "Über mich",
+    "notGiven": "Keine Angabe",
+    "search": "Suchen",
+    "noMatch": "Nichts gefunden",
+    "barcodes": "Barcodes werden zurzeit für diese Region nachgeschlagen: {{region}}.",
+    "barcodesUse": "Auf {{region}} umstellen",
+    "nameOnPdfHint": "Unter dem Titel steht dann „Geteilt von“ und dein Name.",
+    "photo": {
+      "title": "Profilfoto",
+      "add": "Foto hinzufügen",
+      "change": "Foto ändern",
+      "remove": "Foto entfernen"
+    },
+    "fields": {
+      "name": "Name",
+      "about": "Ein paar Worte über dich",
+      "homeCountry": "Wohnland",
+      "originCountry": "Herkunftsland",
+      "region": "Region",
+      "languages": "Sprachen, in denen ich koche",
+      "cuisines": "Lieblingsküchen",
+      "level": "Kocherfahrung",
+      "nameOnPdf": "Mein Name auf geteilten PDFs"
+    },
+    "levels": {
+      "beginner": "Ich fange an",
+      "regular": "Ich koche regelmäßig",
+      "expert": "Sehr erfahren"
+    },
+    "top": {
+      "title": "Meine Top 10",
+      "hint": "{{count}} von {{limit}} Rezepten",
+      "add": "Rezept hinzufügen",
+      "sort": "Reihenfolge ändern",
+      "remove": "{{title}} aus den Top 10 nehmen",
+      "menuAdd": "In meine Top 10",
+      "menuRemove": "Aus meinen Top 10 nehmen",
+      "added": "Steht jetzt in deinen Top 10",
+      "removed": "Nicht mehr in deinen Top 10",
+      "fullTitle": "Welches Rezept macht Platz?",
+      "fullBody": "Deine Top 10 sind voll. „{{title}}“ übernimmt den Platz des Rezepts, das du antippst."
     }
   }
 }

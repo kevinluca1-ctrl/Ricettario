@@ -10,9 +10,12 @@ export type AppTarget =
         | '/(tabs)/settings'
         | '/(tabs)/pantry'
         | '/(tabs)/discover'
+        | '/discover/arrange'
+        | '/discover/collections'
         | '/pantry/shelf'
         | '/pantry/dictate'
         | '/privacy'
+        | '/profile'
         | '/trash'
         | '/pantry/homes'
         | '/tour'
@@ -252,6 +255,29 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     ],
   },
   {
+    id: 'profile',
+    kind: 'setting',
+    icon: 'account-outline',
+    target: { type: 'route', href: '/profile' },
+    keywords: [
+      'profil',
+      'profile',
+      'profilo',
+      'uber mich',
+      'about me',
+      'su di me',
+      'name',
+      'nome',
+      'herkunft',
+      'country',
+      'paese',
+      'top 10',
+      'lieblingsrezepte',
+      'favorite recipes',
+      'ricette preferite',
+    ],
+  },
+  {
     id: 'privacy',
     kind: 'setting',
     icon: 'shield-lock-outline',
@@ -277,6 +303,20 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'allergeni',
       'intolleranza',
     ],
+  },
+  {
+    id: 'discoverArrange',
+    kind: 'setting',
+    icon: 'tune-variant',
+    target: { type: 'route', href: '/discover/arrange' },
+    keywords: ['entdecken anpassen', 'customize discover', 'personalizza scopri'],
+  },
+  {
+    id: 'discoverCollections',
+    kind: 'action',
+    icon: 'bookmark-outline',
+    target: { type: 'route', href: '/discover/collections' },
+    keywords: ['sammlung', 'collection', 'raccolta', 'küchen der welt', 'cuisines'],
   },
   {
     id: 'discover',

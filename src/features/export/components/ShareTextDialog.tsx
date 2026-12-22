@@ -10,20 +10,25 @@ import type { FamilyView } from '@/db/repositories/families';
 import { alsoKnownAs as familyNames } from '@/db/repositories/families';
 import { localizedName } from '@/db/repositories/ingredients';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
+import { pdfAuthor } from '@/db/repositories/profile';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
 import { translateDetail } from '@/features/translation/recipeTexts';
 import type { RecipeView } from '@/features/translation/useRecipeView';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
+import { i18next } from '@/i18n';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { BottomSheet, Chip, Segmented } from '@/ui';
 
 import { buildRecipeExport } from '../buildExport';
-import { coverFor, renderPdf, shareDocx, sharePdf } from '../pdf';
+import { shareFileName } from '../fileName';
+import { coverFor, renderPdf, shareDocx, sharePdf, stepPicturesFor } from '../pdf';
 import {
+  DEFAULT_PDF_STYLE,
+  PDF_LAYOUTS,
   PDF_THEMES,
   recipeToHtml,
   type PdfFont,
@@ -46,10 +51,10 @@ type Props = {
   onTranslate: (language: Language) => void;
   /** Replaces the system share sheet (tests). */
   share?: (message: string) => Promise<unknown>;
-  /** Replaces PDF creation and sharing (tests); gets the page and the recipe title. */
-  makePdf?: (html: string, title: string) => Promise<void>;
+  /** Replaces PDF creation and sharing (tests); gets the page and the name of the file. */
+  makePdf?: (html: string, fileName: string) => Promise<void>;
   /** Replaces sharing the Word file (tests). */
-  makeDocx?: (bytes: Uint8Array, title: string) => Promise<void>;
+  makeDocx?: (bytes: Uint8Array, fileName: string, title: string) => Promise<void>;
 };
 
 type Format = 'text' | 'pdf' | 'docx';
@@ -81,6 +86,7 @@ export function ShareTextDialog({
   const { language: uiLanguage } = useLanguage();
   const { unitSystem } = usePreferences();
   const { places } = useAtlas();
+  const author = useDbQuery(pdfAuthor);
   const [language, setLanguage] = useState<Language>(view.language ?? uiLanguage);
   const original = view.detail;
   const texts = view.translations.find((row) => row.language === language)?.texts;
@@ -105,12 +111,10 @@ export function ShareTextDialog({
   const [diets, setDiets] = useState(true);
   const [format, setFormat] = useState<Format>('text');
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
-  const [pdfStyle, setPdfStyle] = useState<PdfStyle>({
-    theme: 'classic',
-    accent: null,
-    font: null,
-  });
+  const [pdfStyle, setPdfStyle] = useState<PdfStyle>(DEFAULT_PDF_STYLE);
   const [withPhoto, setWithPhoto] = useState(true);
+  const [withStepPhotos, setWithStepPhotos] = useState(true);
+  const hasStepPhotos = original.steps.some((step) => step.photos.length > 0);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfFailed, setPdfFailed] = useState(false);
 
@@ -134,11 +138,13 @@ export function ShareTextDialog({
       alsoKnownAs: aka,
       nutritionInputs,
       originName: place ? localizedName(place.names, language) : null,
+      author,
       alsoKnownAsNames: family ? familyNames(family, original.recipe) : [],
       goodToKnow,
     });
   }, [
     aka,
+    author,
     detail,
     dietRules,
     diets,
@@ -162,13 +168,25 @@ export function ShareTextDialog({
     setPdfFailed(false);
     try {
       const cover = withPhoto ? await coverFor(detail) : null;
+      const stepPictures =
+        withStepPhotos && hasStepPhotos
+          ? await stepPicturesFor(
+              original,
+              i18next.getFixedT(language, 'recipes')('illustrate.label'),
+            )
+          : [];
       const { title } = detail.recipe;
+      const fileName = shareFileName(title, format === 'docx' ? 'docx' : 'pdf', { author });
       if (format === 'docx') {
-        await makeDocx(await recipeToDocx(exported, labels, pdfStyle, cover), title);
+        await makeDocx(
+          await recipeToDocx(exported, labels, pdfStyle, cover, stepPictures),
+          fileName,
+          title,
+        );
       } else {
-        const html = recipeToHtml(exported, labels, pdfStyle, cover);
-        if (makePdf) await makePdf(html, title);
-        else await sharePdf(await renderPdf(html), title);
+        const html = recipeToHtml(exported, labels, pdfStyle, cover, stepPictures);
+        if (makePdf) await makePdf(html, fileName);
+        else await sharePdf(await renderPdf(html, pdfStyle.layout), fileName, title);
       }
       onDismiss();
     } catch {
@@ -283,6 +301,35 @@ export function ShareTextDialog({
           <Text variant="bodySmall">{t('copyHint')}</Text>
         ) : (
           <>
+            <IncludeRow
+              label={t('pdf.photo')}
+              value={withPhoto}
+              onChange={setWithPhoto}
+              testID="pdf-photo"
+            />
+            {hasStepPhotos ? (
+              <IncludeRow
+                label={t('pdf.stepPhotos')}
+                value={withStepPhotos}
+                onChange={setWithStepPhotos}
+                testID="pdf-step-photos"
+              />
+            ) : null}
+            {format === 'pdf' ? (
+              <>
+                <Text variant="labelMedium">{t('pdf.layout.label')}</Text>
+                <Segmented
+                  value={pdfStyle.layout}
+                  onChange={(layout) => setPdfStyle((current) => ({ ...current, layout }))}
+                  options={PDF_LAYOUTS.map((layout) => ({
+                    value: layout,
+                    label: t(`pdf.layout.${layout}`),
+                    testID: `pdf-layout-${layout}`,
+                  }))}
+                />
+                <Text variant="bodySmall">{t(`pdf.layout.${pdfStyle.layout}Hint`)}</Text>
+              </>
+            ) : null}
             <Text variant="labelMedium">{t('pdf.theme.label')}</Text>
             <View style={styles.chips}>
               {PDF_THEMES.map((theme: PdfTheme) => (
@@ -329,12 +376,6 @@ export function ShareTextDialog({
                 </Chip>
               ))}
             </View>
-            <IncludeRow
-              label={t('pdf.photo')}
-              value={withPhoto}
-              onChange={setWithPhoto}
-              testID="pdf-photo"
-            />
             {pdfFailed ? <HelperText type="error">{t('pdf.failed')}</HelperText> : null}
           </>
         )}

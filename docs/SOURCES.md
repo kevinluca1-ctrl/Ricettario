@@ -107,6 +107,23 @@ Source of the third photo option "Browse web". Only the recipe title (as search 
 
 Source of the product behind a scanned barcode. API: `https://world.openfoodfacts.org/api/v2/product/<gtin>.json`, no key, open data under the ODbL (attribution shown in Settings, About). Only the barcode, a region country code and the UI language are sent; no account, no email, a generic client name. The answer is a draft the user confirms, and it is stored locally in `barcode_products` so the next scan of the same code needs no network. The region setting only changes which names are preferred. See ADR-0012.
 
+## Season calendars (Discover)
+
+Only the months are used (facts), no text and no pictures. Foods that a calendar lists all year are
+left out. Read on 2026-12-22, except Germany and Italy (compiled for Phase 9 by hand, usual open-air
+months). Nothing is asked while the app runs.
+
+| Country        | Source                                                                                                                                                        | Counts                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Austria        | ORF and Mutter Erde, data by Die Umweltberatung: https://extra.orf.at/rezepte/schmeckt-perfekt/lebensmittel-saisonkalender100.pdf                             | Fresh harvest only                   |
+| Switzerland    | WWF Schweiz: https://www.wwf.ch/sites/default/files/doc-2017-08/2014-01-saisontabelle.pdf                                                                     | Stored goods too                     |
+| United Kingdom | Vegetarian Society: https://vegsoc.org/blog/seasonal-uk-grown-produce/                                                                                        | Stored goods too                     |
+| France         | Evous: https://www.evous.fr/Nature/Legumes-de-saison-en-France-calendrier-mois-annee-1194249/ and the page for fruit                                          | Stored goods too                     |
+| Spain          | Enterat, citing the Ministry of Agriculture: https://www.enterat.com/salud/frutas-verduras-temporada-espana.php; compared with the market vendors of Alicante | Greenhouses too                      |
+| Greece         | National Technical University of Athens, page by D. Mourmouras: https://www.physics.ntua.gr/~mourmouras/trofes/epoxika.pdf                                    | Usual harvest                        |
+| Netherlands    | Greenpeace: https://www.greenpeace.org/static/planet4-netherlands-stateless/2024/10/e7090572-seizoensgids-greenpeace.pdf                                      | Stored goods too                     |
+| Poland         | None found: one source covers June to August only, another is an unreadable picture                                                                           | Not offered; the app shows Germany's |
+
 ## Norish (ideas only)
 
 Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glossary and
@@ -138,3 +155,8 @@ claim below was checked on the provider's page. Re-read before a Play Store rele
   README screenshots show the same photos.
 - **Logo:** drawn from Oleo Script, SIL Open Font License; the licence text is in
   `assets/brand/OleoScript-OFL.txt`. The font itself is not in the app.
+
+## Country names
+
+`src/lib/countryNames.ts` is generated from the Unicode CLDR names that ship with Node (Unicode
+License v3, free to use with the licence notice). Nothing is requested online.

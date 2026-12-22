@@ -1,33 +1,42 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName } from '@/db/repositories/ingredients';
+import { useDbQuery } from '@/db/DatabaseProvider';
+import { getProfile } from '@/db/repositories/profile';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import { collectionsFor, inCollection } from '@/features/discover/collections';
+import { CollectionTile } from '@/features/discover/components/CollectionTile';
 import { DishList } from '@/features/discover/components/DishList';
 import { IdeasCard } from '@/features/discover/components/IdeasCard';
 import { RecipeStrip } from '@/features/discover/components/RecipeStrip';
-import { inSeason } from '@/features/discover/season';
+import { SeasonSection } from '@/features/discover/components/SeasonSection';
+import { orderSections, pageOf, type DiscoverSection } from '@/features/discover/sections';
+import { pickTiles, weekOf } from '@/features/discover/tiles';
 import { dishesTonight, recipesTonight } from '@/features/discover/tonight';
+import { useCollectionChoices } from '@/features/discover/useCollectionChoices';
+import { useCollections } from '@/features/discover/useCollections';
 import { useDiscover } from '@/features/discover/useDiscover';
-import { foodIcon } from '@/features/pantry/foodIcons';
 import { useCookability } from '@/features/pantry/useCookability';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
-import { radius, spacing } from '@/theme';
-import { Card, Chip, ListRow, Section, Segmented } from '@/ui';
+import { fromHome } from '@/features/profile/home';
+import { spacing } from '@/theme';
+import { Card, Chip, ListRow, Section } from '@/ui';
 
 const COUNTRIES_SHOWN = 6;
+const RECIPES_TONIGHT = 8;
+const DISHES_TONIGHT = 5;
 
 /** Ideas from what is at home, the season, collections and the culinary atlas. */
 export default function DiscoverScreen() {
   const { t } = useTranslation('discover');
   const { t: tr } = useTranslation('recipes');
   const theme = useTheme();
-  const { places } = useAtlas();
-  const { seasonCountry, dietProfile, avoidAllergens, setPreference } = usePreferences();
+  const { places, placeName } = useAtlas();
+  const profile = useDbQuery(getProfile);
+  const { dietProfile, avoidAllergens, discoverOrder, discoverHidden } = usePreferences();
   const {
     language,
     recipeItems,
@@ -44,27 +53,41 @@ export default function DiscoverScreen() {
   const [allCountries, setAllCountries] = useState(false);
   const [nothing, setNothing] = useState(false);
   const muted = { color: theme.colors.onSurfaceVariant };
-  const month = new Date().getMonth() + 1;
+  const [tonightPage, setTonightPage] = useState(0);
+  const [today] = useState(() => new Date());
+  const month = today.getMonth() + 1;
 
   const recipes = useMemo(() => recipeItems.map((item) => item.recipe), [recipeItems]);
-  const tonight = useMemo(() => recipesTonight(recipes, cook).slice(0, 8), [recipes, cook]);
+  const liked = useCallback(
+    ({ cuisine }: { cuisine: string | null }) =>
+      cuisine !== null && profile.cuisines.includes(cuisine),
+    [profile.cuisines],
+  );
+  const tonight = useMemo(() => recipesTonight(recipes, cook, { liked }), [recipes, cook, liked]);
   const newDishes = useMemo(
     () => dishItems.map((item) => item.dish).filter((dish) => !isOwn(dish)),
     [dishItems, isOwn],
   );
-  const ideas = useMemo(() => dishesTonight(newDishes, atHome).slice(0, 5), [newDishes, atHome]);
-  const season = inSeason(seasonCountry, month);
-  const collections = useMemo(
+  const ideas = useMemo(() => dishesTonight(newDishes, atHome, liked), [newDishes, atHome, liked]);
+  const home = useMemo(
     () =>
-      collectionsFor(month)
-        .map((rule) => ({
-          rule,
-          count: [...recipeItems, ...dishItems].filter((item) => inCollection(rule, item.match))
-            .length,
-        }))
-        .filter((entry) => entry.count > 0),
-    [month, recipeItems, dishItems],
+      fromHome(
+        profile,
+        places.children.get(null) ?? [],
+        recipeItems,
+        dishItems.filter((item) => !isOwn(item.dish)),
+      ),
+    [profile, places, recipeItems, dishItems, isOwn],
   );
+  const entries = useCollections(recipeItems, dishItems, profile.cuisines);
+  const { pinned, hidden } = useCollectionChoices();
+  const tiles = pickTiles(entries, {
+    month,
+    week: weekOf(today),
+    pinned,
+    hidden,
+    favourites: profile.cuisines,
+  });
   const countries = useMemo(() => {
     const items = [...recipeItems, ...dishItems];
     return (places.children.get(null) ?? [])
@@ -97,22 +120,9 @@ export default function DiscoverScreen() {
     ),
   ];
 
-  return (
-    <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {hasProfile ? (
-          <View style={styles.profile}>
-            <Chip
-              icon="food-apple-outline"
-              selected
-              onPress={() => router.push('/settings')}
-              testID="discover-profile"
-            >
-              {t('profile.active')}
-            </Chip>
-          </View>
-        ) : null}
-
+  const sections: Record<DiscoverSection, ReactNode> = {
+    tonight: (
+      <>
         <Section title={t('tonight.title')} testID="discover-tonight">
           {tonight.length === 0 && ideas.length === 0 ? (
             <Text style={muted}>{t('tonight.empty')}</Text>
@@ -122,7 +132,7 @@ export default function DiscoverScreen() {
           <View style={styles.strip}>
             <RecipeStrip
               testID="tonight-recipes"
-              items={tonight.map(({ recipe, missing }) => ({
+              items={pageOf(tonight, tonightPage, RECIPES_TONIGHT).map(({ recipe, missing }) => ({
                 recipe,
                 note:
                   missing === 0 ? t('tonight.allHome') : t('tonight.missing', { count: missing }),
@@ -134,7 +144,7 @@ export default function DiscoverScreen() {
           {ideas.length > 0 ? (
             <DishList
               testID="tonight-dishes"
-              dishes={ideas.map((idea) => ({
+              dishes={pageOf(ideas, tonightPage, DISHES_TONIGHT).map((idea) => ({
                 dish: idea.dish,
                 note:
                   idea.missing.length === 0
@@ -142,6 +152,16 @@ export default function DiscoverScreen() {
                     : t('tonight.missingList', { list: idea.missing.map(foodName).join(', ') }),
               }))}
             />
+          ) : null}
+          {tonight.length > RECIPES_TONIGHT || ideas.length > DISHES_TONIGHT ? (
+            <Button
+              icon="refresh"
+              style={styles.start}
+              onPress={() => setTonightPage((page) => page + 1)}
+              testID="tonight-more"
+            >
+              {t('tonight.more')}
+            </Button>
           ) : null}
           <IdeasCard
             foods={stockNames}
@@ -172,96 +192,104 @@ export default function DiscoverScreen() {
             </Button>
           </View>
         </View>
-
-        <Section title={t('season.title')} testID="discover-season">
-          <Segmented
-            value={seasonCountry}
-            onChange={(country) => setPreference('seasonCountry', country)}
-            options={[
-              { value: 'de', label: t('season.de'), testID: 'season-de' },
-              { value: 'it', label: t('season.it'), testID: 'season-it' },
-            ]}
-          />
-          <View style={styles.chips}>
-            {season.map((food) => (
-              <Chip
-                key={food.ingredientId}
-                icon={foodIcon(foodById.get(food.ingredientId)?.category)}
+      </>
+    ),
+    home: home ? (
+      <>
+        <Section
+          title={t('home.title', { place: placeName(home.placeId) })}
+          testID="discover-home"
+        />
+        {home.recipes.length > 0 ? (
+          <View style={styles.strip}>
+            <RecipeStrip
+              testID="home-recipes"
+              items={home.recipes.slice(0, 8).map(({ recipe }) => ({ recipe }))}
+            />
+          </View>
+        ) : null}
+        <View style={styles.block}>
+          {home.dishes.length > 0 ? (
+            <DishList testID="home-dishes" dishes={home.dishes} limit={3} />
+          ) : null}
+        </View>
+      </>
+    ) : null,
+    season: <SeasonSection month={month} foodName={foodName} foodById={foodById} />,
+    collections: (
+      <Section title={t('collections.title')} testID="discover-collections">
+        <View style={styles.tiles}>
+          {tiles.map(({ rule, items }) => (
+            <CollectionTile key={rule.id} rule={rule} count={items.size} />
+          ))}
+        </View>
+        <Button
+          style={styles.start}
+          onPress={() => router.push('/discover/collections')}
+          testID="collections-all"
+        >
+          {t('collections.all')}
+        </Button>
+      </Section>
+    ),
+    atlas: (
+      <Section title={t('atlas.title')} testID="discover-atlas">
+        <Card>
+          {(allCountries ? countries : countries.slice(0, COUNTRIES_SHOWN)).map(
+            ({ place, count }, index) => (
+              <ListRow
+                key={place.id}
+                divider={index > 0}
+                icon="map-marker-outline"
+                title={localizedName(place.names, language)}
+                value={String(count)}
                 onPress={() =>
                   router.push({
                     pathname: '/discover/[kind]/[id]',
-                    params: { kind: 'food', id: food.ingredientId },
+                    params: { kind: 'place', id: place.id },
                   })
                 }
-                testID={`season-${food.ingredientId}`}
-              >
-                {food.isLast
-                  ? t('season.last', { name: foodName(food.ingredientId) })
-                  : foodName(food.ingredientId)}
-              </Chip>
-            ))}
-          </View>
-          <Text variant="bodySmall" style={muted}>
-            {t('season.note')}
-          </Text>
-        </Section>
+                testID={`atlas-${place.id}`}
+              />
+            ),
+          )}
+          {!allCountries && countries.length > COUNTRIES_SHOWN ? (
+            <Button onPress={() => setAllCountries(true)} testID="atlas-all">
+              {t('atlas.all', { count: countries.length })}
+            </Button>
+          ) : null}
+        </Card>
+      </Section>
+    ),
+  };
 
-        <Section title={t('collections.title')} testID="discover-collections">
-          <View style={styles.tiles}>
-            {collections.map(({ rule, count }) => (
-              <Pressable
-                key={rule.id}
-                accessibilityRole="button"
-                onPress={() =>
-                  router.push({
-                    pathname: '/discover/[kind]/[id]',
-                    params: { kind: 'collection', id: rule.id },
-                  })
-                }
-                style={[styles.tile, { backgroundColor: theme.colors.primaryContainer }]}
-                testID={`collection-${rule.id}`}
-              >
-                <Icon source={rule.icon} size={26} color={theme.colors.onPrimaryContainer} />
-                <View>
-                  <Text variant="titleSmall" style={{ color: theme.colors.onPrimaryContainer }}>
-                    {localizedName(rule.names, language)}
-                  </Text>
-                  <Text variant="bodySmall" style={{ color: theme.colors.onPrimaryContainer }}>
-                    {t('dishCount', { count })}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        </Section>
-
-        <Section title={t('atlas.title')} testID="discover-atlas">
-          <Card>
-            {(allCountries ? countries : countries.slice(0, COUNTRIES_SHOWN)).map(
-              ({ place, count }, index) => (
-                <ListRow
-                  key={place.id}
-                  divider={index > 0}
-                  icon="map-marker-outline"
-                  title={localizedName(place.names, language)}
-                  value={String(count)}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/discover/[kind]/[id]',
-                      params: { kind: 'place', id: place.id },
-                    })
-                  }
-                  testID={`atlas-${place.id}`}
-                />
-              ),
-            )}
-            {!allCountries && countries.length > COUNTRIES_SHOWN ? (
-              <Button onPress={() => setAllCountries(true)} testID="atlas-all">
-                {t('atlas.all', { count: countries.length })}
-              </Button>
-            ) : null}
-          </Card>
-        </Section>
+  return (
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.top}>
+          <Chip
+            icon="tune-variant"
+            onPress={() => router.push('/discover/arrange')}
+            testID="discover-arrange"
+          >
+            {t('arrange.title')}
+          </Chip>
+          {hasProfile ? (
+            <Chip
+              icon="food-apple-outline"
+              selected
+              onPress={() => router.push('/settings')}
+              testID="discover-profile"
+            >
+              {t('profile.active')}
+            </Chip>
+          ) : null}
+        </View>
+        {orderSections(discoverOrder)
+          .filter((section) => !discoverHidden.includes(section))
+          .map((section) => (
+            <Fragment key={section}>{sections[section]}</Fragment>
+          ))}
       </ScrollView>
       <Snackbar visible={nothing} onDismiss={() => setNothing(false)} duration={3000}>
         {t('random.nothing')}
@@ -273,20 +301,17 @@ export default function DiscoverScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingBottom: spacing.xl },
-  profile: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, alignItems: 'flex-start' },
+  top: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+  },
   strip: { paddingTop: spacing.sm },
   block: { paddingHorizontal: spacing.md, paddingTop: 12, gap: 12 },
   buttons: { flexDirection: 'row', gap: spacing.sm },
   half: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  start: { alignSelf: 'flex-start' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    minHeight: 112,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
 });

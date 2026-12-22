@@ -23,6 +23,7 @@ export function exportLabels(language: Language, difficulty: string | null): Exp
     tip: t('labels.tip'),
     goodToKnow: t('labels.goodToKnow'),
     createdWith: t('labels.createdWith'),
+    sharedBy: (name) => t('labels.sharedBy', { name }),
     perPortion: t('labels.perPortion'),
     kcal: t('labels.kcal'),
     protein: t('labels.protein'),
