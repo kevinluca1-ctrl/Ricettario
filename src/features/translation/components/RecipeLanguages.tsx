@@ -9,7 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getProfile } from '@/db/repositories/profile';
 import { setOriginalLanguage } from '@/db/repositories/translations';
+import { targetParams, translationLanguages } from '@/features/import/target';
 import { cookingLanguagesFirst } from '@/features/profile/home';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { spacing } from '@/theme';
 import { BottomSheet, Chip, ListRow, Segmented } from '@/ui';
@@ -22,10 +24,15 @@ export function RecipeLanguages({ recipeId, view }: Props) {
   const { t } = useTranslation('recipes');
   const { t: tc } = useTranslation();
   const theme = useTheme();
+  const { language: appLanguage } = useLanguage();
   const mutate = useDbMutation();
   const [open, setOpen] = useState(false);
   const cooking = useDbQuery(getProfile).languages;
   const { original, languages, language, current } = view;
+  // Suggests a language the recipe does not have yet.
+  const others = translationLanguages(original, appLanguage);
+  const importTo =
+    others.find((option) => !languages.some((row) => row.language === option)) ?? others[0];
   const muted = { color: theme.colors.onSurfaceVariant };
 
   const translate = (to: Language) => {
@@ -108,6 +115,22 @@ export function RecipeLanguages({ recipeId, view }: Props) {
             testID={`languages-${option}`}
           />
         ))}
+        {importTo ? (
+          <ListRow
+            divider
+            icon="file-import-outline"
+            title={t('translate.import')}
+            description={t('translate.importHint')}
+            onPress={() => {
+              setOpen(false);
+              router.push({
+                pathname: '/recipe/import',
+                params: targetParams({ kind: 'translation', of: recipeId, to: importTo }),
+              });
+            }}
+            testID="languages-import"
+          />
+        ) : null}
         <View style={styles.written}>
           <Text variant="labelLarge">{t('languages.writtenIn')}</Text>
           <Segmented

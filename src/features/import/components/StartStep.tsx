@@ -9,6 +9,7 @@ import { archiveCandidates, dishCandidates } from '@/features/suggestions/candid
 import { matchDishes, normalizeName } from '@/features/suggestions/match';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import type { ImportTarget } from '../target';
 import { FormScroll, CardGroup, Chip, ListRow, StableTextInput } from '@/ui';
 
 /** The ways to a new recipe that open below their line on the start screen. */
@@ -21,6 +22,10 @@ const DISH_CHIPS = 4;
 const SAME_DISH = 80;
 
 type Props = {
+  /** What the import becomes. */
+  target: ImportTarget;
+  /** The card that sets the target, at the top. */
+  header: ReactNode;
   name: string;
   onNameChange: (name: string) => void;
   open: StartMethod | null;
@@ -48,6 +53,8 @@ const ICONS: Record<StartMethod, string> = {
  * a tested recipe or write it yourself; or bring a recipe that exists already.
  */
 export function StartStep({
+  target,
+  header,
   name,
   onNameChange,
   open,
@@ -69,7 +76,13 @@ export function StartStep({
   const chips = matchDishes(name, known, DISH_CHIPS).filter(
     (match) => normalizeName(match.label) !== typed,
   );
-  const own = matchDishes(name, mine, 1).find((match) => match.score >= SAME_DISH);
+  // A variant is a second recipe of the same dish on purpose.
+  const own =
+    target.kind === 'recipe'
+      ? matchDishes(name, mine, 1).find((match) => match.score >= SAME_DISH)
+      : undefined;
+  // A translation needs the recipe itself in the other language, not just a dish.
+  const translating = target.kind === 'translation';
 
   const method = (key: StartMethod, divider: boolean) => (
     <View key={key}>
@@ -89,64 +102,79 @@ export function StartStep({
 
   return (
     <FormScroll contentContainerStyle={styles.content}>
-      <CardGroup title={t('start.dishTitle')}>
-        <View style={styles.name}>
-          <StableTextInput
-            label={t('start.name')}
-            value={name}
-            onChangeText={onNameChange}
-            disabled={busy}
-            testID="start-name"
-          />
-          {chips.length > 0 ? (
-            <View style={styles.chips} testID="start-dishes">
-              {chips.map((match) => (
-                <Chip
-                  key={match.id}
-                  onPress={() => onNameChange(match.label)}
-                  disabled={busy}
-                  testID={`start-dish-${match.id}`}
-                >
-                  {match.label}
-                </Chip>
-              ))}
-            </View>
+      {header}
+      {translating ? null : (
+        <CardGroup title={t('start.dishTitle')}>
+          <View style={styles.name}>
+            <StableTextInput
+              label={t('start.name')}
+              value={name}
+              onChangeText={onNameChange}
+              disabled={busy}
+              testID="start-name"
+            />
+            {chips.length > 0 ? (
+              <View style={styles.chips} testID="start-dishes">
+                {chips.map((match) => (
+                  <Chip
+                    key={match.id}
+                    onPress={() => onNameChange(match.label)}
+                    disabled={busy}
+                    testID={`start-dish-${match.id}`}
+                  >
+                    {match.label}
+                  </Chip>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          {own ? (
+            <ListRow
+              divider
+              icon="book-open-variant"
+              title={t('start.own', { title: own.label })}
+              description={t('start.ownHint')}
+              onPress={() => onOpenRecipe(own.id)}
+              testID="start-own"
+            />
           ) : null}
-        </View>
-        {own ? (
-          <ListRow
-            divider
-            icon="book-open-variant"
-            title={t('start.own', { title: own.label })}
-            description={t('start.ownHint')}
-            onPress={() => onOpenRecipe(own.id)}
-            testID="start-own"
-          />
-        ) : null}
-        {DISH_METHODS.map((key) => method(key, true))}
-        <GuideTarget chapter="recipe" step="write" inside>
+          {DISH_METHODS.map((key) => method(key, true))}
+          <GuideTarget chapter="recipe" step="write" inside>
+            <ListRow
+              divider
+              icon="pencil-outline"
+              title={t('start.write.title')}
+              description={t('start.write.hint')}
+              disabled={busy}
+              onPress={onWrite}
+              testID="add-recipe"
+            />
+          </GuideTarget>
+        </CardGroup>
+      )}
+      <CardGroup title={translating ? t('target.source') : t('start.haveTitle')}>
+        {SOURCE_METHODS.map((key, index) => method(key, index > 0))}
+        {translating ? (
           <ListRow
             divider
             icon="pencil-outline"
-            title={t('start.write.title')}
-            description={t('start.write.hint')}
+            title={t('target.byHand')}
+            description={t('target.byHandHint')}
             disabled={busy}
             onPress={onWrite}
-            testID="add-recipe"
+            testID="start-translate"
           />
-        </GuideTarget>
-      </CardGroup>
-      <CardGroup title={t('start.haveTitle')}>
-        {SOURCE_METHODS.map((key, index) => method(key, index > 0))}
-        <ListRow
-          divider
-          icon="camera-iris"
-          title={t('recognize.entry')}
-          description={t('recognize.entryHint')}
-          disabled={busy}
-          onPress={onRecognize}
-          testID="start-recognize"
-        />
+        ) : (
+          <ListRow
+            divider
+            icon="camera-iris"
+            title={t('recognize.entry')}
+            description={t('recognize.entryHint')}
+            disabled={busy}
+            onPress={onRecognize}
+            testID="start-recognize"
+          />
+        )}
       </CardGroup>
     </FormScroll>
   );

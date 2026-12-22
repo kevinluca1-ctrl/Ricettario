@@ -362,7 +362,14 @@
     "failed": "Die Variante konnte nicht erstellt werden.",
     "group": "Original und Varianten",
     "original": "Original",
-    "difference": "Anders hier: {{text}}"
+    "difference": "Anders hier: {{text}}",
+    "start": "Womit anfangen?",
+    "starts": {
+      "copy": "Kopie",
+      "import": "Import"
+    },
+    "explainImport": "Als Nächstes wählst du die Quelle: Link, Text, Foto, Datei, Diktat oder KI. Das Ergebnis wird mit diesem Rezept verknüpft. Das Original bleibt, wie es ist.",
+    "next": "Weiter"
   },
   "scaling": {
     "fewer": "Weniger Portionen",
@@ -950,7 +957,11 @@
       "notes": "Notizen",
       "goodToKnow": "Gut zu wissen",
       "variantSummary": "Über die Variante"
-    }
+    },
+    "import": "Aus einer Quelle übernehmen",
+    "importHint": "Link, Text, Foto oder Datei in der anderen Sprache",
+    "fromSource_one": "{{count}} Text stammt aus deiner Quelle. Prüfe ihn, bevor du speicherst.",
+    "fromSource_other": "{{count}} Texte stammen aus deiner Quelle. Prüfe sie, bevor du speicherst."
   },
   "dictate": {
     "body": "Erzähle das Rezept, wie du es einem Freund erklären würdest: Zutaten, Mengen, Schritte. Was fehlt, schlägt die KI vor, und du entscheidest.",
@@ -1003,5 +1014,20 @@
       "duration": "Dauer von Schritt {{step}}",
       "temperature": "Temperatur von Schritt {{step}}"
     }
+  },
+  "target": {
+    "title": "Was entsteht?",
+    "recipe": "Neues Rezept",
+    "variant": "Variante",
+    "translation": "Übersetzung",
+    "variantOf": "Variante von {{title}}",
+    "translationOf": "Übersetzung von {{title}}",
+    "variantFrom": "Rezept, von dem es eine Variante ist",
+    "translationFrom": "Rezept, das übersetzt wird",
+    "pick": "Rezept wählen",
+    "source": "Das Rezept in der anderen Sprache",
+    "byHand": "Selbst oder mit KI übersetzen",
+    "byHandHint": "Ohne Quelle, Text für Text",
+    "sameLanguage": "Diese Quelle hat dieselbe Sprache wie das Original. Für eine Übersetzung braucht es das Rezept in einer anderen Sprache."
   }
 }

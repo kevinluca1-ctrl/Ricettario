@@ -14,6 +14,7 @@ let mockEmail: string | null = 'me@example.com';
 let mockOnStored: (photos: { path: string }[]) => void = () => undefined;
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   router: { replace: (...args: unknown[]) => mockReplace(...args) },
   Stack: { Screen: () => null },
 }));
@@ -89,7 +90,7 @@ describe('recognize a dish from a photo', () => {
       expect(item.draft.ingredients.map((row) => row.name)).toEqual(['Pasta sheets']);
       expect(item.draft.notes).toContain('Baked? Yes');
     }
-    expect(mockReplace).toHaveBeenCalledWith('/recipe/import');
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/recipe/import', params: {} });
   });
 
   it('can search known recipes for the chosen candidate instead', async () => {

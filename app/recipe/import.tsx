@@ -9,7 +9,7 @@ import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
 import { getStepsWithPhotos } from '@/db/repositories/steps';
-import { createRecipe } from '@/db/repositories/recipes';
+import { createRecipe, getRecipe } from '@/db/repositories/recipes';
 import {
   applyAnswers,
   emptyAnswers,
@@ -67,6 +67,15 @@ import {
 import type { DictatedRecipe } from '@/features/import/ai/dictateRecipe';
 import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { DraftSection } from '@/features/import/components/DraftSection';
+import { ImportTargetCard } from '@/features/import/components/ImportTargetCard';
+import {
+  targetFrom,
+  targetParams,
+  variantLink,
+  type ImportTarget,
+  type TargetParams,
+} from '@/features/import/target';
+import { setPendingTranslation, textsFromSource } from '@/features/translation/sourceTexts';
 import { StartStep, type StartMethod } from '@/features/import/components/StartStep';
 import { checkProfile } from '@/features/diets/profileConflicts';
 import { useDietProfile } from '@/features/diets/useDietProfile';
@@ -87,6 +96,7 @@ import { normalizeName } from '@/features/suggestions/match';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { isLanguage, type Language } from '@/i18n/languages';
 import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { documentFromFile } from '@/features/import/filePrep';
 import { onPendingShare, takePendingShare, type SharedItem } from '@/features/import/shared';
@@ -129,8 +139,9 @@ type PhotoLoad = { total: number; loaded: number; failed: number };
 const DRAFT_FIELDS = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
 
 /**
- * The way to every new recipe (docs/adr/0015): the start with all sources, then the questions a
- * source left open, then the normal form to check and save.
+ * The way to every new recipe, variant and imported translation (docs/adr/0015, 0028): the start
+ * with all sources, then the questions a source left open, then the normal form to check and save.
+ * A translation goes on to the translation screen instead.
  */
 export default function ImportRecipeScreen() {
   const { t } = useTranslation('recipes');
@@ -154,11 +165,20 @@ export default function ImportRecipeScreen() {
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
   // Discover opens this screen with a dish of the library or only a name; the search with a way.
-  const params = useLocalSearchParams<{ dish?: string; title?: string; start?: StartMethod }>();
+  const params = useLocalSearchParams<
+    { dish?: string; title?: string; start?: StartMethod } & TargetParams
+  >();
+  const [target, setTargetState] = useState<ImportTarget>(() =>
+    targetFrom(params, (id) => getRecipe(db, id) !== null),
+  );
+  const [sameLanguage, setSameLanguage] = useState(false);
   const dishes = useCatalogQuery('dishes', listDishes);
+  const titleOf = (id: string) => getRecipe(db, id)?.recipe.title ?? '';
   const [name, setName] = useState(() => {
     const dish = dishes.find((row) => row.id === params.dish);
-    return dish ? localizedName(dish.names, language) : (params.title ?? '');
+    if (dish) return localizedName(dish.names, language);
+    // A variant is the same dish: the AI and the search start from its name.
+    return params.title ?? (target.kind === 'variant' ? titleOf(target.of) : '');
   });
   const [open, setOpen] = useState<StartMethod | null>(params.start ?? null);
   /** The library dish behind the name, for its English name and its known facts. */
@@ -216,6 +236,14 @@ export default function ImportRecipeScreen() {
     error: null,
     pageText: null,
   });
+
+  const setTarget = (next: ImportTarget) => {
+    setSameLanguage(false);
+    setTargetState(next);
+    if (next.kind === 'variant' && name.trim() === '') setName(titleOf(next.of));
+    // What was open may not be offered for a translation.
+    if (next.kind === 'translation' && (open === 'draft' || open === 'find')) setOpen(null);
+  };
 
   const read = async (text: string) => {
     setStage({ step: 'link', loading: true, error: null, pageText: null });
@@ -436,7 +464,28 @@ export default function ImportRecipeScreen() {
     return values.title === NO_TITLE ? { ...values, title: name.trim() } : values;
   };
 
+  /** The source is the same recipe in another language: its words go beside the original's. */
+  const toTranslation = (draft: DraftRecipe, of: string, wanted: Language) => {
+    const detail = getRecipe(db, of);
+    if (!detail) return;
+    setStage({ step: 'link', loading: false, error: null, pageText: null });
+    if (draft.language === detail.recipe.languageOriginal) {
+      setSameLanguage(true);
+      return;
+    }
+    // The source knows best which language it is written in.
+    const to = isLanguage(draft.language) ? draft.language : wanted;
+    const mapped = mapDraft(draft, loadCatalog(db));
+    const source = applyAnswers(mapped, emptyAnswers(mapped.questions));
+    setPendingTranslation({ recipeId: of, to, texts: textsFromSource(detail, source) });
+    router.replace({ pathname: '/recipe/[id]/translate', params: { id: of, to } });
+  };
+
   const proceed = (draft: DraftRecipe, aiFields: readonly SuggestibleField[] = []) => {
+    if (target.kind === 'translation') {
+      toTranslation(draft, target.of, target.to);
+      return;
+    }
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
     setUseStepPhotos(false);
@@ -514,7 +563,9 @@ export default function ImportRecipeScreen() {
     async (input: RecipeInput) => {
       if (savedId.current) return;
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
-      const id = mutate((tx) => createRecipe(tx, input, { languageOriginal }));
+      const id = mutate((tx) =>
+        createRecipe(tx, input, { languageOriginal, ...variantLink(target) }),
+      );
       savedId.current = id;
       if (scans.length > 0) {
         savedRef.current = true;
@@ -583,6 +634,7 @@ export default function ImportRecipeScreen() {
     [
       mutate,
       db,
+      target,
       language,
       draftLanguage,
       cover,
@@ -615,6 +667,20 @@ export default function ImportRecipeScreen() {
   if (stage.step === 'link') {
     const signedIn = email !== null;
     const openSettings = () => router.push('/settings/online');
+    /** By hand: the empty form, or the translation screen with its empty fields. */
+    const write = () =>
+      target.kind === 'translation'
+        ? router.replace({
+            pathname: '/recipe/[id]/translate',
+            params: { id: target.of, to: target.to },
+          })
+        : router.replace({
+            pathname: '/recipe/new',
+            params: {
+              ...(dish ? { dish: dish.id } : { title: name.trim() }),
+              ...targetParams(target),
+            },
+          });
     const section = {
       draft: () => (
         <DraftSection
@@ -670,7 +736,7 @@ export default function ImportRecipeScreen() {
           onRead={(text) => void read(text)}
           onReadWithAi={(text, pasted) => void readAi(text, pasted)}
           onOpenSettings={openSettings}
-          onTypeInstead={() => router.replace('/recipe/new')}
+          onTypeInstead={write}
         />
       ),
       files: () => (
@@ -709,18 +775,23 @@ export default function ImportRecipeScreen() {
     return (
       <>
         <StartStep
+          target={target}
+          header={
+            <ImportTargetCard
+              target={target}
+              onChange={setTarget}
+              error={sameLanguage ? t('target.sameLanguage') : null}
+            />
+          }
           name={name}
           onNameChange={setName}
           open={open}
           onOpen={openMethod}
           busy={stage.loading || mealState.loading || writing.busy || appsBusy}
-          onWrite={() =>
-            router.replace({
-              pathname: '/recipe/new',
-              params: dish ? { dish: dish.id } : { title: name.trim() },
-            })
+          onWrite={write}
+          onRecognize={() =>
+            router.push({ pathname: '/recipe/recognize', params: targetParams(target) })
           }
-          onRecognize={() => router.push('/recipe/recognize')}
           onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
         >
           {open ? section[open]() : null}
@@ -757,45 +828,48 @@ export default function ImportRecipeScreen() {
         onSubmit={onSubmit}
         unsaved
         header={
-          stage.draft.source.kind === 'ai' ? (
-            <AiDraftPanel
-              profile={checkProfile(
-                applyAnswers(stage.mapped, emptyAnswers(stage.mapped.questions)).ingredients,
-                new Map(listIngredients(db).map((food) => [food.id, food])),
-                profile,
-              )}
-              temperatures={coreTemperatureWarnings(stage.draft)}
-              onRewrite={() => {
-                setOpen('draft');
-                setStage({ step: 'link', loading: false, error: null, pageText: null });
-              }}
-            />
-          ) : (
-            <ImportSourcePanel
-              draft={stage.draft}
-              unplaced={stage.mapped.unplaced}
-              cover={cover}
-              useCover={useCover}
-              onUseCoverChange={setUseCover}
-              stepPhotos={stepPhotos}
-              useStepPhotos={useStepPhotos}
-              onUseStepPhotosChange={setUseStepPhotos}
-              scans={scans}
-              keepScans={keepScans}
-              onKeepScansChange={setKeepScans}
-              onOpenScan={setViewerIndex}
-              translate={
-                stage.draft.language === language
-                  ? null
-                  : {
-                      language,
-                      status: translation.status,
-                      error: translation.error,
-                      onTranslate: () => void translateReview(),
-                    }
-              }
-            />
-          )
+          <>
+            <ImportTargetCard target={target} onChange={setTarget} reviewing />
+            {stage.draft.source.kind === 'ai' ? (
+              <AiDraftPanel
+                profile={checkProfile(
+                  applyAnswers(stage.mapped, emptyAnswers(stage.mapped.questions)).ingredients,
+                  new Map(listIngredients(db).map((food) => [food.id, food])),
+                  profile,
+                )}
+                temperatures={coreTemperatureWarnings(stage.draft)}
+                onRewrite={() => {
+                  setOpen('draft');
+                  setStage({ step: 'link', loading: false, error: null, pageText: null });
+                }}
+              />
+            ) : (
+              <ImportSourcePanel
+                draft={stage.draft}
+                unplaced={stage.mapped.unplaced}
+                cover={cover}
+                useCover={useCover}
+                onUseCoverChange={setUseCover}
+                stepPhotos={stepPhotos}
+                useStepPhotos={useStepPhotos}
+                onUseStepPhotosChange={setUseStepPhotos}
+                scans={scans}
+                keepScans={keepScans}
+                onKeepScansChange={setKeepScans}
+                onOpenScan={setViewerIndex}
+                translate={
+                  stage.draft.language === language
+                    ? null
+                    : {
+                        language,
+                        status: translation.status,
+                        error: translation.error,
+                        onTranslate: () => void translateReview(),
+                      }
+                }
+              />
+            )}
+          </>
         }
       />
       {photoLoad ? (

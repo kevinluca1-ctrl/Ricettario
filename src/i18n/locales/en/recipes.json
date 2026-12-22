@@ -362,7 +362,14 @@
     "failed": "The variant could not be created.",
     "group": "Original and variants",
     "original": "Original",
-    "difference": "Different here: {{text}}"
+    "difference": "Different here: {{text}}",
+    "start": "What to start from?",
+    "starts": {
+      "copy": "Copy",
+      "import": "Import"
+    },
+    "explainImport": "Next you choose the source: link, text, photo, file, dictation or AI. The result is linked to this recipe. The original stays as it is.",
+    "next": "Continue"
   },
   "scaling": {
     "fewer": "Fewer servings",
@@ -950,7 +957,11 @@
       "notes": "Notes",
       "goodToKnow": "Good to know",
       "variantSummary": "About the variant"
-    }
+    },
+    "import": "Take it from a source",
+    "importHint": "Link, text, photo or file in the other language",
+    "fromSource_one": "{{count}} text comes from your source. Check it before you save.",
+    "fromSource_other": "{{count}} texts come from your source. Check them before you save."
   },
   "dictate": {
     "body": "Tell the recipe the way you would explain it to a friend: ingredients, amounts, steps. The AI suggests what is missing, and you decide.",
@@ -1003,5 +1014,20 @@
       "duration": "Time of step {{step}}",
       "temperature": "Temperature of step {{step}}"
     }
+  },
+  "target": {
+    "title": "What will it become?",
+    "recipe": "New recipe",
+    "variant": "Variant",
+    "translation": "Translation",
+    "variantOf": "Variant of {{title}}",
+    "translationOf": "Translation of {{title}}",
+    "variantFrom": "The recipe it is a variant of",
+    "translationFrom": "The recipe to translate",
+    "pick": "Choose a recipe",
+    "source": "The recipe in the other language",
+    "byHand": "Translate yourself or with AI",
+    "byHandHint": "Without a source, text by text",
+    "sameLanguage": "This source is in the same language as the original. A translation needs the recipe in another language."
   }
 }

@@ -5,50 +5,67 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
-import type { VariantType } from '@/db/schema/types';
+import { VARIANT_TYPES, type VariantType } from '@/db/schema/types';
 import { spacing } from '@/theme';
 import { Segmented } from '@/ui';
 
-/** Phase 1 offers manual variants; dietary variants arrive with AI support in Phase 4. */
-const MANUAL_TYPES = ['personal', 'regional'] as const satisfies readonly VariantType[];
+const STARTS = ['copy', 'import'] as const;
 
 type Props = {
   parentTitle: string;
   busy: boolean;
   failed: boolean;
   onCreate: (options: { variantType: VariantType; title: string; variantSummary: string }) => void;
+  /** Goes to the import with all its sources; the result becomes the variant. */
+  onImport: (options: { variantType: VariantType; summary: string }) => void;
   onDismiss: () => void;
 };
 
-export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }: Props) {
+export function VariantDialog({ parentTitle, busy, failed, onCreate, onImport, onDismiss }: Props) {
   const { t } = useTranslation('recipes');
-  const [variantType, setVariantType] = useState<(typeof MANUAL_TYPES)[number]>('personal');
+  const [variantType, setVariantType] = useState<VariantType>('personal');
   const [title, setTitle] = useState(() => t('variant.defaultTitle', { title: parentTitle }));
   const [summary, setSummary] = useState('');
-  const titleMissing = title.trim() === '';
+  const [start, setStart] = useState<(typeof STARTS)[number]>('copy');
+  const copying = start === 'copy';
+  const titleMissing = copying && title.trim() === '';
 
   return (
     <Portal>
       <Dialog visible onDismiss={busy ? undefined : onDismiss}>
         <Dialog.Title>{t('variant.create')}</Dialog.Title>
         <Dialog.Content style={styles.content}>
-          <Text variant="bodyMedium">{t('variant.explain')}</Text>
+          <Text variant="labelLarge">{t('variant.start')}</Text>
+          <Segmented
+            value={start}
+            onChange={setStart}
+            options={STARTS.map((value) => ({
+              value,
+              label: t(`variant.starts.${value}`),
+              testID: `variant-start-${value}`,
+            }))}
+          />
+          <Text variant="bodyMedium">
+            {copying ? t('variant.explain') : t('variant.explainImport')}
+          </Text>
           <Text variant="labelLarge">{t('variant.type')}</Text>
           <Segmented
             value={variantType}
             onChange={setVariantType}
-            options={MANUAL_TYPES.map((type) => ({
+            options={VARIANT_TYPES.map((type) => ({
               value: type,
               label: t(`variant.types.${type}`),
             }))}
           />
-          <StableTextInput
-            label={t('variant.title')}
-            value={title}
-            onChangeText={setTitle}
-            error={titleMissing}
-            testID="variant-title"
-          />
+          {copying ? (
+            <StableTextInput
+              label={t('variant.title')}
+              value={title}
+              onChangeText={setTitle}
+              error={titleMissing}
+              testID="variant-title"
+            />
+          ) : null}
           {titleMissing ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
           <StableTextInput
             label={t('variant.summary')}
@@ -67,9 +84,13 @@ export function VariantDialog({ parentTitle, busy, failed, onCreate, onDismiss }
           <Button
             disabled={busy || titleMissing}
             testID="variant-create"
-            onPress={() => onCreate({ variantType, title: title.trim(), variantSummary: summary })}
+            onPress={() =>
+              copying
+                ? onCreate({ variantType, title: title.trim(), variantSummary: summary })
+                : onImport({ variantType, summary })
+            }
           >
-            {t('variant.confirm')}
+            {copying ? t('variant.confirm') : t('variant.next')}
           </Button>
         </Dialog.Actions>
       </Dialog>

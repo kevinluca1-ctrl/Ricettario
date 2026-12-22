@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, RadioButton, Text, useTheme } from 'react-native-paper';
@@ -10,6 +10,7 @@ import type { Recognition } from '@/features/import/ai/recognize';
 import { parseDraft } from '@/features/import/draft';
 import { scanToFile } from '@/features/import/filePrep';
 import { setPendingShare } from '@/features/import/shared';
+import type { TargetParams } from '@/features/import/target';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
@@ -27,6 +28,8 @@ export default function RecognizeScreen() {
   const theme = useTheme();
   const { language } = useLanguage();
   const { email } = useAccount();
+  // A variant that starts from a photo stays one on the way back.
+  const target = useLocalSearchParams<TargetParams>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [result, setResult] = useState<Recognition | null>(null);
@@ -86,13 +89,13 @@ export default function RecognizeScreen() {
       return;
     }
     setPendingShare({ kind: 'draft', draft: parsed.draft });
-    router.replace('/recipe/import');
+    router.replace({ pathname: '/recipe/import', params: target });
   };
 
   const searchKnown = () => {
     if (!chosen) return;
     setPendingShare({ kind: 'mealSearch', query: chosen.name });
-    router.replace('/recipe/import');
+    router.replace({ pathname: '/recipe/import', params: target });
   };
 
   return (

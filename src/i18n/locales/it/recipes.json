@@ -362,7 +362,14 @@
     "failed": "Non è stato possibile creare la variante.",
     "group": "Originale e varianti",
     "original": "Originale",
-    "difference": "Cosa cambia: {{text}}"
+    "difference": "Cosa cambia: {{text}}",
+    "start": "Da cosa partire?",
+    "starts": {
+      "copy": "Copia",
+      "import": "Importazione"
+    },
+    "explainImport": "Poi scegli la fonte: link, testo, foto, file, dettatura o IA. Il risultato viene collegato a questa ricetta. L'originale resta com'è.",
+    "next": "Continua"
   },
   "scaling": {
     "fewer": "Meno porzioni",
@@ -950,7 +957,11 @@
       "notes": "Note",
       "goodToKnow": "Buono a sapersi",
       "variantSummary": "Sulla variante"
-    }
+    },
+    "import": "Prendi da una fonte",
+    "importHint": "Link, testo, foto o file nell'altra lingua",
+    "fromSource_one": "{{count}} testo viene dalla tua fonte. Controllalo prima di salvare.",
+    "fromSource_other": "{{count}} testi vengono dalla tua fonte. Controllali prima di salvare."
   },
   "dictate": {
     "body": "Racconta la ricetta come la spiegheresti a un amico: ingredienti, quantità, passaggi. L'IA propone quello che manca e decidi tu.",
@@ -1003,5 +1014,20 @@
       "duration": "Durata del passaggio {{step}}",
       "temperature": "Temperatura del passaggio {{step}}"
     }
+  },
+  "target": {
+    "title": "Cosa diventa?",
+    "recipe": "Nuova ricetta",
+    "variant": "Variante",
+    "translation": "Traduzione",
+    "variantOf": "Variante di {{title}}",
+    "translationOf": "Traduzione di {{title}}",
+    "variantFrom": "La ricetta di cui è una variante",
+    "translationFrom": "La ricetta da tradurre",
+    "pick": "Scegli una ricetta",
+    "source": "La ricetta nell'altra lingua",
+    "byHand": "Traduci da te o con l'IA",
+    "byHandHint": "Senza fonte, testo per testo",
+    "sameLanguage": "Questa fonte è nella stessa lingua dell'originale. Per una traduzione serve la ricetta in un'altra lingua."
   }
 }

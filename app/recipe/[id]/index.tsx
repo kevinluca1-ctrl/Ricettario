@@ -33,6 +33,7 @@ import { useRecipeView } from '@/features/translation/useRecipeView';
 import { useTitleChoice, useViewTitles } from '@/features/titles/useTitles';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { spacing } from '@/theme';
+import { targetParams } from '@/features/import/target';
 import { emptyFields } from '@/features/recipes/fillWithAi';
 import { toFormValues } from '@/features/recipes/form';
 import { requestTrash } from '@/features/trash/requestTrash';
@@ -477,6 +478,13 @@ function RecipeDetail({ id, lang, share }: Params) {
           busy={creatingVariant}
           failed={variantFailed}
           onDismiss={() => setVariantOpen(false)}
+          onImport={(options) => {
+            setVariantOpen(false);
+            router.push({
+              pathname: '/recipe/import',
+              params: targetParams({ kind: 'variant', of: recipe.id, ...options }),
+            });
+          }}
           onCreate={(options) => {
             setVariantFailed(false);
             createVariant(recipe.id, options).then(

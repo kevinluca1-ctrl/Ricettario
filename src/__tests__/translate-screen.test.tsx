@@ -12,6 +12,7 @@ import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
+import { setPendingTranslation } from '@/features/translation/sourceTexts';
 import { useRecipeView } from '@/features/translation/useRecipeView';
 import { TrashHost } from '@/features/trash/TrashHost';
 import { initI18n } from '@/i18n';
@@ -90,6 +91,20 @@ beforeEach(async () => {
 });
 
 describe('translating a recipe', () => {
+  it('starts from the words of an imported source and leaves only the rest to the AI', async () => {
+    setPendingTranslation({ recipeId: id, to: 'it', texts: { Soup: 'Zuppa', 'Cook.': 'Cuoci.' } });
+    await show(<TranslateScreen />);
+    await waitFor(() => expect(mockTranslate).toHaveBeenCalled());
+    expect(mockTranslate).toHaveBeenCalledWith({ texts: ['Moon root'], to: 'it' });
+    expect(screen.getByTestId('translate-from-source')).toHaveTextContent(/2 texts/);
+    await press('save-translation');
+    expect(listTranslations(db, id)[0]).toMatchObject({
+      title: 'Zuppa',
+      fromAi: false,
+      texts: { 'Cook.': 'Cuoci.' },
+    });
+  });
+
   it('lets the AI fill what the ingredient list does not know, and saves on tap', async () => {
     await show(<TranslateScreen />);
     await waitFor(() => expect(screen.queryByTestId('translate-busy')).toBeNull());
