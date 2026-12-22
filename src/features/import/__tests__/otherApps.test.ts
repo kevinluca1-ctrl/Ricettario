@@ -166,4 +166,53 @@ describe('reading an export file', () => {
     expect(result.drafts).toEqual([]);
     expect(result.skipped).toBe(1);
   });
+
+  it('keeps the good recipes when one is damaged inside the ZIP', async () => {
+    const zip = new JSZip();
+    zip.file('Good.paprikarecipe', gz(PAPRIKA));
+    zip.file('Bad.paprikarecipe', gz({ ...PAPRIKA, name: 'Bad' }));
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' });
+    // Somewhere in the middle of the second recipe.
+    const at = new TextDecoder('latin1').decode(bytes).indexOf('Bad.paprikarecipe') + 60;
+    bytes.fill(0xff, at, at + 40);
+    const result = await readRecipeExport(bytes);
+    expect(result.drafts.map((d) => d.title.value)).toEqual(['Lemon Cake']);
+    expect(result.skipped).toBe(1);
+  });
+
+  it('never makes up a recipe from a file cut off or changed anywhere', async () => {
+    const zip = new JSZip();
+    zip.file('A.paprikarecipe', gz(PAPRIKA));
+    zip.file('b.json', JSON.stringify(MEALIE));
+    const whole = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+    const titles = ['Lemon Cake', 'Tomato Soup'];
+    const check = async (bytes: Uint8Array) => {
+      // Unreadable as a whole is fine: the screen says so.
+      const result = await readRecipeExport(bytes).catch(() => null);
+      expect(result?.drafts.length ?? 0).toBeLessThanOrEqual(2);
+      return result;
+    };
+    for (let cut = 0; cut < whole.length; cut += 97) await check(whole.slice(0, cut));
+    for (let at = 0; at < whole.length; at += 53) {
+      const changed = whole.slice();
+      changed[at] = (changed[at] ?? 0) ^ 0xff;
+      await check(changed);
+    }
+    const intact = await check(whole);
+    expect(intact?.drafts.map((d) => d.title.value).sort()).toEqual(titles);
+  });
+
+  it('takes strange values as missing', async () => {
+    const odd = [
+      { ...PAPRIKA, name: 7 },
+      { ...PAPRIKA, servings: { a: 1 }, categories: 'Dessert', prep_time: [], directions: null },
+      { ...MEALIE, recipeIngredient: { x: 1 }, tags: [null, 3, {}] },
+      null,
+      [],
+      'text',
+    ];
+    const result = await readRecipeExport(new TextEncoder().encode(JSON.stringify(odd)));
+    expect(result.drafts.map((d) => d.title.value)).toEqual(['Lemon Cake', 'Tomato Soup']);
+    expect(result.skipped).toBe(4);
+  });
 });

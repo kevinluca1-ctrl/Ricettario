@@ -61,14 +61,6 @@ export async function pickDocument(): Promise<PickedDocument | { error: Document
   return documentFromFile(asset.uri, asset.name, asset.mimeType, asset.size);
 }
 
-/** Bytes of a base64 text. */
-export function base64ToBytes(data: string): Uint8Array {
-  const binary = atob(data);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
 /** Largest export file read into memory (a Paprika library with photos can be big). */
 export const MAX_EXPORT_BYTES = 60 * 1024 * 1024;
 
@@ -83,7 +75,7 @@ export async function pickRecipeExport(): Promise<ExportRead | { error: 'unreada
   if (!asset) return null;
   if (asset.size !== undefined && asset.size > MAX_EXPORT_BYTES) return { error: 'unreadable' };
   try {
-    return await readRecipeExport(base64ToBytes(await new File(asset.uri).base64()));
+    return await readRecipeExport(await new File(asset.uri).bytes());
   } catch {
     return { error: 'unreadable' };
   }
