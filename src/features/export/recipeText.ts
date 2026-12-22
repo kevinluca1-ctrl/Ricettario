@@ -35,6 +35,8 @@ export type ExportStep = { text: string; temperatureC: number | null; durationSe
 
 export type RecipeExport = {
   title: string;
+  /** The dish's other name (ADR-0023). */
+  otherTitle?: string | null;
   servings: number;
   totalMin: number | null;
   origin: string | null;
@@ -71,6 +73,7 @@ export function stepExtras(step: ExportStep, labels: Pick<ExportLabels, 'minutes
 
 export function recipeToText(recipe: RecipeExport, labels: ExportLabels): string {
   const out: string[] = [`*🍽 ${recipe.title}*`];
+  if (recipe.otherTitle) out.push(`_${recipe.otherTitle}_`);
   const facts = [
     labels.servings(recipe.servings),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,

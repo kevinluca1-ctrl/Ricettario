@@ -225,6 +225,10 @@ export const recipes = sqliteTable(
     }),
     variantSummary: text('variant_summary'),
     dishLocalName: text('dish_local_name'),
+    /** The title in other languages, for the second title (ADR-0023). Emptied when it changes. */
+    titleNames: json<Partial<Record<string, string>>>('title_names')
+      .notNull()
+      .default(sql`'{}'`),
     /** Wikidata item of the dish ("Q..."), when it was picked from Wikidata. */
     wikidataId: text('wikidata_id'),
     dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, {

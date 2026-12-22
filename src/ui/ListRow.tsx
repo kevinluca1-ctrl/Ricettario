@@ -4,6 +4,7 @@ import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { spacing } from '@/theme';
 
+import { Overline } from './Overline';
 import type { RowProps } from './useSelection';
 
 const MARKED = 'checkbox-marked-circle';
@@ -11,6 +12,8 @@ const UNMARKED = 'checkbox-blank-circle-outline';
 
 type Props = {
   title: string;
+  /** Small capitals above the title: the other name of a recipe. */
+  overline?: string | null;
   description?: string;
   icon?: string;
   /** In place of the icon: a picture or a number. */
@@ -42,6 +45,7 @@ type Props = {
 /** One line of a card: icon, title, explanation, and what is at the end. */
 export function ListRow({
   title,
+  overline,
   description,
   icon,
   start,
@@ -73,6 +77,7 @@ export function ListRow({
         />
       ) : null}
       <View style={styles.text}>
+        {overline ? <Overline>{overline}</Overline> : null}
         <Text
           variant="bodyLarge"
           style={destructive ? { color: theme.colors.error } : styles.rowTitle}

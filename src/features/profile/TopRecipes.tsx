@@ -11,7 +11,7 @@ import { spacing } from '@/theme';
 import { Card, ListRow } from '@/ui';
 
 import { PickDialog } from './PickDialog';
-import { useAddToTopTen, useTopRecipes } from './useTopTen';
+import { recipeOption, useAddToTopTen, useTopRecipes } from './useTopTen';
 
 /** Up to ten recipes in the user's own order. */
 export function TopRecipes() {
@@ -55,6 +55,7 @@ export function TopRecipes() {
                     </Text>
                   }
                   title={recipe.title}
+                  overline={recipe.otherTitle}
                   onPress={() =>
                     router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })
                   }
@@ -92,7 +93,7 @@ export function TopRecipes() {
       {picking ? (
         <PickDialog
           title={t('profile.top.add')}
-          options={others.map((recipe) => ({ id: recipe.id, label: recipe.title }))}
+          options={others.map(recipeOption)}
           value={null}
           onPick={(id) => {
             if (id) add(id);

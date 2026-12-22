@@ -14,6 +14,7 @@ import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
 import { pdfAuthor } from '@/db/repositories/profile';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
+import { recipeTitles } from '@/features/titles/titles';
 import { translateDetail } from '@/features/translation/recipeTexts';
 import type { RecipeView } from '@/features/translation/useRecipeView';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
@@ -84,7 +85,7 @@ export function ShareTextDialog({
   const { t } = useTranslation('export');
   const { t: tc } = useTranslation();
   const { language: uiLanguage } = useLanguage();
-  const { unitSystem } = usePreferences();
+  const { unitSystem, titleFirst } = usePreferences();
   const { places } = useAtlas();
   const author = useDbQuery(pdfAuthor);
   const [language, setLanguage] = useState<Language>(view.language ?? uiLanguage);
@@ -128,6 +129,11 @@ export function ShareTextDialog({
           .flatMap((result) => dietRules.find((rule) => rule.id === result.dietId) ?? [])
       : [];
     return buildRecipeExport(detail, {
+      titles: recipeTitles(
+        original.recipe,
+        view.translations.find((row) => row.language === language)?.title,
+        { language, first: titleFirst },
+      ),
       diets: fits.map((rule) => localizedName(rule.names, language)),
       language,
       servings,
@@ -157,7 +163,9 @@ export function ShareTextDialog({
     original,
     places,
     servings,
+    titleFirst,
     unitSystem,
+    view.translations,
   ]);
 
   const labels = exportLabels(language, detail.recipe.difficulty);
@@ -175,7 +183,7 @@ export function ShareTextDialog({
               i18next.getFixedT(language, 'recipes')('illustrate.label'),
             )
           : [];
-      const { title } = detail.recipe;
+      const { title } = exported;
       const fileName = shareFileName(title, format === 'docx' ? 'docx' : 'pdf', { author });
       if (format === 'docx') {
         await makeDocx(

@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import type { RecipeDetail } from '@/db/repositories/recipes';
+import { useDbQuery } from '@/db/DatabaseProvider';
+import { titlesOf, type RecipeDetail } from '@/db/repositories/recipes';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { spacing } from '@/theme';
 import { Card, Chip, ListRow } from '@/ui';
@@ -20,7 +22,19 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
   const { t: tAtlas } = useTranslation('atlas');
   const { placePath, themeName } = useAtlas();
   const [open, setOpen] = useState(false);
-  const { recipe } = detail;
+  const { recipe, parent, variants } = detail;
+  const choice = useTitleChoice();
+  const linked = useDbQuery(
+    useCallback(
+      (db) =>
+        titlesOf(
+          db,
+          [parent, ...variants].flatMap((link) => link?.id ?? []),
+          choice,
+        ),
+      [parent, variants, choice],
+    ),
+  );
   const primaryOrigin = detail.origins.find((origin) => origin.role === 'primary');
   const popularIn = detail.origins.filter((origin) => origin.role === 'popular_in');
   const hasMore = !!(
@@ -89,7 +103,8 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
               <ListRow
                 divider
                 icon="source-branch"
-                title={detail.parent.title}
+                title={linked.get(detail.parent.id)?.title ?? detail.parent.title}
+                overline={linked.get(detail.parent.id)?.otherTitle}
                 description={
                   recipe.variantSummary
                     ? `${t('detail.variantOf')} · ${recipe.variantSummary}`
@@ -104,7 +119,8 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
                 key={variant.id}
                 divider
                 icon="source-fork"
-                title={variant.title}
+                title={linked.get(variant.id)?.title ?? variant.title}
+                overline={linked.get(variant.id)?.otherTitle}
                 description={t('detail.variants')}
                 onPress={() => openRecipe(variant.id)}
               />

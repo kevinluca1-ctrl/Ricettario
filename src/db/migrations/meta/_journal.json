@@ -162,6 +162,13 @@
       "when": 1797955417951,
       "tag": "0022_my_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1797959123315,
+      "tag": "0023_recipe_title_names",
+      "breakpoints": true
     }
   ]
 }

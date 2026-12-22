@@ -6,11 +6,18 @@ import { and, asc, count, eq } from 'drizzle-orm';
 import { ownFoodName, missingLanguages, sourceName } from '@/features/ingredients/ownFoods';
 import { createFoodResolver, type FoodResolver } from '@/features/ingredients/resolveFood';
 import { wordForms } from '@/features/import/mapDraft';
+import { needsTitle } from '@/features/titles/titles';
 import { normalizeName } from '@/features/suggestions/match';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 
-import { ingredients, recipeIngredients, terms } from '../schema/tables';
+import {
+  ingredients,
+  recipeIngredients,
+  recipes,
+  recipeTranslations,
+  terms,
+} from '../schema/tables';
 import type { I18nText } from '../schema/types';
 import type { AppDb } from '../types';
 import { listIngredients, type IngredientRow } from './ingredients';
@@ -121,7 +128,7 @@ export function updateOwnFood(
 }
 
 export type UnnamedItem = {
-  kind: 'ingredient' | 'term';
+  kind: 'ingredient' | 'term' | 'recipe';
   id: string;
   source: string;
   missing: Language[];
@@ -151,14 +158,42 @@ export function listUnnamed(db: AppDb): UnnamedItem[] {
   ];
 }
 
+/** Recipe titles nobody has a name for in this language yet (ADR-0023). */
+export function listUntitled(db: AppDb, language: Language): UnnamedItem[] {
+  return db
+    .select({ recipe: recipes, saved: recipeTranslations.title })
+    .from(recipes)
+    .leftJoin(
+      recipeTranslations,
+      and(eq(recipeTranslations.recipeId, recipes.id), eq(recipeTranslations.language, language)),
+    )
+    .all()
+    .flatMap(({ recipe, saved }) =>
+      needsTitle(recipe, saved, language)
+        ? [{ kind: 'recipe' as const, id: recipe.id, source: recipe.title, missing: [language] }]
+        : [],
+    );
+}
+
 /** Puts an AI name into a language that is still empty; a name typed meanwhile wins. */
 export function saveAiNames(
   db: AppDb,
   language: Language,
-  items: readonly { kind: UnnamedItem['kind']; id: string; name: string }[],
+  items: readonly { kind: UnnamedItem['kind']; id: string; source: string; name: string }[],
 ): void {
   db.transaction((tx) => {
-    for (const { kind, id, name } of items) {
+    for (const { kind, id, source, name } of items) {
+      if (kind === 'recipe') {
+        const title = name.trim().slice(0, 120);
+        const recipe = tx.select().from(recipes).where(eq(recipes.id, id)).get();
+        // Renamed while the AI was at it: the answer belongs to the old title.
+        if (!recipe || !title || recipe.title !== source || recipe.titleNames[language]) continue;
+        tx.update(recipes)
+          .set({ titleNames: { ...recipe.titleNames, [language]: title } })
+          .where(eq(recipes.id, id))
+          .run();
+        continue;
+      }
       const table = kind === 'ingredient' ? ingredients : terms;
       const row = tx
         .select({ names: table.names, aiNames: table.aiNames })

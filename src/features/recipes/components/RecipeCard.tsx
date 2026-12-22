@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
-import type { RowProps } from '@/ui';
+import { Overline, type RowProps } from '@/ui';
 import type { OverviewEntry } from '../groupVariants';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
@@ -48,7 +48,7 @@ export function RecipeCard({ entry, row, marked }: Props) {
       style={styles.pressable}
       accessibilityRole={marked === undefined ? 'button' : 'checkbox'}
       accessibilityState={marked === undefined ? {} : { checked: marked }}
-      accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
+      accessibilityLabel={[recipe.title, recipe.otherTitle, pill].filter(Boolean).join(', ')}
     >
       <View>
         <View style={[styles.photo, { backgroundColor: theme.colors.surfaceVariant }]}>
@@ -123,6 +123,7 @@ export function RecipeCard({ entry, row, marked }: Props) {
           ) : null}
         </View>
         <View style={styles.body}>
+          {recipe.otherTitle ? <Overline numberOfLines={1}>{recipe.otherTitle}</Overline> : null}
           <Text variant="titleSmall" numberOfLines={2}>
             {recipe.title}
           </Text>

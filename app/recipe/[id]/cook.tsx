@@ -27,6 +27,8 @@ import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import { useViewTitles } from '@/features/titles/useTitles';
 import { useRecipeView } from '@/features/translation/useRecipeView';
 import { spacing } from '@/theme';
 import { BottomBar, Card, Chip } from '@/ui';
@@ -45,7 +47,9 @@ export default function CookingModeScreen() {
   const { language, formatMinutes } = useRecipeFormat();
   useKeepAwake();
 
-  const { shown: detail, language: readIn } = useRecipeView(id, lang);
+  const view = useRecipeView(id, lang);
+  const { shown: detail, language: readIn } = view;
+  const titles = useViewTitles(view);
   const [index, setIndex] = useState(0);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
@@ -111,7 +115,8 @@ export default function CookingModeScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
       <Stack.Screen
         options={{
-          title: detail.recipe.title,
+          title: titles.title,
+          headerTitle: () => <RecipeTitle titles={titles} variant="titleMedium" />,
           headerRight: () => (
             <IconButton
               icon="format-list-bulleted"

@@ -14,6 +14,7 @@ import { localizedName } from '@/db/repositories/ingredients';
 import { inCollection } from '@/features/discover/collections';
 import { useCollectionChoices } from '@/features/discover/useCollectionChoices';
 import { ruleOf } from '@/features/discover/useCollections';
+import { recipeOption } from '@/features/profile/useTopTen';
 import { useDiscover } from '@/features/discover/useDiscover';
 import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { PickDialog } from '@/features/profile/PickDialog';
@@ -245,7 +246,7 @@ export default function MyCollectionScreen() {
           title={t('mine.recipes')}
           options={recipeItems
             .filter(({ recipe }) => !draft.recipeIds.includes(recipe.id))
-            .map(({ recipe }) => ({ id: recipe.id, label: recipe.title }))}
+            .map(({ recipe }) => recipeOption(recipe))}
           value={null}
           onPick={(recipeId) => {
             if (recipeId) set({ recipeIds: [...draft.recipeIds, recipeId] });

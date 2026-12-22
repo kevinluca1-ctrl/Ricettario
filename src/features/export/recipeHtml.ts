@@ -174,6 +174,7 @@ h2 { color: ${accent}; font-size: 13pt; border-bottom: 1.5pt solid ${base.rule};
 figure { margin: 10pt 0; } img { border-radius: 4pt; max-width: 100%; }
 .cover img { width: 100%; object-fit: cover; }
 .steps li { break-inside: avoid-page; } figure, .tip, .keep { break-inside: avoid; } h2 { break-after: avoid; }
+.over { color: #555; text-transform: uppercase; letter-spacing: 0.06em; font-size: 9pt; margin: 0; }
 figcaption { font-size: 8pt; color: #777; margin-top: 2pt; }
 ul { list-style: none; padding: 0; margin: 0; }
 ul li { break-inside: avoid; margin: 0 0 3pt; }
@@ -185,6 +186,7 @@ ol { padding-left: 18pt; margin: 0; } ol li { margin: 0 0 6pt; padding-left: 2pt
 footer { margin-top: 20pt; font-size: 8pt; color: #888; }${phone ? PHONE_CSS : PRINT_CSS}
 </style></head>
 <body>
+${recipe.otherTitle ? `<p class="over">${e(recipe.otherTitle)}</p>` : ''}
 <h1>${e(recipe.title)}</h1>
 <p class="facts">${e(facts.join(' · '))}</p>
 ${recipe.author ? `<p class="aka">${e(labels.sharedBy(recipe.author))}</p>` : ''}

@@ -13,7 +13,7 @@ import {
 
 import { MIN_COMPLETENESS } from '@/features/diets/classifyDiets';
 import type { MacroFilterKey } from '@/features/diets/recipeFacts';
-import { isLanguage, type Language } from '@/i18n/languages';
+import { isLanguage } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import {
   recipeInputSchema,
@@ -33,6 +33,7 @@ import {
   recipeTranslations,
 } from '../schema/tables';
 import type { VariantType } from '../schema/types';
+import { recipeTitles, type RecipeTitles, type TitleChoice } from '@/features/titles/titles';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
 import { foodPlacer } from './ownFoods';
@@ -86,6 +87,8 @@ export type RecipeSummary = Pick<
   | 'createdAt'
   | 'updatedAt'
 > & {
+  /** Its other name (features/titles); null when there is none. */
+  otherTitle: string | null;
   /** Title of the recipe this one is a variant of; null for an original. */
   parentTitle: string | null;
   coverUri: string | null;
@@ -224,14 +227,20 @@ export function updateRecipe(
   const now = (options.now ?? Date.now)();
   return db.transaction((tx) => {
     const written = tx
-      .select({ language: recipes.languageOriginal })
+      .select({ language: recipes.languageOriginal, title: recipes.title })
       .from(recipes)
       .where(eq(recipes.id, id))
       .get();
     const input = withOwnFoods(tx, parsed, written?.language);
     const updated = tx
       .update(recipes)
-      .set({ ...recipeColumns(input), updatedAt: now, version: sql`${recipes.version} + 1` })
+      .set({
+        ...recipeColumns(input),
+        // Names of the old title do not fit the new one.
+        ...(written?.title === input.title ? {} : { titleNames: {} }),
+        updatedAt: now,
+        version: sql`${recipes.version} + 1`,
+      })
       .where(eq(recipes.id, id))
       .returning({ id: recipes.id })
       .all();
@@ -452,25 +461,32 @@ function filterConditions(filter: RecipeFilter): SQL[] {
   return conditions;
 }
 
-/** The title in the wanted language where the recipe has a translation, else the original. */
-const titleIn = (language: Language | undefined) =>
-  language
-    ? sql<string>`COALESCE((
-        SELECT rt.title FROM ${recipeTranslations} rt
-        WHERE rt.recipe_id = ${recipes.id} AND rt.language = ${language}
-          AND ${recipes.languageOriginal} IS NOT ${language}
-      ), ${recipes.title})`
-    : sql<string>`${recipes.title}`;
-
+/**
+ * Recipes for a list, favourites first, then by title. With `choice` every recipe carries both
+ * of its names, the preferred one as its title.
+ */
 export function listRecipes(
   db: AppDb,
   filter: RecipeFilter = {},
-  language?: Language,
+  choice?: TitleChoice,
 ): RecipeSummary[] {
-  return db
+  const saved = new Map(
+    choice
+      ? db
+          .select({ id: recipeTranslations.recipeId, title: recipeTranslations.title })
+          .from(recipeTranslations)
+          .where(eq(recipeTranslations.language, choice.language))
+          .all()
+          .map((row) => [row.id, row.title])
+      : [],
+  );
+  const rows = db
     .select({
       id: recipes.id,
-      title: titleIn(language),
+      title: recipes.title,
+      dishLocalName: recipes.dishLocalName,
+      languageOriginal: recipes.languageOriginal,
+      titleNames: recipes.titleNames,
       cuisine: recipes.cuisine,
       course: recipes.course,
       tags: recipes.tags,
@@ -497,8 +513,48 @@ export function listRecipes(
     .from(recipes)
     .leftJoin(photos, eq(photos.id, recipes.coverPhotoId))
     .where(and(...filterConditions(filter)))
-    .orderBy(desc(recipes.isFavorite), sql`${titleIn(language)} COLLATE NOCASE`)
-    .all();
+    .orderBy(desc(recipes.isFavorite), sql`${recipes.title} COLLATE NOCASE`)
+    .all()
+    .map(({ dishLocalName, languageOriginal, titleNames, ...row }) => ({
+      ...row,
+      ...(choice
+        ? recipeTitles(
+            { title: row.title, dishLocalName, languageOriginal, titleNames },
+            saved.get(row.id),
+            choice,
+          )
+        : { otherTitle: null }),
+    }));
+  if (!choice) return rows;
+  return rows.sort(
+    (a, b) =>
+      Number(b.isFavorite) - Number(a.isFavorite) ||
+      a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }),
+  );
+}
+
+/** Both names of some recipes, e.g. the variants of one. */
+export function titlesOf(
+  db: AppDb,
+  ids: readonly string[],
+  choice: TitleChoice,
+): Map<string, RecipeTitles> {
+  if (ids.length === 0) return new Map();
+  return new Map(
+    db
+      .select({ recipe: recipes, saved: recipeTranslations.title })
+      .from(recipes)
+      .leftJoin(
+        recipeTranslations,
+        and(
+          eq(recipeTranslations.recipeId, recipes.id),
+          eq(recipeTranslations.language, choice.language),
+        ),
+      )
+      .where(inArray(recipes.id, [...ids]))
+      .all()
+      .map(({ recipe, saved }) => [recipe.id, recipeTitles(recipe, saved, choice)]),
+  );
 }
 
 export function pickRandomRecipeId(

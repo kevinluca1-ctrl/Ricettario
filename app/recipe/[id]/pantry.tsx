@@ -19,7 +19,7 @@ import {
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { swapsAtHome } from '@/features/pantry/substitutes';
 import { priceStatsByIngredient } from '@/db/repositories/prices';
-import { getRecipe } from '@/db/repositories/recipes';
+import { getRecipe, titlesOf } from '@/db/repositories/recipes';
 import { estimateCost, formatMoney, type PriceMode } from '@/features/prices/prices';
 import {
   checkNeeds,
@@ -31,6 +31,8 @@ import {
 } from '@/features/pantry/stock';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { usePlaces } from '@/features/pantry/usePlaces';
@@ -58,6 +60,8 @@ export default function RecipePantryScreen() {
   const db = useDb();
   const { language, unitLabel } = useRecipeFormat();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
+  const choice = useTitleChoice();
+  const titles = useDbQuery(useCallback((d) => titlesOf(d, [id], choice).get(id), [id, choice]));
   const stock = useDbQuery(listStock);
   const places = usePlaces();
   const foods = useCatalogQuery('ingredients', listIngredients);
@@ -184,7 +188,7 @@ export default function RecipePantryScreen() {
       <Stack.Screen options={{ title: t('check.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View>
-          <Text variant="titleLarge">{detail.recipe.title}</Text>
+          <RecipeTitle titles={titles ?? { title: detail.recipe.title, otherTitle: null }} />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {t('check.forServings', { count: servingsNow })}
           </Text>

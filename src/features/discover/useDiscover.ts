@@ -12,10 +12,16 @@ import { useAtlas } from '@/features/atlas/useAtlas';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fold } from '@/features/search/text';
 
+import { useTitleChoice } from '@/features/titles/useTitles';
+
 import type { Matchable } from './collections';
 
 export type RecipeItem = { recipe: RecipeSummary; match: Matchable };
 export type DishItem = { dish: DishRow; match: Matchable };
+
+/** Both names of a recipe, the way names are compared. */
+export const titleKeys = ({ title, otherTitle }: RecipeSummary): string[] =>
+  [title, otherTitle].flatMap((name) => (name ? fold(name) : []));
 
 /**
  * The user's recipes and the dish library, both already narrowed to the diets the user follows
@@ -23,15 +29,13 @@ export type DishItem = { dish: DishRow; match: Matchable };
  */
 export function useDiscover() {
   const { language, places } = useAtlas();
+  const choice = useTitleChoice();
   const { dietProfile, avoidAllergens } = usePreferences();
   const foods = useCatalogQuery('ingredients', listIngredients);
   const allDishes = useCatalogQuery('dishes', listDishes);
   const rules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const recipes = useDbQuery(
-    useCallback(
-      (db) => listRecipes(db, { dietIds: dietProfile }, language),
-      [dietProfile, language],
-    ),
+    useCallback((db) => listRecipes(db, { dietIds: dietProfile }, choice), [dietProfile, choice]),
   );
   const traits = useDbQuery(listRecipeTraits);
   const allergens = useDbQuery(listRecipeAllergens);
@@ -106,10 +110,7 @@ export function useDiscover() {
     [foodById, language],
   );
   /** Titles the user already has, to offer only new dishes. */
-  const ownNames = useMemo(
-    () => new Set(recipes.flatMap((recipe) => fold(recipe.title))),
-    [recipes],
-  );
+  const ownNames = useMemo(() => new Set(recipes.flatMap(titleKeys)), [recipes]);
   const isOwn = useCallback(
     (dish: DishRow) =>
       [...Object.values(dish.names), ...dish.aliases].some(

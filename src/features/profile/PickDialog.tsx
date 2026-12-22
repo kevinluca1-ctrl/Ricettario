@@ -11,7 +11,12 @@ const ON = 'radiobox-marked';
 const OFF = 'radiobox-blank';
 const SEARCH_FROM = 8;
 
-export type PickOption = { id: string; label: string; description?: string };
+export type PickOption = {
+  id: string;
+  label: string;
+  overline?: string | null;
+  description?: string;
+};
 
 type Props = {
   title: string;
@@ -39,7 +44,9 @@ export function PickDialog({
   const [query, setQuery] = useState('');
   const shown = useMemo(() => {
     const words = fold(query);
-    return words ? options.filter((option) => fold(option.label).includes(words)) : options;
+    return words
+      ? options.filter((option) => fold(`${option.label} ${option.overline ?? ''}`).includes(words))
+      : options;
   }, [options, query]);
   const none: PickOption = { id: '', label: t('profile.notGiven') };
   return (
@@ -70,6 +77,7 @@ export function PickDialog({
                 selected={item.id === (value ?? '')}
                 icon={item.id === (value ?? '') ? ON : OFF}
                 title={item.label}
+                overline={item.overline}
                 description={item.description}
                 onPress={() => {
                   onDismiss();

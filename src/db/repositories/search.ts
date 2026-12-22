@@ -1,6 +1,7 @@
 // The text of every recipe for search (features/search): title, ingredient lines, labels in
 // all languages, notes and steps. Read in a few queries and put together here; the matching
 // itself is pure and lives in features/search.
+import { allTitles } from '@/features/titles/titles';
 import type { RecipeText } from '@/features/search/recipeSearch';
 
 import {
@@ -90,8 +91,9 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
 
   // Found by the words of every language the recipe has.
   const translated = new Map<string, string[]>();
+  const savedTitles = new Map<string, string[]>();
   for (const row of db.select().from(recipeTranslations).all()) {
-    if (row.title) push(origins, row.recipeId, row.title);
+    if (row.title) push(savedTitles, row.recipeId, row.title);
     for (const text of Object.values(row.texts)) push(translated, row.recipeId, text);
   }
 
@@ -99,7 +101,9 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     .select({
       id: recipes.id,
       title: recipes.title,
-      localName: recipes.dishLocalName,
+      dishLocalName: recipes.dishLocalName,
+      languageOriginal: recipes.languageOriginal,
+      titleNames: recipes.titleNames,
       description: recipes.description,
       notes: recipes.notes,
       goodToKnow: recipes.goodToKnow,
@@ -112,8 +116,7 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     .all()
     .map((row) => ({
       id: row.id,
-      title: row.title,
-      localName: row.localName ?? '',
+      titles: allTitles(row, savedTitles.get(row.id) ?? []),
       ingredients: lines.get(row.id) ?? [],
       labels: [
         ...(row.cuisine ? (termNames.get(row.cuisine) ?? [row.cuisine]) : []),

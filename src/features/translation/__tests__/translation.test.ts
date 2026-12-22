@@ -87,8 +87,12 @@ describe('a recipe in other languages', () => {
       recipeTexts(getRecipe(db, id)!).map((item) => [item.text, `EN ${item.text}`]),
     );
     saveTranslation(db, id, 'en', { texts: all, fromAi: false });
-    expect(listRecipes(db, {}, 'en')[0]?.title).toBe('EN Bärlauchsuppe');
-    expect(listRecipes(db, {}, 'it')[0]?.title).toBe('Bärlauchsuppe');
+    expect(listRecipes(db, {}, { language: 'en', first: 'translated' })[0]?.title).toBe(
+      'EN Bärlauchsuppe',
+    );
+    expect(listRecipes(db, {}, { language: 'it', first: 'translated' })[0]?.title).toBe(
+      'Bärlauchsuppe',
+    );
     expect(listRecipes(db)[0]?.title).toBe('Bärlauchsuppe');
 
     updateRecipe(db, id, { ...toRecipeInput(getRecipe(db, id)!), title: 'Neue Suppe' });
@@ -96,7 +100,9 @@ describe('a recipe in other languages', () => {
     expect(missingTexts(getRecipe(db, id)!, row.texts).map((item) => item.text)).toEqual([
       'Neue Suppe',
     ]);
-    expect(listRecipes(db, {}, 'en')[0]?.title).toBe('Neue Suppe');
+    expect(listRecipes(db, {}, { language: 'en', first: 'translated' })[0]?.title).toBe(
+      'Neue Suppe',
+    );
   });
 
   it('is found by its translated words and copied into a variant', () => {
@@ -106,7 +112,7 @@ describe('a recipe in other languages', () => {
       fromAi: true,
     });
     const text = listRecipeTexts(db).find((row) => row.id === id)!;
-    expect(text.labels).toContain('Wild garlic soup');
+    expect(text.titles).toContain('Wild garlic soup');
     expect(text.notes).toContain('Serve hot.');
     const variant = createVariant(db, id, {
       variantType: 'personal',
@@ -121,7 +127,9 @@ describe('a recipe in other languages', () => {
     saveTranslation(db, id, 'en', { texts: { Bärlauchsuppe: 'Soup' }, fromAi: true });
     setOriginalLanguage(db, id, 'en');
     expect(availableLanguages(getRecipe(db, id)!, listTranslations(db, id))).toEqual([]);
-    expect(listRecipes(db, {}, 'en')[0]?.title).toBe('Bärlauchsuppe');
+    expect(listRecipes(db, {}, { language: 'en', first: 'translated' })[0]?.title).toBe(
+      'Bärlauchsuppe',
+    );
     deleteTranslation(db, id, 'en');
     expect(listTranslations(db, id)).toEqual([]);
   });

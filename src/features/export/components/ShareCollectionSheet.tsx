@@ -52,7 +52,7 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
   const { t } = useTranslation('export');
   const db = useDb();
   const { language } = useLanguage();
-  const { unitSystem } = usePreferences();
+  const { unitSystem, titleFirst } = usePreferences();
   const author = useDbQuery(pdfAuthor);
   const [layout, setLayout] = useState<PdfLayout>('print');
   const [format, setFormat] = useState<Format>('text');
@@ -64,7 +64,7 @@ export function ShareCollectionSheet({ ids, onDismiss }: Props) {
     setFailed(false);
     setBusy(true);
     try {
-      const entries = collectRecipes(db, ids ?? [], { language, unitSystem });
+      const entries = collectRecipes(db, ids ?? [], { language, unitSystem, titleFirst });
       if (format === 'text') await Share.share({ message: collectionToText(entries) });
       else await shareFile(entries, format, layout, t('collection.fileName', { count }), author);
       onDismiss();

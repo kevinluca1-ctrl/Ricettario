@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { RecipeRow } from '@/db/repositories/recipes';
 import type { TermRow } from '@/db/repositories/terms';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import type { RecipeTitles } from '@/features/titles/titles';
 import { radius, spacing } from '@/theme';
 import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import { formatNumber } from '../format';
@@ -26,7 +28,7 @@ const DIFFICULTY_ICONS = {
  * Top of the recipe card: cuisine and course as one line, the title, a compact
  * facts panel (time, difficulty, servings) and small tag pills.
  */
-export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
+export function RecipeHeader({ recipe, titles }: { recipe: RecipeRow; titles?: RecipeTitles }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
@@ -87,7 +89,10 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
         </View>
       ) : null}
 
-      <Text variant="headlineMedium">{recipe.title}</Text>
+      <RecipeTitle
+        variant="headlineMedium"
+        titles={titles ?? { title: recipe.title, otherTitle: null }}
+      />
       {recipe.description ? (
         <Text variant="bodyLarge" style={{ color: muted }}>
           {recipe.description}

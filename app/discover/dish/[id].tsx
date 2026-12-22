@@ -10,7 +10,7 @@ import { useAtlas } from '@/features/atlas/useAtlas';
 import { LearnCard } from '@/features/discover/components/LearnCard';
 import { RecipeStrip } from '@/features/discover/components/RecipeStrip';
 import { hasFood } from '@/features/discover/tonight';
-import { useDiscover } from '@/features/discover/useDiscover';
+import { titleKeys, useDiscover } from '@/features/discover/useDiscover';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useTerms } from '@/features/recipes/useTerms';
 import { fold } from '@/features/search/text';
@@ -34,7 +34,7 @@ export default function DishScreen() {
     ...new Set([dish.names.local, dish.names.de, dish.names.en, dish.names.it, ...dish.aliases]),
   ].filter((other): other is string => !!other && fold(other) !== fold(name));
   const names = new Set([name, ...others].map(fold));
-  const own = recipeItems.filter(({ recipe }) => names.has(fold(recipe.title)));
+  const own = recipeItems.filter(({ recipe }) => titleKeys(recipe).some((key) => names.has(key)));
   const minutes = (dish.prepMin ?? 0) + (dish.cookMin ?? 0);
   const facts = [
     dish.cuisine && label(dish.cuisine),

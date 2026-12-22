@@ -15,6 +15,7 @@ import {
   setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { listRecipeTexts } from '@/db/repositories/search';
 import { listRecipeAllergens } from '@/db/repositories/discover';
 import { useCookability } from '@/features/pantry/useCookability';
@@ -160,8 +161,9 @@ export default function RecipeListScreen() {
     }),
     [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey, profileOn, dietProfile],
   );
+  const choice = useTitleChoice();
   const recipes = useDbQuery(
-    useCallback((db) => listRecipes(db, filter, language), [filter, language]),
+    useCallback((db) => listRecipes(db, filter, choice), [filter, choice]),
   );
   const texts = useDbQuery(listRecipeTexts);
   // What is at home, for the "I have it all" chip and the sort by what is at home.

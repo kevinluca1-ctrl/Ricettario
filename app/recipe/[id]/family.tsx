@@ -12,11 +12,12 @@ import {
   saveRecipeFamily,
 } from '@/db/repositories/families';
 import { listPlaces } from '@/db/repositories/atlas';
-import { getRecipe } from '@/db/repositories/recipes';
+import { getRecipe, titlesOf } from '@/db/repositories/recipes';
 import { useAccount } from '@/features/account/useAccount';
 import { suggestFamilyWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { FamilySuggestion } from '@/features/import/ai/family';
 import { matchPlace } from '@/features/import/mapDraft';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Card, Chip } from '@/ui';
@@ -42,6 +43,18 @@ export default function FamilyScreen() {
     useCallback(
       (d) => (familyId ? listFamilyRecipes(d, familyId).filter((row) => row.id !== id) : []),
       [familyId, id],
+    ),
+  );
+  const choice = useTitleChoice();
+  const titles = useDbQuery(
+    useCallback(
+      (d) =>
+        titlesOf(
+          d,
+          relatives.map((row) => row.id),
+          choice,
+        ),
+      [relatives, choice],
     ),
   );
   const [busy, setBusy] = useState(false);
@@ -169,7 +182,7 @@ export default function FamilyScreen() {
                     }
                     testID={`family-recipe-${recipe.id}`}
                   >
-                    {recipe.title}
+                    {titles.get(recipe.id)?.title ?? recipe.title}
                   </Chip>
                 ))}
               </View>

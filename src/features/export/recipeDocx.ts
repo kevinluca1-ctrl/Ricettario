@@ -107,10 +107,19 @@ function recipeParts(
     );
   const quiet = (text: string, size = 20) => paragraph([{ text, color: MUTED, size }]);
 
+  const newPage = index > 0 ? '<w:pageBreakBefore/>' : '';
   const parts: string[] = [
+    ...(recipe.otherTitle
+      ? [
+          paragraph(
+            [{ text: recipe.otherTitle.toUpperCase(), color: MUTED, size: 18 }],
+            `<w:keepNext/>${newPage}`,
+          ),
+        ]
+      : []),
     paragraph(
       [{ text: recipe.title }],
-      `<w:pStyle w:val="Title"/>${index > 0 ? '<w:pageBreakBefore/>' : ''}`,
+      `<w:pStyle w:val="Title"/>${recipe.otherTitle ? '' : newPage}`,
     ),
     quiet(
       [

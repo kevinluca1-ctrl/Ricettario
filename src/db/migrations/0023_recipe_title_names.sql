@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `title_names` text DEFAULT '{}' NOT NULL;

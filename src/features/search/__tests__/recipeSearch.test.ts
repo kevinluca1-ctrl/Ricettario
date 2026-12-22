@@ -4,8 +4,7 @@ import { wordMatch } from '../text';
 
 const recipe = (id: string, extra: Partial<RecipeText>): RecipeText => ({
   id,
-  title: id,
-  localName: '',
+  titles: [id],
   ingredients: [],
   labels: [],
   notes: '',
@@ -15,22 +14,22 @@ const recipe = (id: string, extra: Partial<RecipeText>): RecipeText => ({
 
 const docs = [
   recipe('carbonara', {
-    title: 'Spaghetti Carbonara',
+    titles: ['Spaghetti Carbonara'],
     ingredients: ['200 g Spaghetti', '150 g Guanciale', '3 Eier', 'eggs'],
     labels: ['Italian', 'Italienisch', 'Cucina italiana', 'Main course'],
     steps: 'Fry the guanciale until crisp and mix with the eggs.',
   }),
   recipe('kasespatzle', {
-    title: 'Käsespätzle',
+    titles: ['Käsespätzle'],
     ingredients: ['400 g Mehl', '200 g Bergkäse', 'Zwiebeln'],
     labels: ['German', 'Deutsch'],
   }),
   recipe('frischkase', {
-    title: 'Bagel mit Frischkäse',
+    titles: ['Bagel mit Frischkäse'],
     ingredients: ['1 Bagel', '100 g Frischkäse'],
   }),
   recipe('tiramisu', {
-    title: 'Tiramisu',
+    titles: ['Tiramisu'],
     ingredients: ['Mascarpone', 'Löffelbiskuits', 'Espresso'],
     notes: 'Best a day ahead.',
   }),
@@ -80,8 +79,8 @@ describe('recipe search', () => {
 
   it('ends with the title first when the word is in the title and an ingredient', () => {
     const more = [
-      recipe('a', { title: 'Soup', ingredients: ['Tomato'] }),
-      recipe('b', { title: 'Tomato soup', ingredients: ['Tomato'] }),
+      recipe('a', { titles: ['Soup'], ingredients: ['Tomato'] }),
+      recipe('b', { titles: ['Tomato soup'], ingredients: ['Tomato'] }),
     ];
     expect(rankRecipes(more.map(buildRecipeDoc), 'tomato')).toEqual(['b', 'a']);
   });

@@ -25,6 +25,7 @@ import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { useRecipeView } from '@/features/translation/useRecipeView';
+import { useViewTitles } from '@/features/titles/useTitles';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { spacing } from '@/theme';
 import { emptyFields } from '@/features/recipes/fillWithAi';
@@ -55,6 +56,7 @@ export default function RecipeDetailScreen() {
   const mutate = useDbMutation();
   const view = useRecipeView(id, lang);
   const { detail, shown } = view;
+  const titles = useViewTitles(view);
   const readIn = view.language ?? undefined;
   // A text saved about the dish in Discover shows in its recipes too.
   const dishText = useDbQuery(
@@ -130,7 +132,7 @@ export default function RecipeDetailScreen() {
     <>
       <Stack.Screen
         options={{
-          title: scrolled ? shown.recipe.title : '',
+          title: scrolled ? titles.title : '',
           headerTransparent: true,
           headerShadowVisible: false,
           headerStyle: {
@@ -306,7 +308,7 @@ export default function RecipeDetailScreen() {
           topInset={insets.top + 56}
         />
 
-        <RecipeHeader recipe={shown.recipe} />
+        <RecipeHeader recipe={shown.recipe} titles={titles} />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 

@@ -9,6 +9,7 @@ export { Chip } from './Chip';
 export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
 export { ListRow } from './ListRow';
+export { Overline } from './Overline';
 export { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from './Pill';
 export { SearchField } from './SearchField';
 export { SelectionBar } from './SelectionBar';
