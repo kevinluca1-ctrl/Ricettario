@@ -103,6 +103,47 @@
       "done": "Done",
       "dietNote": "The recipe list and Discover then only show what fits every chosen diet. You can remove the filter in the list at any time.",
       "allergenNote": "Hides recipes whose linked ingredients contain these allergens. The app cannot check ingredients that are not linked. With an allergy, always check yourself."
+    },
+    "autoBackup": {
+      "title": "Automatic backup",
+      "off": "Off",
+      "offHint": "Keeps one file in Google Drive or another cloud up to date.",
+      "notYet": "Not backed up yet.",
+      "savedAt": "Last saved: {{date}}",
+      "every": {
+        "day": "Daily",
+        "week": "Weekly"
+      },
+      "when": "Runs when you open the app and something has changed. All photos are uploaded each time, so weekly uses less data if you have many.",
+      "now": "Back up now",
+      "works": "Saved and checked.",
+      "chooseOther": "Choose another file",
+      "stop": "Turn off",
+      "intro": "You choose a backup file once and the app keeps it up to date. Its content is replaced each time.",
+      "step1": "1. Create the file",
+      "step1Body": "In the next window, save it to Google Drive or another cloud and wait until it is uploaded.",
+      "create": "Create file",
+      "step2": "2. Choose the file",
+      "step2Body": "In the file window open the menu, then Drive, and tap {{file}}. The app writes a backup right away as a test.",
+      "choose": "Choose file",
+      "privacy": "The file is not encrypted. Anyone with access to your cloud account can read it.",
+      "replace": "Replace anyway",
+      "replaceTitle": "Replace the backup?",
+      "replaceBody_one": "The file holds {{count}} recipe, the app far fewer. Afterwards the file holds only what is in the app now.",
+      "replaceBody_other": "The file holds {{count}} recipes, the app far fewer. Afterwards the file holds only what is in the app now.",
+      "problems": {
+        "unreachable": {
+          "short": "The last backup did not work.",
+          "help": "The file could not be written. Check your connection and whether the file still exists, or choose it again."
+        },
+        "shrunk": {
+          "short": "Paused: the backup holds more than the app.",
+          "help_one": "The file holds {{count}} recipe, the app far fewer. After a new installation, use \"Restore from backup\" first.",
+          "help_other": "The file holds {{count}} recipes, the app far fewer. After a new installation, use \"Restore from backup\" first."
+        }
+      },
+      "failedNotice": "The automatic backup did not work.",
+      "look": "Look"
     }
   },
   "language": {
@@ -126,7 +167,7 @@
     "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
     "phone": {
       "title": "On your phone",
-      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one. If Android's own backup is on, it can include data of this app."
+      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app."
     },
     "account": {
       "title": "Sign-in (optional)",

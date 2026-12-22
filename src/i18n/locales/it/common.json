@@ -103,6 +103,47 @@
       "done": "Fatto",
       "dietNote": "L'elenco delle ricette e Scopri mostrano solo ciò che rispetta tutte le diete scelte. Puoi togliere il filtro dall'elenco in ogni momento.",
       "allergenNote": "Nasconde le ricette i cui ingredienti collegati contengono questi allergeni. L'app non può controllare gli ingredienti non collegati. In caso di allergia, verifica sempre di persona."
+    },
+    "autoBackup": {
+      "title": "Backup automatico",
+      "off": "No",
+      "offHint": "Tiene aggiornato un file su Google Drive o un altro cloud.",
+      "notYet": "Nessun backup ancora.",
+      "savedAt": "Ultimo salvataggio: {{date}}",
+      "every": {
+        "day": "Ogni giorno",
+        "week": "Ogni settimana"
+      },
+      "when": "Parte quando apri l'app e qualcosa è cambiato. Ogni volta vengono caricate tutte le foto: se sono molte, ogni settimana consuma meno dati.",
+      "now": "Esegui ora",
+      "works": "Salvato e verificato.",
+      "chooseOther": "Scegli un altro file",
+      "stop": "Disattiva",
+      "intro": "Scegli una volta un file di backup e l'app lo tiene aggiornato. Il contenuto viene sostituito ogni volta.",
+      "step1": "1. Crea il file",
+      "step1Body": "Nella finestra successiva salvalo su Google Drive o un altro cloud e attendi che sia caricato.",
+      "create": "Crea file",
+      "step2": "2. Scegli il file",
+      "step2Body": "Nella finestra dei file apri il menu, poi Drive, e tocca {{file}}. L'app scrive subito un backup di prova.",
+      "choose": "Scegli file",
+      "privacy": "Il file non è cifrato. Chi ha accesso al tuo account cloud può leggerlo.",
+      "replace": "Sostituisci comunque",
+      "replaceTitle": "Sostituire il backup?",
+      "replaceBody_one": "Il file contiene {{count}} ricetta, l'app molte meno. Dopo, il file conterrà solo ciò che è ora nell'app.",
+      "replaceBody_other": "Il file contiene {{count}} ricette, l'app molte meno. Dopo, il file conterrà solo ciò che è ora nell'app.",
+      "problems": {
+        "unreachable": {
+          "short": "L'ultimo backup non è riuscito.",
+          "help": "Non è stato possibile scrivere il file. Controlla la connessione e che il file esista ancora, oppure sceglilo di nuovo."
+        },
+        "shrunk": {
+          "short": "In pausa: il backup contiene più dell'app.",
+          "help_one": "Nel file c'è {{count}} ricetta, nell'app molte meno. Dopo una nuova installazione usa prima \"Ripristina da backup\".",
+          "help_other": "Nel file ci sono {{count}} ricette, nell'app molte meno. Dopo una nuova installazione usa prima \"Ripristina da backup\"."
+        }
+      },
+      "failedNotice": "Il backup automatico non è riuscito.",
+      "look": "Vedi"
     }
   },
   "language": {
@@ -126,7 +167,7 @@
     "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
     "phone": {
       "title": "Sul tuo telefono",
-      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup esiste solo se lo crei tu. Se il backup di Android è attivo, può includere anche i dati di questa app."
+      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app."
     },
     "account": {
       "title": "Accesso (facoltativo)",

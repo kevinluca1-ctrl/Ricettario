@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
+import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
@@ -70,6 +71,7 @@ function AppStack() {
   return (
     <>
       <ShareIntentBridge />
+      <AutoBackupWatcher />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.background },

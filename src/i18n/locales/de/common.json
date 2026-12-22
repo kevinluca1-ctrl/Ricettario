@@ -103,6 +103,47 @@
       "done": "Fertig",
       "dietNote": "Die Rezeptliste und Entdecken zeigen dann nur, was zu allen gewählten Ernährungsweisen passt. In der Liste kannst du den Filter jederzeit entfernen.",
       "allergenNote": "Blendet Rezepte aus, deren verknüpfte Zutaten diese Allergene enthalten. Nicht verknüpfte Zutaten kann die App nicht prüfen. Prüfe bei einer Allergie immer selbst."
+    },
+    "autoBackup": {
+      "title": "Automatische Sicherung",
+      "off": "Aus",
+      "offHint": "Hält eine Datei in Google Drive oder einer anderen Cloud aktuell.",
+      "notYet": "Noch nicht gesichert.",
+      "savedAt": "Zuletzt gesichert: {{date}}",
+      "every": {
+        "day": "Täglich",
+        "week": "Wöchentlich"
+      },
+      "when": "Läuft, wenn du die App öffnest und sich etwas geändert hat. Alle Fotos werden mit hochgeladen, bei vielen Fotos ist wöchentlich sparsamer.",
+      "now": "Jetzt sichern",
+      "works": "Gesichert und geprüft.",
+      "chooseOther": "Andere Datei wählen",
+      "stop": "Ausschalten",
+      "intro": "Du wählst einmal eine Sicherungsdatei, die App hält sie danach aktuell. Der Inhalt wird jedes Mal ersetzt.",
+      "step1": "1. Datei anlegen",
+      "step1Body": "Speichere sie im nächsten Fenster in Google Drive oder einer anderen Cloud und warte, bis sie hochgeladen ist.",
+      "create": "Datei anlegen",
+      "step2": "2. Datei auswählen",
+      "step2Body": "Öffne im Auswahlfenster das Menü, dann Drive, und tippe auf {{file}}. Die App schreibt sofort eine Sicherung zum Test.",
+      "choose": "Datei auswählen",
+      "privacy": "Die Datei ist nicht verschlüsselt. Wer Zugang zu deinem Cloud-Konto hat, kann sie lesen.",
+      "replace": "Trotzdem ersetzen",
+      "replaceTitle": "Sicherung ersetzen?",
+      "replaceBody_one": "Die Datei enthält {{count}} Rezept, die App deutlich weniger. Danach steht in der Datei nur noch, was jetzt in der App ist.",
+      "replaceBody_other": "Die Datei enthält {{count}} Rezepte, die App deutlich weniger. Danach steht in der Datei nur noch, was jetzt in der App ist.",
+      "problems": {
+        "unreachable": {
+          "short": "Letzte Sicherung hat nicht geklappt.",
+          "help": "Die Datei ließ sich nicht schreiben. Prüfe die Internetverbindung und ob die Datei noch da ist, oder wähle sie neu aus."
+        },
+        "shrunk": {
+          "short": "Angehalten: Die Sicherung enthält mehr als die App.",
+          "help_one": "In der Datei ist {{count}} Rezept, in der App sind deutlich weniger. Nach einer Neuinstallation zuerst \"Aus Sicherung wiederherstellen\" nutzen.",
+          "help_other": "In der Datei sind {{count}} Rezepte, in der App deutlich weniger. Nach einer Neuinstallation zuerst \"Aus Sicherung wiederherstellen\" nutzen."
+        }
+      },
+      "failedNotice": "Die automatische Sicherung hat nicht geklappt.",
+      "look": "Ansehen"
     }
   },
   "language": {
@@ -126,7 +167,7 @@
     "intro": "Ricettario ist eine private App ohne Werbung und ohne Tracking. Deine Rezepte liegen auf deinem Handy.",
     "phone": {
       "title": "Auf deinem Handy",
-      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du sie erstellst. Ist die Sicherung von Android eingeschaltet, kann sie auch Daten dieser App enthalten."
+      "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten."
     },
     "account": {
       "title": "Anmeldung (freiwillig)",

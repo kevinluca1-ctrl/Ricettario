@@ -14,6 +14,7 @@ import {
 import { LOOKUP_REGIONS } from '@/features/barcode/regions';
 import { DietProfileSection } from '@/features/diets/DietProfileSection';
 import { AccountSection } from '@/features/account/AccountSection';
+import { AutoBackupSection } from '@/features/backup/AutoBackupSection';
 import { BackupSection } from '@/features/backup/BackupSection';
 import { PhotoHealthSection } from '@/features/photos/PhotoHealthSection';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
@@ -154,6 +155,7 @@ export default function SettingsScreen() {
 
         <CardGroup title={t('settings.backup.dataTitle')}>
           <BackupSection />
+          <AutoBackupSection />
           <PhotoHealthSection />
         </CardGroup>
 

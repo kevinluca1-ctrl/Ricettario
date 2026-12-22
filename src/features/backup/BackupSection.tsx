@@ -3,22 +3,16 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Portal, Snackbar, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { BackupError, type OpenedBackup } from '@/db/backup/backup';
+import type { OpenedBackup } from '@/db/backup/backup';
 import { useDb, useDbRefresh } from '@/db/DatabaseProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 import { spacing } from '@/theme';
 import { ConfirmDialog, ListRow } from '@/ui';
+import { backupErrorKey } from './backupErrors';
 import { exportBackup, pickBackup, restoreBackup } from './backupFiles';
 
 type Busy = 'exporting' | 'restoring' | null;
-
-function errorKey(error: unknown) {
-  if (error instanceof BackupError) return error.reason;
-  // Unexpected: keep the cause in the log (Metro, Sentry), the user sees a short message.
-  console.error('Backup failed', error);
-  return 'unknown';
-}
 
 const LINE_BREAK = '\n';
 
@@ -58,7 +52,7 @@ export function BackupSection() {
           : created,
       );
     } catch (error) {
-      setMessage(t(`settings.backup.errors.${errorKey(error)}`));
+      setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
     } finally {
       setBusy(null);
     }
@@ -69,7 +63,7 @@ export function BackupSection() {
       const backup = await pickBackup();
       if (backup) setPending(backup);
     } catch (error) {
-      setMessage(t(`settings.backup.errors.${errorKey(error)}`));
+      setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
     }
   };
 
@@ -82,7 +76,7 @@ export function BackupSection() {
       await restoreBackup(db, backup);
       setMessage(t('settings.backup.restored', backup.manifest.counts));
     } catch (error) {
-      setMessage(t(`settings.backup.errors.${errorKey(error)}`));
+      setMessage(t(`settings.backup.errors.${backupErrorKey(error)}`));
     } finally {
       refresh();
       setBusy(null);

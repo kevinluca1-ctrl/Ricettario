@@ -3,7 +3,7 @@
 Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and
 docs/ENGINEERING.md. Update it at the end of every working session.
 
-Last updated: 2026-12-21 (overnight run)
+Last updated: 2026-12-22 (automatic backup)
 
 ## Where we are
 
@@ -500,6 +500,13 @@ Last updated: 2026-12-21 (overnight run)
   one was overwritten by an update; correcting a price on a ticked line left the typo in the
   price history; leaving a read receipt or shelf photo threw it away without asking.
 - Needs: function redeploy (modes `inventory`, `ideas`, `learn`). No new SQL. Phone checks 40 to 47.
+
+## Automatic backup (2026-12-22)
+
+Settings, Your data, Automatic backup (ADR-0014): one file chosen by the user, for example in
+Google Drive, is kept up to date weekly or daily while the app is used. Rules in
+`src/features/backup/autoBackup.ts`, writing in `autoBackupRunner.ts`. No new APK, no server.
+Cloud sync was decided against for now. Phone check 48.
 
 ## Waiting for the user
 
