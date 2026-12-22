@@ -1,3 +1,4 @@
+import { Stack } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { HelperText } from 'react-native-paper';
@@ -75,6 +76,11 @@ export function ImportTargetCard({ target, onChange, reviewing = false, error }:
 
   return (
     <Card testID="import-target">
+      <Stack.Screen
+        options={{
+          title: target.kind === 'recipe' ? t('import.title') : t(`target.${target.kind}`),
+        }}
+      />
       {reviewing ? (
         <ListRow
           icon={ICONS[target.kind]}
