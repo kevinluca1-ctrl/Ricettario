@@ -8,6 +8,7 @@ import { useGuideFact } from '@/features/guide/store';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { BottomSheet, ConfirmDialog, ListRow, Segmented } from '@/ui';
+import { momentOf } from '@/lib/days';
 import { BACKUP_INTERVALS } from './autoBackup';
 import {
   AUTO_BACKUP_FILE,
@@ -39,10 +40,7 @@ export function AutoBackupSection() {
   if (!canBackUpAutomatically()) return null;
 
   const working = busy || running;
-  const formatDate = (ms: number) =>
-    new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(ms),
-    );
+  const formatDate = (ms: number) => momentOf(ms, language);
   const muted = { color: theme.colors.onSurfaceVariant };
 
   const guarded = async (work: () => Promise<Message | null>) => {

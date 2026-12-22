@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -214,7 +213,6 @@ export default function ReceiptScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: t('receipt.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {savedCount !== null ? (
           <Card style={styles.saved} testID="receipt-saved">

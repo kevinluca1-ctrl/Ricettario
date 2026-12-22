@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -14,7 +14,15 @@ import {
 import type { TrashKind } from '@/db/schema/types';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
-import { Card, ConfirmDialog, EmptyState, ListRow, SelectionBar, useSelection } from '@/ui';
+import {
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  ListRow,
+  Message,
+  SelectionBar,
+  useSelection,
+} from '@/ui';
 
 const ICONS: Record<TrashKind, string> = {
   recipe: 'book-open-page-variant-outline',
@@ -141,9 +149,7 @@ export default function TrashScreen() {
         destructive
         confirmTestID="trash-purge-confirm"
       />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
     </View>
   );
 }

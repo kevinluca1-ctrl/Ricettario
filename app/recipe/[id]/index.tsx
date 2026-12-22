@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -44,7 +44,7 @@ import { requestTrash } from '@/features/trash/requestTrash';
 import { listTopRecipeIds, removeTopRecipe } from '@/db/repositories/profile';
 import { useAddToTopTen } from '@/features/profile/useTopTen';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { ActionSheet, BottomBar, ChoiceSheet, Section } from '@/ui';
+import { ActionSheet, BottomBar, ChoiceSheet, Message, Section } from '@/ui';
 
 /** Scroll distance after which the photo no longer sits behind the bar. */
 const SOLID_BAR_AT = 220;
@@ -481,19 +481,15 @@ function RecipeDetail({ id, lang, share }: Params) {
         </BottomBar>
       ) : null}
 
-      <Snackbar
-        visible={topMessage !== null}
+      <Message
+        text={topMessage}
         onDismiss={() => setTopMessage(null)}
-        duration={3000}
         wrapperStyle={styles.aboveBar}
-      >
-        {topMessage ?? ''}
-      </Snackbar>
+      />
 
-      <Snackbar
-        visible={mainChange !== null}
+      <Message
+        text={mainChange && t('variant.isMain', { title: mainChange.name })}
         onDismiss={() => setMainChange(null)}
-        duration={6000}
         wrapperStyle={styles.aboveBar}
         action={{
           label: tc('trash.undo'),
@@ -501,9 +497,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             if (mainChange) mutate((db) => makeMainRecipe(db, mainChange.before));
           },
         }}
-      >
-        {t('variant.isMain', { title: mainChange?.name ?? '' })}
-      </Snackbar>
+      />
       <ChoiceSheet
         visible={choosingMain}
         title={t('variant.chooseMain')}

@@ -1,7 +1,7 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, HelperText, RadioButton, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { SignInHint } from '@/features/import/components/SignInHint';
@@ -16,7 +16,7 @@ import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
-import { Card, Chip, EmptyState } from '@/ui';
+import { Card, Chip, EmptyState, ListRow } from '@/ui';
 
 /**
  * Recognise a dish from a photo (docs/PLAN.md 6.1): up to three candidates, the likely
@@ -101,7 +101,6 @@ export default function RecognizeScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('recognize.title') }} />
       {result ? null : (
         <EmptyState icon="camera-iris" title={t('recognize.entry')} body={t('recognize.body')}>
           {email === null ? <SignInHint testID="recognize-sign-in" /> : null}
@@ -140,24 +139,22 @@ export default function RecognizeScreen() {
       {result ? (
         <>
           <Text variant="titleSmall">{t('recognize.candidates')}</Text>
-          <RadioButton.Group
-            value={String(candidate)}
-            onValueChange={(value) => setCandidate(Number(value))}
-          >
+          <Card>
             {result.candidates.map((item, index) => (
-              <Card key={index} style={styles.candidate} testID={`recognize-candidate-${index}`}>
-                <RadioButton value={String(index)} />
-                <View style={styles.flex}>
-                  <Text variant="bodyLarge">{item.name}</Text>
-                  <Text variant="bodySmall" style={muted}>
-                    {[t(`recognize.confidence.${item.confidence}`), item.why]
-                      .filter(Boolean)
-                      .join(': ')}
-                  </Text>
-                </View>
-              </Card>
+              <ListRow
+                key={index}
+                choice="one"
+                selected={index === candidate}
+                title={item.name}
+                description={[t(`recognize.confidence.${item.confidence}`), item.why]
+                  .filter(Boolean)
+                  .join(': ')}
+                divider={index > 0}
+                onPress={() => setCandidate(index)}
+                testID={`recognize-candidate-${index}`}
+              />
             ))}
-          </RadioButton.Group>
+          </Card>
 
           {result.questions.map((question) => (
             <View
@@ -222,8 +219,6 @@ export default function RecognizeScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
-  candidate: { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: spacing.sm },
-  flex: { flex: 1 },
   question: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

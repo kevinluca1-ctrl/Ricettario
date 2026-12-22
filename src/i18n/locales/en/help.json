@@ -99,6 +99,24 @@
       "b": "With rules the app collects matching dishes by itself.",
       "c": "Or you pick single recipes."
     },
+    "collections": {
+      "title": "Collections",
+      "a": "The pin keeps a collection in Discover all the time.",
+      "b": "The eye hides what does not interest you.",
+      "c": "Your own collections fill up by your rules, or with recipes you pick."
+    },
+    "dish": {
+      "title": "Dish",
+      "a": "A well-known dish with its main ingredients, not a recipe yet.",
+      "b": "At the bottom you turn it into one: with AI, from the web or by hand.",
+      "c": "You can write \"Good to know\" yourself or have it written."
+    },
+    "profile": {
+      "title": "Your profile",
+      "a": "Everything here stays on your phone and is optional.",
+      "b": "Your top 10 are the recipes you are proud of.",
+      "c": "Your name appears on recipes you share as a file."
+    },
     "pantry": {
       "title": "Your pantry",
       "a": "The plus adds what you have at home: type, scan, speak or take a photo.",

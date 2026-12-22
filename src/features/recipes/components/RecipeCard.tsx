@@ -27,11 +27,13 @@ export function RecipeCard({ entry, row, marked, onVariants }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { formatMinutes } = useRecipeFormat();
-  const { label } = useTerms();
+  const { shortLabel } = useTerms();
   const { recipe } = entry;
 
   const totalMin = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0) + (recipe.restMin ?? 0);
-  const facts = [recipe.cuisine && label(recipe.cuisine), recipe.course && label(recipe.course)]
+  const facts = [recipe.cuisine, recipe.course]
+    .map((id) => id && shortLabel(id))
+
     .filter(Boolean)
     .join(' · ');
   const pill =

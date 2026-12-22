@@ -1,7 +1,7 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Divider, HelperText, Switch, Text, useTheme } from 'react-native-paper';
+import { ScrollView, StyleSheet } from 'react-native';
+import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
@@ -17,13 +17,11 @@ import type { RecipeInput } from '@/features/recipes/schema';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
 import { useReplaceRecipe } from '@/features/recipes/useReplaceRecipe';
 import { spacing } from '@/theme';
-import { Card, ConfirmDialog, ListRow } from '@/ui';
+import { Card, ConfirmDialog, ListRow, SwitchRow } from '@/ui';
 
 /** Where the accepted steps go. The first one is chosen at the start: it changes nothing. */
 const SAVE_AS = ['variant', 'keepOld', 'replace'] as const;
 type SaveAs = (typeof SAVE_AS)[number];
-const ON = 'radiobox-marked';
-const OFF = 'radiobox-blank';
 
 /**
  * AI method optimizer (docs/PLAN.md 6.4): shows the original next to the suggestion, step
@@ -130,7 +128,6 @@ export default function OptimizeScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('optimize.title') }} />
       <Text variant="bodyMedium" style={muted}>
         {t('optimize.body')}
       </Text>
@@ -197,16 +194,15 @@ export default function OptimizeScreen() {
                   </Text>
                 ) : null}
                 {changed ? (
-                  <View style={styles.accept}>
-                    <Text variant="bodyMedium">{t('optimize.accept')}</Text>
-                    <Switch
-                      value={accepted[index] === true}
-                      onValueChange={(on) =>
-                        setAccepted(accepted.map((value, i) => (i === index ? on : value)))
-                      }
-                      testID={`optimize-accept-${index}`}
-                    />
-                  </View>
+                  <SwitchRow
+                    flush
+                    title={t('optimize.accept')}
+                    value={accepted[index] === true}
+                    onChange={(on) =>
+                      setAccepted(accepted.map((value, i) => (i === index ? on : value)))
+                    }
+                    testID={`optimize-accept-${index}`}
+                  />
                 ) : null}
               </Card>
             );
@@ -220,8 +216,8 @@ export default function OptimizeScreen() {
                 key={option}
                 plain
                 divider={index > 0}
+                choice="one"
                 selected={saveAs === option}
-                icon={saveAs === option ? ON : OFF}
                 title={t(`optimize.saveOptions.${option}.title`)}
                 description={t(`optimize.saveOptions.${option}.body`)}
                 disabled={saving}

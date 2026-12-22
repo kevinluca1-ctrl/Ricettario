@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, List, Portal, Text, useTheme } from 'react-native-paper';
+import { Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -16,7 +16,7 @@ import {
 import { APPLIANCE_GROUPS, TAG_GROUPS, type TermKind } from '@/db/schema/types';
 import { usualTerms, type HabitField } from '@/features/suggestions/archiveHabits';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Chip, GroupTitle, ListRow } from '@/ui';
 import { useTerms } from '../useTerms';
 
 type Props = {
@@ -162,14 +162,10 @@ function TermPickerDialog({
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled">
             {!multiple && !query.trim() ? (
-              <List.Item
+              <ListRow
+                choice="one"
+                selected={value.length === 0}
                 title={t('form.picker.none')}
-                left={(props) => (
-                  <List.Icon
-                    {...props}
-                    icon={value.length === 0 ? 'radiobox-marked' : 'radiobox-blank'}
-                  />
-                )}
                 onPress={() => {
                   onChange([]);
                   onDismiss();
@@ -178,27 +174,20 @@ function TermPickerDialog({
             ) : null}
             {sections.map((section) => (
               <View key={section.key}>
-                {section.title ? <List.Subheader>{section.title}</List.Subheader> : null}
-                {section.items.map((term) => {
-                  const selected = value.includes(term.id);
-                  const icon = pickerIcon(multiple, selected);
-                  return (
-                    <List.Item
-                      key={term.id}
-                      title={label(term.id)}
-                      description={term.isSeeded ? undefined : t('form.picker.custom')}
-                      left={(props) => (
-                        <List.Icon
-                          {...props}
-                          icon={icon}
-                          color={selected ? theme.colors.primary : props.color}
-                        />
-                      )}
-                      onPress={() => toggle(term.id)}
-                      testID={section.key === 'usual' ? `term-usual-${term.id}` : `term-${term.id}`}
-                    />
-                  );
-                })}
+                {section.title ? (
+                  <GroupTitle style={styles.groupTitle}>{section.title}</GroupTitle>
+                ) : null}
+                {section.items.map((term) => (
+                  <ListRow
+                    key={term.id}
+                    choice={multiple ? 'many' : 'one'}
+                    selected={value.includes(term.id)}
+                    title={label(term.id)}
+                    description={term.isSeeded ? undefined : t('form.picker.custom')}
+                    onPress={() => toggle(term.id)}
+                    testID={section.key === 'usual' ? `term-usual-${term.id}` : `term-${term.id}`}
+                  />
+                ))}
               </View>
             ))}
             {query.trim() && results.length === 0 ? (
@@ -210,9 +199,10 @@ function TermPickerDialog({
               </Text>
             ) : null}
             {query.trim() && !exact ? (
-              <List.Item
+              <ListRow
+                plain
+                icon="plus"
                 title={t('form.picker.addCustom', { name: query.trim() })}
-                left={(props) => <List.Icon {...props} icon="plus" />}
                 onPress={addCustom}
                 testID={`picker-add-${kind}`}
               />
@@ -234,21 +224,12 @@ const HABIT_FIELDS: Partial<Record<TermKind, HabitField>> = {
   tag: 'tags',
 };
 
-const PICKER_ICONS = {
-  multiple: { on: 'checkbox-marked', off: 'checkbox-blank-outline' },
-  single: { on: 'radiobox-marked', off: 'radiobox-blank' },
-} as const;
-
-function pickerIcon(multiple: boolean, selected: boolean): string {
-  const set = multiple ? PICKER_ICONS.multiple : PICKER_ICONS.single;
-  return selected ? set.on : set.off;
-}
-
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dialog: { maxHeight: '90%' },
   search: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   scrollArea: { paddingHorizontal: 0 },
+  groupTitle: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
   noMatch: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
 });

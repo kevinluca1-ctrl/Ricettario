@@ -16,5 +16,7 @@ export function useTerms() {
     },
     [byId, language],
   );
-  return { terms, byId, label, language };
+  /** Without the explanation in brackets, for cards: "First course", not "First course (pasta)". */
+  const shortLabel = useCallback((id: string) => label(id).replace(/ \([^)]*\)$/, ''), [label]);
+  return { terms, byId, label, shortLabel, language };
 }

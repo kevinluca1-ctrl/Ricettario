@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Portal, Snackbar, Text } from 'react-native-paper';
+import { ActivityIndicator, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { OpenedBackup } from '@/db/backup/backup';
@@ -10,7 +10,8 @@ import { useGuideFact } from '@/features/guide/store';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 import { spacing } from '@/theme';
-import { ConfirmDialog, ListRow } from '@/ui';
+import { ConfirmDialog, ListRow, Message } from '@/ui';
+import { momentOf } from '@/lib/days';
 import { backupErrorKey } from './backupErrors';
 import { exportBackup, pickBackup, restoreBackup } from './backupFiles';
 
@@ -37,10 +38,7 @@ export function BackupSection() {
 
   useGuideFact('exported', lastBackupAt !== null);
 
-  const formatDate = (ms: number) =>
-    new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(ms),
-    );
+  const formatDate = (ms: number) => momentOf(ms, language);
 
   const onExport = async () => {
     setBusy('exporting');
@@ -139,9 +137,7 @@ export function BackupSection() {
         confirmTestID="backup-confirm-restore"
       />
       <Portal>
-        <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={5000}>
-          {message ?? ''}
-        </Snackbar>
+        <Message text={message} onDismiss={() => setMessage(null)} />
       </Portal>
     </>
   );

@@ -99,6 +99,24 @@
       "b": "Con le regole l'app raccoglie da sola i piatti adatti.",
       "c": "Oppure scegli singole ricette."
     },
+    "collections": {
+      "title": "Raccolte",
+      "a": "La puntina tiene una raccolta sempre in Scopri.",
+      "b": "L'occhio nasconde ciò che non ti interessa.",
+      "c": "Le tue raccolte si riempiono secondo le tue regole o con le ricette che scegli."
+    },
+    "dish": {
+      "title": "Piatto",
+      "a": "Un piatto noto con i suoi ingredienti principali, non ancora una ricetta.",
+      "b": "In basso lo trasformi in ricetta: con l'IA, dal web o a mano.",
+      "c": "Puoi scrivere tu \"Buono a sapersi\" o farlo scrivere."
+    },
+    "profile": {
+      "title": "Il tuo profilo",
+      "a": "Tutto resta sul tuo telefono ed è facoltativo.",
+      "b": "La tua top 10 raccoglie le ricette a cui tieni di più.",
+      "c": "Il tuo nome compare sulle ricette che condividi come file."
+    },
     "pantry": {
       "title": "La tua dispensa",
       "a": "Il più aggiunge ciò che hai in casa: scrivi, scansiona, parla o fotografa.",

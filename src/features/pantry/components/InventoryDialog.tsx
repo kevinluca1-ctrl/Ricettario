@@ -1,8 +1,8 @@
 // Adds or edits one item at home. The name finds a known food while typing; a name that
 // matches nothing is kept exactly as typed.
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -14,11 +14,12 @@ import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
 import { listStores, type StoreRow } from '@/db/repositories/prices';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
+import { DateField, type DayValue } from './DateField';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
-import { RevealScroll } from '@/ui';
+import { RevealScroll, SwitchRow } from '@/ui';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
@@ -26,13 +27,6 @@ import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import { StorePicker, type StoreChoice } from '@/features/pantry/components/StorePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
 import { usePlaces, type Places } from '@/features/pantry/usePlaces';
-
-export const isIsoDate = (text: string): boolean => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
-  const [y, m, d] = text.split('-').map(Number) as [number, number, number];
-  const date = new Date(Date.UTC(y, m - 1, d));
-  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
-};
 
 type Props = {
   /** The item to edit, or null to add one. Undefined hides the dialog. */
@@ -95,7 +89,7 @@ function Content({
   const [where, setWhere] = useState<WhereToPut>(
     item ?? { location: 'pantry', placeId: defaultPlaceId },
   );
-  const [expires, setExpires] = useState(item?.expiresOn ?? '');
+  const [expires, setExpires] = useState<DayValue>(item?.expiresOn ?? null);
   const [price, setPrice] = useState(
     item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
   );
@@ -112,7 +106,6 @@ function Content({
   useGuideFact('dialogAmount', quantity);
 
   const parsed = parseOptionalNumber(quantity);
-  const dateBad = expires.trim() !== '' && !isIsoDate(expires.trim());
   const priceCents = parsePriceCents(price);
   const priceBad = priceCents === undefined;
   const nameBad = submitted && name.trim() === '';
@@ -122,7 +115,7 @@ function Content({
 
   const save = () => {
     setSubmitted(true);
-    if (name.trim() === '' || !parsed.ok || dateBad || priceBad) return;
+    if (name.trim() === '' || !parsed.ok || expires === undefined || priceBad) return;
     onSave(
       {
         name,
@@ -131,7 +124,7 @@ function Content({
         unit: parsed.value === null ? null : unit,
         location: where.location,
         placeId: where.placeId,
-        expiresOn: expires.trim() === '' ? null : expires.trim(),
+        expiresOn: expires,
         priceCents: priceCents ?? null,
         kind: isHousehold ? 'household' : 'food',
       },
@@ -165,7 +158,7 @@ function Content({
                 }
               />
             </GuideTarget>
-            {nameBad ? <HelperText type="error">{t('dialog.name')}</HelperText> : null}
+            {nameBad ? <HelperText type="error">{t('dialog.nameNeeded')}</HelperText> : null}
             <FoodSuggestionList
               foods={suggestions}
               language={language}
@@ -181,16 +174,13 @@ function Content({
               {linkedId ? t('dialog.linked') : t('dialog.notLinked')}
             </Text>
             {householdOn || isHousehold ? (
-              <View style={styles.row}>
-                <Text variant="bodyMedium" style={styles.quantity}>
-                  {t('household.itemSwitch')}
-                </Text>
-                <Switch
-                  value={isHousehold}
-                  onValueChange={setIsHousehold}
-                  testID="pantry-household"
-                />
-              </View>
+              <SwitchRow
+                flush
+                title={t('household.itemSwitch')}
+                value={isHousehold}
+                onChange={setIsHousehold}
+                testID="pantry-household"
+              />
             ) : null}
 
             <AmountFields
@@ -208,16 +198,7 @@ function Content({
             <Text variant="labelLarge">{t('dialog.location')}</Text>
             <PlacePicker from={places} value={where} onChange={setWhere} testID="pantry-location" />
 
-            <StableTextInput
-              label={t('dialog.expires')}
-              value={expires}
-              error={dateBad}
-              autoCapitalize="none"
-              keyboardType="numbers-and-punctuation"
-              testID="pantry-expires"
-              onChangeText={setExpires}
-            />
-            {dateBad ? <HelperText type="error">{t('dialog.invalidDate')}</HelperText> : null}
+            <DateField value={expires} onChange={setExpires} testID="pantry-expires" />
 
             <StableTextInput
               label={t('bought.price')}
@@ -256,7 +237,4 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 0 },
   save: { marginLeft: spacing.sm },
   content: { padding: spacing.md, gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-  quantity: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

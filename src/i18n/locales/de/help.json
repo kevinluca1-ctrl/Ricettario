@@ -99,6 +99,24 @@
       "b": "Mit Regeln sammelt die App passende Gerichte von selbst.",
       "c": "Oder du wählst einzelne Rezepte aus."
     },
+    "collections": {
+      "title": "Sammlungen",
+      "a": "Mit der Nadel heftest du eine Sammlung an. Sie steht dann immer in „Entdecken“.",
+      "b": "Mit dem Auge blendest du aus, was dich nicht interessiert.",
+      "c": "Eigene Sammlungen füllen sich nach deinen Regeln oder mit einzelnen Rezepten."
+    },
+    "dish": {
+      "title": "Gericht",
+      "a": "Ein bekanntes Gericht mit seinen wichtigsten Zutaten, noch kein Rezept.",
+      "b": "Unten machst du ein Rezept daraus: mit der KI, aus dem Netz oder selbst.",
+      "c": "„Gut zu wissen“ kannst du selbst schreiben oder schreiben lassen."
+    },
+    "profile": {
+      "title": "Dein Profil",
+      "a": "Alles hier bleibt auf deinem Handy und ist freiwillig.",
+      "b": "Deine Top 10 sind die Rezepte, auf die du stolz bist.",
+      "c": "Dein Name steht auf Rezepten, die du als Datei teilst."
+    },
     "pantry": {
       "title": "Dein Vorrat",
       "a": "Das Plus trägt ein, was du zu Hause hast: tippen, scannen, sprechen oder fotografieren.",

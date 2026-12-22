@@ -94,13 +94,13 @@
     "shopping": {
       "title": "Shopping",
       "askPrice": "Ask for the price when checking off",
-      "askPriceDescription": "When you check something off you can note price and store, or skip it. This gives you the cost of your recipes.",
+      "askPriceDescription": "When you check something off you can note price and shop, or skip it. This gives you the cost of your recipes.",
       "region": "Barcode region",
       "regionDescription": "Which product names the scanner prefers. A barcode is the same in every country, so any pack can be scanned.",
       "household": "Track household items",
       "householdDescription": "Cleaning products, toilet paper and other non-food things you use up. Shown in their own section. Lasting goods like tools are always ignored.",
-      "prices": "Prices and stores",
-      "pricesDescription": "Everything noted so far, and which stores are offered"
+      "prices": "Prices and shops",
+      "pricesDescription": "Everything noted so far, and which shops are offered"
     },
     "diet": {
       "title": "Your diet",

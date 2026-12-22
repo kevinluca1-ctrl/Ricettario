@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -33,6 +33,7 @@ import { DictationField } from '@/features/speech/DictationField';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { BottomBar, Card, CardGroup, Check } from '@/ui';
+import { longDay } from '@/lib/days';
 
 /** Standing in front of the pantry: read out what is there, check the list, save. */
 export default function DictateStockScreen() {
@@ -119,12 +120,6 @@ export default function DictateStockScreen() {
   const editingRow = rows?.find((row) => row.key === editing);
   const amount = (quantity: number, unit: string | null) =>
     `${formatAmount(quantity, unit, language)} ${unitLabel(unit ?? 'pc', quantity)}`;
-  const day = (iso: string) => {
-    const [year, month, date] = iso.split('-').map(Number);
-    return new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(
-      new Date(year ?? 0, (month ?? 1) - 1, date ?? 1),
-    );
-  };
   const noted = (row: DictatedRow) => {
     const item = stock.find((candidate) => candidate.id === row.existingId);
     if (!item) return null;
@@ -183,7 +178,7 @@ export default function DictateStockScreen() {
             </Text>
             <Text variant="bodySmall" style={row.expiresOn ? muted : missing}>
               {row.expiresOn
-                ? t('dictate.until', { date: day(row.expiresOn) })
+                ? t('dictate.until', { date: longDay(row.expiresOn, language) })
                 : t('dictate.noDate')}
             </Text>
             {noted(row) ? (
@@ -212,7 +207,6 @@ export default function DictateStockScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: t('dictate.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {rows === null ? (
           <>

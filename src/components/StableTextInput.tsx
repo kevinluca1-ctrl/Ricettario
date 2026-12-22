@@ -1,5 +1,5 @@
 import { startTransition, useState, type ComponentProps } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { TextInput, useTheme } from 'react-native-paper';
 
 import { radius, spacing } from '@/theme';
@@ -42,9 +42,15 @@ export function StableTextInput({ value, onChangeText, onFocus, onBlur, style, .
     setText(value);
   }
 
+  // Paper draws the label beside the field, so a screen reader would only say "edit box". Once
+  // something is typed Android reads that, and a spoken name would take its place.
+  const name = typeof rest.label === 'string' ? rest.label : rest.placeholder;
+  const spoken = Platform.OS === 'web' || text === '' ? name : undefined;
+
   return (
     <TextInput
       {...rest}
+      accessibilityLabel={rest.accessibilityLabel ?? spoken}
       mode="flat"
       underlineStyle={styles.noUnderline}
       style={[

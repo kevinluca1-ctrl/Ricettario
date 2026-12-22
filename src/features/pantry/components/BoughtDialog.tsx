@@ -9,12 +9,13 @@ import { useTranslation } from 'react-i18next';
 import { StableTextInput } from '@/components/StableTextInput';
 import type { ShoppingRow } from '@/db/repositories/pantry';
 import type { StoreRow } from '@/db/repositories/prices';
-import { displayUnitPrice, formatMoney, unitPriceOf } from '@/features/prices/prices';
+import { unitPriceOf } from '@/features/prices/prices';
 import { formatAmount, numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
 
 import { Chip } from '@/ui';
+import { useUnitPrice } from '@/features/prices/useUnitPrice';
 
 import { AISLES, type Aisle } from '../aisles';
 import { AmountFields } from './AmountFields';
@@ -78,6 +79,7 @@ function Content({
   );
   const [submitted, setSubmitted] = useState(false);
 
+  const inWords = useUnitPrice();
   const parsedQuantity = parseQuantity(quantity);
   const quantityBad =
     !parsedQuantity.ok || (parsedQuantity.value !== null && parsedQuantity.value <= 0);
@@ -89,14 +91,7 @@ function Content({
     typeof priceCents === 'number' && amount !== null && amount > 0
       ? unitPriceOf({ priceCents, packQuantity: amount, packUnit: unit ?? 'pc' })
       : null;
-  const shown = unitPrice ? displayUnitPrice(unitPrice) : null;
-  const unitPriceText = shown
-    ? shown.per === 'kg'
-      ? t('price.perKg', { value: formatMoney(shown.value, language) })
-      : shown.per === 'l'
-        ? t('price.perL', { value: formatMoney(shown.value, language) })
-        : t('price.perUnit', { value: formatMoney(shown.value, language) })
-    : null;
+  const unitPriceText = unitPrice ? inWords(unitPrice) : null;
 
   const planned =
     item.quantity === null

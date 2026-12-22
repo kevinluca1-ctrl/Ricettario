@@ -11,6 +11,8 @@ type Props = {
   onChange: (value: boolean) => void;
   /** Draws a line above; off for the first row of a card. */
   divider?: boolean;
+  /** Inside a dialog or a padded card, which bring their own margin at the sides. */
+  flush?: boolean;
   /** Belongs to the switch itself. */
   testID?: string;
 };
@@ -23,6 +25,7 @@ export function SwitchRow({
   value,
   onChange,
   divider = false,
+  flush = false,
   testID,
 }: Props) {
   const theme = useTheme();
@@ -36,7 +39,7 @@ export function SwitchRow({
       accessibilityHint={description}
       style={divider ? [styles.divider, { borderTopColor: theme.colors.outlineVariant }] : null}
     >
-      <View style={styles.row}>
+      <View style={[styles.row, flush && styles.flush]}>
         {icon ? <Icon source={icon} size={22} color={muted} /> : null}
         <View style={styles.text}>
           <Text variant="bodyLarge" style={styles.title}>
@@ -64,6 +67,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
   },
+  flush: { minHeight: 48, paddingHorizontal: 0, paddingVertical: spacing.xs },
   text: { flex: 1, gap: 2 },
   title: { fontWeight: '500' },
 });

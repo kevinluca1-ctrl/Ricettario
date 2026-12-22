@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, List, Portal, Text } from 'react-native-paper';
+import { Button, Dialog, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { THEME_TYPES, type OriginRole } from '@/db/schema/types';
 import { localizedName } from '@/db/repositories/ingredients';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Chip, GroupTitle, ListRow } from '@/ui';
 import { useAtlas } from '../useAtlas';
 import { PlacePickerDialog } from './PlacePicker';
 
@@ -156,14 +156,15 @@ function ThemePickerDialog({
           <ScrollView>
             {sections.map((section) => (
               <View key={section.type}>
-                <List.Subheader>{t(`themes.types.${section.type}`)}</List.Subheader>
+                <GroupTitle style={styles.groupTitle}>
+                  {t(`themes.types.${section.type}`)}
+                </GroupTitle>
                 {section.items.map((theme) => (
-                  <List.Item
+                  <ListRow
                     key={theme.id}
+                    choice="many"
+                    selected={value.includes(theme.id)}
                     title={localizedName(theme.names, language)}
-                    left={(props) => (
-                      <List.Icon {...props} icon={checkIcon(value.includes(theme.id))} />
-                    )}
                     onPress={() => toggle(theme.id)}
                     testID={`theme-${theme.id}`}
                   />
@@ -180,14 +181,10 @@ function ThemePickerDialog({
   );
 }
 
-const CHECK_ICONS = { on: 'checkbox-marked', off: 'checkbox-blank-outline' } as const;
-function checkIcon(selected: boolean): string {
-  return selected ? CHECK_ICONS.on : CHECK_ICONS.off;
-}
-
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dialog: { maxHeight: '90%' },
   scrollArea: { paddingHorizontal: 0 },
+  groupTitle: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
 });

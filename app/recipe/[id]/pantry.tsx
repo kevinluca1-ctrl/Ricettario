@@ -1,7 +1,7 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
@@ -37,7 +37,7 @@ import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { usePlaces } from '@/features/pantry/usePlaces';
-import { BottomBar, CardGroup, Chip } from '@/ui';
+import { BottomBar, CardGroup, Chip, Message } from '@/ui';
 
 const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
 
@@ -186,7 +186,6 @@ export default function RecipePantryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
-      <Stack.Screen options={{ title: t('check.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View>
           <RecipeTitle titles={titles ?? { title: detail.recipe.title, otherTitle: null }} />
@@ -294,10 +293,9 @@ export default function RecipePantryScreen() {
           {t('check.addMissing')}
         </Button>
       </BottomBar>
-      <Snackbar
-        visible={message !== null}
+      <Message
+        text={message?.text ?? null}
         onDismiss={() => setMessage(null)}
-        duration={6000}
         action={
           message?.undo
             ? {
@@ -308,9 +306,7 @@ export default function RecipePantryScreen() {
               }
             : undefined
         }
-      >
-        {message?.text ?? ''}
-      </Snackbar>
+      />
     </View>
   );
 }

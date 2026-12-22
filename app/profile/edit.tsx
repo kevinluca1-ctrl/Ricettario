@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
@@ -62,7 +62,6 @@ export default function EditProfileScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: t('profile.edit') }} />
       <FormScroll contentContainerStyle={styles.content}>
         <ProfilePhotoButton profile={{ name: draft.name, photo: profile.photo }} />
         <Text variant="bodySmall" style={[styles.center, muted]}>

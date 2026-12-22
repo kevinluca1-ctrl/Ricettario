@@ -2,7 +2,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
-import { Button, FAB, Snackbar, useTheme } from 'react-native-paper';
+import { Button, FAB, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -51,17 +51,18 @@ import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import {
-  FormScroll,
   ActionSheet,
   BottomBar,
-  ChoiceSheet,
   Chip,
+  ChoiceSheet,
   EmptyState,
+  FormScroll,
+  Message,
   SearchField,
   Segmented,
   SelectionBar,
-  useSelection,
   type SheetAction,
+  useSelection,
 } from '@/ui';
 
 export default function PantryScreen() {
@@ -564,9 +565,7 @@ export default function PantryScreen() {
         onChange={(id) => setPreference('shoppingStoreId', id)}
         onDismiss={() => setPickingStore(false)}
       />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
     </View>
   );
 }

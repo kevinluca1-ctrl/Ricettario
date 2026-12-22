@@ -170,8 +170,14 @@ function AppStack() {
             name="pantry/homes"
             options={{ title: tp('homes.title'), headerRight: help('homes') }}
           />
-          <Stack.Screen name="profile/index" options={{ title: tc('profile.title') }} />
-          <Stack.Screen name="profile/edit" options={{ title: tc('profile.edit') }} />
+          <Stack.Screen
+            name="profile/index"
+            options={{ title: tc('profile.title'), headerRight: help('profile') }}
+          />
+          <Stack.Screen
+            name="profile/edit"
+            options={{ title: tc('profile.edit'), headerRight: help('profile') }}
+          />
           <Stack.Screen
             name="trash"
             options={{ title: tc('trash.title'), headerRight: help('trash') }}
@@ -186,7 +192,10 @@ function AppStack() {
             options={{ title: tp('shelf.title'), headerRight: help('shelf') }}
           />
           <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />
-          <Stack.Screen name="discover/collections" options={{ title: td('collections.title') }} />
+          <Stack.Screen
+            name="discover/collections"
+            options={{ title: td('collections.title'), headerRight: help('collections') }}
+          />
           <Stack.Screen
             name="discover/arrange"
             options={{ title: td('arrange.title'), headerRight: help('arrange') }}
@@ -195,7 +204,10 @@ function AppStack() {
             name="discover/mine"
             options={{ title: '', headerRight: help('collection') }}
           />
-          <Stack.Screen name="discover/dish/[id]" options={{ title: '' }} />
+          <Stack.Screen
+            name="discover/dish/[id]"
+            options={{ title: '', headerRight: help('dish') }}
+          />
           <Stack.Screen
             name="pantry/receipt"
             options={{ title: tp('receipt.title'), headerRight: help('receipt') }}

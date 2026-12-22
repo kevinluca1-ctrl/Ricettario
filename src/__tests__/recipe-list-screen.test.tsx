@@ -62,7 +62,7 @@ describe('recipe list screen', () => {
     await renderList(db);
 
     expect(screen.getByText('Culurgiones')).toBeTruthy();
-    expect(screen.getByText('Italian · First course (pasta, risotto)')).toBeTruthy();
+    expect(screen.getByText('Italian · First course')).toBeTruthy();
     expect(screen.getByText('1 h 30 min')).toBeTruthy();
     expect(screen.getByText('2 recipes')).toBeTruthy();
     expect(screen.getByText('Stollen')).toBeTruthy();

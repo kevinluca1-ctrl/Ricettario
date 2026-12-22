@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
@@ -122,7 +122,6 @@ export default function DietVariantScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('dietVariant.title') }} />
       <Text variant="bodyMedium" style={muted}>
         {t('dietVariant.body')}
       </Text>

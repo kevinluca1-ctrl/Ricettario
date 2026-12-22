@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
+import { Dialog, HelperText, Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -10,7 +10,7 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
 import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
-import { RevealScroll } from '@/ui';
+import { RevealScroll, SwitchRow } from '@/ui';
 import { parseOptionalNumber } from '../format';
 import { emptyStep, type StepFormRow } from '../form';
 import { EditDialogActions } from './form/EditDialogActions';
@@ -115,15 +115,13 @@ function StepDialogContent({
             {!temperature.ok || !minutesValid ? (
               <HelperText type="error">{t('validation.invalidNumber')}</HelperText>
             ) : null}
-            <View style={styles.switchRow}>
-              <Text variant="bodyLarge" style={styles.flex}>
-                {t('form.stepDialog.timer')}
-              </Text>
-              <Switch
-                value={draft.timer}
-                onValueChange={(timer) => setDraft((d) => ({ ...d, timer }))}
-              />
-            </View>
+            <SwitchRow
+              flush
+              title={t('form.stepDialog.timer')}
+              value={draft.timer}
+              onChange={(timer) => setDraft((d) => ({ ...d, timer }))}
+              testID="step-timer"
+            />
             <StepPhotosField
               title={title}
               stepText={draft.text}

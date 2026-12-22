@@ -115,7 +115,7 @@ describe('pantry screens', () => {
     expect(listInventory(db)[0]?.storeId).toBeNull();
   });
 
-  it('refuses a date that is not yyyy-mm-dd', async () => {
+  it('takes a date as it stands on the pack, and refuses what is none', async () => {
     await wrap(db, <PantryScreen />);
     await press('stock-add-menu');
     await press('stock-add');
@@ -123,13 +123,23 @@ describe('pantry screens', () => {
       fireEvent.changeText(screen.getByTestId('pantry-name'), 'Milk');
     });
     await act(async () => {
-      fireEvent.changeText(screen.getByTestId('pantry-expires'), '31.03.2027');
+      fireEvent.changeText(screen.getByTestId('pantry-expires'), '31.02.2027');
     });
-    await act(async () => {
-      fireEvent.press(screen.getByTestId('pantry-save'));
-    });
+    await press('pantry-save');
     expect(listInventory(db)).toEqual([]);
-    expect(screen.getByText(/Use the form yyyy-mm-dd/)).toBeTruthy();
+    expect(screen.getByTestId('pantry-expires-error')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('pantry-expires'), '03.2027');
+    });
+    expect(screen.queryByTestId('pantry-expires-error')).toBeNull();
+    expect(screen.getByTestId('pantry-expires-day').props.children).toContain('31 Mar 2027');
+    await press('pantry-save');
+    expect(listInventory(db)[0]?.expiresOn).toBe('2027-03-31');
+
+    // Opened again it shows the day, not how it is stored.
+    await press(`stock-${listInventory(db)[0]!.id}`);
+    expect(screen.getByTestId('pantry-expires').props.value).toBe('31/03/2027');
   });
 
   it('puts what expires soon on top', async () => {

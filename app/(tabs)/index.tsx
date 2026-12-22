@@ -2,7 +2,7 @@ import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, FAB, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -66,7 +66,15 @@ import { ShareCollectionSheet } from '@/features/export/components/ShareCollecti
 import { addToShopping, listStock, missingForRecipes } from '@/db/repositories/pantry';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { spacing } from '@/theme';
-import { Chip, EmptyState, SearchField, SelectionBar, useSelection, type SheetAction } from '@/ui';
+import {
+  Chip,
+  EmptyState,
+  Message,
+  SearchField,
+  SelectionBar,
+  type SheetAction,
+  useSelection,
+} from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
@@ -676,9 +684,10 @@ export default function RecipeListScreen() {
         />
       ) : null}
 
-      <Snackbar visible={randomEmpty} onDismiss={() => setRandomEmpty(false)} duration={3000}>
-        {t('list.randomEmpty')}
-      </Snackbar>
+      <Message
+        text={randomEmpty ? t('list.randomEmpty') : null}
+        onDismiss={() => setRandomEmpty(false)}
+      />
 
       <FilterSheet
         visible={filtersOpen}
@@ -714,9 +723,7 @@ export default function RecipeListScreen() {
 
       <SelectionBar selection={selection} actions={actions} />
       <ShareCollectionSheet ids={sharing} onDismiss={() => setSharing(null)} />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
 
       {selection.active ? null : (
         <GuideTarget at={PLUS_STEPS} shape="fab" style={styles.fab}>

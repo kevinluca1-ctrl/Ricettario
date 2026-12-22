@@ -96,7 +96,7 @@ describe('barcode scanning', () => {
     expect(screen.getByTestId('scan-code').props.children.join('')).toContain('Italy');
     await type('scan-price', '1,29');
     expect(screen.getByTestId('scan-unit-price').props.children).toContain('2.58');
-    await press('scan-keeps-30');
+    await press('scan-expires-keeps-30');
     await press('scan-save');
     expect(listInventory(db)[0]).toMatchObject({
       name: 'Spaghetti n.5',

@@ -72,7 +72,7 @@
         "body": "The list is sorted the way you walk through the shop.",
         "a": "Send missing ingredients from a recipe to the list.",
         "b": "Read a receipt: food and prices go to the pantry.",
-        "c": "Compare prices between stores and see what a recipe costs."
+        "c": "Compare prices between shops and see what a recipe costs."
       },
       "discover": {
         "title": "Discover something new",

@@ -1,9 +1,6 @@
 import { BottomSheet } from './BottomSheet';
 import { ListRow } from './ListRow';
 
-const ON = 'radiobox-marked';
-const OFF = 'radiobox-blank';
-
 type Props<T extends string> = {
   visible: boolean;
   title: string;
@@ -27,9 +24,8 @@ export function ChoiceSheet<T extends string>({
       {options.map((option) => (
         <ListRow
           key={option.value}
-          plain
+          choice="one"
           selected={option.value === value}
-          icon={option.value === value ? ON : OFF}
           title={option.label}
           onPress={() => {
             onDismiss();

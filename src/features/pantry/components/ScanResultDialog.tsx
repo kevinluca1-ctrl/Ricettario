@@ -16,7 +16,7 @@ import { displayGtin, parseGtin } from '@/features/barcode/gtin';
 import { issuerOf } from '@/features/barcode/regions';
 import { countryName } from '@/lib/countries';
 import type { ScanDraft } from '@/features/barcode/resolve';
-import { displayUnitPrice, formatMoney, unitPriceOf } from '@/features/prices/prices';
+import { unitPriceOf } from '@/features/prices/prices';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
@@ -24,12 +24,13 @@ import { spacing } from '@/theme';
 import { Chip } from '@/ui';
 
 import { defaultLocation } from '../aisles';
-import { isoDateIn } from '../stock';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
 import { usePlaces } from '@/features/pantry/usePlaces';
+import { useUnitPrice } from '@/features/prices/useUnitPrice';
+import { DateField, type DayValue } from './DateField';
 import { NO_STORE, StorePicker, type StoreChoice } from './StorePicker';
 
 export type ScanAnswer = {
@@ -56,9 +57,6 @@ type Props = {
   onCancel: () => void;
   onSave: (answer: ScanAnswer) => void;
 };
-
-/** Days offered as "keeps for about". */
-const KEEPS = [3, 7, 30, 180] as const;
 
 export function ScanResultDialog(props: Props) {
   const all = useCatalogQuery('ingredients', listIngredients);
@@ -97,9 +95,10 @@ function Content({
   const [where, setWhere] = useState<WhereToPut>({
     location: defaultLocation(linked?.category ?? null),
   });
-  const [expires, setExpires] = useState('');
+  const [expires, setExpires] = useState<DayValue>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  const inWords = useUnitPrice();
   const parsedQuantity = parseQuantity(quantity);
   const quantityBad =
     !parsedQuantity.ok || (parsedQuantity.value !== null && parsedQuantity.value <= 0);
@@ -107,7 +106,6 @@ function Content({
   const priceCents = parsePriceCents(price);
   const priceBad = priceCents === undefined;
   const nameBad = name.trim() === '';
-  const dateBad = expires.trim() !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(expires.trim());
 
   const suggestions = suggest ? matchIngredients(all, foodText, language, 4) : [];
   const gtin = parseGtin(draft.code);
@@ -123,18 +121,11 @@ function Content({
     typeof priceCents === 'number' && amount !== null && amount > 0
       ? unitPriceOf({ priceCents, packQuantity: amount, packUnit: unit ?? 'pc' })
       : null;
-  const shown = unitPrice ? displayUnitPrice(unitPrice) : null;
-  const unitPriceText = shown
-    ? shown.per === 'kg'
-      ? t('price.perKg', { value: formatMoney(shown.value, language) })
-      : shown.per === 'l'
-        ? t('price.perL', { value: formatMoney(shown.value, language) })
-        : t('price.perUnit', { value: formatMoney(shown.value, language) })
-    : null;
+  const unitPriceText = unitPrice ? inWords(unitPrice) : null;
 
   const save = () => {
     setSubmitted(true);
-    if (nameBad || quantityBad || priceBad || dateBad) return;
+    if (nameBad || quantityBad || priceBad || expires === undefined) return;
     onSave({
       name: name.trim(),
       ingredientId,
@@ -145,7 +136,7 @@ function Content({
       destination,
       location: where.location,
       placeId: where.placeId ?? null,
-      expiresOn: expires.trim() === '' ? null : expires.trim(),
+      expiresOn: expires,
     });
   };
 
@@ -257,31 +248,7 @@ function Content({
               <>
                 <Text variant="labelLarge">{t('dialog.location')}</Text>
                 <PlacePicker from={places} value={where} onChange={setWhere} testID="scan-place" />
-                <Text variant="labelLarge">{t('scan.keeps')}</Text>
-                <View style={styles.chips}>
-                  {KEEPS.map((days) => (
-                    <Chip
-                      key={days}
-                      selected={expires === isoDateIn(days, today)}
-                      onPress={() =>
-                        setExpires(expires === isoDateIn(days, today) ? '' : isoDateIn(days, today))
-                      }
-                      testID={`scan-keeps-${days}`}
-                    >
-                      {t('scan.keepsDays', { count: days })}
-                    </Chip>
-                  ))}
-                </View>
-                <StableTextInput
-                  label={t('dialog.expires')}
-                  value={expires}
-                  error={dateBad}
-                  autoCapitalize="none"
-                  keyboardType="numbers-and-punctuation"
-                  testID="scan-expires"
-                  onChangeText={setExpires}
-                />
-                {dateBad ? <HelperText type="error">{t('dialog.invalidDate')}</HelperText> : null}
+                <DateField value={expires} onChange={setExpires} testID="scan-expires" />
               </>
             ) : null}
           </ScrollView>

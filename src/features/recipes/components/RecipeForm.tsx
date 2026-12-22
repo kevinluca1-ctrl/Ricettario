@@ -342,24 +342,27 @@ export function RecipeForm({
               'description',
               textField('description', t('form.fields.description'), { multiline: true }),
             )}
-            <View style={styles.row}>
-              <View style={formStyles.flex}>
-                {suggestable(
-                  'prepMin',
-                  textField('prepMin', t('form.fields.prepMin'), { keyboardType: 'number-pad' }),
-                )}
-              </View>
-              <View style={formStyles.flex}>
-                {suggestable(
-                  'cookMin',
-                  textField('cookMin', t('form.fields.cookMin'), { keyboardType: 'number-pad' }),
-                )}
-              </View>
-              <View style={formStyles.flex}>
-                {suggestable(
-                  'restMin',
-                  textField('restMin', t('form.fields.restMin'), { keyboardType: 'number-pad' }),
-                )}
+            <View style={formStyles.gapSm}>
+              <Text variant="labelLarge">{t('form.fields.times')}</Text>
+              <View style={styles.row}>
+                <View style={formStyles.flex}>
+                  {suggestable(
+                    'prepMin',
+                    textField('prepMin', t('form.fields.prepMin'), { keyboardType: 'number-pad' }),
+                  )}
+                </View>
+                <View style={formStyles.flex}>
+                  {suggestable(
+                    'cookMin',
+                    textField('cookMin', t('form.fields.cookMin'), { keyboardType: 'number-pad' }),
+                  )}
+                </View>
+                <View style={formStyles.flex}>
+                  {suggestable(
+                    'restMin',
+                    textField('restMin', t('form.fields.restMin'), { keyboardType: 'number-pad' }),
+                  )}
+                </View>
               </View>
             </View>
 

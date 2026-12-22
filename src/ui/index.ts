@@ -2,7 +2,7 @@
 export { ActionSheet, BottomSheet, type SheetAction } from './BottomSheet';
 export { BottomBar } from './BottomBar';
 export { Card } from './Card';
-export { CardGroup } from './CardGroup';
+export { CardGroup, GroupTitle } from './CardGroup';
 export { ChoiceSheet } from './ChoiceSheet';
 export { Check } from './Check';
 export { Chip } from './Chip';
@@ -10,6 +10,7 @@ export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
 export { FormScroll } from './FormScroll';
 export { useKeyboardHeight, useKeyboardSpace } from './keyboardSpace';
+export { Message } from './Message';
 export { ListRow } from './ListRow';
 export { Overline } from './Overline';
 export { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from './Pill';

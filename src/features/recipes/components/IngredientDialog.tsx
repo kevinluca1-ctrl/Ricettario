@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Dialog,
-  HelperText,
-  Menu,
-  Portal,
-  Switch,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { Button, Dialog, HelperText, Menu, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -27,7 +18,7 @@ import { useGuideFact } from '@/features/guide/store';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
-import { Check, Chip, RevealScroll, Segmented } from '@/ui';
+import { Check, Chip, RevealScroll, Segmented, SwitchRow } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
@@ -339,12 +330,13 @@ function IngredientDialogContent({
                 `form.ingredientDialog.scaling.${draft.scalingRule === 'to_taste' ? 'linear' : draft.scalingRule}Hint`,
               )}
             </Text>
-            <View style={styles.switchRow}>
-              <Text variant="bodyLarge" style={styles.flex}>
-                {t('form.ingredientDialog.optional')}
-              </Text>
-              <Switch value={draft.optional} onValueChange={(optional) => update({ optional })} />
-            </View>
+            <SwitchRow
+              flush
+              title={t('form.ingredientDialog.optional')}
+              value={draft.optional}
+              onChange={(optional) => update({ optional })}
+              testID="ingredient-optional"
+            />
             {draft.optional ? (
               <View style={styles.switchRow}>
                 <Check

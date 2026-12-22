@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -163,7 +163,6 @@ export default function ShelfScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: t('shelf.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {busy ? (
           <View style={styles.busy} testID="shelf-busy">

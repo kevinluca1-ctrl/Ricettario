@@ -108,7 +108,6 @@ export default function CookingModeScreen() {
   if (steps.length === 0) {
     return (
       <View style={styles.center}>
-        <Stack.Screen options={{ title: t('cooking.title') }} />
         <Text variant="bodyLarge">{t('detail.noSteps')}</Text>
       </View>
     );

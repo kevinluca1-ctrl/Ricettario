@@ -1,7 +1,7 @@
 import { router, Tabs } from 'expo-router';
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName } from '@/db/repositories/ingredients';
@@ -24,7 +24,7 @@ import { HelpButton } from '@/features/help/HelpButton';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fromHome } from '@/features/profile/home';
 import { spacing } from '@/theme';
-import { Card, Chip, ListRow, Section } from '@/ui';
+import { Card, Chip, ListRow, Message, Section } from '@/ui';
 
 const COUNTRIES_SHOWN = 6;
 const RECIPES_TONIGHT = 8;
@@ -293,9 +293,7 @@ export default function DiscoverScreen() {
             <Fragment key={section}>{sections[section]}</Fragment>
           ))}
       </ScrollView>
-      <Snackbar visible={nothing} onDismiss={() => setNothing(false)} duration={3000}>
-        {t('random.nothing')}
-      </Snackbar>
+      <Message text={nothing ? t('random.nothing') : null} onDismiss={() => setNothing(false)} />
     </View>
   );
 }

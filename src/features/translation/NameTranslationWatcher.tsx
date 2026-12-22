@@ -4,7 +4,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { Portal, Snackbar } from 'react-native-paper';
+import { Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
@@ -13,6 +13,7 @@ import { useAccount } from '@/features/account/useAccount';
 import { translateWithAi } from '@/features/import/ai/aiClient';
 
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { Message } from '@/ui';
 
 import { nameBatches } from './nameBatches';
 
@@ -78,15 +79,12 @@ export function NameTranslationWatcher({ delay = COLLECT_MS }: { delay?: number 
 
   return (
     <Portal>
-      <Snackbar
-        visible={fresh}
+      <Message
+        text={fresh ? t('foods.unnamed', { count: foods.length }) : null}
         onDismiss={dismiss}
-        duration={8000}
         action={{ label: t('foods.translateNow'), onPress: () => router.push('/pantry/foods') }}
         testID="names-offer"
-      >
-        {t('foods.unnamed', { count: foods.length })}
-      </Snackbar>
+      />
     </Portal>
   );
 }

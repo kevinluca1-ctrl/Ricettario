@@ -1,12 +1,12 @@
 import { Image as PageImage } from 'expo-image';
 import { useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, HelperText, Switch, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { Card } from '@/ui';
+import { Card, SwitchRow } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import { photoCount, type CoverCandidate, type StepPicture } from '../coverPhoto';
@@ -42,18 +42,20 @@ type Props = {
  * On the review screen, above the form: the recipe as the source wrote it, to compare
  * with, and the words the app had no cuisine or course for.
  */
+const ignore = () => undefined;
+
 export function ImportSourcePanel({
   draft,
   unplaced,
   cover = null,
   useCover = false,
-  onUseCoverChange,
+  onUseCoverChange = ignore,
   stepPhotos = [],
   useStepPhotos = false,
-  onUseStepPhotosChange,
+  onUseStepPhotosChange = ignore,
   scans = [],
   keepScans = true,
-  onKeepScansChange,
+  onKeepScansChange = ignore,
   onOpenScan,
   translate = null,
 }: Props) {
@@ -136,48 +138,38 @@ export function ImportSourcePanel({
           <Text variant="bodySmall" style={muted}>
             {t('import.review.scansHint')}
           </Text>
-          <View style={styles.cover}>
-            <Text variant="labelLarge" style={styles.coverText}>
-              {t('import.review.keepScans')}
-            </Text>
-            <Switch
-              value={keepScans}
-              onValueChange={onKeepScansChange}
-              accessibilityLabel={t('import.review.keepScans')}
-              testID="import-keep-scans"
-            />
-          </View>
+          <SwitchRow
+            flush
+            title={t('import.review.keepScans')}
+            value={keepScans}
+            onChange={onKeepScansChange}
+            testID="import-keep-scans"
+          />
         </View>
       ) : null}
       {cover ? (
         <View style={styles.cover} testID="import-cover">
           <Image source={{ uri: cover.url }} style={styles.coverImage} accessible={false} />
           <View style={styles.coverText}>
-            <Text variant="labelLarge">{t('import.review.coverTitle')}</Text>
-            <Text variant="bodySmall" style={muted}>
-              {t('import.review.coverCredit', { site: cover.attribution.author ?? '' })}
-            </Text>
+            <SwitchRow
+              flush
+              title={t('import.review.coverTitle')}
+              description={t('import.review.coverCredit', { site: cover.attribution.author ?? '' })}
+              value={useCover}
+              onChange={onUseCoverChange}
+              testID="import-cover-switch"
+            />
           </View>
-          <Switch
-            value={useCover}
-            onValueChange={onUseCoverChange}
-            accessibilityLabel={t('import.review.coverTitle')}
-            testID="import-cover-switch"
-          />
         </View>
       ) : null}
       {stepPhotos.length > 0 ? (
-        <View style={styles.cover} testID="import-step-photos">
-          <View style={styles.coverText}>
-            <Text variant="labelLarge">{stepPhotosTitle}</Text>
-            <Text variant="bodySmall" style={muted}>
-              {t('import.review.stepPhotosNote')}
-            </Text>
-          </View>
-          <Switch
+        <View testID="import-step-photos">
+          <SwitchRow
+            flush
+            title={stepPhotosTitle}
+            description={t('import.review.stepPhotosNote')}
             value={useStepPhotos}
-            onValueChange={onUseStepPhotosChange}
-            accessibilityLabel={stepPhotosTitle}
+            onChange={onUseStepPhotosChange}
             testID="import-step-photos-switch"
           />
         </View>
