@@ -7,6 +7,10 @@ export type I18nText = Partial<Record<Language, string>> & { local?: string };
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+/** From lots of pepper or paprika (1) to Carolina Reaper (5). Set by the user, never by the AI. */
+export const SPICE_LEVELS = [1, 2, 3, 4, 5] as const;
+export type SpiceLevel = (typeof SPICE_LEVELS)[number];
+
 /** How the user describes their own cooking; shown in the profile only. */
 export const COOKING_LEVELS = ['beginner', 'regular', 'expert'] as const;
 export type CookingLevel = (typeof COOKING_LEVELS)[number];

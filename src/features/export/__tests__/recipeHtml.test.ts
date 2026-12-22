@@ -6,6 +6,7 @@ const labels: ExportLabels = {
   servings: (n) => `${n} servings`,
   minutes: (m) => `${m} min`,
   difficulty: 'Easy',
+  spice: null,
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',

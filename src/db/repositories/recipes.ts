@@ -5,6 +5,7 @@ import {
   eq,
   getTableColumns,
   inArray,
+  isNotNull,
   isNull,
   or,
   sql,
@@ -32,7 +33,7 @@ import {
   recipeThemes,
   recipeTranslations,
 } from '../schema/tables';
-import type { VariantType } from '../schema/types';
+import type { SpiceLevel, VariantType } from '../schema/types';
 import { recipeTitles, type RecipeTitles, type TitleChoice } from '@/features/titles/titles';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
@@ -108,6 +109,7 @@ export type RecipeFilter = {
   tag?: string;
   cuisine?: string;
   course?: string;
+  spiceLevel?: SpiceLevel;
   /** Includes every place below it (Sardinia finds Gallura). */
   placeId?: string;
   themeId?: string;
@@ -351,6 +353,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
     course: recipe.course,
     tags: recipe.tags,
     difficulty: recipe.difficulty,
+    spiceLevel: recipe.spiceLevel,
     prepMin: recipe.prepMin,
     cookMin: recipe.cookMin,
     restMin: recipe.restMin,
@@ -411,6 +414,7 @@ function filterConditions(filter: RecipeFilter): SQL[] {
   }
   if (filter.cuisine) conditions.push(eq(recipes.cuisine, filter.cuisine));
   if (filter.course) conditions.push(eq(recipes.course, filter.course));
+  if (filter.spiceLevel) conditions.push(eq(recipes.spiceLevel, filter.spiceLevel));
   if (filter.placeId) {
     // Not correlated with the outer row, so SQLite walks the place tree once per query
     // instead of once per recipe.
@@ -580,6 +584,8 @@ export type RecipeFacets = {
   tags: string[];
   cuisines: string[];
   courses: string[];
+  /** The levels in use, mildest first. */
+  spiceLevels: SpiceLevel[];
   themeIds: string[];
 };
 
@@ -611,6 +617,13 @@ export function listRecipeFacets(db: AppDb): RecipeFacets {
     tags,
     cuisines: distinctColumn(recipes.cuisine),
     courses: distinctColumn(recipes.course),
+    spiceLevels: db
+      .selectDistinct({ level: recipes.spiceLevel })
+      .from(recipes)
+      .where(isNotNull(recipes.spiceLevel))
+      .orderBy(recipes.spiceLevel)
+      .all()
+      .flatMap((row) => row.level ?? []),
     themeIds,
   };
 }

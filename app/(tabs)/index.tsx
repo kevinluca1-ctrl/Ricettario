@@ -289,7 +289,7 @@ export default function RecipeListScreen() {
     onSearchChange('');
   };
 
-  const setFilter = (key: keyof Filters) => (value: string | undefined) =>
+  const setFilter = (key: Exclude<keyof Filters, 'spiceLevel'>) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
   const onSearchChange = (text: string) => {
     setSearch(text);
@@ -394,6 +394,20 @@ export default function RecipeListScreen() {
       options: dietOptions,
       value: factFilter.dietIds[0],
       onChange: setDiet,
+    },
+    {
+      key: 'spice',
+      label: t('list.filters.spice'),
+      options: facets.spiceLevels.map((level) => ({
+        value: String(level),
+        label: t('spice.short', { level, name: t(`spice.names.${level}`) }),
+      })),
+      value: filters.spiceLevel === undefined ? undefined : String(filters.spiceLevel),
+      onChange: (value: string | undefined) =>
+        setFilters((current) => ({
+          ...current,
+          spiceLevel: facets.spiceLevels.find((level) => String(level) === value),
+        })),
     },
     {
       key: 'tag',

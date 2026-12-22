@@ -29,6 +29,7 @@ import { EquipmentEditor } from './Equipment';
 import { FormSectionTitle, formStyles } from './form/FormSection';
 import { GoodToKnowField } from './form/GoodToKnowField';
 import { IngredientEditor } from './form/IngredientEditor';
+import { SpiceField } from './form/SpiceField';
 import { StepEditor } from './form/StepEditor';
 import { useLeaveGuard } from './form/useLeaveGuard';
 import { useStepPhotoCleanup } from './form/useStepPhotoCleanup';
@@ -55,6 +56,7 @@ const MORE_FIELDS = [
   'cookMin',
   'restMin',
   'difficulty',
+  'spiceLevel',
   'course',
   'cuisine',
   'tags',
@@ -67,7 +69,8 @@ const MORE_FIELDS = [
   'sourceAttribution',
 ] as const satisfies readonly (keyof RecipeFormValues)[];
 
-const isFilled = (value: string | readonly unknown[] | null) => !!value && value.length > 0;
+const isFilled = (value: string | number | readonly unknown[] | null) =>
+  typeof value === 'number' || (!!value && value.length > 0);
 
 /** Translated error text for an error key from the form conversion. */
 function useErrorText() {
@@ -382,6 +385,12 @@ export function RecipeForm({
                   </View>,
                 )
               }
+            />
+
+            <Controller
+              control={control}
+              name="spiceLevel"
+              render={({ field }) => <SpiceField value={field.value} onChange={field.onChange} />}
             />
 
             <Controller

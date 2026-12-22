@@ -15,7 +15,7 @@ import {
   withoutPhotos,
 } from '../backup/backup';
 import { addRecipePhotos } from '../repositories/photos';
-import { createRecipe, getRecipe, listRecipes } from '../repositories/recipes';
+import { listRecipeFacets, createRecipe, getRecipe, listRecipes } from '../repositories/recipes';
 import { findOrCreateTerm, listTerms } from '../repositories/terms';
 import { createVariant } from '../repositories/variants';
 import { runSeed } from '../seed';
@@ -31,6 +31,7 @@ async function fillArchive(db: AppDb) {
     db,
     {
       title: 'Seadas',
+      spiceLevel: 3,
       cuisine: 'cuisine.italian',
       course: 'course.dessert',
       tags: ['tag.traditional', custom],
@@ -153,6 +154,7 @@ describe('backup and restore', () => {
     expect(new TextDecoder().decode(opened.images.get('dough2.jpg'))).toBe('jpeg:dough2.jpg');
     expect(listRecipes(fresh, { placeId: 'it.sardegna', themeId: 'carnival' })).toHaveLength(2);
     expect(listTerms(fresh, 'tag').filter((term) => !term.isSeeded)).toHaveLength(1);
+    expect(listRecipeFacets(fresh).spiceLevels).toEqual([3]);
   });
 
   it('replaces what was there and reports photos that are no longer used', async () => {

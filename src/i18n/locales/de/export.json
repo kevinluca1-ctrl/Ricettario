@@ -26,7 +26,8 @@
     "shoppingTitle": "Einkaufsliste",
     "minutes": "{{count}} Min.",
     "goodToKnow": "Gut zu wissen",
-    "sharedBy": "Geteilt von {{name}}"
+    "sharedBy": "Geteilt von {{name}}",
+    "spice": "Schärfe {{level}} von 5 ({{name}})"
   },
   "pdf": {
     "theme": {

@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `spice_level` integer;

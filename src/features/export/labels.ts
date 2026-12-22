@@ -1,11 +1,16 @@
 import { i18next } from '@/i18n';
+import type { Difficulty, SpiceLevel } from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
 import { splitMinutes } from '@/features/recipes/format';
 
 import type { ExportLabels } from './recipeText';
 
 /** The words of an export in `language`, whatever the app is shown in. */
-export function exportLabels(language: Language, difficulty: string | null): ExportLabels {
+export function exportLabels(
+  language: Language,
+  /** Null for a text that is not about one recipe, such as a shopping list. */
+  recipe: { difficulty: Difficulty | null; spiceLevel: SpiceLevel | null } | null,
+): ExportLabels {
   const t = i18next.getFixedT(language, 'export');
   const r = i18next.getFixedT(language, 'recipes');
   const minutes = (total: number) => {
@@ -17,7 +22,10 @@ export function exportLabels(language: Language, difficulty: string | null): Exp
   return {
     servings: (count) => t('labels.servings', { count }),
     minutes,
-    difficulty: difficulty ? r(`difficulty.${difficulty as 'easy' | 'medium' | 'hard'}`) : null,
+    difficulty: recipe?.difficulty ? r(`difficulty.${recipe.difficulty}`) : null,
+    spice: recipe?.spiceLevel
+      ? t('labels.spice', { level: recipe.spiceLevel, name: r(`spice.names.${recipe.spiceLevel}`) })
+      : null,
     ingredients: t('labels.ingredients'),
     method: t('labels.method'),
     tip: t('labels.tip'),

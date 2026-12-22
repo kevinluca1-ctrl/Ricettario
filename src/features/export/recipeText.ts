@@ -5,6 +5,8 @@ export type ExportLabels = {
   servings: (count: number) => string;
   minutes: (total: number) => string;
   difficulty: string | null;
+  /** "Spice 3 of 5 (Hot)", or null when the recipe says nothing about it. */
+  spice: string | null;
   ingredients: string;
   method: string;
   tip: string;
@@ -78,6 +80,7 @@ export function recipeToText(recipe: RecipeExport, labels: ExportLabels): string
     labels.servings(recipe.servings),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
+    labels.spice,
   ].filter(Boolean);
   out.push(`_${facts.join(' · ')}_`);
   if (recipe.origin) out.push(`_${recipe.origin}_`);

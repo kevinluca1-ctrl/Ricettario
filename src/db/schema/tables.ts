@@ -22,6 +22,7 @@ import type {
   DietFlag,
   DietStatus,
   Difficulty,
+  SpiceLevel,
   I18nText,
   IngredientAlternative,
   Nutrients,
@@ -226,6 +227,8 @@ export const recipes = sqliteTable(
       .notNull()
       .default(sql`'[]'`),
     difficulty: text('difficulty').$type<Difficulty>(),
+    /** Null: nothing said about it, which is not the same as mild. */
+    spiceLevel: integer('spice_level').$type<SpiceLevel>(),
     prepMin: integer('prep_min'),
     cookMin: integer('cook_min'),
     restMin: integer('rest_min'),

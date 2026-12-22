@@ -22,7 +22,8 @@
       "show": "Show {{count}} recipes",
       "more": "Show more",
       "choose": "Choose",
-      "profile": "My diet"
+      "profile": "My diet",
+      "spice": "Spice level"
     },
     "random": "Random recipe",
     "randomEmpty": "There is no recipe to pick from.",
@@ -127,7 +128,8 @@
       "notes": "Notes",
       "sourceAttribution": "Source (book, person, website)",
       "dishLocalName": "Local name of the dish",
-      "origins": "Origin"
+      "origins": "Origin",
+      "spiceLevel": "Spice level"
     },
     "addIngredient": "Add ingredient",
     "addGroup": "Group",
@@ -209,7 +211,7 @@
     "goodToKnowWrite": "Let the AI write it",
     "more": {
       "title": "More details (optional)",
-      "hint": "Times, difficulty, cuisine, origin, equipment, notes"
+      "hint": "Times, difficulty, spice level, cuisine, origin, equipment, notes"
     },
     "keep": "Keep changes"
   },
@@ -1053,5 +1055,27 @@
     "byHand": "Translate yourself or with AI",
     "byHandHint": "Without a source, text by text",
     "sameLanguage": "This source is in the same language as the original. A translation needs the recipe in another language."
+  },
+  "spice": {
+    "names": {
+      "1": "Mild",
+      "2": "Spicy",
+      "3": "Hot",
+      "4": "Very hot",
+      "5": "Brutal"
+    },
+    "examples": {
+      "1": "Lots of pepper or paprika, you notice something.",
+      "2": "Some chilli or jalapeño.",
+      "3": "Clearly chilli, such as cayenne or Thai chillies.",
+      "4": "Habanero or Scotch bonnet.",
+      "5": "Carolina Reaper. Only for the hardcore."
+    },
+    "none": "Not set. Tap a chilli to set how hot it is.",
+    "clear": "Remove",
+    "caption": "Spice {{level}} of 5",
+    "spoken": "Spice {{level}} of 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

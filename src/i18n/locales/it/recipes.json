@@ -22,7 +22,8 @@
       "show": "Mostra {{count}} ricette",
       "more": "Mostra altro",
       "choose": "Scegli",
-      "profile": "La mia dieta"
+      "profile": "La mia dieta",
+      "spice": "Piccantezza"
     },
     "random": "Ricetta a caso",
     "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
@@ -127,7 +128,8 @@
       "notes": "Note",
       "sourceAttribution": "Fonte (libro, persona, sito web)",
       "dishLocalName": "Nome locale del piatto",
-      "origins": "Origine"
+      "origins": "Origine",
+      "spiceLevel": "Piccantezza"
     },
     "addIngredient": "Aggiungi ingrediente",
     "addGroup": "Gruppo",
@@ -209,7 +211,7 @@
     "goodToKnowWrite": "Falla scrivere all'IA",
     "more": {
       "title": "Altri dettagli (facoltativi)",
-      "hint": "Tempi, difficoltà, cucina, origine, utensili, note"
+      "hint": "Tempi, difficoltà, piccantezza, cucina, origine, utensili, note"
     },
     "keep": "Applica"
   },
@@ -1053,5 +1055,27 @@
     "byHand": "Traduci da te o con l'IA",
     "byHandHint": "Senza fonte, testo per testo",
     "sameLanguage": "Questa fonte è nella stessa lingua dell'originale. Per una traduzione serve la ricetta in un'altra lingua."
+  },
+  "spice": {
+    "names": {
+      "1": "Leggero",
+      "2": "Vivace",
+      "3": "Piccante",
+      "4": "Molto piccante",
+      "5": "Brutale"
+    },
+    "examples": {
+      "1": "Molto pepe o paprika, si sente qualcosa.",
+      "2": "Un po' di peperoncino o jalapeño.",
+      "3": "Peperoncino deciso, come cayenna o thai.",
+      "4": "Habanero o Scotch Bonnet.",
+      "5": "Carolina Reaper. Solo per veri duri."
+    },
+    "none": "Non indicata. Tocca un peperoncino per scegliere quanto è piccante.",
+    "clear": "Rimuovi",
+    "caption": "Piccantezza {{level}} su 5",
+    "spoken": "Piccantezza {{level}} su 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

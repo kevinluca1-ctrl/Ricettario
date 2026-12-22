@@ -168,7 +168,7 @@ export function ShareTextDialog({
     view.translations,
   ]);
 
-  const labels = exportLabels(language, detail.recipe.difficulty);
+  const labels = exportLabels(language, detail.recipe);
   const text = recipeToText(exported, labels);
 
   const createFile = async () => {

@@ -55,7 +55,7 @@ export function collectRecipes(
       alsoKnownAsNames: [],
       diets: [],
     });
-    return [{ recipe, detail, labels: exportLabels(options.language, detail.recipe.difficulty) }];
+    return [{ recipe, detail, labels: exportLabels(options.language, detail.recipe) }];
   });
 }
 

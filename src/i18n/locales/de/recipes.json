@@ -22,7 +22,8 @@
       "show": "{{count}} Rezepte anzeigen",
       "more": "Mehr anzeigen",
       "choose": "Auswählen",
-      "profile": "Meine Ernährung"
+      "profile": "Meine Ernährung",
+      "spice": "Schärfe"
     },
     "random": "Zufälliges Rezept",
     "randomEmpty": "Es gibt kein Rezept zur Auswahl.",
@@ -127,7 +128,8 @@
       "notes": "Notizen",
       "sourceAttribution": "Quelle (Buch, Person, Website)",
       "dishLocalName": "Lokaler Name des Gerichts",
-      "origins": "Herkunft"
+      "origins": "Herkunft",
+      "spiceLevel": "Schärfe"
     },
     "addIngredient": "Zutat hinzufügen",
     "addGroup": "Gruppe",
@@ -209,7 +211,7 @@
     "goodToKnowWrite": "Von der KI schreiben lassen",
     "more": {
       "title": "Weitere Angaben (freiwillig)",
-      "hint": "Zeiten, Schwierigkeit, Küche, Herkunft, Geräte, Notizen"
+      "hint": "Zeiten, Schwierigkeit, Schärfe, Küche, Herkunft, Geräte, Notizen"
     },
     "keep": "Übernehmen"
   },
@@ -1053,5 +1055,27 @@
     "byHand": "Selbst oder mit KI übersetzen",
     "byHandHint": "Ohne Quelle, Text für Text",
     "sameLanguage": "Diese Quelle hat dieselbe Sprache wie das Original. Für eine Übersetzung braucht es das Rezept in einer anderen Sprache."
+  },
+  "spice": {
+    "names": {
+      "1": "Mild",
+      "2": "Pikant",
+      "3": "Scharf",
+      "4": "Sehr scharf",
+      "5": "Brutal"
+    },
+    "examples": {
+      "1": "Viel Pfeffer oder Paprika, man merkt etwas.",
+      "2": "Etwas Chili oder Jalapeño.",
+      "3": "Deutlich Chili, etwa Cayenne oder Thai-Chili.",
+      "4": "Habanero oder Scotch Bonnet.",
+      "5": "Carolina Reaper. Nur für Hartgesottene."
+    },
+    "none": "Keine Angabe. Tippe auf eine Chili, um die Schärfe festzulegen.",
+    "clear": "Entfernen",
+    "caption": "Schärfe {{level}} von 5",
+    "spoken": "Schärfe {{level}} von 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

@@ -18,6 +18,14 @@ import { useTerms } from '../useTerms';
 /** Tags shown before "+N". Two short lines on a phone. */
 const VISIBLE_TAGS = 6;
 
+const SPICE_ICONS = {
+  1: 'chili-mild-outline',
+  2: 'chili-mild',
+  3: 'chili-medium',
+  4: 'chili-hot',
+  5: 'fire',
+} as const;
+
 const DIFFICULTY_ICONS = {
   easy: 'signal-cellular-1',
   medium: 'signal-cellular-2',
@@ -68,6 +76,8 @@ export function RecipeHeader({
   ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
   const totalMin = parts.reduce((sum, [, minutes]) => sum + minutes, 0);
 
+  // Four facts in one row would cut their words off: two rows of two then.
+  const twoRows = totalMin > 0 && recipe.difficulty !== null && recipe.spiceLevel !== null;
   const badge = variants ? null : recipe.variantType;
   const muted = theme.colors.onSurfaceVariant;
   const pillIcon = usePillIconColor();
@@ -114,10 +124,15 @@ export function RecipeHeader({
       <Surface
         mode="flat"
         elevation={0}
-        style={[styles.facts, { backgroundColor: theme.colors.surfaceVariant }]}
+        style={[
+          styles.facts,
+          twoRows && styles.factsWrap,
+          { backgroundColor: theme.colors.surfaceVariant },
+        ]}
       >
         {totalMin > 0 ? (
           <Fact
+            half={twoRows}
             icon="clock-outline"
             value={formatMinutes(totalMin)}
             caption={
@@ -132,12 +147,22 @@ export function RecipeHeader({
         ) : null}
         {recipe.difficulty ? (
           <Fact
+            half={twoRows}
             icon={DIFFICULTY_ICONS[recipe.difficulty]}
             value={t(`difficulty.${recipe.difficulty}`)}
             caption={t('detail.facts.difficulty')}
           />
         ) : null}
+        {recipe.spiceLevel ? (
+          <Fact
+            half={twoRows}
+            icon={SPICE_ICONS[recipe.spiceLevel]}
+            value={t(`spice.names.${recipe.spiceLevel}`)}
+            caption={t('spice.caption', { level: recipe.spiceLevel })}
+          />
+        ) : null}
         <Fact
+          half={twoRows}
           icon="account-group-outline"
           value={formatNumber(recipe.servingsBase, language)}
           caption={t('detail.facts.servings', { count: recipe.servingsBase })}
@@ -181,15 +206,17 @@ function Fact({
   value,
   caption,
   wide,
+  half,
 }: {
   icon: string;
   value: string;
   caption: string;
   wide?: boolean;
+  half?: boolean;
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.fact, wide && styles.factWide]}>
+    <View style={[styles.fact, wide && styles.factWide, half && styles.factHalf]}>
       <Icon source={icon} size={20} color={theme.colors.primary} />
       <Text variant="titleSmall" numberOfLines={1}>
         {value}
@@ -218,7 +245,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   fact: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: spacing.xs },
+  factsWrap: { flexWrap: 'wrap', rowGap: spacing.md },
   factWide: { flex: 1.6 },
+  factHalf: { flexGrow: 0, flexShrink: 0, flexBasis: '50%' },
   caption: { textAlign: 'center' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: PILL_GAP },
 });

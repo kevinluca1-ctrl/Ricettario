@@ -129,6 +129,7 @@ export function recipeToHtml(
     labels.servings(recipe.servings),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
+    labels.spice,
     recipe.origin,
   ].filter((part): part is string => !!part);
 

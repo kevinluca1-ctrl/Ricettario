@@ -57,7 +57,7 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - Ingredients with groups, preparations, optional lines and alternatives, matched to 460 known ingredients
 - Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
-- Cuisine, course, tags, difficulty, times, yield, special equipment, notes and source
+- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
 - Variants as linked recipes side by side at the top of the page; any of them can become the main recipe
 
@@ -94,7 +94,7 @@ The app itself checks your words against each value, so the AI cannot pass off a
 
 - Search in any of the three languages, typos included, across titles, ingredients and even settings
 - Type the way you think: "vegan italian" or "under 30 min" turns into filters
-- Filter by cuisine, course, tag, origin, theme, diet, nutrition per portion, time, or what is at home
+- Filter by cuisine, course, tag, spice level, origin, theme, diet, nutrition per portion, time, or what is at home
 - Cannot decide? The dice pick a recipe
 
 ### Cooking

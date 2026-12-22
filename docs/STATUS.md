@@ -9,8 +9,8 @@ Last updated: 2026-12-22 (all documentation revised)
 ## Where we are
 
 - Everything up to Phase 14 is merged into `main`. **Phase 16 (easier to use) is on the branch
-  `phase16/easier-to-use`**. It needs no new APK, no function deploy and no SQL; migration 0023 runs by
-  itself.
+  `phase16/easier-to-use`**. It needs no new APK, no function deploy and no SQL; migrations 0023 and 0024 run by
+  themselves.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
 - The app runs on the owner's Android phone as a development build (`app.ricettario`).
@@ -19,7 +19,7 @@ Last updated: 2026-12-22 (all documentation revised)
 
 ## What is open
 
-1. **Phone checks 88 to 116** in docs/AUDIT.md (shared files and all of Phase 16). Phase 16 was only
+1. **Phone checks 88 to 117** in docs/AUDIT.md (shared files and all of Phase 16). Phase 16 was only
    looked at in the browser, and the AI chapters of the guide only up to signing in.
 2. The acceptance run of Phase 3: ten inputs, among them a handwritten recipe in German and one in
    Italian.

@@ -26,7 +26,8 @@
     "shoppingTitle": "Lista della spesa",
     "minutes": "{{count}} min",
     "goodToKnow": "Buono a sapersi",
-    "sharedBy": "Condivisa da {{name}}"
+    "sharedBy": "Condivisa da {{name}}",
+    "spice": "Piccantezza {{level}} su 5 ({{name}})"
   },
   "pdf": {
     "theme": {

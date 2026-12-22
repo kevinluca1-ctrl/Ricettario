@@ -155,6 +155,7 @@ function recipeParts(
         labels.servings(recipe.servings),
         recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
         labels.difficulty,
+        labels.spice,
         recipe.origin,
       ]
         .filter(Boolean)

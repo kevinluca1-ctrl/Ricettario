@@ -9,7 +9,7 @@ to Phase 2.5; that work is finished, and this page describes the result.
 | ------------- | ---------------------------------------------------------------------------------------- |
 | Runtime       | Expo SDK 58, React Native 0.88, new architecture, Hermes, React Compiler; Android        |
 | Code          | About 53,700 lines without seed data and tests; about 24,000 lines of tests in 209 files |
-| Data          | 24 migrations, seed version 16                                                           |
+| Data          | 25 migrations, seed version 16                                                           |
 | Quality gates | ESLint, strict TypeScript, Prettier, Jest, speed budgets, Android bundle; all in CI      |
 
 ## 2. Layers

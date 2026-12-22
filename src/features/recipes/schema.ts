@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { DIFFICULTIES, ORIGIN_ROLES, PHOTO_SOURCES, SCALING_RULES } from '@/db/schema/types';
+import {
+  DIFFICULTIES,
+  SPICE_LEVELS,
+  ORIGIN_ROLES,
+  PHOTO_SOURCES,
+  SCALING_RULES,
+} from '@/db/schema/types';
 import { UNIT_CODES } from './units';
 
 // Error messages are i18n keys in the `recipes` namespace (validation.*).
@@ -104,6 +110,7 @@ export const recipeInputSchema = z
       .default([])
       .transform((tags) => [...new Set(tags)]),
     difficulty: z.enum(DIFFICULTIES).nullable().default(null),
+    spiceLevel: z.literal(SPICE_LEVELS).nullable().default(null),
     prepMin: optionalNonNegativeInt,
     cookMin: optionalNonNegativeInt,
     restMin: optionalNonNegativeInt,

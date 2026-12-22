@@ -26,6 +26,11 @@ The recipe of a group that has no parent. The overview shows it, its Variants ar
 user can hand the role to any Variant (ADR-0030).
 _Avoid_: Original, Base version.
 
+**Spice level**:
+How hot a Recipe is, 1 to 5: lots of pepper or paprika, some chilli, clearly chilli, habanero,
+Carolina Reaper. Set by the user only. Empty means nothing is said, not that the dish is mild.
+_Avoid_: Heat (that is the stove), Scoville value.
+
 **Supplied data**:
 What the user typed, what the source page or file said, or what an open database holds.
 It always outranks a Suggestion for exactly what it covers.
