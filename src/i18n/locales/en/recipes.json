@@ -360,8 +360,7 @@
     "cancel": "Cancel",
     "creating": "Creating variant…",
     "failed": "The variant could not be created.",
-    "group": "Original and variants",
-    "original": "Original",
+    "group": "Main recipe and variants",
     "difference": "Different here: {{text}}",
     "start": "What to start from?",
     "starts": {
@@ -369,7 +368,12 @@
       "import": "Import"
     },
     "explainImport": "Next you choose the source: link, text, photo, file, dictation or AI. The result is linked to this recipe. The original stays as it is.",
-    "next": "Continue"
+    "next": "Continue",
+    "main": "Main recipe",
+    "makeMain": "Make this the main recipe",
+    "chooseMain": "Choose the main recipe",
+    "isMain": "{{title}} is now the main recipe.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Fewer servings",
@@ -680,7 +684,7 @@
   "optimize": {
     "menu": "Optimize method with AI",
     "title": "Optimize method",
-    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own and decide at the end whether this becomes a variant or changes this recipe.",
     "run": "Suggest improvements",
     "working": "Thinking...",
     "noSteps": "This recipe has no steps to optimize.",
@@ -692,11 +696,31 @@
     "accept": "Use the suggestion",
     "minutes_one": "{{count}} minute",
     "minutes_other": "{{count}} minutes",
-    "save": "Save as variant",
+    "save": "Save",
     "saveNote": "Steps you do not accept keep their original text.",
-    "saveFailed": "The variant could not be saved. Try again.",
+    "saveFailed": "That did not work, and your recipe is unchanged. Try again.",
     "variantTitle": "{{title}} (optimized)",
-    "variantSummary": "Method optimized with AI; every change accepted by hand."
+    "variantSummary": "Method optimized with AI; every change accepted by hand.",
+    "saveAs": "Where should it go?",
+    "oldTitle": "{{title}} (before)",
+    "oldSummary": "The method before it was optimized with AI.",
+    "replaceTitle": "Overwrite the recipe?",
+    "replaceBody": "The current method of “{{title}}” will be lost. Ingredients, photos and everything else stay.",
+    "replaceConfirm": "Overwrite",
+    "saveOptions": {
+      "variant": {
+        "title": "As a new variant",
+        "body": "This recipe stays as it is."
+      },
+      "keepOld": {
+        "title": "Change the recipe, keep the old one",
+        "body": "The recipe as it is now becomes a variant."
+      },
+      "replace": {
+        "title": "Overwrite the recipe",
+        "body": "The current method is replaced."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Make a diet variant with AI",

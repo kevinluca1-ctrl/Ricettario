@@ -61,7 +61,7 @@
       "title": "Rezept verbessern",
       "a": "Die KI schlägt Verbesserungen für die Zubereitung vor.",
       "b": "Du entscheidest bei jedem Vorschlag, ob er übernommen wird.",
-      "c": "Gespeichert wird eine eigene Variante, das Original bleibt."
+      "c": "Speichere das Ergebnis als Variante oder ändere das Rezept selbst."
     },
     "illustrate": {
       "title": "Bilder für die Schritte",

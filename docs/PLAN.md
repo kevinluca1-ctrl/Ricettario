@@ -1081,7 +1081,7 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 
 ---
 
-### Phase 16: Easier to use (built 2026-12-22, phone checks 91 to 112 open)
+### Phase 16: Easier to use (built 2026-12-22, phone checks 91 to 116 open)
 
 - [x] 16.1 Two names per dish, both shown, both searchable, the large one is a setting (ADR-0023)
 - [x] 16.2 Ingredients marked in the steps, can be switched off (ADR-0024)
@@ -1094,6 +1094,8 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 16.9 Extra spaces are taken out on save (ADR-0027)
 - [x] 16.10 One import for recipes, variants and translations (ADR-0028)
 - [x] 16.11 Guide by example, without AI offers, and chapters about the AI (ADR-0029)
+- [x] 16.12 Optimizer: save as a variant, overwrite, or overwrite and keep the old one (ADR-0030)
+- [x] 16.13 Make any variant the main recipe, and back (ADR-0030)
 
 ## 10. What you need to know (and what you can ignore)
 

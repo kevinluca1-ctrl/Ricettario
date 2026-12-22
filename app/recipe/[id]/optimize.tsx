@@ -11,14 +11,23 @@ import { optimizeWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { OptimizedMethod } from '@/features/import/ai/optimize';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { buildSteps, isChange, type OriginalStep } from '@/features/optimize/applyOptimization';
+import type { RecipeInput } from '@/features/recipes/schema';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
+import { useReplaceRecipe } from '@/features/recipes/useReplaceRecipe';
 import { spacing } from '@/theme';
-import { Card } from '@/ui';
+import { Card, ConfirmDialog, ListRow, Section } from '@/ui';
+
+/** Where the accepted steps go. The first one is chosen at the start: it changes nothing. */
+const SAVE_AS = ['variant', 'keepOld', 'replace'] as const;
+type SaveAs = (typeof SAVE_AS)[number];
+const ON = 'radiobox-marked';
+const OFF = 'radiobox-blank';
 
 /**
  * AI method optimizer (docs/PLAN.md 6.4): shows the original next to the suggestion, step
  * by step. The suggestion already passed the food-safety table; the user accepts steps
- * one by one and the result is saved as a new linked variant. The original stays as it is.
+ * one by one, then chooses where they go: into a new linked variant, or into this recipe, with
+ * or without keeping the old method as a variant (ADR-0030).
  */
 export default function OptimizeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +36,11 @@ export default function OptimizeScreen() {
   const { language } = useLanguage();
   const { email } = useAccount();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
-  const { createModified, busy: saving } = useModifiedVariant();
+  const { createModified, busy: creating } = useModifiedVariant();
+  const { replace, busy: replacing } = useReplaceRecipe();
+  const saving = creating || replacing;
+  const [saveAs, setSaveAs] = useState<SaveAs>('variant');
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [method, setMethod] = useState<OptimizedMethod | null>(null);
@@ -70,25 +83,44 @@ export default function OptimizeScreen() {
 
   const save = async () => {
     if (!method) return;
+    setAsking(false);
     setSaveFailed(false);
+    const steps = buildSteps(originals, method, accepted);
+    const withMethod = (input: RecipeInput): RecipeInput => ({
+      ...input,
+      steps: steps.map(({ keeps, ...step }) => {
+        const saved = keeps === null ? undefined : input.steps[keeps];
+        return { ...step, id: saved?.id, photos: saved?.photos ?? [] };
+      }),
+    });
+    const { title } = detail.recipe;
     try {
-      const steps = buildSteps(originals, method, accepted);
-      const variantId = await createModified(
+      if (saveAs === 'variant') {
+        const variantId = await createModified(
+          id,
+          {
+            variantType: 'personal',
+            title: t('optimize.variantTitle', { title }),
+            variantSummary: t('optimize.variantSummary'),
+          },
+          withMethod,
+        );
+        router.replace({ pathname: '/recipe/[id]', params: { id: variantId } });
+        return;
+      }
+      await replace(
         id,
-        {
-          variantType: 'personal',
-          title: t('optimize.variantTitle', { title: detail.recipe.title }),
-          variantSummary: t('optimize.variantSummary'),
-        },
-        (input) => ({
-          ...input,
-          steps: steps.map(({ keeps, ...step }) => {
-            const saved = keeps === null ? undefined : input.steps[keeps];
-            return { ...step, id: saved?.id, photos: saved?.photos ?? [] };
-          }),
-        }),
+        withMethod,
+        saveAs === 'keepOld'
+          ? {
+              variantType: 'personal',
+              title: t('optimize.oldTitle', { title }),
+              variantSummary: t('optimize.oldSummary'),
+            }
+          : undefined,
       );
-      router.replace({ pathname: '/recipe/[id]', params: { id: variantId } });
+      if (router.canGoBack()) router.back();
+      else router.replace({ pathname: '/recipe/[id]', params: { id } });
     } catch {
       setSaveFailed(true);
     }
@@ -181,24 +213,53 @@ export default function OptimizeScreen() {
               </Card>
             );
           })}
+          <Section title={t('optimize.saveAs')}>
+            <Card>
+              {SAVE_AS.map((option, index) => (
+                <ListRow
+                  key={option}
+                  plain
+                  divider={index > 0}
+                  selected={saveAs === option}
+                  icon={saveAs === option ? ON : OFF}
+                  title={t(`optimize.saveOptions.${option}.title`)}
+                  description={t(`optimize.saveOptions.${option}.body`)}
+                  disabled={saving}
+                  onPress={() => setSaveAs(option)}
+                  testID={`optimize-as-${option}`}
+                />
+              ))}
+            </Card>
+          </Section>
           {saveFailed ? (
             <HelperText type="error" testID="optimize-save-failed">
               {t('optimize.saveFailed')}
             </HelperText>
           ) : null}
+          <Text variant="bodySmall" style={muted}>
+            {t('optimize.saveNote')}
+          </Text>
           <Button
             mode="contained"
-            icon="source-branch"
+            icon="content-save-outline"
             loading={saving}
             disabled={saving}
-            onPress={() => void save()}
+            onPress={() => (saveAs === 'replace' ? setAsking(true) : void save())}
             testID="optimize-save"
           >
             {t('optimize.save')}
           </Button>
-          <Text variant="bodySmall" style={muted}>
-            {t('optimize.saveNote')}
-          </Text>
+          <ConfirmDialog
+            visible={asking}
+            title={t('optimize.replaceTitle')}
+            body={t('optimize.replaceBody', { title: detail.recipe.title })}
+            cancelLabel={t('variant.cancel')}
+            confirmLabel={t('optimize.replaceConfirm')}
+            destructive
+            onCancel={() => setAsking(false)}
+            onConfirm={() => void save()}
+            confirmTestID="optimize-replace-confirm"
+          />
         </>
       ) : null}
     </ScrollView>

@@ -360,8 +360,7 @@
     "cancel": "Abbrechen",
     "creating": "Variante wird erstellt …",
     "failed": "Die Variante konnte nicht erstellt werden.",
-    "group": "Original und Varianten",
-    "original": "Original",
+    "group": "Hauptrezept und Varianten",
     "difference": "Anders hier: {{text}}",
     "start": "Womit anfangen?",
     "starts": {
@@ -369,7 +368,12 @@
       "import": "Import"
     },
     "explainImport": "Als Nächstes wählst du die Quelle: Link, Text, Foto, Datei, Diktat oder KI. Das Ergebnis wird mit diesem Rezept verknüpft. Das Original bleibt, wie es ist.",
-    "next": "Weiter"
+    "next": "Weiter",
+    "main": "Hauptrezept",
+    "makeMain": "Zum Hauptrezept machen",
+    "chooseMain": "Hauptrezept wählen",
+    "isMain": "{{title}} ist jetzt das Hauptrezept.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Weniger Portionen",
@@ -680,7 +684,7 @@
   "optimize": {
     "menu": "Ablauf mit KI optimieren",
     "title": "Ablauf optimieren",
-    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an und entscheidest am Ende, ob daraus eine Variante wird oder dieses Rezept geändert wird.",
     "run": "Verbesserungen vorschlagen",
     "working": "Denke nach...",
     "noSteps": "Dieses Rezept hat keine Schritte zum Optimieren.",
@@ -692,11 +696,31 @@
     "accept": "Vorschlag übernehmen",
     "minutes_one": "{{count}} Minute",
     "minutes_other": "{{count}} Minuten",
-    "save": "Als Variante speichern",
+    "save": "Speichern",
     "saveNote": "Schritte, die du nicht übernimmst, behalten ihren Originaltext.",
-    "saveFailed": "Die Variante konnte nicht gespeichert werden. Versuche es erneut.",
+    "saveFailed": "Das hat nicht geklappt, dein Rezept ist unverändert. Versuche es erneut.",
     "variantTitle": "{{title}} (optimiert)",
-    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen."
+    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen.",
+    "saveAs": "Wohin damit?",
+    "oldTitle": "{{title}} (vorher)",
+    "oldSummary": "Der Ablauf vor der Optimierung mit KI.",
+    "replaceTitle": "Rezept überschreiben?",
+    "replaceBody": "Der bisherige Ablauf von „{{title}}“ geht verloren. Zutaten, Fotos und alles andere bleiben.",
+    "replaceConfirm": "Überschreiben",
+    "saveOptions": {
+      "variant": {
+        "title": "Als neue Variante",
+        "body": "Dieses Rezept bleibt, wie es ist."
+      },
+      "keepOld": {
+        "title": "Rezept ändern, altes behalten",
+        "body": "Der bisherige Stand wird eine Variante."
+      },
+      "replace": {
+        "title": "Rezept überschreiben",
+        "body": "Der bisherige Ablauf wird ersetzt."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Diät-Variante mit KI erstellen",

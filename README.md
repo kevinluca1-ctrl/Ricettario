@@ -59,7 +59,7 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 - Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
 - Cuisine, course, tags, difficulty, times, yield, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
-- Variants as linked recipes at the top of the page, so the original never changes
+- Variants as linked recipes side by side at the top of the page; any of them can become the main recipe
 
 </td>
 <td width="38%" align="center" valign="top">
@@ -232,15 +232,15 @@ The app itself checks your words against each value, so the AI cannot pass off a
 
 You see and confirm what the AI suggests before it goes into a recipe. The one exception is the translated names of your own ingredients and tags, which are added automatically, marked as AI and editable.
 
-| The AI can                        | What stays with you or the app's own code                       |
-| --------------------------------- | --------------------------------------------------------------- |
-| Read links, scans, PDFs, receipts | You review the draft and answer questions about it              |
-| Write a full draft from a name    | You keep, change or drop it                                     |
-| Write down what you dictate       | The app checks what you really said; you approve every addition |
-| Improve the method                | Food-safety temperatures are checked by the app                 |
-| Make a diet variant               | The app checks the diet itself; the original stays              |
-| Translate a recipe                | Amounts and times stay as they were                             |
-| Make an image for a step          | Labelled as an AI image, and kept only if you want it           |
+| The AI can                        | What stays with you or the app's own code                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| Read links, scans, PDFs, receipts | You review the draft and answer questions about it                                           |
+| Write a full draft from a name    | You keep, change or drop it                                                                  |
+| Write down what you dictate       | The app checks what you really said; you approve every addition                              |
+| Improve the method                | You choose the steps, and whether to save a variant or overwrite; the app checks food safety |
+| Make a diet variant               | The app checks the diet itself; the original stays                                           |
+| Translate a recipe                | Amounts and times stay as they were                                                          |
+| Make an image for a step          | Labelled as an AI image, and kept only if you want it                                        |
 
 Scaling, units, nutrition, diets and costs always come from tested code, never from a model.
 

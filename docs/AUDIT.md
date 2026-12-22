@@ -8,7 +8,7 @@ the language of the test phone.
 
 | Checks                  | State                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 112               | **Open.** Start here                                                                |
+| 88 to 116               | **Open.** Start here                                                                |
 | 63 to 87                | Passed                                                                              |
 | 1, 2, 12, 30            | Passed                                                                              |
 | the others from 3 to 62 | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
@@ -18,7 +18,7 @@ the language of the test phone.
 1. Metro runs and the phone is in the same Wi-Fi (docs/STATUS.md, Working notes).
 2. For AI checks: signed in under Settings, Account.
 3. Needs of a check ("new APK", "redeployed function") refer to the time it was written. The current
-   development build and the deployed function cover everything up to 112.
+   development build and the deployed function cover everything up to 116.
 
 A bug found here gets a regression test before the fix.
 
@@ -188,6 +188,10 @@ A bug found here gets a regression test before the fix.
 | 110 | Guide: first recipe               | Signed in, First steps, Your first recipe: no AI offer until the end. Every frame fits exactly. With the keyboard open the bar stands above it.                                                                                               |
 | 111 | Guide: other basics               | Cooking, pantry (milk), shopping list (bread) and backup in the same way. Skip works where it is offered.                                                                                                                                     |
 | 112 | Guide: with AI                    | The three tasks under With AI, from start to end.                                                                                                                                                                                             |
+| 113 | Optimize: as a variant            | Recipe, menu, "Ablauf mit KI optimieren", let it suggest, choose "Als neue Variante", save. The variant opens; the recipe itself is unchanged.                                                                                                |
+| 114 | Optimize: keep the old one        | The same with "Rezept ändern, altes behalten". You are back in the recipe with the new method; a variant "(vorher)" holds the old one, with its photos.                                                                                       |
+| 115 | Optimize: overwrite               | The same with "Rezept überschreiben". A question comes first; "Abbrechen" changes nothing. After "Überschreiben" the recipe has the new method, and photos of steps are still at their steps.                                                 |
+| 116 | Main recipe                       | Open a variant, menu, "Zum Hauptrezept machen". It comes first in the row under the title and shows in the overview. "Rückgängig" in the message restores it. Then from the main recipe: menu, "Hauptrezept wählen".                          |
 
 ## Still to judge
 

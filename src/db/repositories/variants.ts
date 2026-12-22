@@ -79,7 +79,7 @@ export function getVariantGroup(db: AppDb, id: string, choice: TitleChoice): Var
         id: recipe.id,
         parentRecipeId: recipe.parentRecipeId,
         variantType: recipe.variantType,
-        variantSummary: recipe.variantSummary,
+        variantSummary: differenceOf(recipe),
         cover,
         ...recipeTitles(recipe, saved, choice),
       }))
@@ -103,6 +103,53 @@ export function getVariantGroup(db: AppDb, id: string, choice: TitleChoice): Var
   };
   add(root);
   return ordered;
+}
+
+/** What is different in a variant. A main recipe keeps the text for later, but differs from nothing. */
+export function differenceOf(
+  recipe: Pick<typeof recipes.$inferSelect, 'parentRecipeId' | 'variantType' | 'variantSummary'>,
+): string | null {
+  return recipe.parentRecipeId === null && recipe.variantType === null
+    ? null
+    : recipe.variantSummary;
+}
+
+/**
+ * Makes a variant the main recipe of its group (ADR-0030). Only links change: those on the way
+ * to the old main recipe turn around, and each keeps its kind, because two recipes that differ by
+ * region or diet do so in both directions. Doing it again for the old one restores everything.
+ * Returns the recipe that was the main one before.
+ */
+export function makeMainRecipe(db: AppDb, id: string): string {
+  return db.transaction((tx) => {
+    const path: { id: string; type: VariantType | null }[] = [];
+    const seen = new Set<string>();
+    for (let next: string | null = id; next && !seen.has(next);) {
+      seen.add(next);
+      const row = tx
+        .select({ parentId: recipes.parentRecipeId, type: recipes.variantType })
+        .from(recipes)
+        .where(eq(recipes.id, next))
+        .get();
+      if (!row) break;
+      path.push({ id: next, type: row.type });
+      next = row.parentId;
+    }
+    const last = path.at(-1);
+    if (!last) throw new Error(`Recipe not found: ${id}`);
+    if (path.length === 1) return id;
+    path.forEach((row, index) => {
+      const before = path[index - 1];
+      tx.update(recipes)
+        .set({
+          parentRecipeId: before?.id ?? null,
+          variantType: before ? (before.type ?? 'personal') : null,
+        })
+        .where(eq(recipes.id, row.id))
+        .run();
+    });
+    return last.id;
+  });
 }
 
 /**

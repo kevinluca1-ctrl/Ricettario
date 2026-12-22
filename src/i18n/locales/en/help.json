@@ -61,7 +61,7 @@
       "title": "Improve a recipe",
       "a": "The AI suggests improvements for the preparation.",
       "b": "You decide for every suggestion whether to use it.",
-      "c": "A variant of its own is saved, the original stays."
+      "c": "Save the result as a variant, or change the recipe itself."
     },
     "illustrate": {
       "title": "Pictures for the steps",

@@ -12,11 +12,16 @@ import { lightTheme } from '@/theme';
 
 const mockParams = { id: '' };
 const mockReplace = jest.fn();
+const mockBack = jest.fn();
 const mockOptimize = jest.fn();
 let mockEmail: string | null = 'me@example.com';
 
 jest.mock('expo-router', () => ({
-  router: { replace: (...args: unknown[]) => mockReplace(...args) },
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    canGoBack: () => true,
+    back: () => mockBack(),
+  },
   useLocalSearchParams: () => mockParams,
   Stack: { Screen: () => null },
 }));
@@ -68,6 +73,7 @@ describe('optimize method screen', () => {
   beforeEach(() => {
     mockOptimize.mockReset();
     mockReplace.mockReset();
+    mockBack.mockReset();
     mockEmail = 'me@example.com';
     mockOptimize.mockResolvedValue({ ok: true, data: METHOD });
   });
@@ -101,6 +107,44 @@ describe('optimize method screen', () => {
     ]);
   });
 
+  const press = (testID: string) => act(async () => fireEvent.press(screen.getByTestId(testID)));
+  const suggestAndPick = async (as: string) => {
+    const db = await open();
+    await press('optimize-run');
+    await waitFor(() => expect(screen.getByTestId('optimize-result')).toBeTruthy());
+    expect(screen.getByTestId('optimize-as-variant')).toBeChecked();
+    await press(`optimize-as-${as}`);
+    await press('optimize-save');
+    return db;
+  };
+  const textsOf = (db: Awaited<ReturnType<typeof open>>, id: string) =>
+    getRecipe(db, id)?.steps.map((step) => step.text);
+  const OLD = ['Heat the oven.', 'Roast the chicken.'];
+  const NEW = ['Roast until the core reaches 75 C.', 'Heat the oven.'];
+
+  it('overwrites the recipe itself, but only after asking', async () => {
+    const db = await suggestAndPick('replace');
+    expect(textsOf(db, mockParams.id)).toEqual(OLD);
+    const stepIds = getRecipe(db, mockParams.id)?.steps.map((step) => step.id);
+    await press('optimize-replace-confirm');
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(textsOf(db, mockParams.id)).toEqual(NEW);
+    // The steps keep their identity, so their photos stay with them.
+    expect(getRecipe(db, mockParams.id)?.steps.map((step) => step.id)).toEqual(
+      [...(stepIds ?? [])].reverse(),
+    );
+    expect(listRecipes(db).map((row) => row.title)).toEqual(['Roast chicken']);
+  });
+
+  it('changes the recipe and keeps the old one as a variant', async () => {
+    const db = await suggestAndPick('keepOld');
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(textsOf(db, mockParams.id)).toEqual(NEW);
+    const old = listRecipes(db).find((row) => row.title === 'Roast chicken (before)');
+    expect(old?.parentRecipeId).toBe(mockParams.id);
+    expect(textsOf(db, old?.id ?? '')).toEqual(OLD);
+  });
+
   it('keeps the original text of a step the user does not accept', async () => {
     const db = await open();
     await act(async () => fireEvent.press(screen.getByTestId('optimize-run')));
@@ -127,7 +171,7 @@ describe('optimize method screen', () => {
 });
 
 describe('optimize screen: failed save', () => {
-  it('leaves no half-made copy behind when the change is refused', async () => {
+  it.each(['variant', 'keepOld'])('leaves no half-made copy behind (%s)', async (as) => {
     mockEmail = 'me@example.com';
     mockOptimize.mockResolvedValue({
       ok: true,
@@ -142,8 +186,10 @@ describe('optimize screen: failed save', () => {
     const db = await open();
     await act(async () => fireEvent.press(screen.getByTestId('optimize-run')));
     await waitFor(() => expect(screen.getByTestId('optimize-result')).toBeTruthy());
+    await act(async () => fireEvent.press(screen.getByTestId(`optimize-as-${as}`)));
     await act(async () => fireEvent.press(screen.getByTestId('optimize-save')));
     await waitFor(() => expect(screen.getByTestId('optimize-save-failed')).toBeTruthy());
     expect(listRecipes(db)).toHaveLength(1);
+    expect(getRecipe(db, mockParams.id)?.steps[1]?.text).toBe('Roast the chicken.');
   });
 });

@@ -33,3 +33,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0027 | [Extra spaces are taken out when a text is saved](0027-extra-spaces-are-removed-on-save.md)                                                    | Accepted |
 | 0028 | [One import for recipes, variants and translations](0028-one-import-for-recipes-variants-and-translations.md)                                  | Accepted |
 | 0029 | [The guide teaches with one example, and the AI keeps quiet](0029-the-guide-teaches-with-one-example.md)                                       | Accepted |
+| 0030 | [The user chooses the main recipe, and may overwrite it](0030-the-user-chooses-the-main-recipe.md)                                             | Accepted |

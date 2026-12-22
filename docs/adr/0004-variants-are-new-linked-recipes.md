@@ -13,6 +13,7 @@ If changing the copy fails, the copy is deleted so no half-made recipe is left b
 
 ## Consequences
 
-- The original is untouched by every variant flow (optimize, diet, personal).
+- The original is untouched when a variant is made (optimize, diet, personal). Since ADR-0030 the
+  optimizer can also change the recipe itself, when the user chooses that.
 - Step photos follow their step by index when a method is rewritten.
 - Since ADR-0028 a variant can also come from an import instead of a copy.

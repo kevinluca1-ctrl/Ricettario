@@ -19,7 +19,7 @@ Last updated: 2026-12-22 (all documentation revised)
 
 ## What is open
 
-1. **Phone checks 88 to 112** in docs/AUDIT.md (shared files and all of Phase 16). Phase 16 was only
+1. **Phone checks 88 to 116** in docs/AUDIT.md (shared files and all of Phase 16). Phase 16 was only
    looked at in the browser, and the AI chapters of the guide only up to signing in.
 2. The acceptance run of Phase 3: ten inputs, among them a handwritten recipe in German and one in
    Italian.
@@ -33,6 +33,7 @@ Last updated: 2026-12-22 (all documentation revised)
 | ----------------------- | ------------------------------------------------------------------------------- | -------------------- |
 | Database, repositories  | `src/db/`                                                                       | ADR-0001             |
 | AI: requests and rules  | `src/features/import/ai/`, function in `supabase/functions/ai-extract-recipe/`  | ADR-0002, 0003, 0010 |
+| Variants, main recipe   | `src/db/repositories/variants.ts`, `src/features/recipes/`                      | ADR-0004, 0030       |
 | Import, all sources     | `src/features/import/`, start screen `app/recipe/import.tsx`                    | ADR-0015, 0028       |
 | Step photos of websites | `src/features/import/stepImages.ts`                                             | ADR-0026             |
 | Titles, marks in steps  | `src/features/titles/`, `src/features/recipes/mentions.ts`                      | ADR-0023, 0024       |

@@ -10,7 +10,7 @@ import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories
 import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
 import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
-import { getVariantGroup } from '@/db/repositories/variants';
+import { differenceOf, getVariantGroup, makeMainRecipe } from '@/db/repositories/variants';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
@@ -34,6 +34,7 @@ import { RecipeLanguages } from '@/features/translation/components/RecipeLanguag
 import { useRecipeView } from '@/features/translation/useRecipeView';
 import { useTitleChoice, useViewTitles } from '@/features/titles/useTitles';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
+import { useVariantLabel } from '@/features/recipes/useVariantLabel';
 import { spacing } from '@/theme';
 import { targetParams } from '@/features/import/target';
 import { emptyFields } from '@/features/recipes/fillWithAi';
@@ -42,7 +43,7 @@ import { requestTrash } from '@/features/trash/requestTrash';
 import { listTopRecipeIds, removeTopRecipe } from '@/db/repositories/profile';
 import { useAddToTopTen } from '@/features/profile/useTopTen';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { ActionSheet, BottomBar, Section } from '@/ui';
+import { ActionSheet, BottomBar, ChoiceSheet, Section } from '@/ui';
 
 /** Scroll distance after which the photo no longer sits behind the bar. */
 const SOLID_BAR_AT = 220;
@@ -98,6 +99,10 @@ function RecipeDetail({ id, lang, share }: Params) {
   const [menuOpen, setMenuOpen] = useState(false);
   useGuideFact('menu', menuOpen ? 'recipe' : null);
   const [variantOpen, setVariantOpen] = useState(false);
+  const kindOf = useVariantLabel();
+  const [choosingMain, setChoosingMain] = useState(false);
+  // The new main recipe and the one before it, for the message with its way back.
+  const [mainChange, setMainChange] = useState<{ name: string; before: string } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   // Back from translating for the share dialog: open it again, once.
   const [reopened, setReopened] = useState<string | null>(null);
@@ -127,6 +132,12 @@ function RecipeDetail({ id, lang, share }: Params) {
   const newVariant = () => {
     setVariantFailed(false);
     setVariantOpen(true);
+  };
+  const mainId = variantGroup[0]?.id ?? recipe.id;
+  const makeMain = (next: string) => {
+    if (next === mainId) return;
+    const before = mutate((db) => makeMainRecipe(db, next));
+    setMainChange({ name: variantGroup.find((row) => row.id === next)?.title ?? '', before });
   };
   const openPantryCheck = () =>
     router.push({
@@ -266,6 +277,25 @@ function RecipeDetail({ id, lang, share }: Params) {
               onPress: newVariant,
               testID: 'menu-variant',
             },
+            ...(variantGroup.length > 1
+              ? [
+                  recipe.id === mainId
+                    ? {
+                        key: 'main',
+                        icon: 'swap-vertical',
+                        title: t('variant.chooseMain'),
+                        onPress: () => setChoosingMain(true),
+                        testID: 'menu-choose-main',
+                      }
+                    : {
+                        key: 'main',
+                        icon: 'arrow-up-bold-circle-outline',
+                        title: t('variant.makeMain'),
+                        onPress: () => makeMain(recipe.id),
+                        testID: 'menu-make-main',
+                      },
+                ]
+              : []),
           ],
           [
             ...(hasGaps
@@ -347,7 +377,7 @@ function RecipeDetail({ id, lang, share }: Params) {
               <VariantStrip
                 members={variantGroup}
                 currentId={recipe.id}
-                summary={shown.recipe.variantSummary}
+                summary={differenceOf(shown.recipe)}
                 onSelect={(next) => router.setParams({ id: next, share: undefined })}
                 onCreate={newVariant}
               />
@@ -458,6 +488,33 @@ function RecipeDetail({ id, lang, share }: Params) {
       >
         {topMessage ?? ''}
       </Snackbar>
+
+      <Snackbar
+        visible={mainChange !== null}
+        onDismiss={() => setMainChange(null)}
+        duration={6000}
+        wrapperStyle={styles.aboveBar}
+        action={{
+          label: tc('trash.undo'),
+          onPress: () => {
+            if (mainChange) mutate((db) => makeMainRecipe(db, mainChange.before));
+          },
+        }}
+      >
+        {t('variant.isMain', { title: mainChange?.name ?? '' })}
+      </Snackbar>
+      <ChoiceSheet
+        visible={choosingMain}
+        title={t('variant.chooseMain')}
+        value={mainId}
+        options={variantGroup.map((row) => ({
+          value: row.id,
+          label: t('variant.choice', { title: row.title, kind: kindOf(row) }),
+          testID: `main-${row.id}`,
+        }))}
+        onChange={makeMain}
+        onDismiss={() => setChoosingMain(false)}
+      />
 
       {shareOpen ? (
         <ShareTextDialog

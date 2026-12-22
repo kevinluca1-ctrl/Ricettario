@@ -360,8 +360,7 @@
     "cancel": "Annulla",
     "creating": "Creazione della variante…",
     "failed": "Non è stato possibile creare la variante.",
-    "group": "Originale e varianti",
-    "original": "Originale",
+    "group": "Ricetta principale e varianti",
     "difference": "Cosa cambia: {{text}}",
     "start": "Da cosa partire?",
     "starts": {
@@ -369,7 +368,12 @@
       "import": "Importazione"
     },
     "explainImport": "Poi scegli la fonte: link, testo, foto, file, dettatura o IA. Il risultato viene collegato a questa ricetta. L'originale resta com'è.",
-    "next": "Continua"
+    "next": "Continua",
+    "main": "Ricetta principale",
+    "makeMain": "Rendila la ricetta principale",
+    "chooseMain": "Scegli la ricetta principale",
+    "isMain": "{{title}} è ora la ricetta principale.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Meno porzioni",
@@ -680,7 +684,7 @@
   "optimize": {
     "menu": "Ottimizza il procedimento con l'IA",
     "title": "Ottimizza il procedimento",
-    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo e alla fine decidi se creare una variante o modificare questa ricetta.",
     "run": "Suggerisci miglioramenti",
     "working": "Sto pensando...",
     "noSteps": "Questa ricetta non ha passaggi da ottimizzare.",
@@ -692,11 +696,31 @@
     "accept": "Usa il suggerimento",
     "minutes_one": "{{count}} minuto",
     "minutes_other": "{{count}} minuti",
-    "save": "Salva come variante",
+    "save": "Salva",
     "saveNote": "I passaggi che non accetti mantengono il testo originale.",
-    "saveFailed": "Non è stato possibile salvare la variante. Riprova.",
+    "saveFailed": "Non ha funzionato e la ricetta è rimasta invariata. Riprova.",
     "variantTitle": "{{title}} (ottimizzata)",
-    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano."
+    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano.",
+    "saveAs": "Dove salvare?",
+    "oldTitle": "{{title}} (prima)",
+    "oldSummary": "Il procedimento prima dell'ottimizzazione con l'IA.",
+    "replaceTitle": "Sovrascrivere la ricetta?",
+    "replaceBody": "Il procedimento attuale di «{{title}}» andrà perso. Ingredienti, foto e tutto il resto rimangono.",
+    "replaceConfirm": "Sovrascrivi",
+    "saveOptions": {
+      "variant": {
+        "title": "Come nuova variante",
+        "body": "Questa ricetta resta com'è."
+      },
+      "keepOld": {
+        "title": "Modifica la ricetta, conserva la vecchia",
+        "body": "La ricetta attuale diventa una variante."
+      },
+      "replace": {
+        "title": "Sovrascrivi la ricetta",
+        "body": "Il procedimento attuale viene sostituito."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Crea una variante dietetica con l'IA",

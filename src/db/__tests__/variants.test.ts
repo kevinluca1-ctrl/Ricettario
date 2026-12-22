@@ -8,7 +8,7 @@ import {
   toRecipeInput,
   updateRecipe,
 } from '../repositories/recipes';
-import { createVariant, getVariantGroup } from '../repositories/variants';
+import { createVariant, getVariantGroup, makeMainRecipe } from '../repositories/variants';
 import { runSeed } from '../seed';
 import { withoutStepIds } from '../testing/recipeInput';
 import { createTestDb } from '../testing/testDb';
@@ -235,4 +235,48 @@ it('keeps equipment and the nutrition flag in the recipe and its variants', asyn
   });
   expect(getRecipe(db, variant)?.recipe.appliances).toEqual(appliances);
   expect(getRecipe(db, variant)?.ingredients[1]?.includeInNutrition).toBe(true);
+});
+
+describe('main recipe of a group', () => {
+  const choice = { language: 'en', first: 'translated' } as const;
+  const setUp = async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const main = createRecipe(db, { title: 'Lasagna A', steps: [{ text: 'Bake.' }] });
+    const variant = (parent: string, title: string, variantType: 'dietary' | 'regional') =>
+      createVariant(db, parent, { variantType, title, variantSummary: `${title} differs` });
+    const vegan = variant(main, 'Lasagna B', 'dietary');
+    const south = variant(main, 'Lasagna C', 'regional');
+    const deep = variant(vegan, 'Lasagna D', 'regional');
+    return { db, main, vegan, south, deep };
+  };
+
+  it('puts a variant first, turns the old main recipe into its variant and loses nobody', async () => {
+    const { db, main, vegan, south, deep } = await setUp();
+    expect(makeMainRecipe(db, vegan)).toBe(main);
+    const group = getVariantGroup(db, south, choice);
+    expect(group[0]).toMatchObject({ id: vegan, variantType: null, variantSummary: null });
+    expect(group.find((row) => row.id === main)).toMatchObject({
+      parentRecipeId: vegan,
+      variantType: 'dietary',
+    });
+    expect(group.map((row) => row.id).sort()).toEqual([main, vegan, south, deep].sort());
+  });
+
+  it.each(['vegan', 'deep'] as const)('is undone exactly by switching back (%s)', async (key) => {
+    const ids = await setUp();
+    const before = getVariantGroup(ids.db, ids.main, choice);
+    const old = makeMainRecipe(ids.db, ids[key]);
+    expect(getVariantGroup(ids.db, ids.main, choice)[0]?.id).toBe(ids[key]);
+    makeMainRecipe(ids.db, old);
+    expect(getVariantGroup(ids.db, ids.main, choice)).toEqual(before);
+  });
+
+  it('changes nothing for the main recipe and refuses an unknown one', async () => {
+    const { db, main } = await setUp();
+    const before = getVariantGroup(db, main, choice);
+    expect(makeMainRecipe(db, main)).toBe(main);
+    expect(getVariantGroup(db, main, choice)).toEqual(before);
+    expect(() => makeMainRecipe(db, 'nope')).toThrow('Recipe not found');
+  });
 });

@@ -61,7 +61,7 @@
       "title": "Migliorare una ricetta",
       "a": "L'IA propone miglioramenti per la preparazione.",
       "b": "Decidi tu per ogni proposta se usarla.",
-      "c": "Si salva una variante, l'originale resta."
+      "c": "Salva il risultato come variante o modifica la ricetta stessa."
     },
     "illustrate": {
       "title": "Immagini per i passaggi",

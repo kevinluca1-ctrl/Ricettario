@@ -21,6 +21,11 @@ A new Recipe linked to a parent (regional, dietary or personal). Made by copying
 and changing the copy, or imported from any source. The parent is never edited.
 _Avoid_: Version (suggests an edit history), Fork.
 
+**Main recipe**:
+The recipe of a group that has no parent. The overview shows it, its Variants are folded into it. The
+user can hand the role to any Variant (ADR-0030).
+_Avoid_: Original, Base version.
+
 **Supplied data**:
 What the user typed, what the source page or file said, or what an open database holds.
 It always outranks a Suggestion for exactly what it covers.

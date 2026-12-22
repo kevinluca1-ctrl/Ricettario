@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RecipeDetailScreen from '../../app/recipe/[id]/index';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { createRecipe } from '@/db/repositories/recipes';
-import { createVariant } from '@/db/repositories/variants';
+import { createVariant, getVariantGroup } from '@/db/repositories/variants';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -21,7 +21,10 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: () => undefined,
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
+      options.headerRight?.() ?? null,
+  },
 }));
 
 const metrics = {
@@ -74,4 +77,47 @@ it('shows the original and its variants under the title and switches between the
 it('shows no strip for a recipe without variants', async () => {
   await show(createRecipe(db, { title: 'Tiramisu' }));
   expect(screen.queryByTestId('variant-strip')).toBeNull();
+});
+
+describe('main recipe', () => {
+  const press = (testID: string) => act(async () => fireEvent.press(screen.getByTestId(testID)));
+  const mainOf = (id: string) =>
+    getVariantGroup(db, id, { language: 'en', first: 'translated' })[0]?.id;
+  const pair = () => {
+    const parent = createRecipe(db, { title: 'Tiramisu' });
+    const child = createVariant(db, parent, {
+      variantType: 'personal',
+      title: 'Tiramisu with berries',
+      variantSummary: null,
+    });
+    return { parent, child };
+  };
+
+  it('makes the open variant the main recipe, with a way back', async () => {
+    const { parent, child } = pair();
+    await show(child);
+    await press('recipe-menu');
+    await press('menu-make-main');
+    expect(mainOf(parent)).toBe(child);
+    expect(screen.getByText('Tiramisu with berries is now the main recipe.')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText('Undo')));
+    expect(mainOf(parent)).toBe(parent);
+  });
+
+  it('lets the main recipe hand over to one of its variants', async () => {
+    const { parent, child } = pair();
+    await show(parent);
+    await press('recipe-menu');
+    await press('menu-choose-main');
+    expect(screen.getByTestId(`main-${parent}`)).toBeChecked();
+    await press(`main-${child}`);
+    expect(mainOf(parent)).toBe(child);
+  });
+
+  it('offers neither for a recipe without variants', async () => {
+    await show(createRecipe(db, { title: 'Tiramisu' }));
+    await press('recipe-menu');
+    expect(screen.queryByTestId('menu-make-main')).toBeNull();
+    expect(screen.queryByTestId('menu-choose-main')).toBeNull();
+  });
 });
