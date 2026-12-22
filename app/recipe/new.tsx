@@ -12,22 +12,26 @@ import { numberToInput } from '@/features/recipes/format';
 import { toFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { usualServings } from '@/features/suggestions/archiveHabits';
+import { normalizeName } from '@/features/suggestions/match';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
 export default function NewRecipeScreen() {
   const { language } = useLanguage();
   const db = useDb();
   const mutate = useDbMutation();
-  // From Discover: a dish of the library, or only a name.
+  // A dish of the library (from Discover), a typed name, or both: then the typed name counts.
   const params = useLocalSearchParams<{ dish?: string; title?: string } & TargetParams>();
   const { dish: dishId, title } = params;
   const [target] = useState(() => targetFrom(params, (id) => getRecipe(db, id) !== null));
   // A new recipe starts with the servings most of the user's recipes have (F58).
   const [initialValues] = useState(() => {
     const dish = dishId ? listDishes(db).find((row) => row.id === dishId) : undefined;
+    const libraryName = dish ? localizedName(dish.names, language) : '';
+    const typed = title?.trim() ?? '';
     const values = {
       ...toFormValues(null, language),
-      title: dish ? localizedName(dish.names, language) : (title ?? ''),
+      // "carbonara" is written like in the library; "Omas Linsensuppe" stays.
+      title: typed && normalizeName(typed) !== normalizeName(libraryName) ? typed : libraryName,
       ...(dish
         ? {
             dishLocalName: dish.names.local ?? '',

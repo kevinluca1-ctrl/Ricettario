@@ -12,8 +12,9 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
+let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   router: { replace: jest.fn() },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
@@ -45,6 +46,22 @@ describe('suggestions learn from the own archive', () => {
   beforeEach(async () => {
     db = await createTestDb();
     runSeed(db);
+  });
+  afterEach(() => {
+    mockParams = {};
+  });
+
+  // Found in the last check before 1.0: "Linsensuppe" was saved as "Linseneintopf".
+  it('keeps the typed name when the library knows the dish', async () => {
+    mockParams = { dish: 'linsensuppe', title: 'Omas Linsensuppe' };
+    await openNewRecipe(db);
+    expect(screen.getByTestId('field-title').props.value).toBe('Omas Linsensuppe');
+  });
+
+  it('writes a dish of the library like the library does', async () => {
+    mockParams = { dish: 'linsensuppe', title: 'lentil stew' };
+    await openNewRecipe(db);
+    expect(screen.getByTestId('field-title').props.value).toBe('Lentil stew');
   });
 
   it('starts a new recipe with the usual servings', async () => {

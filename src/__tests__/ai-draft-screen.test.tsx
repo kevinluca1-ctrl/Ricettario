@@ -198,7 +198,7 @@ describe('starting a new recipe', () => {
     await press('add-recipe');
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/recipe/new',
-      params: { dish: 'carbonara' },
+      params: { dish: 'carbonara', title: expect.stringMatching(/carbonara/i) },
     });
   });
 

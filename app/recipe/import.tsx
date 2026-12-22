@@ -680,7 +680,9 @@ export default function ImportRecipeScreen() {
         : router.replace({
             pathname: '/recipe/new',
             params: {
-              ...(dish ? { dish: dish.id } : { title: name.trim() }),
+              // The library adds what it knows of the dish; the name stays as typed.
+              ...(dish ? { dish: dish.id } : {}),
+              title: name.trim(),
               ...targetParams(target),
             },
           });

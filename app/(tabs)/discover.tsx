@@ -312,8 +312,9 @@ const styles = StyleSheet.create({
   },
   strip: { paddingTop: spacing.sm },
   block: { paddingHorizontal: spacing.md, paddingTop: 12, gap: 12 },
-  buttons: { flexDirection: 'row', gap: spacing.sm },
-  half: { flex: 1 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  // Side by side when both fit, otherwise below each other.
+  half: { flexGrow: 1 },
   start: { alignSelf: 'flex-start' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

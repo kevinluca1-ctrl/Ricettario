@@ -53,7 +53,8 @@ export default function CookingModeScreen() {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
-  useKeepAwake();
+  // Leaving at once, before the screen lock is off, is fine.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
 
   const view = useRecipeView(id, lang);
   const { shown: detail, language: readIn } = view;

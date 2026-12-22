@@ -17,7 +17,7 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { tidyText } from '@/lib/tidyText';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 import { Check, Chip, RevealScroll, Segmented, SwitchRow } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   quantity: { flex: 1 },
-  unitButton: { flex: 1, borderRadius: 4 },
+  unitButton: { flex: 1, borderRadius: radius.full },
   unitButtonContent: { flexDirection: 'row-reverse', minHeight: 48 },
   unitMenu: { maxHeight: 380 },
   unitGroup: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, opacity: 0.7 },
