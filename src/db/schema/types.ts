@@ -135,6 +135,8 @@ export const TRASH_KINDS = [
   'food',
   'store',
   'price',
+  'home',
+  'place',
 ] as const;
 export type TrashKind = (typeof TRASH_KINDS)[number];
 

@@ -4,7 +4,7 @@ import { useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   allRecipeNeedLines,
   ingredientFacts,
-  listInventory,
+  listStock,
   toStockItem,
 } from '@/db/repositories/pantry';
 
@@ -14,7 +14,7 @@ import { cookability, type Cookability } from './stock';
 export function useCookability(): ReadonlyMap<string, Cookability> {
   const db = useDb();
   const needsByRecipe = useDbQuery(allRecipeNeedLines);
-  const stockRows = useDbQuery(listInventory);
+  const stockRows = useDbQuery(listStock);
   return useMemo(() => {
     const stock = stockRows.map(toStockItem);
     const facts = ingredientFacts(db);

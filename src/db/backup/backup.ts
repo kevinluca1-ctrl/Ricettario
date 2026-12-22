@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
 import journal from '../migrations/meta/_journal.json';
+import { ensureHomes } from '../repositories/homes';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
 import { mapTrashPhotos, trashPhotoUris } from '../repositories/trash';
@@ -52,6 +53,8 @@ const TABLES: readonly TableSpec[] = [
   { name: 'recipe_ingredients', table: t.recipeIngredients },
   { name: 'recipe_steps', table: t.recipeSteps },
   { name: 'photos', table: t.photos },
+  { name: 'homes', table: t.homes },
+  { name: 'storage_places', table: t.storagePlaces },
   { name: 'inventory_items', table: t.inventoryItems },
   { name: 'shopping_items', table: t.shoppingItems },
   {
@@ -299,6 +302,8 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
     }
     // Backups older than the term library may still hold free-text values.
     migrateRecipeTermsToIds(tx);
+    // Backups from before homes have stock without a place.
+    ensureHomes(tx);
     rebuildAllRecipeFacts(tx);
   });
   return { previousPhotos };

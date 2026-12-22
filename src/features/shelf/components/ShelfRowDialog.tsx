@@ -1,19 +1,21 @@
 // One food from a photo of a shelf, opened to correct it: name and food, amount and place.
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
-import { STORAGE_LOCATIONS } from '@/db/schema/types';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import { AmountFields } from '@/features/pantry/components/AmountFields';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip, StableTextInput } from '@/ui';
+import { StableTextInput } from '@/ui';
 
+import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import type { WhereToPut } from '@/features/pantry/homes';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import type { ShelfRow } from '../shelf';
 
 type Props = {
@@ -33,7 +35,8 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
   const [suggest, setSuggest] = useState(false);
   const [quantity, setQuantity] = useState(numberToInput(row.quantity, language));
   const [unit, setUnit] = useState<string | null>(row.unit);
-  const [location, setLocation] = useState(row.location);
+  const places = usePlaces();
+  const [where, setWhere] = useState<WhereToPut>(row);
 
   const parsed = parseQuantity(quantity);
   const quantityBad = !parsed.ok || (parsed.value !== null && parsed.value <= 0);
@@ -52,7 +55,8 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
       taught: picked !== null,
       quantity: amount,
       unit: amount === null ? null : (unit ?? 'pc'),
-      location,
+      location: where.location,
+      placeId: where.placeId,
       include: true,
     });
   };
@@ -98,18 +102,12 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
               testID="shelf-line-amount"
             />
             <Text variant="titleSmall">{t('dialog.location')}</Text>
-            <View style={styles.chips}>
-              {STORAGE_LOCATIONS.map((place) => (
-                <Chip
-                  key={place}
-                  selected={location === place}
-                  onPress={() => setLocation(place)}
-                  testID={`shelf-line-place-${place}`}
-                >
-                  {t(`locations.${place}`)}
-                </Chip>
-              ))}
-            </View>
+            <PlacePicker
+              from={places}
+              value={where}
+              onChange={setWhere}
+              testID="shelf-line-place"
+            />
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

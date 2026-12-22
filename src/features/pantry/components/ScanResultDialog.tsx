@@ -11,7 +11,7 @@ import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
 import type { ShoppingRow } from '@/db/repositories/pantry';
 import type { StoreRow } from '@/db/repositories/prices';
-import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
+import type { StorageLocation } from '@/db/schema/types';
 import { displayGtin, parseGtin } from '@/features/barcode/gtin';
 import { countryName, issuerOf } from '@/features/barcode/regions';
 import type { ScanDraft } from '@/features/barcode/resolve';
@@ -26,6 +26,9 @@ import { defaultLocation } from '../aisles';
 import { isoDateIn } from '../stock';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
+import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import type { WhereToPut } from '@/features/pantry/homes';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import { NO_STORE, StorePicker, type StoreChoice } from './StorePicker';
 
 export type ScanAnswer = {
@@ -38,6 +41,7 @@ export type ScanAnswer = {
   /** Into the stock, or tick off the matching line on the shopping list. */
   destination: 'stock' | 'list';
   location: StorageLocation;
+  placeId: string | null;
   expiresOn: string | null;
 };
 
@@ -88,9 +92,10 @@ function Content({
   );
   const [destination, setDestination] = useState<'stock' | 'list'>(line ? 'list' : 'stock');
   const linked = all.find((ingredient) => ingredient.id === ingredientId) ?? null;
-  const [location, setLocation] = useState<StorageLocation>(
-    defaultLocation(linked?.category ?? null),
-  );
+  const places = usePlaces();
+  const [where, setWhere] = useState<WhereToPut>({
+    location: defaultLocation(linked?.category ?? null),
+  });
   const [expires, setExpires] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -137,7 +142,8 @@ function Content({
       priceCents: priceCents ?? null,
       store,
       destination,
-      location,
+      location: where.location,
+      placeId: where.placeId ?? null,
       expiresOn: expires.trim() === '' ? null : expires.trim(),
     });
   };
@@ -197,7 +203,7 @@ function Content({
               onPick={(food, foodName) => {
                 setFoodText(foodName);
                 setIngredientId(food.id);
-                setLocation(defaultLocation(food.category));
+                setWhere({ location: defaultLocation(food.category) });
                 setSuggest(false);
               }}
             />
@@ -249,18 +255,7 @@ function Content({
             {destination === 'stock' ? (
               <>
                 <Text variant="labelLarge">{t('dialog.location')}</Text>
-                <View style={styles.chips}>
-                  {STORAGE_LOCATIONS.map((place) => (
-                    <Chip
-                      key={place}
-                      selected={location === place}
-                      onPress={() => setLocation(place)}
-                      testID={`scan-place-${place}`}
-                    >
-                      {t(`locations.${place}`)}
-                    </Chip>
-                  ))}
-                </View>
+                <PlacePicker from={places} value={where} onChange={setWhere} testID="scan-place" />
                 <Text variant="labelLarge">{t('scan.keeps')}</Text>
                 <View style={styles.chips}>
                   {KEEPS.map((days) => (

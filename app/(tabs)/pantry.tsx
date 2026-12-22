@@ -11,8 +11,8 @@ import {
   addHouseholdToShopping,
   addInventoryItem,
   addToShopping,
-  listInventory,
-  listShopping,
+  listStock,
+  listShoppingNow,
   markBought,
   moveInventory,
   moveCheckedToInventory,
@@ -30,14 +30,16 @@ import {
   setAisle,
 } from '@/db/repositories/prices';
 import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
-import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
+import { HomeSwitcher } from '@/features/pantry/components/HomeSwitcher';
+import { PLACE_ICONS } from '@/features/pantry/placeIcons';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import { exportLabels } from '@/features/export/labels';
 import { shoppingToText } from '@/features/export/recipeText';
 import { BoughtDialog, type BoughtAnswer } from '@/features/pantry/components/BoughtDialog';
 import { InventoryDialog } from '@/features/pantry/components/InventoryDialog';
 import { aisleFinder } from '@/features/pantry/aisles';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
-import { PLACE_ICONS, StockList } from '@/features/pantry/components/StockList';
+import { StockList } from '@/features/pantry/components/StockList';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -71,12 +73,13 @@ export default function PantryScreen() {
   const [editing, setEditing] = useState<InventoryRow | null | undefined>(undefined);
   const [message, setMessage] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [place, setPlace] = useState<StorageLocation | null>(null);
+  const places = usePlaces();
+  const [placeId, setPlaceId] = useState<string | null>(null);
   const [boughtId, setBoughtId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState(false);
-  const allItems = useDbQuery(listInventory);
-  const allShopping = useDbQuery(listShopping);
+  const allItems = useDbQuery(listStock);
+  const allShopping = useDbQuery(listShoppingNow);
   const stores = useDbQuery(listStores);
   const facts = useDbQuery(listAisles);
   const [pickingStore, setPickingStore] = useState(false);
@@ -93,6 +96,12 @@ export default function PantryScreen() {
     void activateKeepAwakeAsync('shopping');
     return () => void deactivateKeepAwake('shopping');
   }, [segment]);
+
+  // Only while the lists of all homes are shown together does a line say whose it is.
+  const homeNameOf = (row: ShoppingRow) => {
+    const owner = places.home === null && places.homes.find((home) => home.id === row.homeId);
+    return owner ? places.homeName(owner) : null;
+  };
 
   const today = new Date();
   const openCount = shopping.filter((row) => !row.checked).length;
@@ -238,6 +247,13 @@ export default function PantryScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
       <View style={styles.segments}>
+        <HomeSwitcher
+          from={places}
+          onChange={() => {
+            selection.clear();
+            setPlaceId(null);
+          }}
+        />
         <Segmented
           value={segment}
           onChange={(next) => {
@@ -286,21 +302,21 @@ export default function PantryScreen() {
                 contentContainerStyle={styles.chips}
               >
                 <Chip
-                  selected={place === null}
-                  onPress={() => setPlace(null)}
+                  selected={placeId === null}
+                  onPress={() => setPlaceId(null)}
                   testID="stock-place-all"
                 >
                   {t('allPlaces')}
                 </Chip>
-                {STORAGE_LOCATIONS.map((where) => (
+                {places.places.map((place) => (
                   <Chip
-                    key={where}
-                    icon={PLACE_ICONS[where]}
-                    selected={place === where}
-                    onPress={() => setPlace(place === where ? null : where)}
-                    testID={`stock-place-${where}`}
+                    key={place.id}
+                    icon={PLACE_ICONS[place.kind]}
+                    selected={placeId === place.id}
+                    onPress={() => setPlaceId(placeId === place.id ? null : place.id)}
+                    testID={`stock-place-${places.keyOf(place)}`}
                   >
-                    {t(`locations.${where}`)}
+                    {places.placeName(place)}
                   </Chip>
                 ))}
               </ScrollView>
@@ -308,7 +324,8 @@ export default function PantryScreen() {
                 items={items}
                 today={today}
                 query={query}
-                place={place}
+                placeId={placeId}
+                places={places}
                 householdOn={householdOn}
                 onEdit={setEditing}
                 selection={selection}
@@ -326,6 +343,7 @@ export default function PantryScreen() {
               aisleFor={aisleFor}
               onOpen={(item) => setBoughtId(item.id)}
               householdOn={householdOn}
+              homeNameOf={homeNameOf}
               onAdd={(entry) =>
                 entry.household
                   ? addHouseholdToShopping(db, entry.name)
@@ -433,6 +451,7 @@ export default function PantryScreen() {
       />
       <InventoryDialog
         item={editing}
+        defaultPlaceId={placeId}
         householdOn={householdOn}
         onDismiss={() => setEditing(undefined)}
         onSave={(entered) => {
@@ -476,15 +495,17 @@ export default function PantryScreen() {
           setBoughtId(null);
         }}
       />
-      <ChoiceSheet<StorageLocation | ''>
+      <ChoiceSheet
         visible={moving}
         title={t('moveTo')}
         value=""
-        options={STORAGE_LOCATIONS.map((where) => ({
-          value: where,
-          label: t(`locations.${where}`),
-          testID: `move-${where}`,
-        }))}
+        options={places.homes
+          .flatMap((home) => home.places)
+          .map((place) => ({
+            value: place.id,
+            label: places.placeName(place, true),
+            testID: `move-${places.keyOf(place)}`,
+          }))}
         onChange={(where) => {
           if (where) moveInventory(db, selection.ids, where);
           selection.clear();

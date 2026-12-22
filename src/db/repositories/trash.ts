@@ -10,6 +10,7 @@ import * as schema from '../schema/tables';
 import type { TrashKind, TrashPayload } from '../schema/types';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
+import { ensureHomes } from './homes';
 import { deleteRecipePhoto, setCoverPhoto } from './photos';
 
 /** After this many days a deleted thing is gone for good. */
@@ -29,6 +30,8 @@ const TABLE_OF: Record<TrashKind, SQLiteTable> = {
   food: schema.ingredients,
   store: schema.stores,
   price: schema.priceRecords,
+  home: schema.homes,
+  place: schema.storagePlaces,
 };
 
 // Computed from the recipe itself and rebuilt when it comes back.
@@ -243,6 +246,8 @@ export function restoreFromTrash(db: AppDb, trashIds: readonly string[]): Restor
       tx.delete(trashItems).where(eq(trashItems.id, item.id)).run();
       result.restored += 1;
     }
+    // Stock whose place is gone for good goes to the usual place of the first home.
+    ensureHomes(tx);
   });
   return result;
 }

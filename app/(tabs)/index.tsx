@@ -55,7 +55,7 @@ import {
   type VocabularyEntry,
 } from '@/features/search/understandQuery';
 import { ShareCollectionSheet } from '@/features/export/components/ShareCollectionSheet';
-import { addToShopping, listInventory, missingForRecipes } from '@/db/repositories/pantry';
+import { addToShopping, listStock, missingForRecipes } from '@/db/repositories/pantry';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { spacing } from '@/theme';
 import { Chip, EmptyState, SearchField, SelectionBar, useSelection, type SheetAction } from '@/ui';
@@ -201,7 +201,7 @@ export default function RecipeListScreen() {
   const chosen = entries.filter((entry) => selection.has(entry.recipe.id));
   const allFavorites = chosen.every((entry) => entry.recipe.isFavorite);
   const addMissing = () => {
-    const lines = missingForRecipes(db, selection.ids, listInventory(db));
+    const lines = missingForRecipes(db, selection.ids, listStock(db));
     addToShopping(db, lines);
     setMessage(
       lines.length > 0 ? t('list.addedMissing', { count: lines.length }) : t('list.nothingMissing'),

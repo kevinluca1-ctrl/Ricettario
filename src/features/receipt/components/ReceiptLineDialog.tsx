@@ -6,7 +6,6 @@ import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native
 import { useTranslation } from 'react-i18next';
 
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
-import { STORAGE_LOCATIONS } from '@/db/schema/types';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import { AmountFields } from '@/features/pantry/components/AmountFields';
 import { parsePriceCents } from '@/features/pantry/components/BoughtDialog';
@@ -16,6 +15,9 @@ import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
 import { Chip, StableTextInput } from '@/ui';
 
+import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import type { WhereToPut } from '@/features/pantry/homes';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import type { ReceiptRow, RowKind } from '../receipt';
 
 const KINDS: readonly { kind: RowKind; key: 'foodKind' | 'householdKind' | 'ignoreKind' }[] = [
@@ -49,7 +51,8 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
   const [price, setPrice] = useState(
     row.lineCents === null ? '' : numberToInput(row.lineCents / 100, language),
   );
-  const [location, setLocation] = useState(row.location);
+  const places = usePlaces();
+  const [where, setWhere] = useState<WhereToPut>(row);
 
   const parsedCount = parseQuantity(count);
   const countBad = !parsedCount.ok || parsedCount.value === null || parsedCount.value <= 0;
@@ -78,7 +81,8 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
       packQuantity: amount,
       unit: amount === null ? null : (unit ?? 'pc'),
       lineCents: priceCents ?? null,
-      location,
+      location: where.location,
+      placeId: where.placeId,
     });
   };
 
@@ -172,18 +176,12 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
             />
 
             <Text variant="titleSmall">{t('dialog.location')}</Text>
-            <View style={styles.chips}>
-              {STORAGE_LOCATIONS.map((place) => (
-                <Chip
-                  key={place}
-                  selected={location === place}
-                  onPress={() => setLocation(place)}
-                  testID={`receipt-line-place-${place}`}
-                >
-                  {t(`locations.${place}`)}
-                </Chip>
-              ))}
-            </View>
+            <PlacePicker
+              from={places}
+              value={where}
+              onChange={setWhere}
+              testID="receipt-line-place"
+            />
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

@@ -91,7 +91,8 @@
     "swap": "Zu Hause als Ersatz: {{names}}",
     "swapAmount": "{{name}} (andere Menge)",
     "missingTitle": "Fehlt noch",
-    "haveTitle": "Zu Hause"
+    "haveTitle": "Zu Hause",
+    "home": "Geprüft mit: {{name}}"
   },
   "price": {
     "title": "Preis notieren",
@@ -354,5 +355,38 @@
       "other": "Sonstiges"
     }
   },
-  "moveTo": "Wohin umräumen?"
+  "moveTo": "Wohin umräumen?",
+  "homes": {
+    "title": "Zuhause und Lagerorte",
+    "unnamed": "Zuhause",
+    "all": "Alle Wohnungen",
+    "switch": "Welche Wohnung?",
+    "manage": "Zuhause und Lagerorte bearbeiten",
+    "intro": "Jedes Zuhause hat seinen eigenen Vorrat und seine eigene Einkaufsliste. Füge hinzu, was du hast, zum Beispiel den Gefrierschrank im Keller.",
+    "placeAt": "{{place}}, {{spot}}",
+    "placeCount_one": "{{count}} Lagerort",
+    "placeCount_other": "{{count}} Lagerorte",
+    "itemCount_one": "{{count}} Eintrag",
+    "itemCount_other": "{{count}} Einträge",
+    "addHome": "Zuhause hinzufügen",
+    "renameHome": "Zuhause bearbeiten",
+    "editHome": "{{name}} bearbeiten",
+    "homeName": "Name",
+    "homeNameHint": "z. B. Ferienwohnung",
+    "addPlace": "Lagerort hinzufügen",
+    "editPlace": "Lagerort bearbeiten",
+    "kind": "Art",
+    "spot": "Wo steht er?",
+    "spots": {
+      "kitchen": "Küche",
+      "basement": "Keller",
+      "garage": "Garage",
+      "storeroom": "Abstellraum"
+    },
+    "spotOther": "Anderer Ort (optional)",
+    "placeName": "Eigener Name (optional)",
+    "deleteHomeNote": "Vorräte darin: {{items}}, Zeilen auf der Einkaufsliste: {{lines}}. Sie gehen mit in den Papierkorb.",
+    "deletePlaceNote_one": "{{count}} Eintrag darin geht mit in den Papierkorb.",
+    "deletePlaceNote_other": "{{count}} Einträge darin gehen mit in den Papierkorb."
+  }
 }

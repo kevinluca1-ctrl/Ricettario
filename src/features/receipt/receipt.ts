@@ -24,6 +24,8 @@ export type ReceiptRow = {
   taught: boolean;
   /** Where it goes at home. */
   location: Place;
+  /** The storage place the user chose; without it the first of that kind. */
+  placeId?: string | null;
   count: number;
   packQuantity: number | null;
   unit: string | null;

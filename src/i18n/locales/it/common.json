@@ -222,7 +222,9 @@
       "photo": "Foto",
       "food": "Ingrediente personale",
       "store": "Negozio",
-      "price": "Prezzo"
+      "price": "Prezzo",
+      "home": "Casa",
+      "place": "Posto"
     },
     "daysLeft_one": "ancora {{count}} giorno",
     "daysLeft_other": "ancora {{count}} giorni",

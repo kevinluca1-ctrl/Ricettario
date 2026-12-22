@@ -13,6 +13,8 @@ export type ShelfRow = {
   quantity: number | null;
   unit: string | null;
   location: Place;
+  /** The storage place; without it the first of that kind in the home. */
+  placeId?: string | null;
   confidence: Confidence;
   include: boolean;
   /** The stock item this food already has at home; ticking the row corrects its amount. */
@@ -24,13 +26,14 @@ export type KnownStock = {
   ingredientId: string | null;
   name: string;
   location: string;
+  placeId?: string | null;
 };
 
 const RANK: Record<Confidence, number> = { high: 0, medium: 1, low: 2 };
 
 /** The same food at home: in the same place first, else anywhere. */
 export function findExisting(
-  food: { ingredientId: string | null; name: string; location: string },
+  food: { ingredientId: string | null; name: string; location: string; placeId?: string | null },
   stock: readonly KnownStock[],
 ): string | null {
   const same = stock.filter((item) =>
@@ -38,7 +41,13 @@ export function findExisting(
       ? item.ingredientId === food.ingredientId
       : item.ingredientId === null && fold(item.name) === fold(food.name),
   );
-  return (same.find((item) => item.location === food.location) ?? same[0])?.id ?? null;
+  return (
+    (
+      same.find((item) => food.placeId && item.placeId === food.placeId) ??
+      same.find((item) => item.location === food.location) ??
+      same[0]
+    )?.id ?? null
+  );
 }
 
 /**
@@ -51,6 +60,7 @@ export function buildShelfRows(
   resolve: (name: string) => string | null,
   location: Place,
   stock: readonly KnownStock[],
+  placeId: string | null = null,
 ): ShelfRow[] {
   const rows: ShelfRow[] = [];
   seen.items.forEach((item, index) => {
@@ -74,7 +84,7 @@ export function buildShelfRows(
       twin.include = twin.existingId === null && twin.confidence !== 'low';
       return;
     }
-    const existingId = findExisting({ ingredientId, name: item.name, location }, stock);
+    const existingId = findExisting({ ingredientId, name: item.name, location, placeId }, stock);
     rows.push({
       key: `seen-${index}`,
       name: item.name,
@@ -83,6 +93,7 @@ export function buildShelfRows(
       quantity,
       unit,
       location,
+      ...(placeId ? { placeId } : {}),
       confidence: item.confidence,
       include: existingId === null && item.confidence !== 'low',
       existingId,

@@ -5,6 +5,7 @@ import type { ShelfRow } from '@/features/shelf/shelf';
 
 import { ingredients, inventoryItems } from '../schema/tables';
 import type { AppDb } from '../types';
+import { resolvePlace } from './homes';
 import { putInStock } from './pantry';
 import { learnSpelling } from './spellings';
 
@@ -28,7 +29,7 @@ export function saveShelf(
         tx.update(inventoryItems)
           .set({
             ...(row.quantity === null ? {} : { quantity: row.quantity, unit: row.unit }),
-            location: row.location,
+            ...resolvePlace(tx, row),
             updatedAt: now,
           })
           .where(eq(inventoryItems.id, existing.id))
@@ -53,6 +54,7 @@ export function saveShelf(
           kind: 'food',
           category,
           location: row.location,
+          placeId: row.placeId,
           priceCents: null,
           storeId: null,
           barcode: null,

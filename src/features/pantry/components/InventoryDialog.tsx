@@ -11,14 +11,15 @@ import { listIngredients, matchIngredients } from '@/db/repositories/ingredients
 import { foodResolver } from '@/db/repositories/spellings';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
-import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import type { WhereToPut } from '@/features/pantry/homes';
+import { usePlaces, type Places } from '@/features/pantry/usePlaces';
 
 export const isIsoDate = (text: string): boolean => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
@@ -31,7 +32,7 @@ type Props = {
   /** The item to edit, or null to add one. Undefined hides the dialog. */
   item: InventoryRow | null | undefined;
   /** Where a new item goes by default (the section the user added from). */
-  defaultLocation?: StorageLocation;
+  defaultPlaceId?: string | null;
   /** Household items (not food) are tracked: offers the switch to mark an item as one. */
   householdOn?: boolean;
   onDismiss: () => void;
@@ -42,24 +43,36 @@ type Props = {
 export function InventoryDialog(props: Props) {
   const all = useCatalogQuery('ingredients', listIngredients);
   const resolve = useCatalogQuery('foodResolver', foodResolver);
+  const places = usePlaces();
   const { item } = props;
   if (item === undefined) return null;
-  return <Content key={item?.id ?? 'new'} {...props} item={item} all={all} resolve={resolve} />;
+  return (
+    <Content
+      key={item?.id ?? 'new'}
+      {...props}
+      item={item}
+      all={all}
+      resolve={resolve}
+      places={places}
+    />
+  );
 }
 
 function Content({
   item,
-  defaultLocation = 'pantry',
+  defaultPlaceId = null,
   householdOn = false,
   onDismiss,
   onSave,
   onDelete,
   all,
   resolve,
+  places,
 }: Props & {
   item: InventoryRow | null;
   all: ReturnType<typeof listIngredients>;
   resolve: FoodResolver;
+  places: Places;
 }) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
@@ -68,7 +81,9 @@ function Content({
   const [ingredientId, setIngredientId] = useState<string | null>(item?.ingredientId ?? null);
   const [quantity, setQuantity] = useState(numberToInput(item?.quantity ?? null, language));
   const [unit, setUnit] = useState<string | null>(item?.unit ?? null);
-  const [location, setLocation] = useState<StorageLocation>(item?.location ?? defaultLocation);
+  const [where, setWhere] = useState<WhereToPut>(
+    item ?? { location: 'pantry', placeId: defaultPlaceId },
+  );
   const [expires, setExpires] = useState(item?.expiresOn ?? '');
   const [price, setPrice] = useState(
     item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
@@ -94,7 +109,8 @@ function Content({
       ingredientId: isHousehold ? null : linkedId,
       quantity: parsed.value,
       unit: parsed.value === null ? null : unit,
-      location,
+      location: where.location,
+      placeId: where.placeId,
       expiresOn: expires.trim() === '' ? null : expires.trim(),
       priceCents: priceCents ?? null,
       kind: isHousehold ? 'household' : 'food',
@@ -162,18 +178,7 @@ function Content({
             />
 
             <Text variant="labelLarge">{t('dialog.location')}</Text>
-            <View style={styles.chips}>
-              {STORAGE_LOCATIONS.map((place) => (
-                <Chip
-                  key={place}
-                  selected={location === place}
-                  onPress={() => setLocation(place)}
-                  testID={`pantry-location-${place}`}
-                >
-                  {t(`locations.${place}`)}
-                </Chip>
-              ))}
-            </View>
+            <PlacePicker from={places} value={where} onChange={setWhere} testID="pantry-location" />
 
             <StableTextInput
               label={t('dialog.expires')}

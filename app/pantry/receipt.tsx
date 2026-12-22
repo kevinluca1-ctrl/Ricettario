@@ -42,6 +42,7 @@ import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import { Check, BottomBar, Card, EmptyState } from '@/ui';
 
 /**
@@ -139,6 +140,7 @@ export default function ReceiptScreen() {
     setRows([]);
   };
 
+  const places = usePlaces();
   const setIncluded = (row: ReceiptRow, include: boolean) => {
     // Something the reader set aside needs to be told what it is first.
     if (include && row.kind === 'ignore') {
@@ -158,7 +160,7 @@ export default function ReceiptScreen() {
           ? `${formatAmount(row.count, null, language)} ×`
           : null,
       row.kind === 'food'
-        ? t(`locations.${row.location}`)
+        ? places.textFor(row)
         : row.kind === 'household'
           ? t('receipt.householdKind')
           : row.sourceKind === 'durable'

@@ -24,8 +24,10 @@ import {
   recipeDiets,
   recipeIngredients,
   shoppingItems,
+  storagePlaces,
 } from '../schema/tables';
 import type { ItemKind, StorageLocation } from '../schema/types';
+import { currentHomeId, placesOfHome, resolvePlace, targetHomeId } from './homes';
 import { deletePriceRecord, recordPrice } from './prices';
 import type { AppDb } from '../types';
 
@@ -38,6 +40,8 @@ export type InventoryInput = {
   quantity?: number | null;
   unit?: string | null;
   location?: StorageLocation;
+  /** The storage place; without it the first of that kind in the home on screen. */
+  placeId?: string | null;
   expiresOn?: string | null;
   note?: string | null;
   priceCents?: number | null;
@@ -56,6 +60,15 @@ export function listInventory(db: AppDb): InventoryRow[] {
     .all();
 }
 
+/** What is in the home on screen, or in all of them. Recipes are checked against this. */
+export function listStock(db: AppDb): InventoryRow[] {
+  const homeId = currentHomeId(db);
+  const rows = listInventory(db);
+  if (homeId === null) return rows;
+  const here = new Set(placesOfHome(db, homeId).map((place) => place.id));
+  return rows.filter((row) => row.placeId === null || here.has(row.placeId));
+}
+
 export function addInventoryItem(db: AppDb, input: InventoryInput, clock: Clock = {}): string {
   const id = newId();
   const now = (clock.now ?? Date.now)();
@@ -66,7 +79,7 @@ export function addInventoryItem(db: AppDb, input: InventoryInput, clock: Clock 
       name: input.name.trim(),
       quantity: input.quantity ?? null,
       unit: input.unit ?? null,
-      location: input.location ?? 'pantry',
+      ...resolvePlace(db, { location: input.location ?? 'pantry', placeId: input.placeId }),
       expiresOn: input.expiresOn ?? null,
       note: input.note ?? null,
       priceCents: input.priceCents ?? null,
@@ -93,7 +106,17 @@ export function updateInventoryItem(
   if (input.name !== undefined) changes.name = input.name.trim();
   if (input.quantity !== undefined) changes.quantity = input.quantity;
   if (input.unit !== undefined) changes.unit = input.unit;
-  if (input.location !== undefined) changes.location = input.location;
+  if (input.location !== undefined || input.placeId) {
+    const item = db.select().from(inventoryItems).where(eq(inventoryItems.id, id)).get();
+    Object.assign(
+      changes,
+      resolvePlace(
+        db,
+        { location: input.location ?? item?.location ?? 'pantry', placeId: input.placeId },
+        homeOfPlace(db, item?.placeId ?? null),
+      ),
+    );
+  }
   if (input.expiresOn !== undefined) changes.expiresOn = input.expiresOn;
   if (input.note !== undefined) changes.note = input.note;
   if (input.priceCents !== undefined) changes.priceCents = input.priceCents;
@@ -103,15 +126,23 @@ export function updateInventoryItem(
   db.update(inventoryItems).set(changes).where(eq(inventoryItems.id, id)).run();
 }
 
+const homeOfPlace = (db: Pick<AppDb, 'select'>, placeId: string | null): string | null =>
+  placeId === null
+    ? null
+    : (db.select().from(storagePlaces).where(eq(storagePlaces.id, placeId)).get()?.homeId ?? null);
+
 /** Puts several things into another place at once. */
 export function moveInventory(
   db: AppDb,
   ids: readonly string[],
-  location: StorageLocation,
+  placeId: string,
   clock: Clock = {},
 ): void {
   db.update(inventoryItems)
-    .set({ location, updatedAt: (clock.now ?? Date.now)() })
+    .set({
+      ...resolvePlace(db, { location: 'pantry', placeId }),
+      updatedAt: (clock.now ?? Date.now)(),
+    })
     .where(inArray(inventoryItems.id, [...ids]))
     .run();
 }
@@ -245,6 +276,14 @@ export function undoDeduction(db: AppDb, before: readonly InventoryRow[]): void 
 
 // ---------- Shopping list ----------
 
+/** The list of the home on screen, or of all of them. */
+export function listShoppingNow(db: AppDb): ShoppingRow[] {
+  const homeId = currentHomeId(db);
+  return listShopping(db).filter(
+    (row) => homeId === null || row.homeId === null || row.homeId === homeId,
+  );
+}
+
 export function listShopping(db: AppDb): ShoppingRow[] {
   return db
     .select({ ...getTableColumns(shoppingItems), category: ingredients.category })
@@ -261,7 +300,12 @@ export function listShopping(db: AppDb): ShoppingRow[] {
 export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Clock = {}): void {
   const facts = ingredientFacts(db);
   const factsOf = (id: string) => facts.get(id) ?? {};
-  const foodOpen = and(eq(shoppingItems.checked, false), eq(shoppingItems.kind, 'food'));
+  const homeId = targetHomeId(db);
+  const foodOpen = and(
+    eq(shoppingItems.checked, false),
+    eq(shoppingItems.kind, 'food'),
+    homeId === null ? isNull(shoppingItems.homeId) : eq(shoppingItems.homeId, homeId),
+  );
   const open = db.select().from(shoppingItems).where(foodOpen).all();
   const asLines: NeedLine[] = [
     ...open.map((row) => ({
@@ -281,6 +325,7 @@ export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Cloc
       tx.insert(shoppingItems)
         .values({
           id: newId(),
+          homeId,
           ingredientId: need.ingredientId,
           name: need.name,
           quantity: need.quantity,
@@ -298,16 +343,18 @@ export function addToShopping(db: AppDb, lines: readonly NeedLine[], clock: Cloc
 export function addHouseholdToShopping(db: AppDb, name: string, clock: Clock = {}): void {
   const clean = name.trim().replace(/\s+/g, ' ');
   if (clean === '') return;
+  const homeId = targetHomeId(db);
   const same = db
     .select()
     .from(shoppingItems)
     .where(and(eq(shoppingItems.kind, 'household'), eq(shoppingItems.checked, false)))
     .all()
-    .some((row) => row.name.toLowerCase() === clean.toLowerCase());
+    .some((row) => row.homeId === homeId && row.name.toLowerCase() === clean.toLowerCase());
   if (same) return;
   db.insert(shoppingItems)
     .values({
       id: newId(),
+      homeId,
       ingredientId: null,
       name: clean,
       quantity: null,
@@ -405,6 +452,9 @@ export type StockArrival = {
   category: string | null;
   /** Fixed place; otherwise the usual one for the food. */
   location?: StorageLocation;
+  placeId?: string | null;
+  /** The home it arrives in; without it the one on screen. */
+  homeId?: string | null;
   priceCents: number | null;
   storeId: string | null;
   barcode: string | null;
@@ -426,9 +476,16 @@ type Writer = Pick<AppDb, 'select' | 'insert' | 'update'>;
 export function putInStock(tx: Writer, arrival: StockArrival, now: number): void {
   const quantity = arrival.quantity;
   const unit = quantity === null ? null : arrival.unit;
-  const place =
-    arrival.location ??
-    (arrival.kind === 'household' ? 'pantry' : usualPlace(arrival.category, arrival.name));
+  const { placeId, location } = resolvePlace(
+    tx,
+    {
+      placeId: arrival.placeId,
+      location:
+        arrival.location ??
+        (arrival.kind === 'household' ? 'pantry' : usualPlace(arrival.category, arrival.name)),
+    },
+    arrival.homeId,
+  );
   const same =
     arrival.kind === 'food'
       ? tx
@@ -440,7 +497,9 @@ export function putInStock(tx: Writer, arrival: StockArrival, now: number): void
               arrival.ingredientId === null
                 ? isNull(inventoryItems.ingredientId)
                 : eq(inventoryItems.ingredientId, arrival.ingredientId),
-              eq(inventoryItems.location, place),
+              placeId === null
+                ? eq(inventoryItems.location, location)
+                : eq(inventoryItems.placeId, placeId),
               isNull(inventoryItems.expiresOn),
               unit === null ? isNull(inventoryItems.unit) : eq(inventoryItems.unit, unit),
             ),
@@ -473,7 +532,8 @@ export function putInStock(tx: Writer, arrival: StockArrival, now: number): void
       name: arrival.name,
       quantity,
       unit,
-      location: place,
+      location,
+      placeId,
       expiresOn: null,
       note: null,
       priceCents: arrival.priceCents,
@@ -497,12 +557,7 @@ export function moveCheckedToInventory(
   location?: StorageLocation,
   clock: Clock = {},
 ): number {
-  const done = db
-    .select({ ...getTableColumns(shoppingItems), category: ingredients.category })
-    .from(shoppingItems)
-    .leftJoin(ingredients, eq(ingredients.id, shoppingItems.ingredientId))
-    .where(eq(shoppingItems.checked, true))
-    .all();
+  const done = listShoppingNow(db).filter((row) => row.checked);
   db.transaction((tx) => {
     const now = (clock.now ?? Date.now)();
     for (const row of done) {
@@ -516,6 +571,7 @@ export function moveCheckedToInventory(
           kind: row.kind,
           category: row.category,
           location,
+          homeId: row.homeId,
           priceCents: row.priceCents,
           storeId: row.storeId,
           barcode: row.barcode,
@@ -523,7 +579,14 @@ export function moveCheckedToInventory(
         now,
       );
     }
-    tx.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
+    tx.delete(shoppingItems)
+      .where(
+        inArray(
+          shoppingItems.id,
+          done.map((row) => row.id),
+        ),
+      )
+      .run();
   });
   return done.length;
 }

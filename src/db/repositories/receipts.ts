@@ -7,6 +7,7 @@ import { fold } from '@/features/search/text';
 
 import { ingredients, shoppingItems } from '../schema/tables';
 import type { AppDb } from '../types';
+import { currentHomeId } from './homes';
 import { putInStock } from './pantry';
 import { recordPrice } from './prices';
 import { learnSpelling } from './spellings';
@@ -47,6 +48,7 @@ export function importReceipt(
           kind,
           category,
           location: row.location,
+          placeId: row.placeId,
           priceCents: options.withPrices ? row.lineCents : null,
           storeId: options.storeId,
           barcode: null,
@@ -79,6 +81,7 @@ export function importReceipt(
         );
       }
       // The list line for the same food is done.
+      const homeId = currentHomeId(tx);
       const open = tx
         .select()
         .from(shoppingItems)
@@ -86,8 +89,9 @@ export function importReceipt(
         .all()
         .find(
           (line) =>
-            (row.ingredientId !== null && line.ingredientId === row.ingredientId) ||
-            fold(line.name) === fold(row.name),
+            (homeId === null || line.homeId === homeId) &&
+            ((row.ingredientId !== null && line.ingredientId === row.ingredientId) ||
+              fold(line.name) === fold(row.name)),
         );
       if (open) {
         tx.delete(shoppingItems).where(eq(shoppingItems.id, open.id)).run();

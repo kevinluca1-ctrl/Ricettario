@@ -91,7 +91,8 @@
     "swap": "In casa come sostituto: {{names}}",
     "swapAmount": "{{name}} (quantità diversa)",
     "missingTitle": "Manca ancora",
-    "haveTitle": "In casa"
+    "haveTitle": "In casa",
+    "home": "Confrontato con: {{name}}"
   },
   "price": {
     "title": "Annota il prezzo",
@@ -354,5 +355,38 @@
       "other": "Altro"
     }
   },
-  "moveTo": "Dove spostare?"
+  "moveTo": "Dove spostare?",
+  "homes": {
+    "title": "Case e dispense",
+    "unnamed": "Casa",
+    "all": "Tutte le case",
+    "switch": "Quale casa?",
+    "manage": "Modifica case e dispense",
+    "intro": "Ogni casa ha la sua scorta e la sua lista della spesa. Aggiungi quello che hai, per esempio il congelatore in cantina.",
+    "placeAt": "{{place}}, {{spot}}",
+    "placeCount_one": "{{count}} posto",
+    "placeCount_other": "{{count}} posti",
+    "itemCount_one": "{{count}} elemento",
+    "itemCount_other": "{{count}} elementi",
+    "addHome": "Aggiungi una casa",
+    "renameHome": "Modifica casa",
+    "editHome": "Modifica {{name}}",
+    "homeName": "Nome",
+    "homeNameHint": "es. Casa al mare",
+    "addPlace": "Aggiungi un posto",
+    "editPlace": "Modifica posto",
+    "kind": "Tipo",
+    "spot": "Dove si trova?",
+    "spots": {
+      "kitchen": "Cucina",
+      "basement": "Cantina",
+      "garage": "Garage",
+      "storeroom": "Ripostiglio"
+    },
+    "spotOther": "Altro posto (facoltativo)",
+    "placeName": "Nome proprio (facoltativo)",
+    "deleteHomeNote": "Scorte: {{items}}, righe della lista: {{lines}}. Vanno nel cestino insieme.",
+    "deletePlaceNote_one": "{{count}} elemento al suo interno va nel cestino insieme.",
+    "deletePlaceNote_other": "{{count}} elementi al suo interno vanno nel cestino insieme."
+  }
 }

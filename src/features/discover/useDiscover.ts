@@ -6,7 +6,7 @@ import { listRecipeAllergens, listRecipeTraits } from '@/db/repositories/discove
 import { listDishes, type DishRow } from '@/db/repositories/dishes';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
-import { listInventory } from '@/db/repositories/pantry';
+import { listStock } from '@/db/repositories/pantry';
 import { listRecipes, type RecipeSummary } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
@@ -35,7 +35,7 @@ export function useDiscover() {
   );
   const traits = useDbQuery(listRecipeTraits);
   const allergens = useDbQuery(listRecipeAllergens);
-  const inventory = useDbQuery(listInventory);
+  const inventory = useDbQuery(listStock);
   const foodById = useMemo(() => new Map(foods.map((food) => [food.id, food])), [foods]);
 
   const withParents = useCallback(

@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
+import { ensureHomes } from '../repositories/homes';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
 import {
   appMeta,
@@ -43,6 +44,7 @@ export function readSeedVersion(db: AppDb): number {
 
 /** Loads or updates the seed data if needed. Returns true when something was written. */
 export function runSeed(db: AppDb): boolean {
+  ensureHomes(db);
   if (readSeedVersion(db) >= SEED_VERSION) return false;
 
   db.transaction((tx) => {

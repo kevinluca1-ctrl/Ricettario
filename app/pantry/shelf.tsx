@@ -14,10 +14,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
-import { listInventory } from '@/db/repositories/pantry';
+import { listStock } from '@/db/repositories/pantry';
 import { saveShelf } from '@/db/repositories/shelf';
 import { foodResolver } from '@/db/repositories/spellings';
-import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
+import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import type { WhereToPut } from '@/features/pantry/homes';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import { useAccount } from '@/features/account/useAccount';
 import { readInventoryWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Confidence } from '@/features/import/ai/inventory';
@@ -31,7 +33,7 @@ import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { Check, BottomBar, Card, Chip, EmptyState } from '@/ui';
+import { Check, BottomBar, Card, EmptyState } from '@/ui';
 
 const CONFIDENCE_ICON: Record<Confidence, string> = {
   high: 'check-circle-outline',
@@ -49,9 +51,10 @@ export default function ShelfScreen() {
   const { unitLabel } = useRecipeFormat();
   const foods = useCatalogQuery('ingredients', listIngredients);
   const resolve = useCatalogQuery('foodResolver', foodResolver);
-  const inventory = useDbQuery(listInventory);
+  const inventory = useDbQuery(listStock);
   const stock = inventory.filter((item) => item.kind === 'food');
-  const [place, setPlace] = useState<StorageLocation>('fridge');
+  const places = usePlaces();
+  const [where, setWhere] = useState<WhereToPut>({ location: 'fridge' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [rows, setRows] = useState<ShelfRow[] | null>(null);
@@ -69,10 +72,14 @@ export default function ShelfScreen() {
         const file = await scanToFile(path);
         if (file.kind === 'image') images.push({ mediaType: 'image/jpeg', data: file.data });
       }
-      const answer = await readInventoryWithAi({ images, place, uiLanguage: language });
+      const answer = await readInventoryWithAi({
+        images,
+        place: where.location,
+        uiLanguage: language,
+      });
       if (!answer.ok) setError(answer.error);
       else if (answer.data.items.length === 0) setError('ai_nothing_seen');
-      else setRows(buildShelfRows(answer.data, resolve, place, stock));
+      else setRows(buildShelfRows(answer.data, resolve, where.location, stock, where.placeId));
     } catch {
       setError('ai_offline');
     } finally {
@@ -133,7 +140,7 @@ export default function ShelfScreen() {
             {row.name}
           </Text>
           <Text variant="bodySmall" style={muted}>
-            {[t(`locations.${row.location}`), noted(row)].filter(Boolean).join(' · ')}
+            {[places.textFor(row), noted(row)].filter(Boolean).join(' · ')}
           </Text>
           <View style={styles.badge} testID={`shelf-confidence-${row.key}`}>
             <Icon
@@ -166,18 +173,7 @@ export default function ShelfScreen() {
 
         {!rows && !busy ? (
           <EmptyState icon="fridge-outline" title={t('shelf.intro')} body={t('shelf.body')}>
-            <View style={styles.places}>
-              {STORAGE_LOCATIONS.map((option) => (
-                <Chip
-                  key={option}
-                  selected={place === option}
-                  onPress={() => setPlace(option)}
-                  testID={`shelf-place-${option}`}
-                >
-                  {t(`locations.${option}`)}
-                </Chip>
-              ))}
-            </View>
+            <PlacePicker from={places} value={where} onChange={setWhere} testID="shelf-place" />
             {email === null ? (
               <HelperText type="info" testID="shelf-sign-in">
                 {t('shelf.signIn')}

@@ -91,7 +91,8 @@
     "swap": "At home as a swap: {{names}}",
     "swapAmount": "{{name}} (different amount)",
     "missingTitle": "Still missing",
-    "haveTitle": "At home"
+    "haveTitle": "At home",
+    "home": "Checked against: {{name}}"
   },
   "price": {
     "title": "Note the price",
@@ -354,5 +355,38 @@
       "other": "Other"
     }
   },
-  "moveTo": "Move to where?"
+  "moveTo": "Move to where?",
+  "homes": {
+    "title": "Homes and storage places",
+    "unnamed": "Home",
+    "all": "All homes",
+    "switch": "Which home?",
+    "manage": "Edit homes and storage places",
+    "intro": "Each home has its own stock and shopping list. Add what you have, for example the freezer in the basement.",
+    "placeAt": "{{place}}, {{spot}}",
+    "placeCount_one": "{{count}} storage place",
+    "placeCount_other": "{{count}} storage places",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "addHome": "Add a home",
+    "renameHome": "Edit home",
+    "editHome": "Edit {{name}}",
+    "homeName": "Name",
+    "homeNameHint": "e.g. Holiday flat",
+    "addPlace": "Add a storage place",
+    "editPlace": "Edit storage place",
+    "kind": "Kind",
+    "spot": "Where is it?",
+    "spots": {
+      "kitchen": "Kitchen",
+      "basement": "Basement",
+      "garage": "Garage",
+      "storeroom": "Storeroom"
+    },
+    "spotOther": "Another spot (optional)",
+    "placeName": "Own name (optional)",
+    "deleteHomeNote": "Items in it: {{items}}, lines on its shopping list: {{lines}}. They go to the recycle bin with it.",
+    "deletePlaceNote_one": "{{count}} item in it goes to the recycle bin with it.",
+    "deletePlaceNote_other": "{{count}} items in it go to the recycle bin with it."
+  }
 }

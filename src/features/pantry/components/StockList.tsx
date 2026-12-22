@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import type { InventoryRow } from '@/db/repositories/pantry';
-import { STORAGE_LOCATIONS, type StorageLocation } from '@/db/schema/types';
 import { formatMoney } from '@/features/prices/prices';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -17,7 +16,9 @@ import { radius, spacing } from '@/theme';
 import { Card, type Selection } from '@/ui';
 
 import { foodIcon, HOUSEHOLD_ICON } from '../foodIcons';
+import { PLACE_ICONS } from '../placeIcons';
 import { daysUntil } from '../stock';
+import type { Places } from '../usePlaces';
 import { HouseholdCard } from './HouseholdCard';
 
 /** Items that expire within this many days (or already did) are listed on top. */
@@ -27,20 +28,14 @@ const SOON_KEY = 'stock-soon';
 const SELECTED_ICON = 'check';
 const SOON_ICON = 'clock-alert-outline';
 
-export const PLACE_ICONS: Record<StorageLocation, string> = {
-  fridge: 'fridge-outline',
-  freezer: 'snowflake',
-  pantry: 'food-variant',
-  spices: 'shaker-outline',
-};
-
 type Props = {
   items: readonly InventoryRow[];
   today: Date;
   /** Words typed in the search field; empty shows everything. */
   query?: string;
   /** Shows one place only; null shows all. */
-  place?: StorageLocation | null;
+  placeId?: string | null;
+  places: Places;
   /** Household items (not food) are tracked: their section is shown. */
   householdOn: boolean;
   onEdit: (item: InventoryRow) => void;
@@ -51,7 +46,8 @@ export function StockList({
   items,
   today,
   query = '',
-  place = null,
+  placeId = null,
+  places,
   householdOn,
   onEdit,
   selection,
@@ -66,7 +62,7 @@ export function StockList({
   const needle = fold(query);
   const matching = items.filter(
     (item) =>
-      (needle === '' || fold(item.name).includes(needle)) && (!place || item.location === place),
+      (needle === '' || fold(item.name).includes(needle)) && (!placeId || item.placeId === placeId),
   );
   const shown = matching.filter((item) => item.kind === 'food');
   const things = householdOn ? matching.filter((item) => item.kind === 'household') : [];
@@ -105,7 +101,7 @@ export function StockList({
         : { backgroundColor: 'transparent', color: muted };
     const details = [
       amountOf(item) ?? t('someAmount'),
-      withPlace ? t(`locations.${item.location}`) : null,
+      withPlace ? (places.nameOf(item.placeId) ?? t(`locations.${item.location}`)) : null,
       item.priceCents !== null ? formatMoney(item.priceCents / 100, language) : null,
     ].filter(Boolean);
     return (
@@ -174,13 +170,13 @@ export function StockList({
   return (
     <View style={styles.list}>
       {soon.length > 0 ? section(SOON_KEY, t('expiring.title'), SOON_ICON, soon, true) : null}
-      {STORAGE_LOCATIONS.map((where) => {
-        const here = shown.filter((item) => item.location === where && !soon.includes(item));
+      {places.places.map((place) => {
+        const here = shown.filter((item) => item.placeId === place.id && !soon.includes(item));
         if (here.length === 0) return null;
         return section(
-          `stock-section-${where}`,
-          t(`locations.${where}`),
-          PLACE_ICONS[where],
+          `stock-section-${places.keyOf(place)}`,
+          places.placeName(place),
+          PLACE_ICONS[place.kind],
           here,
           false,
         );

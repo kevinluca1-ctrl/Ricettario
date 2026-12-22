@@ -44,6 +44,8 @@ type Props = {
   /** The open items with their amounts written out, for sharing as text. */
   onShare: (items: { amount: string | null; name: string }[]) => void;
   selection: Selection;
+  /** Whose list a line is on, while several are shown together. */
+  homeNameOf?: (item: ShoppingRow) => string | null;
 };
 
 export function ShoppingListView({
@@ -61,6 +63,7 @@ export function ShoppingListView({
   onClearChecked,
   onShare,
   selection,
+  homeNameOf,
 }: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
@@ -114,7 +117,11 @@ export function ShoppingListView({
   const renderRow = (item: ShoppingRow) => {
     const planned = amountOf(item);
     const recipes = item.recipeIds.length;
-    const details = [planned, recipes > 0 ? t('shopping.fromRecipes', { count: recipes }) : null]
+    const details = [
+      planned,
+      recipes > 0 ? t('shopping.fromRecipes', { count: recipes }) : null,
+      homeNameOf?.(item),
+    ]
       .filter(Boolean)
       .join(' · ');
     const bought = item.checked

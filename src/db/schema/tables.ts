@@ -452,6 +452,34 @@ export const recipeDiets = sqliteTable(
 
 // ---------- Pantry and shopping (Phase 5 and 6) ----------
 
+/** A home with its own stock and shopping list. "Household" in this app means non-food items. */
+export const homes = sqliteTable('homes', {
+  id: text('id').primaryKey(),
+  /** Empty until the user names it: the first home is simply "Home". */
+  name: text('name').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at').notNull(),
+});
+
+/** A fridge, freezer, pantry or spice rack in a home, for example the freezer in the basement. */
+export const storagePlaces = sqliteTable(
+  'storage_places',
+  {
+    id: text('id').primaryKey(),
+    homeId: text('home_id')
+      .notNull()
+      .references(() => homes.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<StorageLocation>().notNull(),
+    /** Own name; null shows the kind ("Fridge"). */
+    name: text('name'),
+    /** Where in the home it stands, for example "Basement". */
+    spot: text('spot'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (t) => [index('storage_places_home_idx').on(t.homeId)],
+);
+
 /** What is at home. The text is kept as written; `ingredientId` is the library food it was placed on. */
 export const inventoryItems = sqliteTable(
   'inventory_items',
@@ -464,7 +492,10 @@ export const inventoryItems = sqliteTable(
     /** Null means "some, amount not noted". */
     quantity: real('quantity'),
     unit: text('unit'),
+    /** Kind of the storage place, kept in step with it. */
     location: text('location').$type<StorageLocation>().notNull().default('pantry'),
+    /** Null only until `ensureHomes` has placed it. */
+    placeId: text('place_id').references(() => storagePlaces.id, { onDelete: 'cascade' }),
     /** ISO date, yyyy-mm-dd. */
     expiresOn: text('expires_on'),
     note: text('note'),
@@ -486,6 +517,8 @@ export const shoppingItems = sqliteTable(
   'shopping_items',
   {
     id: text('id').primaryKey(),
+    /** Each home has its own list. Null only until `ensureHomes` has placed it. */
+    homeId: text('home_id').references(() => homes.id, { onDelete: 'cascade' }),
     ingredientId: text('ingredient_id').references(() => ingredients.id, {
       onDelete: 'set null',
     }),

@@ -13,7 +13,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   addInventoryItem,
-  listShopping,
+  listShoppingNow,
   markBought,
   type ShoppingRow,
 } from '@/db/repositories/pantry';
@@ -40,7 +40,7 @@ export default function ScanScreen() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const [permission, requestPermission] = useCameraPermissions();
   const stores = useDbQuery(listStores);
-  const shopping = useDbQuery(listShopping);
+  const shopping = useDbQuery(listShoppingNow);
   const [draft, setDraft] = useState<ScanDraft | undefined>(undefined);
   const [line, setLine] = useState<ShoppingRow | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -123,6 +123,7 @@ export default function ScanScreen() {
         quantity: answer.quantity,
         unit: answer.unit,
         location: answer.location,
+        placeId: answer.placeId,
         expiresOn: answer.expiresOn,
         priceCents: answer.priceCents,
         storeId,

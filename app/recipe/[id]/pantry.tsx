@@ -9,7 +9,7 @@ import {
   addToShopping,
   applyDeduction,
   ingredientFacts,
-  listInventory,
+  listStock,
   recipeNeedLines,
   swapRules,
   toStockItem,
@@ -33,6 +33,7 @@ import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { usePlaces } from '@/features/pantry/usePlaces';
 import { BottomBar, CardGroup, Chip } from '@/ui';
 
 const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
@@ -57,7 +58,8 @@ export default function RecipePantryScreen() {
   const db = useDb();
   const { language, unitLabel } = useRecipeFormat();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
-  const stock = useDbQuery(listInventory);
+  const stock = useDbQuery(listStock);
+  const places = usePlaces();
   const foods = useCatalogQuery('ingredients', listIngredients);
   const { language: uiLanguage } = useLanguage();
   const [priceMode, setPriceMode] = useState<PriceMode>('latest');
@@ -194,6 +196,17 @@ export default function RecipePantryScreen() {
             {buy.length === 0 ? t('check.allHave') : t('check.toBuy', { count: buy.length })}
           </Text>
         )}
+        {places.several ? (
+          <Text
+            variant="bodySmall"
+            style={{ color: theme.colors.onSurfaceVariant }}
+            testID="check-home"
+          >
+            {t('check.home', {
+              name: places.home ? places.homeName(places.home) : t('homes.all'),
+            })}
+          </Text>
+        ) : null}
         {open.length > 0 ? (
           <CardGroup title={t('check.missingTitle')}>{open.map(row)}</CardGroup>
         ) : null}

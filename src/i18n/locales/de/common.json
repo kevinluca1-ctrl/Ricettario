@@ -222,7 +222,9 @@
       "photo": "Foto",
       "food": "Eigene Zutat",
       "store": "Laden",
-      "price": "Preis"
+      "price": "Preis",
+      "home": "Zuhause",
+      "place": "Lagerort"
     },
     "daysLeft_one": "noch {{count}} Tag",
     "daysLeft_other": "noch {{count}} Tage",

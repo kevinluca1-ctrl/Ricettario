@@ -24,6 +24,8 @@ const ICONS: Record<TrashKind, string> = {
   food: 'food-variant',
   store: 'storefront-outline',
   price: 'tag-outline',
+  home: 'home-outline',
+  place: 'fridge-outline',
 };
 
 /** What was deleted in the last 30 days: put it back, or delete it for good. */

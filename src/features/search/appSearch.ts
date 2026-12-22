@@ -13,6 +13,7 @@ export type AppTarget =
         | '/pantry/shelf'
         | '/privacy'
         | '/trash'
+        | '/pantry/homes'
         | '/tour'
         | '/recipe/new'
         | '/recipe/import'
@@ -208,6 +209,27 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     icon: 'map-marker-path',
     target: { type: 'route', href: '/tour' },
     keywords: ['rundgang', 'anleitung', 'tutorial', 'tour', 'guide', 'guida', 'giro'],
+  },
+  {
+    id: 'homes',
+    kind: 'setting',
+    icon: 'home-outline',
+    target: { type: 'route', href: '/pantry/homes' },
+    keywords: [
+      'zuhause',
+      'haushalt',
+      'wohnung',
+      'keller',
+      'kuhlschrank',
+      'gefrierschrank',
+      'household',
+      'basement',
+      'freezer',
+      'storage',
+      'casa',
+      'cantina',
+      'congelatore',
+    ],
   },
   {
     id: 'trash',
