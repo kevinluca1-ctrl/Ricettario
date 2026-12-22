@@ -246,8 +246,9 @@ export function updateRecipe(
   });
 }
 
-export function setFavorite(db: AppDb, id: string, isFavorite: boolean): void {
-  db.update(recipes).set({ isFavorite }).where(eq(recipes.id, id)).run();
+export function setFavorite(db: AppDb, id: string | readonly string[], isFavorite: boolean): void {
+  const ids = typeof id === 'string' ? [id] : [...id];
+  db.update(recipes).set({ isFavorite }).where(inArray(recipes.id, ids)).run();
 }
 
 /**

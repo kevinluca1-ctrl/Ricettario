@@ -12,6 +12,7 @@ export type AppTarget =
         | '/(tabs)/discover'
         | '/pantry/shelf'
         | '/privacy'
+        | '/trash'
         | '/tour'
         | '/recipe/new'
         | '/recipe/import'
@@ -207,6 +208,24 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     icon: 'map-marker-path',
     target: { type: 'route', href: '/tour' },
     keywords: ['rundgang', 'anleitung', 'tutorial', 'tour', 'guide', 'guida', 'giro'],
+  },
+  {
+    id: 'trash',
+    kind: 'setting',
+    icon: 'delete-outline',
+    target: { type: 'route', href: '/trash' },
+    keywords: [
+      'papierkorb',
+      'geloscht',
+      'wiederherstellen',
+      'recycle bin',
+      'trash',
+      'deleted',
+      'restore',
+      'cestino',
+      'eliminati',
+      'ripristina',
+    ],
   },
   {
     id: 'privacy',

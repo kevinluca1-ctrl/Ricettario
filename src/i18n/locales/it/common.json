@@ -194,5 +194,56 @@
       "title": "Decidi tu",
       "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. L'account viene eliminato da chi ti ha dato l'app."
     }
+  },
+  "select": {
+    "action": "Seleziona",
+    "end": "Termina selezione",
+    "count_one": "{{count}} selezionato",
+    "count_other": "{{count}} selezionati",
+    "all": "Tutti",
+    "share": "Condividi",
+    "delete": "Elimina",
+    "favorite": "Preferiti",
+    "toList": "Nella lista",
+    "move": "Sposta",
+    "tick": "Spunta",
+    "unfavorite": "Rimuovi"
+  },
+  "trash": {
+    "title": "Cestino",
+    "entry": "Recupera ciò che hai eliminato negli ultimi 30 giorni",
+    "intro": "Ciò che elimini resta qui per {{days}} giorni, poi viene rimosso per sempre. Tieni premuto per selezionarne più di uno.",
+    "emptyTitle": "Il cestino è vuoto",
+    "emptyBody": "Ciò che elimini resta qui per {{days}} giorni e si può recuperare.",
+    "kinds": {
+      "recipe": "Ricetta",
+      "stock": "Dispensa",
+      "shopping": "Lista della spesa",
+      "photo": "Foto",
+      "food": "Ingrediente personale",
+      "store": "Negozio",
+      "price": "Prezzo"
+    },
+    "daysLeft_one": "ancora {{count}} giorno",
+    "daysLeft_other": "ancora {{count}} giorni",
+    "restore": "Ripristina",
+    "restored_one": "{{count}} elemento ripristinato",
+    "restored_other": "{{count}} elementi ripristinati",
+    "notRestored_one": "{{count}} elemento resta qui perché anche ciò a cui apparteneva è eliminato. Ripristina prima quello.",
+    "notRestored_other": "{{count}} elementi restano qui perché anche ciò a cui appartenevano è eliminato. Ripristina prima quello.",
+    "emptyAll": "Svuota il cestino",
+    "purge": "Elimina per sempre",
+    "purgeTitle_one": "Eliminare {{count}} elemento per sempre?",
+    "purgeTitle_other": "Eliminare {{count}} elementi per sempre?",
+    "purgeBody": "Non si può annullare.",
+    "confirmOne": "Eliminare \"{{name}}\"?",
+    "confirm_one": "Eliminare {{count}} elemento?",
+    "confirm_other": "Eliminare {{count}} elementi?",
+    "confirmBody": "Va nel cestino e si può recuperare per {{days}} giorni.",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "undo": "Annulla",
+    "moved_one": "{{count}} elemento nel cestino",
+    "moved_other": "{{count}} elementi nel cestino"
   }
 }

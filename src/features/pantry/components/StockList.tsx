@@ -14,7 +14,7 @@ import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { fold } from '@/features/search/text';
 import { radius, spacing } from '@/theme';
-import { Card } from '@/ui';
+import { Card, type Selection } from '@/ui';
 
 import { foodIcon, HOUSEHOLD_ICON } from '../foodIcons';
 import { daysUntil } from '../stock';
@@ -24,6 +24,7 @@ import { HouseholdCard } from './HouseholdCard';
 export const USE_SOON_DAYS = 7;
 
 const SOON_KEY = 'stock-soon';
+const SELECTED_ICON = 'check';
 const SOON_ICON = 'clock-alert-outline';
 
 export const PLACE_ICONS: Record<StorageLocation, string> = {
@@ -43,9 +44,18 @@ type Props = {
   /** Household items (not food) are tracked: their section is shown. */
   householdOn: boolean;
   onEdit: (item: InventoryRow) => void;
+  selection: Selection;
 };
 
-export function StockList({ items, today, query = '', place = null, householdOn, onEdit }: Props) {
+export function StockList({
+  items,
+  today,
+  query = '',
+  place = null,
+  householdOn,
+  onEdit,
+  selection,
+}: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
@@ -101,17 +111,21 @@ export function StockList({ items, today, query = '', place = null, householdOn,
     return (
       <TouchableRipple
         key={item.id}
-        onPress={() => onEdit(item)}
-        accessibilityRole="button"
+        {...selection.row(item.id, () => onEdit(item))}
+        accessibilityRole={selection.active ? 'checkbox' : 'button'}
+        accessibilityState={selection.active ? { checked: selection.has(item.id) } : {}}
+        style={selection.has(item.id) && { backgroundColor: theme.colors.secondaryContainer }}
         testID={`stock-${item.id}`}
       >
         <View style={styles.row}>
           <View style={[styles.icon, { backgroundColor: theme.colors.surfaceVariant }]}>
             <Icon
               source={
-                item.kind === 'household'
-                  ? HOUSEHOLD_ICON
-                  : foodIcon(item.ingredientId ? categoryOf.get(item.ingredientId) : null)
+                selection.has(item.id)
+                  ? SELECTED_ICON
+                  : item.kind === 'household'
+                    ? HOUSEHOLD_ICON
+                    : foodIcon(item.ingredientId ? categoryOf.get(item.ingredientId) : null)
               }
               size={20}
               color={muted}

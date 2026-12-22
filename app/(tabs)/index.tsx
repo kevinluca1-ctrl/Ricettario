@@ -5,13 +5,14 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
   countRecipes,
   listRecipeFacets,
   listRecipes,
+  setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
 import { listRecipeTexts } from '@/db/repositories/search';
@@ -53,13 +54,18 @@ import {
   type Vocabulary,
   type VocabularyEntry,
 } from '@/features/search/understandQuery';
+import { ShareCollectionSheet } from '@/features/export/components/ShareCollectionSheet';
+import { addToShopping, listInventory, missingForRecipes } from '@/db/repositories/pantry';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { spacing } from '@/theme';
-import { Chip, EmptyState, SearchField } from '@/ui';
+import { Chip, EmptyState, SearchField, SelectionBar, useSelection, type SheetAction } from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
 export default function RecipeListScreen() {
   const { t } = useTranslation('recipes');
+  const { t: tc } = useTranslation();
+  const db = useDb();
   const theme = useTheme();
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
@@ -188,6 +194,63 @@ export default function RecipeListScreen() {
     return sortRecipes(applyQuickFilter(list, effectiveQuick, cook), sortKey, rank, cook);
   }, [recipes, rank, effectiveQuick, sortKey, cook, profileOn, avoidAllergens, allergens]);
   const entries = useMemo(() => groupVariants(visible), [visible]);
+  const listed = useMemo(() => entries.map((entry) => entry.recipe.id), [entries]);
+  const selection = useSelection(listed);
+  const [sharing, setSharing] = useState<readonly string[] | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const chosen = entries.filter((entry) => selection.has(entry.recipe.id));
+  const allFavorites = chosen.every((entry) => entry.recipe.isFavorite);
+  const addMissing = () => {
+    const lines = missingForRecipes(db, selection.ids, listInventory(db));
+    addToShopping(db, lines);
+    setMessage(
+      lines.length > 0 ? t('list.addedMissing', { count: lines.length }) : t('list.nothingMissing'),
+    );
+    selection.clear();
+  };
+  const variantCount = chosen.reduce((sum, entry) => sum + entry.variantCount, 0);
+  const actions: SheetAction[] = [
+    {
+      key: 'share',
+      icon: 'share-variant-outline',
+      title: tc('select.share'),
+      onPress: () => setSharing(selection.ids),
+      testID: 'selection-share',
+    },
+    {
+      key: 'favorite',
+      icon: allFavorites ? 'star-off-outline' : 'star-outline',
+      title: allFavorites ? tc('select.unfavorite') : tc('select.favorite'),
+      onPress: () => {
+        setFavorite(db, selection.ids, !allFavorites);
+        selection.clear();
+      },
+      testID: 'selection-favorite',
+    },
+    {
+      key: 'list',
+      icon: 'cart-plus',
+      title: tc('select.toList'),
+      onPress: addMissing,
+      testID: 'selection-list',
+    },
+    {
+      key: 'delete',
+      icon: 'delete-outline',
+      title: tc('select.delete'),
+      destructive: true,
+      onPress: () =>
+        requestTrash({
+          kind: 'recipe',
+          ids: selection.ids,
+          name: chosen[0]?.recipe.title,
+          note:
+            variantCount > 0 ? t('detail.deleteVariantsNote', { count: variantCount }) : undefined,
+          onDone: selection.clear,
+        }),
+      testID: 'selection-delete',
+    },
+  ];
   const width = useWindowDimensions().width;
   const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const rangeCount = Object.keys(factFilter.ranges).length;
@@ -483,6 +546,7 @@ export default function RecipeListScreen() {
       <FlashList
         key={columns}
         data={entries}
+        extraData={selection.ids}
         numColumns={columns}
         keyExtractor={(item) => item.recipe.id}
         contentContainerStyle={styles.list}
@@ -503,9 +567,10 @@ export default function RecipeListScreen() {
         renderItem={({ item }) => (
           <RecipeCard
             entry={item}
-            onPress={() =>
-              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } })
-            }
+            row={selection.row(item.recipe.id, () =>
+              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
+            )}
+            marked={selection.active ? selection.has(item.recipe.id) : undefined}
           />
         )}
         ListEmptyComponent={
@@ -596,14 +661,22 @@ export default function RecipeListScreen() {
         onDismiss={() => setFiltersOpen(false)}
       />
 
-      <FAB
-        icon="plus"
-        color={theme.colors.onPrimary}
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-        accessibilityLabel={t('list.addTitle')}
-        testID="add-menu"
-        onPress={() => router.push('/recipe/import')}
-      />
+      <SelectionBar selection={selection} actions={actions} />
+      <ShareCollectionSheet ids={sharing} onDismiss={() => setSharing(null)} />
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
+        {message ?? ''}
+      </Snackbar>
+
+      {selection.active ? null : (
+        <FAB
+          icon="plus"
+          color={theme.colors.onPrimary}
+          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+          accessibilityLabel={t('list.addTitle')}
+          testID="add-menu"
+          onPress={() => router.push('/recipe/import')}
+        />
+      )}
     </View>
   );
 }

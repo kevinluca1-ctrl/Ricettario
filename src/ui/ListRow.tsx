@@ -4,6 +4,11 @@ import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { spacing } from '@/theme';
 
+import type { RowProps } from './useSelection';
+
+const MARKED = 'checkbox-marked-circle';
+const UNMARKED = 'checkbox-blank-circle-outline';
+
 type Props = {
   title: string;
   description?: string;
@@ -13,6 +18,12 @@ type Props = {
   /** Current choice shown at the end in quiet text, before the arrow. */
   value?: string;
   onPress?: () => void;
+  /** Selecting several rows (useSelection): press and hold, and its spoken twin. */
+  onLongPress?: () => void;
+  accessibilityActions?: RowProps['accessibilityActions'];
+  onAccessibilityAction?: RowProps['onAccessibilityAction'];
+  /** While selecting: a box in place of the icon shows whether this row is selected. */
+  marked?: boolean;
   /** Hides the arrow of a pressable row (when the row toggles something itself). */
   plain?: boolean;
   destructive?: boolean;
@@ -34,6 +45,10 @@ export function ListRow({
   end,
   value,
   onPress,
+  onLongPress,
+  accessibilityActions,
+  onAccessibilityAction,
+  marked,
   plain = false,
   destructive = false,
   disabled = false,
@@ -46,8 +61,12 @@ export function ListRow({
   const muted = theme.colors.onSurfaceVariant;
   const row = (
     <View style={styles.row}>
-      {icon ? (
-        <Icon source={icon} size={22} color={destructive ? theme.colors.error : muted} />
+      {icon || marked !== undefined ? (
+        <Icon
+          source={marked === undefined ? icon : marked ? MARKED : UNMARKED}
+          size={22}
+          color={destructive ? theme.colors.error : marked ? theme.colors.primary : muted}
+        />
       ) : null}
       <View style={styles.text}>
         <Text
@@ -82,15 +101,25 @@ export function ListRow({
         divider && { borderTopWidth: StyleSheet.hairlineWidth },
         { borderTopColor: theme.colors.outlineVariant },
         disabled && styles.disabled,
+        marked && { backgroundColor: theme.colors.secondaryContainer },
       ]}
     >
       {onPress ? (
         <TouchableRipple
           onPress={onPress}
+          onLongPress={onLongPress}
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={onAccessibilityAction}
           disabled={disabled}
-          accessibilityRole={selected === undefined ? 'button' : 'radio'}
+          accessibilityRole={
+            marked !== undefined ? 'checkbox' : selected === undefined ? 'button' : 'radio'
+          }
           accessibilityState={
-            selected === undefined ? { disabled, expanded } : { checked: selected }
+            marked !== undefined
+              ? { checked: marked }
+              : selected === undefined
+                ? { disabled, expanded }
+                : { checked: selected }
           }
           testID={testID}
         >

@@ -170,6 +170,14 @@ export default function SettingsScreen() {
           <BackupSection />
           <AutoBackupSection />
           <PhotoHealthSection />
+          <ListRow
+            divider
+            icon="delete-outline"
+            title={t('trash.title')}
+            description={t('trash.entry')}
+            onPress={() => router.push('/trash')}
+            testID="settings-trash"
+          />
         </CardGroup>
 
         <Card>

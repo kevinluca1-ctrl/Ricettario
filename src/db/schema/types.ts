@@ -125,3 +125,25 @@ export type ApplianceGroup = (typeof APPLIANCE_GROUPS)[number];
 
 /** Special equipment a recipe needs, optional or replaceable by alternatives. */
 export type RecipeAppliance = { termId: string; optional: boolean; alternatives: string[] };
+
+/** What can lie in the recycle bin. */
+export const TRASH_KINDS = [
+  'recipe',
+  'stock',
+  'shopping',
+  'photo',
+  'food',
+  'store',
+  'price',
+] as const;
+export type TrashKind = (typeof TRASH_KINDS)[number];
+
+/** A deleted thing with everything that belonged to it. */
+export type TrashPayload = {
+  /** Rows by SQL table name, parents before their children. */
+  tables: { name: string; rows: Record<string, unknown>[] }[];
+  /** Rows elsewhere that pointed to it and lost the link: put back with it. */
+  links: { table: string; column: string; ids: string[]; to: string }[];
+  /** The photo was the cover of its recipe. */
+  wasCover?: boolean;
+};

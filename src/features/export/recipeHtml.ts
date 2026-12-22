@@ -53,6 +53,19 @@ export function escapeHtml(text: string): string {
 
 export type PdfCover = { dataUri: string; credit: string | null };
 
+/** Several recipes as one page after another, each made by `recipeToHtml` with the same style. */
+export function joinPages(pages: readonly string[]): string {
+  const [first = ''] = pages;
+  const bodyOf = (page: string) =>
+    page.slice(page.indexOf('<body>') + 6, page.lastIndexOf('</body>'));
+  const head = first.slice(0, first.indexOf('<body>') + 6);
+  const sections = pages.map(
+    (page, index) =>
+      `<section${index > 0 ? ' style="break-before: page; page-break-before: always;"' : ''}>${bodyOf(page)}</section>`,
+  );
+  return `${head}${sections.join('')}</body></html>`;
+}
+
 export function recipeToHtml(
   recipe: RecipeExport,
   labels: ExportLabels,

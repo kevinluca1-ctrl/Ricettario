@@ -10,7 +10,9 @@ import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
 import journal from '../migrations/meta/_journal.json';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
+import { mapTrashPhotos, trashPhotoUris } from '../repositories/trash';
 import * as t from '../schema/tables';
+import type { TrashPayload } from '../schema/types';
 import type { AppDb } from '../types';
 
 export const BACKUP_FORMAT = 'ricettario-backup';
@@ -59,6 +61,7 @@ const TABLES: readonly TableSpec[] = [
     choices: true,
   },
   { name: 'price_records', table: t.priceRecords },
+  { name: 'trash_items', table: t.trashItems },
   { name: 'barcode_products', table: t.barcodeProducts },
   { name: 'learn_cards', table: t.learnCards },
   { name: 'food_aisles', table: t.foodAisles },
@@ -134,6 +137,11 @@ export function snapshot(db: AppDb): BackupData {
     // Thumbnails are not in the ZIP; the app makes them again after a restore.
     thumbUri: null,
   }));
+  // Photos of deleted recipes travel along, so the bin still works after a restore.
+  tables.trash_items = (tables.trash_items ?? []).map((row) => ({
+    ...row,
+    payload: mapTrashPhotos(row.payload as TrashPayload, (uri) => `${PHOTO_DIR}/${imageName(uri)}`),
+  }));
   return { tables };
 }
 
@@ -161,11 +169,14 @@ export function withoutPhotos(data: BackupData, missing: ReadonlySet<string>): B
 
 /** Photo files the backup needs: stored path in the app -> name in the ZIP. */
 export function photoFilesToBackup(db: AppDb): { stored: string; name: string }[] {
-  return db
-    .select({ uri: t.photos.uriLocal })
-    .from(t.photos)
-    .all()
-    .map((row) => ({ stored: row.uri, name: imageName(row.uri) }));
+  return allPhotoUris(db).map((uri) => ({ stored: uri, name: imageName(uri) }));
+}
+
+/** Photo files in use: of recipes and steps, and of what lies in the recycle bin. */
+function allPhotoUris(db: AppDb): string[] {
+  const live = db.select({ uri: t.photos.uriLocal }).from(t.photos).all();
+  const binned = db.select({ payload: t.trashItems.payload }).from(t.trashItems).all();
+  return [...live.map((row) => row.uri), ...binned.flatMap((row) => trashPhotoUris(row.payload))];
 }
 
 export async function createBackupZip(
@@ -260,11 +271,7 @@ function restoreStoreChoices(tx: Pick<AppDb, 'update'>, rows: readonly Row[]): v
  * caller can delete files no longer referenced.
  */
 export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: string[] } {
-  const previousPhotos = db
-    .select({ uri: t.photos.uriLocal })
-    .from(t.photos)
-    .all()
-    .map((row) => row.uri);
+  const previousPhotos = allPhotoUris(db);
 
   db.transaction((tx) => {
     // Rows may reference each other in any order (variants, photos, origins):
@@ -299,7 +306,12 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
 
 /** Paths that were in use before the restore and are not part of the restored archive. */
 export function orphanedPhotos(previous: readonly string[], data: BackupData): string[] {
-  const kept = new Set((data.tables.photos ?? []).map((row) => String(row.uriLocal)));
+  const kept = new Set([
+    ...(data.tables.photos ?? []).map((row) => String(row.uriLocal)),
+    ...(data.tables.trash_items ?? []).flatMap((row) =>
+      trashPhotoUris(row.payload as TrashPayload),
+    ),
+  ]);
   return previous.filter((path) => !kept.has(path) && !isAbsoluteUri(path));
 }
 

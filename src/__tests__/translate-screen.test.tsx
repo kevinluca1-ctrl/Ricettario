@@ -13,6 +13,7 @@ import type { AppDb } from '@/db/types';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
 import { useRecipeView } from '@/features/translation/useRecipeView';
+import { TrashHost } from '@/features/trash/TrashHost';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
@@ -51,7 +52,10 @@ async function show(node: React.JSX.Element) {
   await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PaperProvider theme={lightTheme}>
-        <StaticDatabaseProvider db={db}>{node}</StaticDatabaseProvider>
+        <StaticDatabaseProvider db={db}>
+          {node}
+          <TrashHost />
+        </StaticDatabaseProvider>
       </PaperProvider>
     </LanguageProvider>,
   );
@@ -195,7 +199,7 @@ describe('names of new ingredients', () => {
     expect(listOwnFoods(db)[0]?.names).toEqual({ en: 'Moon root', de: 'Mondwurzel' });
     await press('own-food-0');
     await press('own-food-delete');
-    await press('own-food-delete-confirm');
+    await press('trash-confirm');
     expect(listOwnFoods(db)).toEqual([]);
   });
 });

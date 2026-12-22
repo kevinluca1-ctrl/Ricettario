@@ -13,6 +13,7 @@ import { initI18n, loadLanguagePreference, type Language, type LanguagePreferenc
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
 import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
+import { TrashHost } from '@/features/trash/TrashHost';
 import { WelcomeGate } from '@/features/welcome/WelcomeGate';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
@@ -76,6 +77,7 @@ function AppStack() {
       <AutoBackupWatcher />
       <NameTranslationWatcher />
       <WelcomeGate />
+      <TrashHost />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: theme.colors.background },
@@ -103,6 +105,7 @@ function AppStack() {
         <Stack.Screen name="pantry/scan" options={{ title: tp('scan.title') }} />
         <Stack.Screen name="pantry/prices" options={{ title: tp('prices.title') }} />
         <Stack.Screen name="pantry/foods" options={{ title: tp('foods.title') }} />
+        <Stack.Screen name="trash" options={{ title: tc('trash.title') }} />
         <Stack.Screen name="privacy" options={{ title: tc('privacy.title') }} />
         <Stack.Screen name="pantry/shelf" options={{ title: tp('shelf.title') }} />
         <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />

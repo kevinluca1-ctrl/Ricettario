@@ -42,7 +42,10 @@
     "variantOf": "Variante di {{title}}",
     "count_one": "{{count}} ricetta",
     "count_other": "{{count}} ricette",
-    "addTitle": "Nuova ricetta"
+    "addTitle": "Nuova ricetta",
+    "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
+    "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
+    "nothingMissing": "C'è già tutto in casa."
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -60,8 +63,6 @@
     "delete": "Elimina",
     "addFavorite": "Aggiungi ai preferiti",
     "removeFavorite": "Rimuovi dai preferiti",
-    "deleteTitle": "Eliminare la ricetta?",
-    "deleteBody": "«{{title}}» e le sue foto verranno eliminate. L'operazione non si può annullare.",
     "deleteVariantsNote_one": "La sua variante resta nel tuo archivio.",
     "deleteVariantsNote_other": "Le sue {{count}} varianti restano nel tuo archivio.",
     "cancel": "Annulla",
@@ -289,9 +290,7 @@
     "setCover": "Usa come copertina",
     "isCover": "Foto di copertina",
     "delete": "Elimina foto",
-    "deleteTitle": "Eliminare la foto?",
     "deleteBody": "La foto viene rimossa da questa ricetta. La tua galleria non cambia.",
-    "cancel": "Annulla",
     "close": "Chiudi",
     "importing_one": "Aggiunta della foto…",
     "importing_other": "Aggiunta di {{count}} foto…",
@@ -840,7 +839,8 @@
       "discover": "Scopri: stagione, idee, atlante",
       "shelfPhoto": "Dispensa da una foto",
       "tour": "Giro guidato dell'app",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "trash": "Cestino"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },

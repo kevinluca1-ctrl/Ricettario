@@ -42,7 +42,10 @@
     "variantOf": "Variant of {{title}}",
     "count_one": "{{count}} recipe",
     "count_other": "{{count}} recipes",
-    "addTitle": "New recipe"
+    "addTitle": "New recipe",
+    "addedMissing_one": "{{count}} missing ingredient added to the shopping list",
+    "addedMissing_other": "{{count}} missing ingredients added to the shopping list",
+    "nothingMissing": "Everything for this is already at home."
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -60,8 +63,6 @@
     "delete": "Delete",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
-    "deleteTitle": "Delete recipe?",
-    "deleteBody": "\"{{title}}\" and its photos will be deleted. This cannot be undone.",
     "deleteVariantsNote_one": "Its variant stays in your archive.",
     "deleteVariantsNote_other": "Its {{count}} variants stay in your archive.",
     "cancel": "Cancel",
@@ -289,9 +290,7 @@
     "setCover": "Use as cover",
     "isCover": "Cover photo",
     "delete": "Delete photo",
-    "deleteTitle": "Delete photo?",
     "deleteBody": "The photo is removed from this recipe. Your gallery is not affected.",
-    "cancel": "Cancel",
     "close": "Close",
     "importing_one": "Adding photo…",
     "importing_other": "Adding {{count}} photos…",
@@ -840,7 +839,8 @@
       "discover": "Discover: season, ideas, atlas",
       "shelfPhoto": "Stock from a photo",
       "tour": "Tour of the app",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "trash": "Recycle bin"
     },
     "hint": "Try fewer words, or check the spelling."
   },

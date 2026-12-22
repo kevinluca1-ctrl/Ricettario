@@ -34,6 +34,8 @@ import type {
   ItemKind,
   TermKind,
   ThemeType,
+  TrashKind,
+  TrashPayload,
   VariantType,
 } from './types';
 
@@ -595,6 +597,21 @@ export const ingredientSpellings = sqliteTable('ingredient_spellings', {
     .notNull()
     .references(() => ingredients.id, { onDelete: 'cascade' }),
   learnedAt: timestamp('learned_at').notNull(),
+});
+
+// ---------- Recycle bin ----------
+
+/**
+ * What the user deleted, whole, until it is restored or 30 days have passed (ADR-0018). The rows
+ * themselves are gone from their tables, so no list, search or total can count them by accident.
+ */
+export const trashItems = sqliteTable('trash_items', {
+  id: text('id').primaryKey(),
+  kind: text('kind').$type<TrashKind>().notNull(),
+  /** What it was called, for the list in the bin. */
+  title: text('title').notNull(),
+  payload: json<TrashPayload>('payload').notNull(),
+  deletedAt: timestamp('deleted_at').notNull(),
 });
 
 // ---------- App bookkeeping ----------

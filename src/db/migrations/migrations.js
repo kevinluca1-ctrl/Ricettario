@@ -20,6 +20,7 @@ import m0015 from './0015_ingredient_spellings.sql';
 import m0016 from './0016_food_aisles.sql';
 import m0017 from './0017_learn_cards.sql';
 import m0018 from './0018_recipe_translations.sql';
+import m0019 from './0019_recycle_bin.sql';
 
   export default {
     journal,
@@ -42,7 +43,8 @@ m0014,
 m0015,
 m0016,
 m0017,
-m0018
+m0018,
+m0019
     }
   }
   

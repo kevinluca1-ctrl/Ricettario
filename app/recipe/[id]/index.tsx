@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
-import { deleteRecipe, getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
+import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
 import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
@@ -26,12 +26,12 @@ import { VariantDialog } from '@/features/recipes/components/VariantDialog';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { useRecipeView } from '@/features/translation/useRecipeView';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
-import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
 import { emptyFields } from '@/features/recipes/fillWithAi';
 import { toFormValues } from '@/features/recipes/form';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { ActionSheet, BottomBar, ConfirmDialog, Section } from '@/ui';
+import { ActionSheet, BottomBar, Section } from '@/ui';
 
 /** Scroll distance after which the photo no longer sits behind the bar. */
 const SOLID_BAR_AT = 220;
@@ -68,7 +68,6 @@ export default function RecipeDetailScreen() {
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   // Back from translating for the share dialog: open it again, once.
@@ -106,12 +105,17 @@ export default function RecipeDetailScreen() {
   const hasGaps = emptyFields(toFormValues(toRecipeInput(detail), language)).length > 0;
   const servings = chosenServings ?? recipe.servingsBase;
 
-  const onDelete = () => {
-    setConfirmDelete(false);
-    const { photoUris } = mutate((db) => deleteRecipe(db, recipe.id));
-    deletePhotoFiles(photoUris);
-    router.back();
-  };
+  const onDelete = () =>
+    requestTrash({
+      kind: 'recipe',
+      ids: [recipe.id],
+      name: recipe.title,
+      note:
+        detail.variants.length > 0
+          ? t('detail.deleteVariantsNote', { count: detail.variants.length })
+          : undefined,
+      onDone: () => router.back(),
+    });
 
   return (
     <>
@@ -256,7 +260,7 @@ export default function RecipeDetailScreen() {
               icon: 'delete-outline',
               title: t('detail.delete'),
               destructive: true,
-              onPress: () => setConfirmDelete(true),
+              onPress: onDelete,
               testID: 'menu-delete',
             },
           ],
@@ -416,27 +420,6 @@ export default function RecipeDetailScreen() {
           }}
         />
       ) : null}
-
-      <ConfirmDialog
-        visible={confirmDelete}
-        title={t('detail.deleteTitle')}
-        body={
-          <>
-            <Text variant="bodyMedium">{t('detail.deleteBody', { title: recipe.title })}</Text>
-            {detail.variants.length > 0 ? (
-              <Text variant="bodyMedium">
-                {t('detail.deleteVariantsNote', { count: detail.variants.length })}
-              </Text>
-            ) : null}
-          </>
-        }
-        cancelLabel={t('detail.cancel')}
-        confirmLabel={t('detail.delete')}
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={onDelete}
-        destructive
-        confirmTestID="confirm-delete"
-      />
     </>
   );
 }

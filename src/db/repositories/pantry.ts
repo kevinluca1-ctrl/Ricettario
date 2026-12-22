@@ -3,7 +3,9 @@
 import { and, asc, eq, getTableColumns, inArray, isNull } from 'drizzle-orm';
 
 import {
+  checkNeeds,
   mergeNeeds,
+  toBuy,
   type IngredientFacts,
   type NeedLine,
   type StockChange,
@@ -101,8 +103,17 @@ export function updateInventoryItem(
   db.update(inventoryItems).set(changes).where(eq(inventoryItems.id, id)).run();
 }
 
-export function deleteInventoryItem(db: AppDb, id: string): void {
-  db.delete(inventoryItems).where(eq(inventoryItems.id, id)).run();
+/** Puts several things into another place at once. */
+export function moveInventory(
+  db: AppDb,
+  ids: readonly string[],
+  location: StorageLocation,
+  clock: Clock = {},
+): void {
+  db.update(inventoryItems)
+    .set({ location, updatedAt: (clock.now ?? Date.now)() })
+    .where(inArray(inventoryItems.id, [...ids]))
+    .run();
 }
 
 export const toStockItem = (row: InventoryRow): StockItem => ({
@@ -169,6 +180,21 @@ export function allRecipeNeedLines(db: AppDb): Map<string, NeedLine[]> {
     byRecipe.set(row.recipeId, list);
   }
   return byRecipe;
+}
+
+/** What several recipes need and is not at home, as written in the recipes, in one list. */
+export function missingForRecipes(
+  db: AppDb,
+  recipeIds: readonly string[],
+  stock: readonly InventoryRow[],
+): NeedLine[] {
+  const facts = ingredientFacts(db);
+  const factsOf = (id: string) => facts.get(id) ?? {};
+  const needs = mergeNeeds(
+    recipeIds.flatMap((id) => recipeNeedLines(db, id)),
+    factsOf,
+  );
+  return toBuy(checkNeeds(needs, stock.map(toStockItem), factsOf));
 }
 
 // ---------- Cooking takes from the stock ----------
@@ -367,14 +393,6 @@ export function markBought(db: AppDb, id: string, input: BoughtInput = {}): void
     {},
     priceIdOf(id),
   );
-}
-
-export function deleteShoppingItem(db: AppDb, id: string): void {
-  db.delete(shoppingItems).where(eq(shoppingItems.id, id)).run();
-}
-
-export function clearCheckedShopping(db: AppDb): void {
-  db.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
 }
 
 export type StockArrival = {

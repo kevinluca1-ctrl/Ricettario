@@ -25,7 +25,9 @@ export function RecipeStrip({ items, testID }: Props) {
         <View key={recipe.id} style={styles.item}>
           <RecipeCard
             entry={{ recipe, variantCount: 0, variantOf: null, isLoneVariant: false }}
-            onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+            row={{
+              onPress: () => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } }),
+            }}
           />
           {note ? (
             <Text variant="labelMedium" style={[styles.note, { color: theme.colors.secondary }]}>

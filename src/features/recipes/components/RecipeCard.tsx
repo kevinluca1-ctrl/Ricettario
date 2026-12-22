@@ -8,13 +8,20 @@ import { useTranslation } from 'react-i18next';
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
+import type { RowProps } from '@/ui';
 import type { OverviewEntry } from '../groupVariants';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
 
-type Props = { entry: OverviewEntry; onPress: () => void };
+type Props = {
+  entry: OverviewEntry;
+  /** Opening, and selecting where the list offers it (useSelection). */
+  row: Pick<RowProps, 'onPress'> & Partial<RowProps>;
+  /** While selecting: whether this one is selected. */
+  marked?: boolean;
+};
 
-export function RecipeCard({ entry, onPress }: Props) {
+export function RecipeCard({ entry, row, marked }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { formatMinutes } = useRecipeFormat();
@@ -36,10 +43,11 @@ export function RecipeCard({ entry, onPress }: Props) {
 
   return (
     <Pressable
-      onPress={onPress}
+      {...row}
       testID={`recipe-${recipe.id}`}
       style={styles.pressable}
-      accessibilityRole="button"
+      accessibilityRole={marked === undefined ? 'button' : 'checkbox'}
+      accessibilityState={marked === undefined ? {} : { checked: marked }}
       accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
     >
       <View>
@@ -73,6 +81,22 @@ export function RecipeCard({ entry, onPress }: Props) {
               />
             </View>
           )}
+          {marked !== undefined ? (
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                styles.mark,
+                marked && { borderColor: theme.colors.primary, borderWidth: 3 },
+                marked && styles.marked,
+              ]}
+            >
+              <Icon
+                source={marked ? 'check-circle' : 'circle-outline'}
+                size={32}
+                color={palette.white}
+              />
+            </View>
+          ) : null}
           {recipe.isFavorite ? (
             <View
               style={[styles.badge, styles.round, styles.topRight]}
@@ -118,6 +142,13 @@ export function RecipeCard({ entry, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
+  mark: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+  },
+  marked: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
   pressable: { flex: 1, margin: spacing.xs },
   photo: { borderRadius: radius.md, overflow: 'hidden' },
   placeholder: { aspectRatio: 6 / 5, alignItems: 'center', justifyContent: 'center' },

@@ -18,7 +18,7 @@ import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
-import { Check, Card, Chip, ListRow } from '@/ui';
+import { Check, Card, Chip, ListRow, type Selection } from '@/ui';
 
 import { groupByAisle, type Aisle } from '../aisles';
 import { foodIcon, HOUSEHOLD_ICON } from '../foodIcons';
@@ -43,6 +43,7 @@ type Props = {
   onClearChecked: () => void;
   /** The open items with their amounts written out, for sharing as text. */
   onShare: (items: { amount: string | null; name: string }[]) => void;
+  selection: Selection;
 };
 
 export function ShoppingListView({
@@ -59,6 +60,7 @@ export function ShoppingListView({
   aisleFor,
   onClearChecked,
   onShare,
+  selection,
 }: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
@@ -123,15 +125,17 @@ export function ShoppingListView({
     return (
       <TouchableRipple
         key={item.id}
-        onPress={() => onOpen(item)}
-        accessibilityRole="button"
+        {...selection.row(item.id, () => onOpen(item))}
+        accessibilityRole={selection.active ? 'checkbox' : 'button'}
+        accessibilityState={selection.active ? { checked: selection.has(item.id) } : {}}
+        style={selection.has(item.id) && { backgroundColor: theme.colors.secondaryContainer }}
         testID={`shopping-${item.id}`}
       >
         <View style={styles.row}>
           <Check
             label={item.name}
             checked={item.checked}
-            onPress={() => onToggle(item)}
+            onPress={() => (selection.active ? selection.toggle(item.id) : onToggle(item))}
             testID={`shopping-check-${item.id}`}
           />
           <View style={styles.text}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { localizedName } from '@/db/repositories/ingredients';
 import {
-  deleteOwnFood,
   listOwnFoods,
   OWN_FOOD_CATEGORY,
   updateOwnFood,
@@ -16,9 +15,10 @@ import { useAccount } from '@/features/account/useAccount';
 import { missingLanguages } from '@/features/ingredients/ownFoods';
 import { foodIcon } from '@/features/pantry/foodIcons';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Card, Chip, ConfirmDialog, EmptyState, ListRow, StableTextInput } from '@/ui';
+import { Card, Chip, EmptyState, ListRow, SelectionBar, StableTextInput, useSelection } from '@/ui';
 
 const CATEGORIES = [
   'vegetable',
@@ -56,11 +56,21 @@ export default function OwnFoodsScreen() {
   const mutate = useDbMutation();
   const foods = useDbQuery(listOwnFoods);
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [deleting, setDeleting] = useState<OwnFood | null>(null);
   const muted = { color: theme.colors.onSurfaceVariant };
   const sorted = [...foods].sort((a, b) =>
     localizedName(a.names, language).localeCompare(localizedName(b.names, language), language),
   );
+
+  const listed = useMemo(() => foods.map((food) => food.id), [foods]);
+  const selection = useSelection(listed);
+  const binFoods = (chosen: readonly OwnFood[]) =>
+    requestTrash({
+      kind: 'food',
+      ids: chosen.map((food) => food.id),
+      name: chosen[0] ? localizedName(chosen[0].names, language) : undefined,
+      note: t('foods.deleteBody', { count: chosen.reduce((sum, food) => sum + food.recipes, 0) }),
+      onDone: selection.clear,
+    });
 
   const describe = (food: OwnFood): string => {
     const missing = missingLanguages(food.names);
@@ -93,7 +103,8 @@ export default function OwnFoodsScreen() {
               icon={foodIcon(food.category)}
               title={localizedName(food.names, language)}
               description={describe(food)}
-              onPress={() =>
+              marked={selection.active ? selection.has(food.id) : undefined}
+              {...selection.row(food.id, () =>
                 setDraft({
                   food,
                   names: {
@@ -102,13 +113,26 @@ export default function OwnFoodsScreen() {
                     it: food.names.it ?? '',
                   },
                   category: isCategory(food.category) ? food.category : OWN_FOOD_CATEGORY,
-                })
-              }
+                }),
+              )}
               testID={`own-food-${index}`}
             />
           ))}
         </Card>
       </ScrollView>
+      <SelectionBar
+        selection={selection}
+        actions={[
+          {
+            key: 'delete',
+            icon: 'delete-outline',
+            title: t('dialog.delete'),
+            destructive: true,
+            onPress: () => binFoods(foods.filter((food) => selection.has(food.id))),
+            testID: 'selection-delete',
+          },
+        ]}
+      />
 
       {draft ? (
         <Portal>
@@ -157,8 +181,8 @@ export default function OwnFoodsScreen() {
               <Button
                 textColor={theme.colors.error}
                 onPress={() => {
-                  setDeleting(draft.food);
                   setDraft(null);
+                  binFoods([draft.food]);
                 }}
                 style={styles.delete}
                 testID="own-food-delete"
@@ -185,21 +209,6 @@ export default function OwnFoodsScreen() {
           </Dialog>
         </Portal>
       ) : null}
-
-      <ConfirmDialog
-        visible={deleting !== null}
-        title={t('foods.deleteTitle')}
-        body={t('foods.deleteBody', { count: deleting?.recipes ?? 0 })}
-        cancelLabel={t('dialog.cancel')}
-        confirmLabel={t('dialog.delete')}
-        onCancel={() => setDeleting(null)}
-        onConfirm={() => {
-          if (deleting) mutate((db) => deleteOwnFood(db, deleting.id));
-          setDeleting(null);
-        }}
-        destructive
-        confirmTestID="own-food-delete-confirm"
-      />
     </>
   );
 }

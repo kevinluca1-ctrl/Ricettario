@@ -1,12 +1,6 @@
 /** @jest-environment node */
 import { listIngredients } from '@/db/repositories/ingredients';
-import {
-  deleteOwnFood,
-  listOwnFoods,
-  listUnnamed,
-  saveAiNames,
-  updateOwnFood,
-} from '@/db/repositories/ownFoods';
+import { listOwnFoods, listUnnamed, saveAiNames, updateOwnFood } from '@/db/repositories/ownFoods';
 import { getRecipeNutritionInputs } from '@/db/repositories/nutrition';
 import {
   createRecipe,
@@ -27,6 +21,7 @@ import {
 import { createVariant } from '@/db/repositories/variants';
 import { dishTextFor, saveLearnCard } from '@/db/repositories/discover';
 import { runSeed } from '@/db/seed';
+import { moveToTrash } from '@/db/repositories/trash';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { ownFoodName } from '@/features/ingredients/ownFoods';
@@ -240,7 +235,7 @@ describe('ingredients the list does not have', () => {
 
   it('keeps the recipe line when the ingredient is deleted', () => {
     const id = soup();
-    deleteOwnFood(db, listOwnFoods(db)[0]!.id);
+    moveToTrash(db, 'food', [listOwnFoods(db)[0]!.id]);
     expect(getRecipe(db, id)!.ingredients[1]).toMatchObject({
       ingredientId: null,
       rawText: 'Mirabolix',

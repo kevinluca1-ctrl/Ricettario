@@ -194,5 +194,56 @@
       "title": "Du entscheidest",
       "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Das Konto löscht die Person, die dir die App gegeben hat."
     }
+  },
+  "select": {
+    "action": "Auswählen",
+    "end": "Auswahl beenden",
+    "count_one": "{{count}} ausgewählt",
+    "count_other": "{{count}} ausgewählt",
+    "all": "Alle",
+    "share": "Teilen",
+    "delete": "Löschen",
+    "favorite": "Favorit",
+    "toList": "Auf die Liste",
+    "move": "Umräumen",
+    "tick": "Abhaken",
+    "unfavorite": "Kein Favorit"
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "entry": "Gelöschtes der letzten 30 Tage zurückholen",
+    "intro": "Gelöschtes bleibt {{days}} Tage hier und wird dann endgültig entfernt. Gedrückt halten wählt mehrere aus.",
+    "emptyTitle": "Der Papierkorb ist leer",
+    "emptyBody": "Was du löschst, bleibt {{days}} Tage hier und lässt sich zurückholen.",
+    "kinds": {
+      "recipe": "Rezept",
+      "stock": "Vorrat",
+      "shopping": "Einkaufsliste",
+      "photo": "Foto",
+      "food": "Eigene Zutat",
+      "store": "Laden",
+      "price": "Preis"
+    },
+    "daysLeft_one": "noch {{count}} Tag",
+    "daysLeft_other": "noch {{count}} Tage",
+    "restore": "Zurückholen",
+    "restored_one": "{{count}} Eintrag zurückgeholt",
+    "restored_other": "{{count}} Einträge zurückgeholt",
+    "notRestored_one": "{{count}} Eintrag bleibt hier, weil das, wozu er gehörte, auch gelöscht ist. Hole zuerst das zurück.",
+    "notRestored_other": "{{count}} Einträge bleiben hier, weil das, wozu sie gehörten, auch gelöscht ist. Hole zuerst das zurück.",
+    "emptyAll": "Papierkorb leeren",
+    "purge": "Endgültig löschen",
+    "purgeTitle_one": "{{count}} Eintrag endgültig löschen?",
+    "purgeTitle_other": "{{count}} Einträge endgültig löschen?",
+    "purgeBody": "Das lässt sich nicht rückgängig machen.",
+    "confirmOne": "„{{name}}“ löschen?",
+    "confirm_one": "{{count}} Eintrag löschen?",
+    "confirm_other": "{{count}} Einträge löschen?",
+    "confirmBody": "Kommt in den Papierkorb und lässt sich {{days}} Tage lang zurückholen.",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "undo": "Rückgängig",
+    "moved_one": "{{count}} Eintrag im Papierkorb",
+    "moved_other": "{{count}} Einträge im Papierkorb"
   }
 }

@@ -1,6 +1,6 @@
 // Stores and the prices the user entered (Phase 8). Unit prices and estimates are pure
 // (features/prices); this file reads and writes the rows.
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 
 import type { Aisle, AisleFact } from '@/features/pantry/aisles';
 import { priceStats, type PriceRecord, type PriceStats } from '@/features/prices/prices';
@@ -149,13 +149,6 @@ export function moveStore(db: AppDb, id: string, by: -1 | 1): void {
       tx.update(stores).set({ sortOrder }).where(eq(stores.id, row.id)).run();
     });
   });
-}
-
-/** Deletes a store the user typed. Prices noted there stay, without a store. */
-export function deleteStore(db: AppDb, id: string): void {
-  db.delete(stores)
-    .where(and(eq(stores.id, id), eq(stores.isSeeded, false)))
-    .run();
 }
 
 /** True when another store already has this name. */

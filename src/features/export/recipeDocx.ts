@@ -58,21 +58,34 @@ const EMU_PER_MM = 36_000;
 const MAX_WIDTH_MM = 170;
 const MAX_HEIGHT_MM = 90;
 
-function picture(size: { width: number; height: number }): string {
+function picture(size: { width: number; height: number }, index: number): string {
   const scale = Math.min(MAX_WIDTH_MM / size.width, MAX_HEIGHT_MM / size.height);
   const cx = Math.round(size.width * scale * EMU_PER_MM);
   const cy = Math.round(size.height * scale * EMU_PER_MM);
-  return `<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Cover"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="cover.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdCover"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  return `<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${index + 1}" name="Cover"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${index + 1}" name="cover.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdCover${index}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
 const MUTED = '666666';
+
+type PlacedCover = { size: { width: number; height: number }; credit: string | null } | null;
+export type DocxPage = { recipe: RecipeExport; labels: ExportLabels; cover: PdfCover | null };
 
 /** The body of the document. Exported for tests. */
 export function documentXml(
   recipe: RecipeExport,
   labels: ExportLabels,
   style: PdfStyle,
-  cover: { size: { width: number; height: number }; credit: string | null } | null,
+  cover: PlacedCover,
+): string {
+  return wrapDocument(recipeParts(recipe, labels, style, cover, 0));
+}
+
+function recipeParts(
+  recipe: RecipeExport,
+  labels: ExportLabels,
+  style: PdfStyle,
+  cover: PlacedCover,
+  index: number,
 ): string {
   const tokens = pdfTokens(style);
   const accent = tokens.accent.slice(1);
@@ -85,7 +98,10 @@ export function documentXml(
   const quiet = (text: string, size = 20) => paragraph([{ text, color: MUTED, size }]);
 
   const parts: string[] = [
-    paragraph([{ text: recipe.title }], '<w:pStyle w:val="Title"/>'),
+    paragraph(
+      [{ text: recipe.title }],
+      `<w:pStyle w:val="Title"/>${index > 0 ? '<w:pageBreakBefore/>' : ''}`,
+    ),
     quiet(
       [
         labels.servings(recipe.servings),
@@ -104,7 +120,7 @@ export function documentXml(
   if (recipe.diets.length > 0) parts.push(quiet(recipe.diets.join(' · ')));
   if (recipe.macros) parts.push(quiet(macroLine(recipe.macros, labels)));
   if (cover) {
-    parts.push(picture(cover.size));
+    parts.push(picture(cover.size, index));
     if (cover.credit) parts.push(quiet(cover.credit, 16));
   }
 
@@ -168,8 +184,12 @@ export function documentXml(
       16,
     ),
   );
+  return parts.join('');
+}
+
+function wrapDocument(body: string): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${parts.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
 function stylesXml(style: PdfStyle): string {
@@ -185,22 +205,40 @@ function stylesXml(style: PdfStyle): string {
 const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
-export async function recipeToDocx(
+export function recipeToDocx(
   recipe: RecipeExport,
   labels: ExportLabels,
   style: PdfStyle = DEFAULT_PDF_STYLE,
   cover: PdfCover | null = null,
 ): Promise<Uint8Array> {
+  return recipesToDocx([{ recipe, labels, cover }], style);
+}
+
+/** One Word file with each recipe on a page of its own. */
+export async function recipesToDocx(
+  pages: readonly DocxPage[],
+  style: PdfStyle = DEFAULT_PDF_STYLE,
+): Promise<Uint8Array> {
   const zip = new JSZip();
-  const base64 = cover?.dataUri.split(',')[1];
-  let placed: { size: { width: number; height: number }; credit: string | null } | null = null;
-  if (cover && base64) {
-    zip.file('word/media/cover.jpg', base64, { base64: true });
-    const size = jpegSize(
-      (await zip.file('word/media/cover.jpg')?.async('uint8array')) ?? new Uint8Array(),
-    );
-    if (size) placed = { size, credit: cover.credit };
-    else zip.remove('word/media/cover.jpg');
+  const bodies: string[] = [];
+  const pictures: string[] = [];
+  for (const [index, { recipe, labels, cover }] of pages.entries()) {
+    const base64 = cover?.dataUri.split(',')[1];
+    let placed: PlacedCover = null;
+    if (cover && base64) {
+      const name = `cover${index}.jpg`;
+      zip.file(`word/media/${name}`, base64, { base64: true });
+      const size = jpegSize(
+        (await zip.file(`word/media/${name}`)?.async('uint8array')) ?? new Uint8Array(),
+      );
+      if (size) {
+        placed = { size, credit: cover.credit };
+        pictures.push(
+          `<Relationship Id="rIdCover${index}" Type="${OFFICE}/image" Target="media/${name}"/>`,
+        );
+      } else zip.remove(`word/media/${name}`);
+    }
+    bodies.push(recipeParts(recipe, labels, style, placed, index));
   }
   zip.file(
     '[Content_Types].xml',
@@ -215,9 +253,9 @@ export async function recipeToDocx(
   zip.file(
     'word/_rels/document.xml.rels',
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="${RELS}"><Relationship Id="rIdStyles" Type="${OFFICE}/styles" Target="styles.xml"/>${placed ? `<Relationship Id="rIdCover" Type="${OFFICE}/image" Target="media/cover.jpg"/>` : ''}</Relationships>`,
+<Relationships xmlns="${RELS}"><Relationship Id="rIdStyles" Type="${OFFICE}/styles" Target="styles.xml"/>${pictures.join('')}</Relationships>`,
   );
   zip.file('word/styles.xml', stylesXml(style));
-  zip.file('word/document.xml', documentXml(recipe, labels, style, placed));
+  zip.file('word/document.xml', wrapDocument(bodies.join('')));
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }

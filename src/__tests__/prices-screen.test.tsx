@@ -3,10 +3,12 @@ import { PaperProvider } from 'react-native-paper';
 
 import PricesScreen from '../../app/pantry/prices';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
-import { listPriceRecords, listStores, recordPrice } from '@/db/repositories/prices';
+import { addStore, listPriceRecords, listStores, recordPrice } from '@/db/repositories/prices';
+import { addInventoryItem, listInventory } from '@/db/repositories/pantry';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
+import { TrashHost } from '@/features/trash/TrashHost';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
@@ -19,11 +21,17 @@ async function open(db: AppDb) {
       <PaperProvider theme={lightTheme}>
         <StaticDatabaseProvider db={db}>
           <PricesScreen />
+          <TrashHost />
         </StaticDatabaseProvider>
       </PaperProvider>
     </LanguageProvider>,
   );
 }
+
+const press = async (testID: string) =>
+  act(async () => {
+    fireEvent.press(screen.getByTestId(testID));
+  });
 
 describe('prices screen', () => {
   let db: AppDb;
@@ -54,7 +62,24 @@ describe('prices screen', () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId(`prices-delete-${id}`));
     });
+    expect(listPriceRecords(db, 'spaghetti')).toHaveLength(1);
+    await press('trash-confirm');
     expect(listPriceRecords(db, 'spaghetti')).toEqual([]);
+    await press('trash-undo');
+    expect(listPriceRecords(db, 'spaghetti')).toHaveLength(1);
+  });
+
+  it('deletes a shop something was bought in, which used to fail', async () => {
+    const id = addStore(db, 'Wochenmarkt');
+    addInventoryItem(db, { name: 'Milch', storeId: id });
+    await open(db);
+    await act(async () => {
+      fireEvent(screen.getByTestId(`prices-store-${id}`), 'longPress');
+    });
+    await press('selection-delete');
+    await press('trash-confirm');
+    expect(listStores(db).some((store) => store.id === id)).toBe(false);
+    expect(listInventory(db)[0]?.storeId).toBeNull();
   });
 
   it('hides a store so it is no longer offered', async () => {

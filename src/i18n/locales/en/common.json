@@ -194,5 +194,56 @@
       "title": "You decide",
       "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. The account is deleted by the person who gave you the app."
     }
+  },
+  "select": {
+    "action": "Select",
+    "end": "End selection",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "all": "All",
+    "share": "Share",
+    "delete": "Delete",
+    "favorite": "Favorite",
+    "toList": "Add to list",
+    "move": "Move",
+    "tick": "Tick off",
+    "unfavorite": "Unfavorite"
+  },
+  "trash": {
+    "title": "Recycle bin",
+    "entry": "Bring back what you deleted in the last 30 days",
+    "intro": "Deleted things stay here for {{days}} days and are then removed for good. Press and hold to select several.",
+    "emptyTitle": "The recycle bin is empty",
+    "emptyBody": "What you delete stays here for {{days}} days and can be brought back.",
+    "kinds": {
+      "recipe": "Recipe",
+      "stock": "Pantry",
+      "shopping": "Shopping list",
+      "photo": "Photo",
+      "food": "Own ingredient",
+      "store": "Shop",
+      "price": "Price"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "restore": "Restore",
+    "restored_one": "{{count}} item restored",
+    "restored_other": "{{count}} items restored",
+    "notRestored_one": "{{count}} item stays here because what it belonged to is deleted too. Restore that first.",
+    "notRestored_other": "{{count}} items stay here because what they belonged to is deleted too. Restore that first.",
+    "emptyAll": "Empty the recycle bin",
+    "purge": "Delete for good",
+    "purgeTitle_one": "Delete {{count}} item for good?",
+    "purgeTitle_other": "Delete {{count}} items for good?",
+    "purgeBody": "This cannot be undone.",
+    "confirmOne": "Delete \"{{name}}\"?",
+    "confirm_one": "Delete {{count}} item?",
+    "confirm_other": "Delete {{count}} items?",
+    "confirmBody": "Goes to the recycle bin and can be brought back for {{days}} days.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "undo": "Undo",
+    "moved_one": "{{count}} item in the recycle bin",
+    "moved_other": "{{count}} items in the recycle bin"
   }
 }

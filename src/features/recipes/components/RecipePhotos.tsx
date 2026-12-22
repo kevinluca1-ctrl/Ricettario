@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 
 import { useDbMutation } from '@/db/DatabaseProvider';
 import {
-  deleteRecipePhoto,
   addRecipePhotos,
   photoCrop,
   reorderRecipePhotos,
@@ -35,9 +34,10 @@ import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSuggestion';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
-import { deletePhotoFiles, resolvePhotoUri } from '@/lib/photoFiles';
+import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
-import { ActionSheet, ConfirmDialog } from '@/ui';
+import { ActionSheet, SelectionBar, useSelection } from '@/ui';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { usePhotoImport } from '../usePhotoImport';
 
 type Props = {
@@ -92,12 +92,15 @@ export function RecipePhotos({
   };
   const [viewing, setViewing] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState<PhotoRow | null>(null);
 
   const cover = photos.find((photo) => photo.id === coverPhotoId) ?? null;
   // The cover is always first; older recipes may still have it further back.
   const ordered = cover ? [cover, ...photos.filter((photo) => photo.id !== cover.id)] : photos;
   const openMenu = () => setMenuOpen(true);
+  const listed = useMemo(() => photos.map((photo) => photo.id), [photos]);
+  const selection = useSelection(listed);
+  const binPhotos = (ids: readonly string[]) =>
+    requestTrash({ kind: 'photo', ids, note: t('photos.deleteBody'), onDone: selection.clear });
 
   return (
     <View>
@@ -197,8 +200,10 @@ export function RecipePhotos({
             <Pressable
               key={photo.id}
               accessibilityRole="button"
-              onPress={() => setViewing(index)}
+              {...selection.row(photo.id, () => setViewing(index))}
+              accessibilityState={selection.active ? { selected: selection.has(photo.id) } : {}}
               accessibilityLabel={t('photos.open', { index: index + 1 })}
+              testID={`photo-thumb-${index}`}
             >
               <Image
                 source={{ uri: resolvePhotoUri(photo.uriLocal) }}
@@ -211,6 +216,11 @@ export function RecipePhotos({
                 ]}
                 contentFit="cover"
               />
+              {selection.has(photo.id) ? (
+                <View style={[styles.thumb, styles.marked]}>
+                  <Icon source="check-circle" size={28} color={palette.white} />
+                </View>
+              ) : null}
             </Pressable>
           ))}
           <Pressable
@@ -235,6 +245,20 @@ export function RecipePhotos({
           ) : null}
         </ScrollView>
       ) : null}
+
+      <SelectionBar
+        selection={selection}
+        actions={[
+          {
+            key: 'delete',
+            icon: 'delete-outline',
+            title: t('photos.delete'),
+            destructive: true,
+            onPress: () => binPhotos(selection.ids),
+            testID: 'selection-delete',
+          },
+        ]}
+      />
 
       {importing > 0 ? (
         <View style={styles.importing}>
@@ -286,8 +310,8 @@ export function RecipePhotos({
                 iconColor={palette.white}
                 accessibilityLabel={t('photos.delete')}
                 onPress={() => {
-                  setConfirmDelete(shown);
                   setViewing(null);
+                  binPhotos([shown.id]);
                 }}
               />
             </>
@@ -340,22 +364,6 @@ export function RecipePhotos({
         />
       ) : null}
 
-      <ConfirmDialog
-        visible={confirmDelete !== null}
-        title={t('photos.deleteTitle')}
-        body={t('photos.deleteBody')}
-        cancelLabel={t('photos.cancel')}
-        confirmLabel={t('photos.delete')}
-        onCancel={() => setConfirmDelete(null)}
-        onConfirm={() => {
-          const photo = confirmDelete;
-          setConfirmDelete(null);
-          if (!photo) return;
-          const path = mutate((db) => deleteRecipePhoto(db, photo.id));
-          if (path) deletePhotoFiles([path]);
-        }}
-        destructive
-      />
       <WebPhotoDialog
         visible={webOpen}
         title={title}
@@ -413,6 +421,12 @@ const styles = StyleSheet.create({
   },
   strip: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   thumb: { width: 64, height: 64, borderRadius: radius.sm },
+  marked: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
   addTile: {
     borderWidth: 1,
     borderStyle: 'dashed',

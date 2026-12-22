@@ -11,11 +11,10 @@ import {
   addHouseholdToShopping,
   addInventoryItem,
   addToShopping,
-  clearCheckedShopping,
-  deleteInventoryItem,
   listInventory,
   listShopping,
   markBought,
+  moveInventory,
   moveCheckedToInventory,
   setShoppingChecked,
   updateInventoryItem,
@@ -40,6 +39,9 @@ import { aisleFinder } from '@/features/pantry/aisles';
 import { ShoppingListView } from '@/features/pantry/components/ShoppingListView';
 import { PLACE_ICONS, StockList } from '@/features/pantry/components/StockList';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
+import { formatAmount } from '@/features/recipes/format';
+import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import {
@@ -50,10 +52,15 @@ import {
   EmptyState,
   SearchField,
   Segmented,
+  SelectionBar,
+  useSelection,
+  type SheetAction,
 } from '@/ui';
 
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
+  const { t: tc } = useTranslation();
+  const { unitLabel } = useRecipeFormat();
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
@@ -67,6 +74,7 @@ export default function PantryScreen() {
   const [place, setPlace] = useState<StorageLocation | null>(null);
   const [boughtId, setBoughtId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [moving, setMoving] = useState(false);
   const allItems = useDbQuery(listInventory);
   const allShopping = useDbQuery(listShopping);
   const stores = useDbQuery(listStores);
@@ -115,6 +123,113 @@ export default function PantryScreen() {
     setBoughtId(null);
   };
 
+  const listed = (segment === 'stock' ? items : shopping).map((row) => row.id);
+  const selection = useSelection(listed);
+  const chosenItems = items.filter((item) => selection.has(item.id));
+  const chosenLines = shopping.filter((row) => selection.has(row.id));
+  const amountOf = (row: { quantity: number | null; unit: string | null }) =>
+    row.quantity === null
+      ? null
+      : `${formatAmount(row.quantity, row.unit, language)}${row.unit ? ` ${unitLabel(row.unit, row.quantity)}` : ''}`;
+  const shareText = (rows: readonly { amount: string | null; name: string }[], title?: string) => {
+    const labels = exportLabels(language, null);
+    void Share.share({
+      message: shoppingToText(rows, title ? { ...labels, shoppingTitle: title } : labels),
+    });
+    selection.clear();
+  };
+  const stockActions: SheetAction[] = [
+    {
+      key: 'move',
+      icon: 'swap-horizontal',
+      title: tc('select.move'),
+      onPress: () => setMoving(true),
+      testID: 'selection-move',
+    },
+    {
+      key: 'list',
+      icon: 'cart-plus',
+      title: tc('select.toList'),
+      onPress: () => {
+        for (const item of chosenItems.filter((row) => row.kind === 'household'))
+          addHouseholdToShopping(db, item.name);
+        addToShopping(
+          db,
+          chosenItems
+            .filter((row) => row.kind === 'food')
+            .map((row) => ({
+              ingredientId: row.ingredientId,
+              name: row.name,
+              quantity: null,
+              unit: null,
+            })),
+        );
+        setMessage(t('shopping.addedToList', { count: chosenItems.length }));
+        selection.clear();
+      },
+      testID: 'selection-list',
+    },
+    {
+      key: 'share',
+      icon: 'share-variant-outline',
+      title: tc('select.share'),
+      onPress: () =>
+        shareText(
+          chosenItems.map((row) => ({ amount: amountOf(row), name: row.name })),
+          t('segments.stock'),
+        ),
+      testID: 'selection-share',
+    },
+    {
+      key: 'delete',
+      icon: 'delete-outline',
+      title: tc('select.delete'),
+      destructive: true,
+      onPress: () =>
+        requestTrash({
+          kind: 'stock',
+          ids: selection.ids,
+          name: chosenItems[0]?.name,
+          onDone: selection.clear,
+        }),
+      testID: 'selection-delete',
+    },
+  ];
+  const shoppingActions: SheetAction[] = [
+    {
+      key: 'tick',
+      icon: 'check',
+      title: tc('select.tick'),
+      onPress: () => {
+        for (const row of chosenLines.filter((line) => !line.checked)) markBought(db, row.id);
+        selection.clear();
+      },
+      testID: 'selection-tick',
+    },
+    {
+      key: 'share',
+      icon: 'share-variant-outline',
+      title: tc('select.share'),
+      onPress: () =>
+        shareText(chosenLines.map((row) => ({ amount: amountOf(row), name: row.name }))),
+      testID: 'selection-share',
+    },
+    {
+      key: 'delete',
+      icon: 'delete-outline',
+      title: tc('select.delete'),
+      destructive: true,
+      onPress: () =>
+        requestTrash({
+          kind: 'shopping',
+          ids: selection.ids,
+          name: chosenLines[0]?.name,
+          onDone: selection.clear,
+        }),
+      testID: 'selection-delete',
+    },
+  ];
+
   const scan = (mode: 'stock' | 'shopping') =>
     router.push({ pathname: '/pantry/scan', params: { mode } });
 
@@ -125,7 +240,10 @@ export default function PantryScreen() {
       <View style={styles.segments}>
         <Segmented
           value={segment}
-          onChange={setSegment}
+          onChange={(next) => {
+            selection.clear();
+            setSegment(next);
+          }}
           options={[
             {
               value: 'stock',
@@ -193,6 +311,7 @@ export default function PantryScreen() {
                 place={place}
                 householdOn={householdOn}
                 onEdit={setEditing}
+                selection={selection}
               />
             </>
           )
@@ -221,7 +340,13 @@ export default function PantryScreen() {
               }
               onScan={() => scan('shopping')}
               onReceipt={openReceipt}
-              onClearChecked={() => clearCheckedShopping(db)}
+              onClearChecked={() =>
+                requestTrash({
+                  kind: 'shopping',
+                  ids: shopping.filter((row) => row.checked).map((row) => row.id),
+                })
+              }
+              selection={selection}
               onShare={(open) =>
                 void Share.share({ message: shoppingToText(open, exportLabels(language, null)) })
               }
@@ -237,7 +362,7 @@ export default function PantryScreen() {
           </>
         )}
       </ScrollView>
-      {segment === 'shopping' && doneCount > 0 ? (
+      {segment === 'shopping' && doneCount > 0 && !selection.active ? (
         <BottomBar aboveTabs>
           <Button
             mode="contained"
@@ -251,7 +376,7 @@ export default function PantryScreen() {
           </Button>
         </BottomBar>
       ) : null}
-      {segment === 'stock' ? (
+      {segment === 'stock' && !selection.active ? (
         <FAB
           icon="plus"
           color={theme.colors.onPrimary}
@@ -261,6 +386,10 @@ export default function PantryScreen() {
           testID="stock-add-menu"
         />
       ) : null}
+      <SelectionBar
+        selection={selection}
+        actions={segment === 'stock' ? stockActions : shoppingActions}
+      />
       <ActionSheet
         visible={adding}
         onDismiss={() => setAdding(false)}
@@ -322,8 +451,8 @@ export default function PantryScreen() {
           setEditing(undefined);
         }}
         onDelete={() => {
-          if (editing) deleteInventoryItem(db, editing.id);
           setEditing(undefined);
+          if (editing) requestTrash({ kind: 'stock', ids: [editing.id], name: editing.name });
         }}
       />
       <BoughtDialog
@@ -346,6 +475,21 @@ export default function PantryScreen() {
           if (bought) setShoppingChecked(db, bought.id, false);
           setBoughtId(null);
         }}
+      />
+      <ChoiceSheet<StorageLocation | ''>
+        visible={moving}
+        title={t('moveTo')}
+        value=""
+        options={STORAGE_LOCATIONS.map((where) => ({
+          value: where,
+          label: t(`locations.${where}`),
+          testID: `move-${where}`,
+        }))}
+        onChange={(where) => {
+          if (where) moveInventory(db, selection.ids, where);
+          selection.clear();
+        }}
+        onDismiss={() => setMoving(false)}
       />
       <ChoiceSheet
         visible={pickingStore}

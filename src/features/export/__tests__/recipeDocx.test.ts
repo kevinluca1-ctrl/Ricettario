@@ -70,7 +70,7 @@ describe('recipe as a Word file', () => {
     expect(body).toContain('Boil.</w:t><w:br/>');
     expect(body).toContain('rIdCover');
     expect(await part(bytes, 'word/styles.xml')).toContain('0b6e6e');
-    expect(await part(bytes, 'word/_rels/document.xml.rels')).toContain('media/cover.jpg');
+    expect(await part(bytes, 'word/_rels/document.xml.rels')).toContain('media/cover0.jpg');
   });
 
   it('leaves a photo out that is not a JPEG', async () => {

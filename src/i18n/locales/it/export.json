@@ -60,5 +60,12 @@
   "incomplete": "Alcuni testi non sono ancora tradotti in questa lingua.",
   "unknownLanguage": "La ricetta non ha ancora una traduzione in questa lingua.",
   "translateFirst": "Prima traduci",
-  "goodToKnow": "Buono a sapersi"
+  "goodToKnow": "Buono a sapersi",
+  "collection": {
+    "title_one": "Condividi {{count}} ricetta",
+    "title_other": "Condividi {{count}} ricette",
+    "fileName_one": "Ricetta",
+    "fileName_other": "{{count}} ricette",
+    "fileHint": "Un solo file, ogni ricetta su una pagina."
+  }
 }

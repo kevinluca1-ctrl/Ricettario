@@ -41,7 +41,7 @@
     "expires": "Mindestens haltbar bis (jjjj-mm-tt)",
     "invalidDate": "Bitte im Format jjjj-mm-tt eingeben, zum Beispiel 2027-03-31.",
     "save": "Speichern",
-    "delete": "Entfernen",
+    "delete": "Löschen",
     "cancel": "Abbrechen",
     "linked": "Einem bekannten Lebensmittel zugeordnet.",
     "notLinked": "Keinem bekannten Lebensmittel zugeordnet. Es bleibt so, wie du es getippt hast."
@@ -61,7 +61,9 @@
     "addHouseholdLabel": "Haushaltsartikel hinzufügen",
     "addAsTyped": "\"{{name}}\" wie eingegeben hinzufügen",
     "anyStore": "Jeder Laden",
-    "storeTitle": "Wo kaufst du ein?"
+    "storeTitle": "Wo kaufst du ein?",
+    "addedToList_one": "{{count}} Eintrag auf der Einkaufsliste",
+    "addedToList_other": "{{count}} Einträge auf der Einkaufsliste"
   },
   "check": {
     "menu": "Vorrat prüfen",
@@ -329,7 +331,6 @@
     "byAi": "Von der KI übersetzt",
     "category": "Art",
     "unknownFacts": "Nährwerte, Ernährungsformen und Allergene dieser Zutat kennt die App nicht. Rezepte damit gelten als nicht geprüft.",
-    "deleteTitle": "Diese Zutat löschen?",
     "deleteBody_one": "Sie steht in {{count}} Rezeptzeile. Der Text dort bleibt erhalten.",
     "deleteBody_other": "Sie steht in {{count}} Rezeptzeilen. Der Text dort bleibt erhalten.",
     "categories": {
@@ -352,5 +353,6 @@
       "beverage": "Getränk",
       "other": "Sonstiges"
     }
-  }
+  },
+  "moveTo": "Wohin umräumen?"
 }

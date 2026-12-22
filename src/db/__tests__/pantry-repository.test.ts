@@ -3,8 +3,6 @@ import {
   addInventoryItem,
   addToShopping,
   applyDeduction,
-  clearCheckedShopping,
-  deleteInventoryItem,
   ingredientFacts,
   listInventory,
   listShopping,
@@ -19,6 +17,7 @@ import {
 import { listPriceRecords } from '../repositories/prices';
 import { createRecipe } from '../repositories/recipes';
 import { runSeed } from '../seed';
+import { moveToTrash } from '../repositories/trash';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
 import { checkNeeds, mergeNeeds, planDeduction, toBuy } from '@/features/pantry/stock';
@@ -44,7 +43,7 @@ describe('pantry repository', () => {
       location: 'fridge',
       expiresOn: '2027-02-01',
     });
-    deleteInventoryItem(db, id);
+    moveToTrash(db, 'stock', [id]);
     expect(listInventory(db)).toEqual([]);
   });
 
@@ -111,7 +110,7 @@ describe('pantry repository', () => {
     ]);
     expect(listShopping(db).map((r) => r.id)).toEqual([eggs!.id]);
     setShoppingChecked(db, eggs!.id, true);
-    clearCheckedShopping(db);
+    moveToTrash(db, 'shopping', [eggs!.id]);
     expect(listShopping(db)).toEqual([]);
   });
 
@@ -266,7 +265,7 @@ describe('pantry repository', () => {
     const data = snapshot(db);
     expect(data.tables.inventory_items).toHaveLength(1);
     expect(data.tables.shopping_items).toHaveLength(1);
-    deleteInventoryItem(db, listInventory(db)[0]!.id);
+    moveToTrash(db, 'stock', [listInventory(db)[0]!.id]);
     restoreSnapshot(db, data);
     expect(listInventory(db)).toHaveLength(1);
     expect(listShopping(db)).toHaveLength(1);

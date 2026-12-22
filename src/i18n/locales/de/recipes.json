@@ -42,7 +42,10 @@
     "variantOf": "Variante von {{title}}",
     "count_one": "{{count}} Rezept",
     "count_other": "{{count}} Rezepte",
-    "addTitle": "Neues Rezept"
+    "addTitle": "Neues Rezept",
+    "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
+    "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
+    "nothingMissing": "Alles dafür ist schon zu Hause."
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -60,8 +63,6 @@
     "delete": "Löschen",
     "addFavorite": "Zu Favoriten hinzufügen",
     "removeFavorite": "Aus Favoriten entfernen",
-    "deleteTitle": "Rezept löschen?",
-    "deleteBody": "„{{title}}“ und seine Fotos werden gelöscht. Das kann nicht rückgängig gemacht werden.",
     "deleteVariantsNote_one": "Seine Variante bleibt in deinem Archiv.",
     "deleteVariantsNote_other": "Seine {{count}} Varianten bleiben in deinem Archiv.",
     "cancel": "Abbrechen",
@@ -289,9 +290,7 @@
     "setCover": "Als Titelbild verwenden",
     "isCover": "Titelbild",
     "delete": "Foto löschen",
-    "deleteTitle": "Foto löschen?",
     "deleteBody": "Das Foto wird aus diesem Rezept entfernt. Deine Galerie bleibt unverändert.",
-    "cancel": "Abbrechen",
     "close": "Schließen",
     "importing_one": "Foto wird hinzugefügt …",
     "importing_other": "{{count}} Fotos werden hinzugefügt …",
@@ -840,7 +839,8 @@
       "discover": "Entdecken: Saison, Ideen, Atlas",
       "shelfPhoto": "Vorrat aus einem Foto",
       "tour": "Rundgang durch die App",
-      "privacy": "Datenschutz"
+      "privacy": "Datenschutz",
+      "trash": "Papierkorb"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },

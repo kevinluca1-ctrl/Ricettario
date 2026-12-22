@@ -41,7 +41,7 @@
     "expires": "Best before (yyyy-mm-dd)",
     "invalidDate": "Use the form yyyy-mm-dd, for example 2027-03-31.",
     "save": "Save",
-    "delete": "Remove",
+    "delete": "Delete",
     "cancel": "Cancel",
     "linked": "Matched to a known food.",
     "notLinked": "Not matched to a known food. It is kept as you typed it."
@@ -61,7 +61,9 @@
     "addHouseholdLabel": "Add a household item",
     "addAsTyped": "Add \"{{name}}\" as typed",
     "anyStore": "Any shop",
-    "storeTitle": "Where are you shopping?"
+    "storeTitle": "Where are you shopping?",
+    "addedToList_one": "{{count}} item added to the shopping list",
+    "addedToList_other": "{{count}} items added to the shopping list"
   },
   "check": {
     "menu": "Check pantry",
@@ -329,7 +331,6 @@
     "byAi": "Translated by AI",
     "category": "Kind",
     "unknownFacts": "The app does not know the nutrition, diets and allergens of this ingredient. Recipes with it count as not checked.",
-    "deleteTitle": "Delete this ingredient?",
     "deleteBody_one": "It is used in {{count}} recipe line. The text there is kept.",
     "deleteBody_other": "It is used in {{count}} recipe lines. The text there is kept.",
     "categories": {
@@ -352,5 +353,6 @@
       "beverage": "Drink",
       "other": "Other"
     }
-  }
+  },
+  "moveTo": "Move to where?"
 }

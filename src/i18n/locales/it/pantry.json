@@ -41,7 +41,7 @@
     "expires": "Da consumare entro (aaaa-mm-gg)",
     "invalidDate": "Usa il formato aaaa-mm-gg, per esempio 2027-03-31.",
     "save": "Salva",
-    "delete": "Rimuovi",
+    "delete": "Elimina",
     "cancel": "Annulla",
     "linked": "Associato a un alimento noto.",
     "notLinked": "Non associato a un alimento noto. Resta come lo hai scritto."
@@ -61,7 +61,9 @@
     "addHouseholdLabel": "Aggiungi un articolo per la casa",
     "addAsTyped": "Aggiungi \"{{name}}\" come scritto",
     "anyStore": "Qualsiasi negozio",
-    "storeTitle": "Dove fai la spesa?"
+    "storeTitle": "Dove fai la spesa?",
+    "addedToList_one": "{{count}} elemento aggiunto alla lista",
+    "addedToList_other": "{{count}} elementi aggiunti alla lista"
   },
   "check": {
     "menu": "Controlla dispensa",
@@ -329,7 +331,6 @@
     "byAi": "Tradotto dall'IA",
     "category": "Tipo",
     "unknownFacts": "L'app non conosce valori nutrizionali, diete e allergeni di questo ingrediente. Le ricette che lo contengono risultano non verificate.",
-    "deleteTitle": "Eliminare questo ingrediente?",
     "deleteBody_one": "È usato in {{count}} riga di ricetta. Il testo resta.",
     "deleteBody_other": "È usato in {{count}} righe di ricetta. Il testo resta.",
     "categories": {
@@ -352,5 +353,6 @@
       "beverage": "Bevanda",
       "other": "Altro"
     }
-  }
+  },
+  "moveTo": "Dove spostare?"
 }

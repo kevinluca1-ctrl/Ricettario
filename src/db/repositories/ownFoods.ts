@@ -120,13 +120,6 @@ export function updateOwnFood(
     .run();
 }
 
-/** Lines that used it keep their text. */
-export function deleteOwnFood(db: AppDb, id: string): void {
-  db.delete(ingredients)
-    .where(and(eq(ingredients.id, id), eq(ingredients.isSeeded, false)))
-    .run();
-}
-
 export type UnnamedItem = {
   kind: 'ingredient' | 'term';
   id: string;

@@ -60,5 +60,12 @@
   "incomplete": "Some texts are not translated into this language yet.",
   "unknownLanguage": "The recipe has no translation into this language yet.",
   "translateFirst": "Translate first",
-  "goodToKnow": "Good to know"
+  "goodToKnow": "Good to know",
+  "collection": {
+    "title_one": "Share {{count}} recipe",
+    "title_other": "Share {{count}} recipes",
+    "fileName_one": "Recipe",
+    "fileName_other": "{{count}} recipes",
+    "fileHint": "One file, each recipe on its own page."
+  }
 }
