@@ -23,6 +23,14 @@ export function termLabel(term: Pick<TermRow, 'names'>, language: Language): str
   return localizedName(term.names, language);
 }
 
+/** "course.side_dish" as "Side dish": for ids this app does not know, say from a newer backup. */
+export function unknownTermLabel(id: string): string {
+  const name = /^(?:cuisine|course|tag|appliance)\.(.+)$/.exec(id)?.[1];
+  if (!name) return id;
+  const words = name.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Matches a typed name against every language of the term, ignoring case and accents. */
 export function findTermByName(
   all: readonly TermRow[],

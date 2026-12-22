@@ -10,6 +10,7 @@ import {
   migrateRecipeTermsToIds,
   searchTerms,
   termLabel,
+  unknownTermLabel,
 } from '../repositories/terms';
 import { appMeta, terms } from '../schema/tables';
 import { TAG_GROUPS } from '../schema/types';
@@ -161,4 +162,10 @@ describe('equipment library', () => {
       expect(ids).not.toContain(`appliance.${basic}`);
     }
   });
+});
+
+it('shows an id it does not know as words, and free text as it is', () => {
+  expect(unknownTermLabel('course.side_dish')).toBe('Side dish');
+  expect(unknownTermLabel('Cucina di nonna')).toBe('Cucina di nonna');
+  expect(unknownTermLabel('St. Gallen')).toBe('St. Gallen');
 });

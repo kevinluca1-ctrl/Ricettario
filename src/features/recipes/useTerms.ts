@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 
 import { useCatalogQuery } from '@/db/DatabaseProvider';
-import { listTerms, termLabel } from '@/db/repositories/terms';
+import { listTerms, termLabel, unknownTermLabel } from '@/db/repositories/terms';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
-/** All library terms plus a label lookup in the UI language. Unknown ids show as they are. */
+/** All library terms plus a label lookup in the UI language. Unknown ids show as words. */
 export function useTerms() {
   const { language } = useLanguage();
   const terms = useCatalogQuery('terms', listTerms);
@@ -12,7 +12,7 @@ export function useTerms() {
   const label = useCallback(
     (id: string) => {
       const term = byId.get(id);
-      return term ? termLabel(term, language) : id;
+      return term ? termLabel(term, language) : unknownTermLabel(id);
     },
     [byId, language],
   );

@@ -88,11 +88,14 @@ export function RecipeCard({ entry, row, marked, onVariants }: Props) {
             />
           ) : (
             <View style={[styles.placeholder, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon
-                source="silverware-fork-knife"
-                size={32}
-                color={theme.colors.onPrimaryContainer}
-              />
+              {/* While selecting, the tick is in the same place. */}
+              {marked === undefined ? (
+                <Icon
+                  source="silverware-fork-knife"
+                  size={32}
+                  color={theme.colors.onPrimaryContainer}
+                />
+              ) : null}
             </View>
           )}
           {marked !== undefined ? (
@@ -179,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   marked: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
   pressable: { flex: 1, margin: spacing.xs },

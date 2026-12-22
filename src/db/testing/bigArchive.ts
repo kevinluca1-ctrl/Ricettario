@@ -27,7 +27,7 @@ const LAST = [
   'al forno',
 ];
 const CUISINES = ['cuisine.italian', 'cuisine.german', 'cuisine.french', 'cuisine.indian'];
-const COURSES = ['course.first_course', 'course.main_course', 'course.dessert', 'course.side'];
+const COURSES = ['course.first_course', 'course.main_course', 'course.dessert', 'course.side_dish'];
 const PLACES = ['it.sardegna.gallura', 'it.sardegna.barbagia', 'it'];
 const LONG =
   'Stir slowly until the sauce coats the spoon, taste it, and wait for the smell of toasted flour. ';

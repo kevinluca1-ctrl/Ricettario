@@ -26,7 +26,10 @@ export function Segmented<T extends string>({ value, options, onChange }: Props<
       style={[
         styles.track,
         stacked && styles.stack,
-        { backgroundColor: theme.colors.surfaceVariant },
+        // In dark mode sheets have the colour of `surfaceVariant`; one step up stays visible.
+        {
+          backgroundColor: theme.dark ? theme.colors.elevation.level4 : theme.colors.surfaceVariant,
+        },
       ]}
       accessibilityRole="tablist"
     >

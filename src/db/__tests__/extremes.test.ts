@@ -137,7 +137,7 @@ describe('extreme recipes', () => {
     const xml = await docx.file('word/document.xml')!.async('string');
     expect(xml).not.toContain('<b>sugo');
     // Characters XML does not allow would make Word refuse the file.
-     
+
     expect(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/.test(xml)).toBe(false);
   });
 });
