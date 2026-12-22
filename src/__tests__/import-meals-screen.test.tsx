@@ -34,6 +34,8 @@ jest.mock('@/features/preferences/PreferencesProvider', () => ({
     onlineSuggestions: false,
     onlineNoticeSeen: true,
     aiOnImport: mockAiOnImport,
+    dietProfile: [],
+    avoidAllergens: [],
     setPreference: () => undefined,
   }),
 }));
@@ -87,6 +89,7 @@ async function press(testID: string) {
 }
 
 async function search(text: string) {
+  if (!screen.queryByTestId('import-meals')) await press('start-find');
   await act(async () => fireEvent.changeText(screen.getByTestId('import-meal-query'), text));
   await press('import-meal-search');
 }
@@ -158,7 +161,7 @@ describe('start from a known recipe (TheMealDB)', () => {
     expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
     expect(screen.getByTestId('suggested-cookMin')).toBeTruthy();
     expect(screen.queryByTestId('suggested-title')).toBeNull();
-    expect(screen.getAllByText('Suggested from: AI draft').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('Suggested by the AI').length).toBeGreaterThanOrEqual(3);
   });
 
   it('asks the AI nothing on import when the setting is off', async () => {
@@ -197,6 +200,7 @@ describe('start from a known recipe (TheMealDB)', () => {
   it('needs an account to search', async () => {
     mockEmail = null;
     await open(db);
+    await press('start-find');
     expect(screen.getByTestId('import-meals-sign-in-hint')).toBeTruthy();
     expect(screen.queryByTestId('import-meal-search')).toBeNull();
   });

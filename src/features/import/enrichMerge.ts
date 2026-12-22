@@ -60,6 +60,9 @@ export function aiFilledFields(before: DraftRecipe, after: DraftRecipe): Suggest
   if (before.difficulty === null && after.difficulty !== null) fields.push('difficulty');
   if (before.prepMin === null && after.prepMin !== null) fields.push('prepMin');
   if (before.cookMin === null && after.cookMin !== null) fields.push('cookMin');
+  if (before.restMin === null && after.restMin !== null) fields.push('restMin');
+  if (before.servings.value === null && after.servings.value !== null) fields.push('servings');
+  if (after.tags.length > before.tags.length) fields.push('tags');
   if (!before.localDishName && after.localDishName) fields.push('dishLocalName');
   if (!before.origin && after.origin) fields.push('origins');
   if (after.themes.length > before.themes.length) fields.push('themeIds');

@@ -19,7 +19,9 @@ tags: [smoke]
     id: atlas-it.sardegna
 - tapOn: Culurgiones
 - tapOn:
-    id: dish-write
+    id: dish-create
+- tapOn:
+    id: add-recipe
 - assertVisible:
     id: field-title
     text: Culurgiones

@@ -75,6 +75,7 @@ async function press(testID: string) {
 }
 
 async function paste(text: string) {
+  await press('start-link');
   await act(async () => fireEvent.changeText(screen.getByTestId('import-url'), text));
   await press('import-read');
 }
@@ -245,7 +246,7 @@ describe('website import screen', () => {
 
     await waitFor(() => expect(screen.getByTestId('import-sign-in-hint')).toBeTruthy());
     expect(screen.queryByTestId('import-read-ai')).toBeNull();
-    await press('import-open-settings');
+    await press('import-sign-in-hint-settings');
     expect(mockPush).toHaveBeenCalledWith('/settings');
     expect(mockReadWithAi).not.toHaveBeenCalled();
   });
@@ -254,6 +255,7 @@ describe('website import screen', () => {
     mockEmail = 'me@example.com';
     mockReadWithAi.mockResolvedValue({ ok: false, error: 'ai_not_a_recipe' });
     await open(db);
+    await press('start-link');
     await act(async () =>
       fireEvent.changeText(
         screen.getByTestId('import-url'),

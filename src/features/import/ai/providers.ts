@@ -31,6 +31,9 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   inventory: 'cloudflare',
   ideas: 'cloudflare',
   learn: 'cloudflare',
+  // A whole recipe is the longest text the free model writes: if the drafts are not good
+  // enough, set AI_PROVIDER_COMPOSE=anthropic in the function's secrets.
+  compose: 'cloudflare',
 };
 
 export function providerFor(

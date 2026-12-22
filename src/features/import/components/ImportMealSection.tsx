@@ -5,10 +5,11 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { radius, spacing } from '@/theme';
-import { CardGroup, StableTextInput } from '@/ui';
+import { StableTextInput } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import type { MealSummary } from '../mealDb';
+import { SignInHint } from './SignInHint';
 
 type Props = {
   initialQuery?: string;
@@ -19,10 +20,12 @@ type Props = {
   error: AiError | null;
   onSearch: (query: string) => void;
   onPick: (id: string) => void;
+  /** Nothing found: let the AI write it. */
+  onDraftInstead: () => void;
   onOpenSettings: () => void;
 };
 
-/** "Start from a known recipe": search TheMealDB, pick a result, review it as a draft. */
+/** "Find a tested recipe": search TheMealDB, pick a result, review it as a draft. */
 export function ImportMealSection({
   initialQuery = '',
   loading,
@@ -31,6 +34,7 @@ export function ImportMealSection({
   error,
   onSearch,
   onPick,
+  onDraftInstead,
   onOpenSettings,
 }: Props) {
   const { t } = useTranslation('recipes');
@@ -39,7 +43,7 @@ export function ImportMealSection({
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (
-    <CardGroup title={t('import.meals.title')} padded testID="import-meals">
+    <View style={styles.section} testID="import-meals">
       <Text variant="bodySmall" style={muted}>
         {t('import.meals.body')}
       </Text>
@@ -67,14 +71,7 @@ export function ImportMealSection({
           </Button>
         </>
       ) : (
-        <>
-          <HelperText type="info" testID="import-meals-sign-in-hint">
-            {t('import.link.signInHint')}
-          </HelperText>
-          <Button icon="cog-outline" onPress={onOpenSettings} testID="import-meals-open-settings">
-            {t('import.link.openSettings')}
-          </Button>
-        </>
+        <SignInHint onOpenSettings={onOpenSettings} testID="import-meals-sign-in-hint" />
       )}
       {error ? (
         <HelperText type="error" testID="import-meal-error">
@@ -82,9 +79,14 @@ export function ImportMealSection({
         </HelperText>
       ) : null}
       {results && results.length === 0 && !error ? (
-        <Text variant="bodySmall" style={muted} testID="import-meal-empty">
-          {t('import.meals.noResults')}
-        </Text>
+        <>
+          <Text variant="bodySmall" style={muted} testID="import-meal-empty">
+            {t('import.meals.noResults')}
+          </Text>
+          <Button icon="creation-outline" onPress={onDraftInstead} testID="import-meal-draft">
+            {t('start.draft.title')}
+          </Button>
+        </>
       ) : null}
       {results?.map((meal) => (
         <Pressable
@@ -112,11 +114,12 @@ export function ImportMealSection({
           {t('import.meals.credit')}
         </Text>
       ) : null}
-    </CardGroup>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
   result: {
     flexDirection: 'row',
     alignItems: 'center',

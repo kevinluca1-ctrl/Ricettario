@@ -53,10 +53,7 @@
     "about": "circa {{time}}",
     "foods": "Ingredienti principali",
     "atHome": "In casa",
-    "find": "Cerca ricetta",
-    "findHint": "Cerca su TheMealDB",
-    "write": "Scrivi la tua",
-    "writeHint": "Nuova ricetta con questo nome"
+    "create": "Crea una ricetta"
   },
   "learn": {
     "title": "Buono a sapersi",

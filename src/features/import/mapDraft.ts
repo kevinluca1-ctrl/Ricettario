@@ -52,15 +52,15 @@ export type IngredientMatch = {
 export type ImportQuestion =
   | { kind: 'reader'; uncertainty: Uncertainty }
   | { kind: 'ingredient'; index: number; name: string; candidates: string[] }
-  | { kind: 'servings' }
-  | { kind: 'origin'; placeName: string; placeId: string | null }
-  | { kind: 'themes'; themeIds: string[] };
+  | { kind: 'servings' };
 
 export type MappedDraft = {
   /** Values for the normal recipe form; the user still confirms and saves. */
   recipe: RecipeInputDraft;
   ingredients: IngredientMatch[];
   questions: ImportQuestion[];
+  /** Origin and themes are never facts from the source: the form shows them as suggestions. */
+  suggested: { placeId: string | null; themeIds: string[] };
   /** Words from the source the app has no term for, shown as hints next to the fields. */
   unplaced: { cuisine: string | null; course: string | null; tags: string[] };
 };
@@ -477,11 +477,15 @@ export function matchTerm(
   return null;
 }
 
-/** Tags only when the app has the same tag; site keywords are mostly search words. */
-function matchTags(terms: readonly CatalogTerm[], tags: readonly string[]) {
+/** Tags and equipment only when the app has the same word; site keywords are mostly search words. */
+function matchLabels(
+  terms: readonly CatalogTerm[],
+  kind: 'tag' | 'appliance',
+  tags: readonly string[],
+) {
   const ids: string[] = [];
   const unplaced: string[] = [];
-  const known = terms.filter((term) => term.kind === 'tag' && !term.isHidden);
+  const known = terms.filter((term) => term.kind === kind && !term.isHidden);
   for (const tag of tags) {
     const key = normalizeName(tag);
     const term = known.find((item) => termNames(item).some((name) => sameStem(name, key)));
@@ -612,19 +616,17 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
   if (draft.servings.value === null || draft.servings.confidence !== 'high') {
     questions.push({ kind: 'servings' });
   }
-  if (draft.origin) {
-    questions.push({
-      kind: 'origin',
-      placeName: draft.origin.placeName,
-      placeId: matchPlace(catalog.places, draft.origin.placeName, draft.origin.countryCode),
-    });
-  }
-  const themeIds = matchThemes(catalog.themes, draft.themes);
-  if (themeIds.length) questions.push({ kind: 'themes', themeIds });
+  const suggested = {
+    placeId: draft.origin
+      ? matchPlace(catalog.places, draft.origin.placeName, draft.origin.countryCode)
+      : null,
+    themeIds: matchThemes(catalog.themes, draft.themes),
+  };
 
   const cuisine = matchTerm(catalog.terms, 'cuisine', draft.cuisine);
   const course = matchTerm(catalog.terms, 'course', draft.course);
-  const tags = matchTags(catalog.terms, draft.tags);
+  const tags = matchLabels(catalog.terms, 'tag', draft.tags);
+  const appliances = matchLabels(catalog.terms, 'appliance', draft.appliances);
 
   const recipe: RecipeInputDraft = {
     title: draft.title.value,
@@ -670,15 +672,16 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
       durationSec: step.durationMin === null ? null : step.durationMin * 60,
       timer: step.durationMin !== null,
     })),
-    // Origins and themes are only suggestions: they are added when the user says yes.
-    origins: [],
-    themeIds: [],
+    appliances: appliances.ids.map((termId) => ({ termId })),
+    origins: suggested.placeId ? [{ placeId: suggested.placeId, role: 'primary' }] : [],
+    themeIds: suggested.themeIds,
   };
 
   return {
     recipe,
     ingredients,
     questions,
+    suggested,
     unplaced: {
       cuisine: cuisine ? null : draft.cuisine,
       course: course ? null : draft.course,

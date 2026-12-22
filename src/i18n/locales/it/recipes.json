@@ -37,19 +37,12 @@
       "apply": "Applica",
       "clear": "Nessun limite"
     },
-    "import": "Importa da un sito",
     "variantCount_one": "{{count}} variante",
     "variantCount_other": "{{count}} varianti",
     "variantOf": "Variante di {{title}}",
     "count_one": "{{count}} ricetta",
     "count_other": "{{count}} ricette",
-    "addTitle": "Aggiungi una ricetta",
-    "addManual": "Scrivila tu",
-    "addManualHint": "Inserisci titolo, ingredienti e passaggi",
-    "addImport": "Importa",
-    "addImportHint": "Link, testo, foto, file o altra app",
-    "addRecognize": "Riconosci un piatto da una foto",
-    "addRecognizeHint": "L'IA suggerisce cosa potrebbe essere"
+    "addTitle": "Nuova ricetta"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -494,18 +487,14 @@
   "suggestions": {
     "known": "Piatti noti",
     "fromArchive": "Dalle tue ricette",
-    "suggestedFrom": "Suggerito da: {{source}}",
     "source": {
-      "archive": "le tue ricette",
-      "dictionary": "dizionario dei piatti",
-      "wikidata": "Wikidata",
-      "ai": "bozza IA"
+      "archive": "Dalle tue ricette",
+      "dictionary": "Dall'elenco dei piatti",
+      "wikidata": "Da Wikidata",
+      "ai": "Proposta dell'IA"
     },
-    "keep": "Conferma",
-    "count_one": "{{count}} campo compilato come suggerimento.",
-    "count_other": "{{count}} campi compilati come suggerimenti.",
-    "acceptAll": "Conferma tutti",
-    "removeAll": "Rimuovi",
+    "acceptAll": "Tieni tutto",
+    "removeAll": "Rimuovi tutto",
     "usage": {
       "title": "Di solito nelle tue ricette",
       "amount_one": "{{amount}} per {{count}} porzione",
@@ -518,17 +507,38 @@
       "notNow": "Non ora"
     },
     "fromWikidata": "Da Wikidata",
-    "ai": {
-      "ask": "Chiedi all'IA di \"{{title}}\"",
-      "hint": "Viene inviato solo il nome. La risposta è un suggerimento che puoi rimuovere.",
-      "asking": "Domanda all'IA in corso"
+    "panel": {
+      "title": "Proposte da controllare",
+      "body": "I campi colorati qui sotto sono proposte. Tienile o rimuovile per area, oppure modifica direttamente un campo. Salvando resta ciò che c'è ancora.",
+      "keep": "Tieni {{area}}",
+      "remove": "Rimuovi {{area}}"
+    },
+    "areas": {
+      "basics": "Dati di base",
+      "kind": "Categoria e origine",
+      "ingredients": "Ingredienti",
+      "steps": "Preparazione",
+      "notes": "Note"
+    },
+    "fields": {
+      "yieldNote": "Resa",
+      "origins": "Origine",
+      "themeIds": "Temi"
+    },
+    "count": {
+      "ingredients_one": "{{count}} ingrediente",
+      "ingredients_other": "{{count}} ingredienti",
+      "groups_one": "{{count}} gruppo",
+      "groups_other": "{{count}} gruppi",
+      "steps_one": "{{count}} passaggio",
+      "steps_other": "{{count}} passaggi"
     }
   },
   "import": {
-    "title": "Importa una ricetta",
+    "title": "Nuova ricetta",
     "link": {
-      "body": "Incolla il link. Controlli la ricetta prima di salvarla.",
-      "label": "Link della ricetta",
+      "body": "Incolla un link, oppure tutto il testo della ricetta per l'IA.",
+      "label": "Link o testo della ricetta",
       "read": "Leggi la ricetta",
       "reading": "Lettura della pagina",
       "typeInstead": "Scrivi la ricetta a mano",
@@ -536,8 +546,7 @@
       "readingWithAi": "L'IA sta leggendo",
       "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
       "signInHint": "Leggere con l'IA richiede un account gratuito. Accedi nelle Impostazioni.",
-      "openSettings": "Apri le impostazioni",
-      "title": "Da un sito web"
+      "openSettings": "Apri le impostazioni"
     },
     "errors": {
       "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
@@ -547,7 +556,7 @@
       "not_html": "Questo link porta a un file, non a una pagina web.",
       "too_large": "Questa pagina è troppo grande per essere letta.",
       "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta.",
-      "ai_unavailable": "La lettura con l'IA non è disponibile al momento.",
+      "ai_unavailable": "Questa funzione IA non è disponibile al momento. Forse la funzione del server va aggiornata.",
       "ai_sign_in": "Accedi nelle Impostazioni per usare l'IA.",
       "ai_not_a_recipe": "L'IA non ha trovato nessuna ricetta in questo testo.",
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
@@ -568,9 +577,6 @@
       "asWritten": "Lascia così",
       "servings": "Per quante porzioni?",
       "otherNumber": "Altro numero",
-      "origin": "Il piatto viene da qui?",
-      "no": "No",
-      "themes": "Fa parte di una di queste occasioni?",
       "continue": "Controlla la ricetta"
     },
     "review": {
@@ -598,8 +604,7 @@
       "keepScans": "Conserva le scansioni con la ricetta"
     },
     "files": {
-      "title": "Da foto o da un file",
-      "body": "Fino a {{count}} pagine di una ricetta, in ordine",
+      "body": "Fino a {{count}} pagine di una ricetta, in ordine, oppure un file.",
       "document": "File PDF o Word",
       "page": "Pagina {{index}}",
       "moveEarlier": "Sposta la pagina prima",
@@ -612,7 +617,6 @@
       "openPage": "Apri pagina {{index}}"
     },
     "meals": {
-      "title": "Da una ricetta nota",
       "body": "Cerca in TheMealDB, una raccolta aperta con nomi in inglese.",
       "label": "Nome del piatto (inglese)",
       "search": "Cerca",
@@ -621,7 +625,6 @@
       "credit": "Ricette da TheMealDB (themealdb.com)"
     },
     "apps": {
-      "title": "Da un'altra app di ricette",
       "body": "Paprika (.paprikarecipes) o Mealie (.json, .zip)",
       "pick": "Scegli un file di esportazione",
       "none": "Nessuna ricetta trovata in questo file.",
@@ -630,6 +633,17 @@
       "found_other": "{{count}} ricette trovate. Tocca una per controllarla.",
       "skipped_one": "{{count}} voce non è leggibile.",
       "skipped_other": "{{count}} voci non sono leggibili."
+    },
+    "ai": {
+      "sourceName": "Bozza dell'IA",
+      "title": "Bozza dell'IA, non ancora salvata",
+      "body": "Scritta da un'IA e non provata in cucina. Controlla quantità, tempi e temperature prima di salvare.",
+      "conflicts": "Non adatto alla tua alimentazione: {{list}}",
+      "unchecked": "Non collegati all'elenco ingredienti, quindi non verificati per la tua alimentazione: {{list}}",
+      "temperature": "Il passaggio {{step}} indica {{stated}} °C al cuore. Si consigliano almeno {{min}} °C.",
+      "rewrite": "Fai riscrivere",
+      "rewriteTitle": "Scartare questa bozza?",
+      "rewriteBody": "Torni ai tuoi desideri e puoi modificarli. Questa bozza va persa."
     }
   },
   "optimize": {
@@ -754,12 +768,12 @@
   },
   "fillAi": {
     "menu": "Completa i dettagli con l'IA",
-    "title": "Completa i dettagli",
-    "asking": "L'IA sta guardando la tua ricetta...",
-    "note": "Vengono compilati solo i campi vuoti, ognuno segnato come suggerimento. Non viene salvato nulla finché non tocchi Salva.",
+    "asking": "L'IA sta scrivendo. Puoi continuare a lavorare.",
     "nothing": "L'IA non ha trovato nulla da aggiungere.",
-    "retry": "Riprova",
-    "back": "Indietro"
+    "button": "Compila i campi vuoti con l'IA",
+    "writes": "Scrive ingredienti, passaggi e dettagli mancanti. Quello che hai inserito resta.",
+    "details_one": "Manca {{count}} dettaglio. Quello che hai inserito resta.",
+    "details_other": "Mancano {{count}} dettagli. Quello che hai inserito resta."
   },
   "search": {
     "placeholder": "Cerca ricette, ingredienti, impostazioni",
@@ -822,5 +836,46 @@
       "privacy": "Privacy"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
+  },
+  "start": {
+    "dishTitle": "Cosa vuoi cucinare?",
+    "haveTitle": "Ho già la ricetta",
+    "name": "Nome del piatto",
+    "needsName": "Inserisci prima sopra il nome del piatto.",
+    "own": "Hai già: {{title}}",
+    "ownHint": "Apri la tua ricetta",
+    "draft": {
+      "title": "Falla scrivere all'IA",
+      "hint": "Bozza completa con ingredienti in gruppi, passaggi e tempi",
+      "time": "Tempo",
+      "anyTime": "Qualsiasi",
+      "upTo": "Fino a {{minutes}} min",
+      "wish": "Desideri (es. senza forno, piccante)",
+      "profile": "Rispetta la mia alimentazione",
+      "without": "senza {{list}}",
+      "button": "Scrivi la bozza",
+      "note": "Richiede fino a un minuto. Controlli tutto prima di salvare.",
+      "busy": "L'IA sta scrivendo la ricetta. Può volerci un minuto."
+    },
+    "find": {
+      "title": "Cerca una ricetta collaudata",
+      "hint": "In TheMealDB, una raccolta aperta"
+    },
+    "write": {
+      "title": "Scrivila tu",
+      "hint": "Modulo vuoto con i dati noti già inseriti"
+    },
+    "link": {
+      "title": "Link o testo",
+      "hint": "Sito, messaggio o testo copiato"
+    },
+    "files": {
+      "title": "Foto, PDF o Word",
+      "hint": "Pagina di libro, scheda, scrittura a mano o file"
+    },
+    "apps": {
+      "title": "Un'altra app di ricette",
+      "hint": "Esportazione da Paprika o Mealie"
+    }
   }
 }

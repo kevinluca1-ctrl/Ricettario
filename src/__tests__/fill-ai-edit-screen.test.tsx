@@ -78,7 +78,7 @@ describe('edit screen with "Fill in details with AI"', () => {
 
   it('fills only the empty fields as marked suggestions and saves nothing by itself', async () => {
     const db = await open('1');
-    await waitFor(() => expect(screen.getByTestId('fill-note')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());
     expect(mockEnrich).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Carbonara',
@@ -108,15 +108,15 @@ describe('edit screen with "Fill in details with AI"', () => {
     mockEnrich.mockResolvedValueOnce({ ok: false, error: 'ai_limit' });
     await open('1');
     await waitFor(() => expect(screen.getByTestId('fill-error')).toBeTruthy());
-    await act(async () => fireEvent.press(screen.getByTestId('fill-retry')));
-    await waitFor(() => expect(screen.getByTestId('fill-note')).toBeTruthy());
+    await act(async () => fireEvent.press(screen.getByTestId('fill-gaps')));
+    await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());
     expect(mockEnrich).toHaveBeenCalledTimes(2);
   });
 
   it('asks nothing for a plain edit and nothing without an account', async () => {
     await open(undefined);
     expect(mockEnrich).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('fill-note')).toBeNull();
+    expect(screen.queryByTestId('suggestion-bar')).toBeNull();
   });
 
   it('says the user must sign in, without calling the AI', async () => {

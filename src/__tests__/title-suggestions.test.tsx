@@ -66,10 +66,11 @@ describe('title suggestions in the recipe form', () => {
     for (const field of ['cuisine', 'course', 'difficulty', 'prepMin', 'cookMin', 'origins']) {
       expect(screen.getByTestId(`suggested-${field}`)).toBeTruthy();
     }
-    expect(screen.getByText('6 fields filled in as suggestions.')).toBeTruthy();
+    expect(screen.getByTestId('suggested-area-basics')).toBeTruthy();
+    expect(screen.getByTestId('suggested-area-kind')).toBeTruthy();
   });
 
-  it('confirms only the field the user edits and removes the other suggestions', async () => {
+  it('keeps the field the user edits and the area kept, and removes the rest', async () => {
     await openForm(db);
     await type('field-title', 'creme brulee');
     await press('title-suggestion-creme_brulee');
@@ -78,8 +79,10 @@ describe('title suggestions in the recipe form', () => {
     expect(screen.queryByTestId('suggested-cookMin')).toBeNull();
     expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
 
-    await press('suggested-course-keep');
+    await press('suggested-area-kind-keep');
     expect(screen.queryByTestId('suggested-course')).toBeNull();
+    expect(screen.queryByTestId('suggested-area-kind')).toBeNull();
+    expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
 
     await press('suggestions-remove');
     expect(screen.queryByTestId('suggestion-bar')).toBeNull();

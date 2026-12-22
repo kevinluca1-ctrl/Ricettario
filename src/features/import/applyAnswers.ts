@@ -1,6 +1,6 @@
 // What the user answered on the questions screen, applied to the mapped draft. Pure.
-// An unanswered question changes nothing: the line stays as written, the suggested
-// origin and themes are not added. Everything can still be edited on the review screen.
+// An unanswered question changes nothing: the line stays as written. Origin and themes are not
+// asked: the review form shows them as suggestions (ADR-0015). Everything can still be edited there.
 import { parseQuantity } from '@/features/recipes/format';
 import { recipeInputSchema, type RecipeInput } from '@/features/recipes/schema';
 
@@ -13,8 +13,6 @@ export type ImportAnswers = {
   reader: Record<string, string>;
   /** As typed or tapped; empty keeps what the draft has. */
   servings: string;
-  origin: boolean;
-  themeIds: string[];
 };
 
 export function emptyAnswers(questions: readonly ImportQuestion[]): ImportAnswers {
@@ -24,14 +22,13 @@ export function emptyAnswers(questions: readonly ImportQuestion[]): ImportAnswer
       reader[question.uncertainty.id] = question.uncertainty.suggested;
     }
   }
-  return { ingredients: {}, reader, servings: '', origin: false, themeIds: [] };
+  return { ingredients: {}, reader, servings: '' };
 }
 
 /** Only questions with something to decide; a line no ingredient resembles is not one. */
 export function questionsToAsk(questions: readonly ImportQuestion[]): ImportQuestion[] {
   return questions.filter((question) => {
     if (question.kind === 'ingredient') return question.candidates.length > 0;
-    if (question.kind === 'origin') return question.placeId !== null;
     return true;
   });
 }
@@ -44,7 +41,6 @@ export function applyAnswers(mapped: MappedDraft, answers: ImportAnswers): Recip
     return chosen ? { ...row, ingredientId: chosen } : row;
   });
   let servingsBase = mapped.recipe.servingsBase;
-  let origins = mapped.recipe.origins ?? [];
   for (const question of mapped.questions) {
     if (question.kind === 'reader') {
       const answer = parseQuantity(answers.reader[question.uncertainty.id] ?? '');
@@ -56,15 +52,7 @@ export function applyAnswers(mapped: MappedDraft, answers: ImportAnswers): Recip
     } else if (question.kind === 'servings') {
       const answer = parseQuantity(answers.servings);
       if (answer.ok && answer.value) servingsBase = answer.value;
-    } else if (question.kind === 'origin' && question.placeId && answers.origin) {
-      origins = [{ placeId: question.placeId, role: 'primary' }];
     }
   }
-  return recipeInputSchema.parse({
-    ...mapped.recipe,
-    servingsBase,
-    ingredients,
-    origins,
-    themeIds: answers.themeIds,
-  });
+  return recipeInputSchema.parse({ ...mapped.recipe, servingsBase, ingredients });
 }

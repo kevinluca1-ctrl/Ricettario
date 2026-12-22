@@ -7,6 +7,7 @@ import { ingredientsRequestSchema, suggestIngredients } from './ingredients';
 import { recognizeDish, recognizeRequestSchema } from './recognize';
 import { inventoryRequestSchema, recognizeInventory } from './inventory';
 import { ideasRequestSchema, suggestIdeas } from './ideas';
+import { composeRecipe, composeRequestSchema } from './compose';
 import { learnRequestSchema, writeLearnCard } from './learn';
 import { readReceipt, receiptRequestSchema } from './receipt';
 import { familyRequestSchema, suggestFamily } from './family';
@@ -118,6 +119,16 @@ export async function handleMode(
     return {
       status: 200,
       body: { ideas: result.ideas, promptVersion: result.promptVersion, model: result.model },
+    };
+  }
+  if (body.mode === 'compose') {
+    const request = composeRequestSchema.safeParse(body);
+    if (!request.success) return bad;
+    const result = await composeRecipe(request.data, callModel);
+    if (!result.ok) return failed(result.reason);
+    return {
+      status: 200,
+      body: { recipe: result.recipe, promptVersion: result.promptVersion, model: result.model },
     };
   }
   if (body.mode === 'learn') {

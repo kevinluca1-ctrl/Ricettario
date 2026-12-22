@@ -37,19 +37,12 @@
       "apply": "Apply",
       "clear": "No limits"
     },
-    "import": "Import from a website",
     "variantCount_one": "{{count}} variant",
     "variantCount_other": "{{count}} variants",
     "variantOf": "Variant of {{title}}",
     "count_one": "{{count}} recipe",
     "count_other": "{{count}} recipes",
-    "addTitle": "Add a recipe",
-    "addManual": "Write it yourself",
-    "addManualHint": "Type in title, ingredients and steps",
-    "addImport": "Import",
-    "addImportHint": "Link, text, photo, file or another app",
-    "addRecognize": "Recognize a dish from a photo",
-    "addRecognizeHint": "The AI suggests what it could be"
+    "addTitle": "New recipe"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -494,18 +487,14 @@
   "suggestions": {
     "known": "Known dishes",
     "fromArchive": "From your recipes",
-    "suggestedFrom": "Suggested from: {{source}}",
     "source": {
-      "archive": "your recipes",
-      "dictionary": "dish dictionary",
-      "wikidata": "Wikidata",
-      "ai": "AI draft"
+      "archive": "From your recipes",
+      "dictionary": "From the dish list",
+      "wikidata": "From Wikidata",
+      "ai": "Suggested by the AI"
     },
-    "keep": "Keep",
-    "count_one": "{{count}} field filled in as a suggestion.",
-    "count_other": "{{count}} fields filled in as suggestions.",
     "acceptAll": "Keep all",
-    "removeAll": "Remove",
+    "removeAll": "Remove all",
     "usage": {
       "title": "Usually in your recipes",
       "amount_one": "{{amount}} for {{count}} serving",
@@ -518,17 +507,38 @@
       "notNow": "Not now"
     },
     "fromWikidata": "From Wikidata",
-    "ai": {
-      "ask": "Ask the AI about \"{{title}}\"",
-      "hint": "Only the name is sent. The answer is a suggestion you can remove.",
-      "asking": "Asking the AI"
+    "panel": {
+      "title": "Suggestions to check",
+      "body": "The coloured fields below are suggestions. Keep or remove them by area, or change a field directly. Saving keeps what is still there.",
+      "keep": "Keep {{area}}",
+      "remove": "Remove {{area}}"
+    },
+    "areas": {
+      "basics": "Basics",
+      "kind": "Category and origin",
+      "ingredients": "Ingredients",
+      "steps": "Method",
+      "notes": "Notes"
+    },
+    "fields": {
+      "yieldNote": "Yield",
+      "origins": "Origin",
+      "themeIds": "Themes"
+    },
+    "count": {
+      "ingredients_one": "{{count}} ingredient",
+      "ingredients_other": "{{count}} ingredients",
+      "groups_one": "{{count}} group",
+      "groups_other": "{{count}} groups",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps"
     }
   },
   "import": {
-    "title": "Import a recipe",
+    "title": "New recipe",
     "link": {
-      "body": "Paste the link. You check the recipe before it is saved.",
-      "label": "Link to the recipe",
+      "body": "Paste a link, or the whole recipe text for the AI.",
+      "label": "Link or recipe text",
       "read": "Read recipe",
       "reading": "Reading the page",
       "typeInstead": "Type the recipe in instead",
@@ -536,8 +546,7 @@
       "readingWithAi": "Reading with AI",
       "aiHint": "Paste the recipe text above to have the AI read it.",
       "signInHint": "Reading with AI needs a free account. Sign in under Settings.",
-      "openSettings": "Open settings",
-      "title": "From a website"
+      "openSettings": "Open settings"
     },
     "errors": {
       "invalid_url": "That is not a web address. It should start with https://",
@@ -547,7 +556,7 @@
       "not_html": "This link leads to a file, not a web page.",
       "too_large": "This page is too large to read.",
       "no_recipe": "No recipe data was found on this page.",
-      "ai_unavailable": "AI reading is not available right now.",
+      "ai_unavailable": "This AI feature is not available right now. The server function may need an update.",
       "ai_sign_in": "Sign in under Settings to use the AI.",
       "ai_not_a_recipe": "The AI found no recipe in this text.",
       "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
@@ -568,9 +577,6 @@
       "asWritten": "Keep as written",
       "servings": "For how many servings?",
       "otherNumber": "Other number",
-      "origin": "Is the dish from here?",
-      "no": "No",
-      "themes": "Does it belong to one of these occasions?",
       "continue": "Check the recipe"
     },
     "review": {
@@ -598,8 +604,7 @@
       "keepScans": "Keep the scans with the recipe"
     },
     "files": {
-      "title": "From photos or a file",
-      "body": "Up to {{count}} pages of one recipe, in order",
+      "body": "Up to {{count}} pages of one recipe, in order, or one file.",
       "document": "PDF or Word file",
       "page": "Page {{index}}",
       "moveEarlier": "Move page earlier",
@@ -612,7 +617,6 @@
       "openPage": "Open page {{index}}"
     },
     "meals": {
-      "title": "From a known recipe",
       "body": "Search TheMealDB, an open recipe collection with English names.",
       "label": "Dish name (English)",
       "search": "Search",
@@ -621,7 +625,6 @@
       "credit": "Recipes from TheMealDB (themealdb.com)"
     },
     "apps": {
-      "title": "From another recipe app",
       "body": "Paprika (.paprikarecipes) or Mealie (.json, .zip)",
       "pick": "Choose an export file",
       "none": "No recipes were found in this file.",
@@ -630,6 +633,17 @@
       "found_other": "{{count}} recipes found. Tap one to review it.",
       "skipped_one": "{{count}} entry could not be read.",
       "skipped_other": "{{count}} entries could not be read."
+    },
+    "ai": {
+      "sourceName": "AI draft",
+      "title": "AI draft, not saved yet",
+      "body": "Written by an AI and not tested in a kitchen. Check amounts, times and temperatures before you save.",
+      "conflicts": "Does not fit your diet: {{list}}",
+      "unchecked": "Not linked to the ingredient list, so not checked against your diet: {{list}}",
+      "temperature": "Step {{step}} gives a core temperature of {{stated}} °C. At least {{min}} °C is recommended.",
+      "rewrite": "Write it again",
+      "rewriteTitle": "Drop this draft?",
+      "rewriteBody": "You go back to your wishes and can change them. This draft is lost."
     }
   },
   "optimize": {
@@ -754,12 +768,12 @@
   },
   "fillAi": {
     "menu": "Fill in details with AI",
-    "title": "Fill in details",
-    "asking": "The AI is looking at your recipe...",
-    "note": "Only empty fields are filled, and each is marked as a suggestion. Nothing is saved until you tap Save.",
+    "asking": "The AI is writing. You can keep working.",
     "nothing": "The AI found nothing to add.",
-    "retry": "Try again",
-    "back": "Back"
+    "button": "Fill empty fields with AI",
+    "writes": "Writes missing ingredients, steps and details. What you entered stays.",
+    "details_one": "{{count}} detail is missing. What you entered stays.",
+    "details_other": "{{count}} details are missing. What you entered stays."
   },
   "search": {
     "placeholder": "Search recipes, ingredients, settings",
@@ -822,5 +836,46 @@
       "privacy": "Privacy"
     },
     "hint": "Try fewer words, or check the spelling."
+  },
+  "start": {
+    "dishTitle": "What do you want to cook?",
+    "haveTitle": "I already have the recipe",
+    "name": "Name of the dish",
+    "needsName": "Enter the name of the dish above first.",
+    "own": "You already have: {{title}}",
+    "ownHint": "Open your recipe",
+    "draft": {
+      "title": "Let the AI write it",
+      "hint": "Complete draft with grouped ingredients, steps and times",
+      "time": "Time",
+      "anyTime": "Any",
+      "upTo": "Up to {{minutes}} min",
+      "wish": "Wishes (e.g. no oven, spicy)",
+      "profile": "Respect my diet",
+      "without": "without {{list}}",
+      "button": "Write the draft",
+      "note": "Takes up to a minute. You check everything before it is saved.",
+      "busy": "The AI is writing the recipe. This can take a minute."
+    },
+    "find": {
+      "title": "Find a tested recipe",
+      "hint": "In TheMealDB, an open collection"
+    },
+    "write": {
+      "title": "Write it yourself",
+      "hint": "Empty form with what is known filled in"
+    },
+    "link": {
+      "title": "Link or text",
+      "hint": "Website, message or copied text"
+    },
+    "files": {
+      "title": "Photo, PDF or Word",
+      "hint": "Cookbook page, recipe card, handwriting or file"
+    },
+    "apps": {
+      "title": "Another recipe app",
+      "hint": "Export from Paprika or Mealie"
+    }
   }
 }

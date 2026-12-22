@@ -64,7 +64,17 @@ describe('marking what the AI filled in', () => {
     const before = draft();
     const after = mergeEnrichment(before, enrichment);
     expect(aiFilledFields(before, after).sort()).toEqual(
-      ['course', 'cookMin', 'difficulty', 'dishLocalName', 'origins', 'prepMin', 'themeIds'].sort(),
+      [
+        'course',
+        'cookMin',
+        'difficulty',
+        'dishLocalName',
+        'origins',
+        'prepMin',
+        'servings',
+        'tags',
+        'themeIds',
+      ].sort(),
     );
     // The cuisine was in the source, so it is not marked.
     expect(aiFilledFields(before, after)).not.toContain('cuisine');

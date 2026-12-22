@@ -53,10 +53,7 @@
     "about": "about {{time}}",
     "foods": "Main ingredients",
     "atHome": "At home",
-    "find": "Find a recipe",
-    "findHint": "Searches TheMealDB",
-    "write": "Write my own",
-    "writeHint": "New recipe with this name"
+    "create": "Create a recipe"
   },
   "learn": {
     "title": "Good to know",

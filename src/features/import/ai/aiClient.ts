@@ -6,13 +6,13 @@ import { z } from 'zod';
 import { getSupabase } from '@/features/account/supabaseClient';
 
 import { draftEnvelopeSchema, type DraftEnvelope } from '../draft';
-import { dishSuggestionSchema, type DishSuggestion } from './dish';
 import { enrichmentSchema, type Enrichment } from './enrich';
 import { illustrationSchema, type Illustration } from './illustrate';
 import { ingredientSuggestionSchema, type IngredientSuggestion } from './ingredients';
 import { optimizedMethodSchema, type OptimizedMethod } from './optimize';
 import { recognitionSchema, type Recognition } from './recognize';
 import { ideasSchema, type Ideas } from './ideas';
+import { composedSchema, type Composed, type ComposeRequest } from './compose';
 import { learnSchema, type LearnSubject, type LearnText } from './learn';
 import { inventorySchema, type SeenInventory } from './inventory';
 import { receiptSchema, type Receipt } from './receipt';
@@ -53,7 +53,9 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   const status = error.context?.status;
   if (status === undefined) return 'ai_offline';
   if (status === 401) return 'ai_sign_in';
-  if (status === 404) return 'ai_unavailable';
+  // The app only sends requests that fit the schema: a 400 means the function on the server is
+  // older than the app and does not know the mode yet.
+  if (status === 404 || status === 400) return 'ai_unavailable';
   if (status === 413) return 'ai_too_large';
   if (status === 429) return 'ai_limit';
   if (status === 422) {
@@ -125,30 +127,6 @@ export async function translateWithAi(
       return { ok: false, error: 'ai_invalid' };
     }
     return { ok: true, texts: parsed.data.texts };
-  } catch {
-    return { ok: false, error: 'ai_offline' };
-  }
-}
-
-export type DishAiResult = { ok: true; dish: DishSuggestion } | { ok: false; error: AiError };
-
-const dishAnswerSchema = z.object({ dish: dishSuggestionSchema });
-
-/** Asks the AI about a dish the app does not know. Only the name is sent; never throws. */
-export async function suggestDishWithAi(
-  input: { name: string; uiLanguage: 'de' | 'en' | 'it' },
-  client: SupabaseClient | null = getSupabase(),
-): Promise<DishAiResult> {
-  if (!client) return { ok: false, error: 'ai_unavailable' };
-  try {
-    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
-      body: { mode: 'dish', ...input },
-    });
-    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
-    const parsed = dishAnswerSchema.safeParse(data);
-    return parsed.success
-      ? { ok: true, dish: parsed.data.dish }
-      : { ok: false, error: 'ai_invalid' };
   } catch {
     return { ok: false, error: 'ai_offline' };
   }
@@ -353,4 +331,18 @@ export async function writeLearnCardWithAi(
 ): Promise<CallResult<LearnText>> {
   const result = await callMode({ mode: 'learn', ...input }, learnAnswerSchema, client);
   return result.ok ? { ok: true, data: result.data.card } : result;
+}
+
+const composeAnswerSchema = z.object({ recipe: composedSchema });
+
+/**
+ * Asks the AI to write a complete recipe for a dish, or the missing parts of one (`given`).
+ * A draft: the caller shows it for review and never saves it by itself. Never throws.
+ */
+export async function composeWithAi(
+  input: ComposeRequest,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<CallResult<Composed>> {
+  const result = await callMode({ mode: 'compose', ...input }, composeAnswerSchema, client);
+  return result.ok ? { ok: true, data: result.data.recipe } : result;
 }

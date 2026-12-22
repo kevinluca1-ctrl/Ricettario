@@ -18,5 +18,5 @@ appId: app.ricettario
 - tapOn:
     id: discard-changes
 - assertVisible:
-    id: add-recipe
+    id: add-menu
 - assertNotVisible: Nicht speichern

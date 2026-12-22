@@ -101,7 +101,7 @@ describe('Wikidata suggestions in the recipe form', () => {
     expect(screen.getByTestId('field-title').props.value).toBe('Fregolotta');
     expect(screen.getByTestId('suggested-cuisine')).toBeTruthy();
     expect(screen.getByTestId('suggested-origins')).toBeTruthy();
-    expect(screen.getAllByText('Suggested from: Wikidata').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('From Wikidata').length).toBeGreaterThan(0);
   });
 
   it('turns online suggestions off with "Not now"', async () => {

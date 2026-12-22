@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import { localizedName } from '@/db/repositories/ingredients';
-import { useAtlas } from '@/features/atlas/useAtlas';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
 import { Chip } from '@/ui';
@@ -62,7 +61,6 @@ export function ImportQuestionsStep({ draft, catalog, questions, onDone }: Props
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
-  const { themeName, placePath } = useAtlas();
   const [answers, setAnswers] = useState(() => emptyAnswers(questions));
   const set = (patch: Partial<ImportAnswers>) =>
     setAnswers((current) => ({ ...current, ...patch }));
@@ -148,50 +146,6 @@ export function ImportQuestionsStep({ draft, catalog, questions, onDone }: Props
               keyboardType="decimal-pad"
               testID="answer-servings-other"
             />
-          </Card>
-        );
-      case 'origin':
-        return (
-          <Card key="origin" title={t('import.questions.origin')} detail={question.placeName}>
-            <View style={styles.choices}>
-              <Choice
-                label={question.placeId ? placePath(question.placeId) : ''}
-                selected={answers.origin}
-                onPress={() => set({ origin: true })}
-                testID="answer-origin-yes"
-              />
-              <Choice
-                label={t('import.questions.no')}
-                selected={!answers.origin}
-                onPress={() => set({ origin: false })}
-                testID="answer-origin-no"
-              />
-            </View>
-          </Card>
-        );
-      case 'themes':
-        return (
-          <Card key="themes" title={t('import.questions.themes')}>
-            <View style={styles.choices}>
-              {question.themeIds.map((id) => {
-                const selected = answers.themeIds.includes(id);
-                return (
-                  <Choice
-                    key={id}
-                    label={themeName(id)}
-                    selected={selected}
-                    onPress={() =>
-                      set({
-                        themeIds: selected
-                          ? answers.themeIds.filter((item) => item !== id)
-                          : [...answers.themeIds, id],
-                      })
-                    }
-                    testID={`answer-theme-${id}`}
-                  />
-                );
-              })}
-            </View>
           </Card>
         );
     }

@@ -7,8 +7,14 @@ import { createTestDb } from '@/db/testing/testDb';
 import { enrichmentSchema } from '@/features/import/ai/enrich';
 import type { Catalog } from '@/features/import/mapDraft';
 
-import { emptyFields, enrichInputFor, fillGaps } from '../fillWithAi';
-import { toFormValues } from '../form';
+import {
+  draftValues,
+  emptyFields,
+  enrichInputFor,
+  enrichmentDraft,
+  needsWriting,
+} from '../fillWithAi';
+import { emptyIngredient, toFormValues } from '../form';
 
 let catalog: Catalog;
 beforeAll(async () => {
@@ -29,6 +35,7 @@ const enrichment = enrichmentSchema.parse({
   prepMin: 10,
   cookMin: 15,
   localDishName: 'Spaghetti alla carbonara',
+  origin: { placeName: 'Roma', countryCode: 'IT' },
   themes: [],
   tags: [],
 });
@@ -57,49 +64,38 @@ describe('fill in details with AI', () => {
     expect(emptyFields({ ...base(), cuisine: 'cuisine.italian' })).not.toContain('cuisine');
   });
 
-  it('fills empty fields as suggestions placed in the library, and says which', () => {
-    const { values, suggested } = fillGaps(base(), enrichment, 'en', catalog);
-    expect(values.cuisine).toBe('cuisine.italian');
-    expect(values.course).toBe('course.first_course');
-    expect(values.difficulty).toBe('easy');
-    expect(values.prepMin).toBe('10');
-    expect(values.cookMin).toBe('15');
-    expect(values.dishLocalName).toBe('Spaghetti alla carbonara');
-    expect(suggested).toMatchObject({ cuisine: 'ai', course: 'ai', prepMin: 'ai' });
-    expect(suggested.title).toBeUndefined();
-  });
-
-  it('never changes a field that already has a value', () => {
-    const own = { ...base(), cuisine: 'cuisine.german', prepMin: '45' };
-    const { values, suggested } = fillGaps(own, enrichment, 'en', catalog);
-    expect(values.cuisine).toBe('cuisine.german');
-    expect(values.prepMin).toBe('45');
-    expect(suggested.cuisine).toBeUndefined();
-    expect(suggested.prepMin).toBeUndefined();
-    expect(values.course).toBe('course.first_course');
-  });
-
-  it('leaves a field empty when the library has no such word, and keeps steps untouched', () => {
-    const odd = enrichmentSchema.parse({
-      cuisine: 'Atlantean',
-      course: 'Sideboard',
-      tags: [],
-      themes: [],
+  it('turns the enrich answer into values placed in the library, never the title', () => {
+    const values = draftValues(enrichmentDraft(enrichment, 'en'), 'en', catalog);
+    expect(values).toMatchObject({
+      cuisine: 'cuisine.italian',
+      course: 'course.first_course',
+      difficulty: 'easy',
+      prepMin: '10',
+      cookMin: '15',
+      dishLocalName: 'Spaghetti alla carbonara',
+      origins: [{ placeId: 'it.lazio.roma', role: 'primary' }],
     });
-    const { values, suggested } = fillGaps(base(), odd, 'en', catalog);
-    expect(values.cuisine).toBe('');
-    expect(suggested.cuisine).toBeUndefined();
-    expect(values.steps).toEqual(base().steps);
+    // It has no ingredients or method of its own, and no servings: none are suggested.
+    for (const field of ['title', 'ingredients', 'steps', 'servings']) {
+      expect(values).not.toHaveProperty(field);
+    }
   });
 
-  it('tells the model the title, ingredient names and the start of the method', () => {
-    const input = enrichInputFor(
-      base(),
-      'en',
-      { themes: [], tags: [], cuisines: [], courses: [] },
-      ['spaghetti'],
-    );
-    expect(input).toMatchObject({
+  it('leaves out a word the library does not have', () => {
+    const odd = enrichmentSchema.parse({ cuisine: 'Atlantean', course: 'Sideboard' });
+    expect(draftValues(enrichmentDraft(odd, 'en'), 'en', catalog)).toEqual({});
+  });
+
+  it('writes when ingredients or steps are missing, and only describes otherwise', () => {
+    expect(needsWriting(base())).toBe(true);
+    const whole = {
+      ...base(),
+      ingredients: [{ ...emptyIngredient(), rawText: 'spaghetti' }],
+    };
+    expect(needsWriting(whole)).toBe(false);
+    expect(
+      enrichInputFor(whole, 'en', { themes: [], tags: [], cuisines: [], courses: [] }),
+    ).toMatchObject({
       title: 'Carbonara',
       ingredients: ['spaghetti'],
       instructions: 'Fry the guanciale.',

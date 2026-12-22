@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@/theme';
-import { Card, CardGroup, ListRow } from '@/ui';
+import { Card, ListRow } from '@/ui';
 
 import type { DraftRecipe } from '../draft';
 
@@ -24,16 +24,18 @@ export function ImportAppsSection({ drafts, skipped, problem, busy, onPickFile, 
   const muted = { color: theme.colors.onSurfaceVariant };
   return (
     <View style={styles.section} testID="import-apps">
-      <CardGroup title={t('import.apps.title')}>
-        <ListRow
-          icon="file-import-outline"
-          title={t('import.apps.pick')}
-          description={t('import.apps.body')}
-          disabled={busy}
-          onPress={onPickFile}
-          testID="import-apps-pick"
-        />
-      </CardGroup>
+      <Text variant="bodySmall" style={muted}>
+        {t('import.apps.body')}
+      </Text>
+      <Button
+        mode="outlined"
+        icon="file-import-outline"
+        disabled={busy}
+        onPress={onPickFile}
+        testID="import-apps-pick"
+      >
+        {t('import.apps.pick')}
+      </Button>
       {problem ? (
         <Text variant="bodySmall" style={{ color: theme.colors.error }} testID="import-apps-error">
           {t('import.apps.unreadable')}

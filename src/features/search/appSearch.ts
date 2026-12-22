@@ -362,7 +362,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'newRecipe',
     kind: 'action',
     icon: 'plus',
-    target: { type: 'route', href: '/recipe/new' },
+    target: { type: 'route', href: '/recipe/import' },
     keywords: [
       'neu',
       'new',

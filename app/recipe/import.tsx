@@ -3,14 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
-import { useDb, useDbMutation } from '@/db/DatabaseProvider';
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
-import { listIngredients } from '@/db/repositories/ingredients';
+import { useCatalogQuery, useDb, useDbMutation } from '@/db/DatabaseProvider';
+import { listDishes, listHabitRows } from '@/db/repositories/dishes';
+import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
 import { getStepsWithPhotos } from '@/db/repositories/steps';
 import { createRecipe } from '@/db/repositories/recipes';
-import { listTerms } from '@/db/repositories/terms';
 import {
   applyAnswers,
   emptyAnswers,
@@ -18,6 +17,8 @@ import {
   type ImportAnswers,
 } from '@/features/import/applyAnswers';
 import {
+  composeWithAi,
+  enrichWithAi,
   readFilesWithAi,
   readWithAi,
   translateWithAi,
@@ -29,7 +30,7 @@ import { coverCandidate, stepPhotoCount, stepPhotoPlan } from '@/features/import
 import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
 import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
 import { ImportMealSection } from '@/features/import/components/ImportMealSection';
-import { ImportLinkStep } from '@/features/import/components/ImportLinkStep';
+import { ImportLinkSection } from '@/features/import/components/ImportLinkSection';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
 import { translatableTexts } from '@/features/import/translateValues';
 import { ImportSourcePanel } from '@/features/import/components/ImportSourcePanel';
@@ -41,8 +42,19 @@ import {
   type DocumentError,
   type PickedDocument,
 } from '@/features/import/filePrep';
-import { enrichWithAi } from '@/features/import/ai/aiClient';
-import { enrichCatalog } from '@/features/import/enrichCatalog';
+import {
+  composedToDraft,
+  composeRequestFor,
+  coreTemperatureWarnings,
+  type ComposeWishes,
+} from '@/features/import/composed';
+import { AiDraftPanel } from '@/features/import/components/AiDraftPanel';
+import { DraftSection } from '@/features/import/components/DraftSection';
+import { StartStep, type StartMethod } from '@/features/import/components/StartStep';
+import { checkProfile } from '@/features/diets/profileConflicts';
+import { useDietProfile } from '@/features/diets/useDietProfile';
+import { SUGGESTIBLE_FIELDS } from '@/features/suggestions/candidates';
+import { composeCatalog, enrichCatalog, loadCatalog } from '@/features/import/enrichCatalog';
 import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
@@ -53,6 +65,8 @@ import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/u
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
+import { usualServings } from '@/features/suggestions/archiveHabits';
+import { normalizeName } from '@/features/suggestions/match';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -75,7 +89,7 @@ type Stage =
       draft: DraftRecipe;
       catalog: Catalog;
       mapped: MappedDraft;
-      aiFields: SuggestibleField[];
+      aiFields: readonly SuggestibleField[];
     }
   | {
       step: 'review';
@@ -83,10 +97,16 @@ type Stage =
       mapped: MappedDraft;
       values: RecipeFormValues;
       /** Fields the AI filled in: shown as unconfirmed suggestions. */
-      aiFields: SuggestibleField[];
+      aiFields: readonly SuggestibleField[];
     };
 
-/** Website import: link, then the open questions, then the normal form to check and save. */
+/** Everything of an AI draft is a suggestion, except the name the user gave it. */
+const DRAFT_FIELDS = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
+
+/**
+ * The way to every new recipe (docs/adr/0015): the start with all sources, then the questions a
+ * source left open, then the normal form to check and save.
+ */
 export default function ImportRecipeScreen() {
   const { t } = useTranslation('recipes');
   const { language } = useLanguage();
@@ -103,8 +123,34 @@ export default function ImportRecipeScreen() {
   const [pages, setPages] = useState<StoredPhoto[]>([]);
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
-  // Discover opens this screen with the name of a dish to look for.
-  const { meal: wantedMeal } = useLocalSearchParams<{ meal?: string }>();
+  // Discover opens this screen with a dish of the library or only a name; the search with a way.
+  const params = useLocalSearchParams<{ dish?: string; title?: string; start?: StartMethod }>();
+  const dishes = useCatalogQuery('dishes', listDishes);
+  const [name, setName] = useState(() => {
+    const dish = dishes.find((row) => row.id === params.dish);
+    return dish ? localizedName(dish.names, language) : (params.title ?? '');
+  });
+  const [open, setOpen] = useState<StartMethod | null>(params.start ?? null);
+  /** The library dish behind the name, for its English name and its known facts. */
+  const dish = dishes.find((row) =>
+    [...Object.values(row.names), ...row.aliases].some(
+      (known) => known && normalizeName(known) === normalizeName(name),
+    ),
+  );
+  const mealQuery = dish?.names.en ?? name.trim();
+  const profile = useDietProfile();
+  const [wishes, setWishes] = useState<ComposeWishes>(() => ({
+    servings: usualServings(listHabitRows(db)) ?? 4,
+    maxMinutes: null,
+    wish: '',
+    useProfile: true,
+  }));
+  const [writing, setWriting] = useState<{ busy: boolean; error: AiError | null }>({
+    busy: false,
+    error: null,
+  });
+  /** Counts the requests, so an answer that was cancelled is ignored. */
+  const writingId = useRef(0);
   const [meals, setMeals] = useState<Meal[] | null>(null);
   const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
     loading: false,
@@ -222,6 +268,39 @@ export default function ImportRecipeScreen() {
     }
   };
 
+  /** The whole recipe from the AI; cancelling only means that the answer is not used. */
+  const writeDraft = async () => {
+    const id = ++writingId.current;
+    const title = name.trim();
+    setWriting({ busy: true, error: null });
+    const result = await composeWithAi(
+      composeRequestFor({
+        name: title,
+        wishes,
+        profile,
+        language,
+        catalog: composeCatalog(db, language),
+      }),
+    );
+    if (id !== writingId.current) return;
+    setWriting({ busy: false, error: result.ok ? null : result.error });
+    if (!result.ok) return;
+    const draft = composedToDraft(result.data, {
+      title,
+      servings: wishes.servings,
+      language,
+      sourceName: t('import.ai.sourceName'),
+    });
+    proceed(draft, DRAFT_FIELDS);
+  };
+
+  const openMethod = (method: StartMethod | null) => {
+    setOpen(method);
+    if (stage.step === 'link' && stage.error) setStage({ ...stage, error: null });
+    // The name is known, so the search runs without another tap.
+    if (method === 'find' && email !== null && mealQuery.length >= 2) void findMeals(mealQuery);
+  };
+
   const readFiles = async () => {
     setStage({ step: 'link', loading: true, error: null, pageText: null });
     let files;
@@ -299,17 +378,16 @@ export default function ImportRecipeScreen() {
     setTranslation({ status: 'done', error: null });
   };
 
-  const proceed = (draft: DraftRecipe, aiFields: SuggestibleField[] = []) => {
+  const proceed = (draft: DraftRecipe, aiFields: readonly SuggestibleField[] = []) => {
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
     setUseStepPhotos(false);
-    const catalog: Catalog = {
-      ingredients: listIngredients(db),
-      terms: listTerms(db),
-      places: listPlaces(db),
-      themes: listThemes(db),
-    };
+    const catalog = loadCatalog(db);
     const mapped = mapDraft(draft, catalog);
+    // Servings the AI added are a suggestion in the form, not a question before it.
+    if (aiFields.includes('servings')) {
+      mapped.questions = mapped.questions.filter((question) => question.kind !== 'servings');
+    }
     if (questionsToAsk(mapped.questions).length > 0) {
       setStage({ step: 'questions', draft, catalog, mapped, aiFields });
     } else {
@@ -326,11 +404,15 @@ export default function ImportRecipeScreen() {
 
   /** Something another app shared into Ricettario (F60). Nothing is sent to the AI until the user taps. */
   const handleShared = async (item: SharedItem) => {
+    if (item.kind === 'link' || item.kind === 'text') setOpen('link');
+    if (item.kind === 'document' || item.kind === 'photos') setOpen('files');
     if (item.kind === 'link') {
       await read(item.url);
     } else if (item.kind === 'draft') {
       proceed(item.draft);
     } else if (item.kind === 'mealSearch') {
+      setName(item.query);
+      setOpen('find');
       await findMeals(item.query);
     } else if (item.kind === 'text') {
       setStage({ step: 'link', loading: false, error: null, pageText: item.text });
@@ -434,59 +516,102 @@ export default function ImportRecipeScreen() {
   );
 
   if (stage.step === 'link') {
+    const signedIn = email !== null;
+    const openSettings = () => router.push('/settings');
+    const section = {
+      draft: () => (
+        <DraftSection
+          ready={name.trim().length >= 2}
+          wishes={wishes}
+          onWishesChange={setWishes}
+          profile={profile}
+          signedIn={signedIn}
+          busy={writing.busy}
+          error={writing.error}
+          onWrite={() => void writeDraft()}
+          onCancel={() => {
+            writingId.current += 1;
+            setWriting({ busy: false, error: null });
+          }}
+          onOpenSettings={openSettings}
+        />
+      ),
+      find: () => (
+        <ImportMealSection
+          initialQuery={mealQuery}
+          loading={mealState.loading}
+          signedIn={signedIn}
+          results={meals?.map(summaryOf) ?? null}
+          error={mealState.error}
+          onSearch={(query) => void findMeals(query)}
+          onPick={(id) => void pickMeal(id)}
+          onDraftInstead={() => openMethod('draft')}
+          onOpenSettings={openSettings}
+        />
+      ),
+      link: () => (
+        <ImportLinkSection
+          loading={stage.loading}
+          error={stage.error}
+          pageText={stage.pageText}
+          signedIn={signedIn}
+          onRead={(text) => void read(text)}
+          onReadWithAi={(text, pasted) => void readAi(text, pasted)}
+          onOpenSettings={openSettings}
+          onTypeInstead={() => router.replace('/recipe/new')}
+        />
+      ),
+      files: () => (
+        <ImportFilesSection
+          pages={pages}
+          documentName={document?.name ?? null}
+          busy={picker.importing > 0}
+          loading={stage.loading}
+          signedIn={signedIn}
+          problem={fileProblem ?? picker.error}
+          error={stage.error}
+          onCamera={() => void picker.fromCamera()}
+          onGallery={() => void picker.fromGallery()}
+          onPickDocument={() => void choosePdfOrWord()}
+          onMovePage={movePage}
+          onRemovePage={removePage}
+          onClearDocument={() => setDocument(null)}
+          onRead={() => void readFiles()}
+          onOpenSettings={openSettings}
+        />
+      ),
+      apps: () => (
+        <ImportAppsSection
+          drafts={fromApps?.drafts ?? null}
+          skipped={fromApps?.skipped ?? 0}
+          problem={appsProblem}
+          busy={appsBusy}
+          onPickFile={() => void chooseAppExport()}
+          onPick={(index) => {
+            const draft = fromApps?.drafts[index];
+            if (draft) proceed(draft);
+          }}
+        />
+      ),
+    };
     return (
-      <ImportLinkStep
-        loading={stage.loading}
-        error={stage.error}
-        pageText={stage.pageText}
-        signedIn={email !== null}
-        onRead={(text) => void read(text)}
-        onReadWithAi={(text, pasted) => void readAi(text, pasted)}
-        onOpenSettings={() => router.push('/settings')}
-        onTypeInstead={() => router.replace('/recipe/new')}
-        footer={
-          <>
-            <ImportFilesSection
-              pages={pages}
-              documentName={document?.name ?? null}
-              busy={picker.importing > 0}
-              loading={stage.loading}
-              signedIn={email !== null}
-              problem={fileProblem ?? picker.error}
-              onCamera={() => void picker.fromCamera()}
-              onGallery={() => void picker.fromGallery()}
-              onPickDocument={() => void choosePdfOrWord()}
-              onMovePage={movePage}
-              onRemovePage={removePage}
-              onClearDocument={() => setDocument(null)}
-              onRead={() => void readFiles()}
-              onRecognize={() => router.push('/recipe/recognize')}
-              onOpenSettings={() => router.push('/settings')}
-            />
-            <ImportMealSection
-              initialQuery={wantedMeal}
-              loading={mealState.loading}
-              signedIn={email !== null}
-              results={meals?.map(summaryOf) ?? null}
-              error={mealState.error}
-              onSearch={(query) => void findMeals(query)}
-              onPick={(id) => void pickMeal(id)}
-              onOpenSettings={() => router.push('/settings')}
-            />
-            <ImportAppsSection
-              drafts={fromApps?.drafts ?? null}
-              skipped={fromApps?.skipped ?? 0}
-              problem={appsProblem}
-              busy={appsBusy}
-              onPickFile={() => void chooseAppExport()}
-              onPick={(index) => {
-                const draft = fromApps?.drafts[index];
-                if (draft) proceed(draft);
-              }}
-            />
-          </>
+      <StartStep
+        name={name}
+        onNameChange={setName}
+        open={open}
+        onOpen={openMethod}
+        busy={stage.loading || mealState.loading || writing.busy || appsBusy}
+        onWrite={() =>
+          router.replace({
+            pathname: '/recipe/new',
+            params: dish ? { dish: dish.id } : { title: name.trim() },
+          })
         }
-      />
+        onRecognize={() => router.push('/recipe/recognize')}
+        onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
+      >
+        {open ? section[open]() : null}
+      </StartStep>
     );
   }
   if (stage.step === 'questions') {
@@ -513,34 +638,49 @@ export default function ImportRecipeScreen() {
       <RecipeForm
         key={formVersion}
         initialValues={stage.values}
-        initialSuggested={aiSuggestions(stage.values, stage.aiFields)}
+        initialSuggested={aiSuggestions(stage.values, [...stage.aiFields, 'origins', 'themeIds'])}
         onSubmit={onSubmit}
         unsaved
         header={
-          <ImportSourcePanel
-            draft={stage.draft}
-            unplaced={stage.mapped.unplaced}
-            cover={cover}
-            useCover={useCover}
-            onUseCoverChange={setUseCover}
-            stepPhotos={stepPhotos}
-            useStepPhotos={useStepPhotos}
-            onUseStepPhotosChange={setUseStepPhotos}
-            scans={scans}
-            keepScans={keepScans}
-            onKeepScansChange={setKeepScans}
-            onOpenScan={setViewerIndex}
-            translate={
-              stage.draft.language === language
-                ? null
-                : {
-                    language,
-                    status: translation.status,
-                    error: translation.error,
-                    onTranslate: () => void translateReview(),
-                  }
-            }
-          />
+          stage.draft.source.kind === 'ai' ? (
+            <AiDraftPanel
+              profile={checkProfile(
+                applyAnswers(stage.mapped, emptyAnswers(stage.mapped.questions)).ingredients,
+                new Map(listIngredients(db).map((food) => [food.id, food])),
+                profile,
+              )}
+              temperatures={coreTemperatureWarnings(stage.draft)}
+              onRewrite={() => {
+                setOpen('draft');
+                setStage({ step: 'link', loading: false, error: null, pageText: null });
+              }}
+            />
+          ) : (
+            <ImportSourcePanel
+              draft={stage.draft}
+              unplaced={stage.mapped.unplaced}
+              cover={cover}
+              useCover={useCover}
+              onUseCoverChange={setUseCover}
+              stepPhotos={stepPhotos}
+              useStepPhotos={useStepPhotos}
+              onUseStepPhotosChange={setUseStepPhotos}
+              scans={scans}
+              keepScans={keepScans}
+              onKeepScansChange={setKeepScans}
+              onOpenScan={setViewerIndex}
+              translate={
+                stage.draft.language === language
+                  ? null
+                  : {
+                      language,
+                      status: translation.status,
+                      error: translation.error,
+                      onTranslate: () => void translateReview(),
+                    }
+              }
+            />
+          )
         }
       />
       <PhotoViewer

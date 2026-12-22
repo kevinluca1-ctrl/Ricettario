@@ -1,40 +1,59 @@
-// "Fill in details with AI" on a saved recipe (Phase 4b, ADR-0009). The enrich mode sees what
-// the recipe has; its answer is placed in the app's library with the import's own mapping and
-// then used only for fields that are still empty. Pure, so the rules are easy to test.
+// "Fill the empty fields with AI" (ADR-0009, ADR-0015). A recipe that has ingredients and steps
+// only gets its details (enrich mode); otherwise the AI writes the missing parts too (compose
+// mode). Either answer becomes a draft, is placed in the app's library with the import's own
+// mapping and is then used only for fields that are still empty. Pure.
 import type { EnrichInput } from '@/features/import/ai/aiClient';
 import type { Enrichment } from '@/features/import/ai/enrich';
 import { applyAnswers, emptyAnswers } from '@/features/import/applyAnswers';
-import { parseDraft } from '@/features/import/draft';
+import { draftRecipeSchema, type DraftRecipe } from '@/features/import/draft';
 import { mergeEnrichment } from '@/features/import/enrichMerge';
 import { mapDraft, type Catalog } from '@/features/import/mapDraft';
-import { SUGGESTIBLE_FIELDS, type SuggestibleField } from '@/features/suggestions/candidates';
+import {
+  SUGGESTIBLE_FIELDS,
+  type SuggestibleField,
+  type SuggestibleValues,
+} from '@/features/suggestions/candidates';
 import { isEmptyValue } from '@/features/suggestions/merge';
-import type { SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import type { Language } from '@/i18n/languages';
 
 import { toFormValues, type RecipeFormValues } from './form';
 
-/** Fields the AI may fill: everything suggestible except the title. */
-const FILLABLE = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
+/** Often rightly empty: their absence alone is no gap, but an answer may still fill them. */
+const NEVER_MISSING: readonly SuggestibleField[] = [
+  'title',
+  'yieldNote',
+  'restMin',
+  'dishLocalName',
+  'appliances',
+  'notes',
+];
 
-/** The fillable fields that are empty in the recipe. */
+/** The fields that are empty in the recipe and that the AI may fill. */
 export function emptyFields(values: RecipeFormValues): SuggestibleField[] {
-  return FILLABLE.filter((field) => isEmptyValue(values[field]));
+  return SUGGESTIBLE_FIELDS.filter(
+    (field) => !NEVER_MISSING.includes(field) && isEmptyValue(values[field]),
+  );
 }
 
-/** What the model is told about the saved recipe; the catalog names come from the library. */
+export const ingredientNames = (values: RecipeFormValues): string[] =>
+  values.ingredients.flatMap((row) => (row.kind === 'ingredient' ? [row.rawText] : []));
+
+/** The method or the ingredients are missing: the AI has to write, not only to describe. */
+export const needsWriting = (values: RecipeFormValues): boolean =>
+  ingredientNames(values).length === 0 || values.steps.length === 0;
+
+/** What the model is told about the recipe; the catalog names come from the library. */
 export function enrichInputFor(
   values: RecipeFormValues,
   uiLanguage: Language,
   catalog: EnrichInput['catalog'],
-  ingredientNames: readonly string[],
 ): EnrichInput {
   return {
-    title: values.title.trim(),
+    title: values.title.trim().slice(0, 200),
     area: null,
     category: null,
     tags: [],
-    ingredients: ingredientNames.slice(0, 80),
+    ingredients: ingredientNames(values).slice(0, 80),
     instructions: values.steps
       .map((step) => step.text)
       .join(' ')
@@ -44,33 +63,35 @@ export function enrichInputFor(
   };
 }
 
-/**
- * The recipe's form values with the AI's suggestions in the empty fields, and which fields
- * they are. Nothing that already has a value is touched. A word the library does not know
- * leaves its field empty (it is not invented as a new term).
- */
-export function fillGaps(
-  values: RecipeFormValues,
-  enrichment: Enrichment,
-  language: Language,
-  catalog: Catalog,
-): { values: RecipeFormValues; suggested: SuggestedBy } {
-  const empty = emptyFields(values);
-  const parsed = parseDraft({
-    title: { value: values.title || 'Recipe', confidence: 'high' },
+/** The enrich answer as a draft without ingredients or method of its own. */
+export function enrichmentDraft(enrichment: Enrichment, language: Language): DraftRecipe {
+  const empty = draftRecipeSchema.parse({
+    title: { value: '-', confidence: 'high' },
     language,
     steps: [{ text: '-' }],
-    source: { kind: 'text', name: 'AI' },
+    source: { kind: 'ai', name: null },
   });
-  if (!parsed.ok || empty.length === 0) return { values, suggested: {} };
-  const mapped = mapDraft(mergeEnrichment(parsed.draft, enrichment), catalog);
+  return { ...mergeEnrichment(empty, enrichment), steps: [] };
+}
+
+/**
+ * The draft as values for the suggestible fields, without the title. A word the library does
+ * not know leaves its field out (it is not invented as a new term).
+ */
+export function draftValues(
+  draft: DraftRecipe,
+  language: Language,
+  catalog: Catalog,
+): Partial<SuggestibleValues> {
+  const mapped = mapDraft(draft, catalog);
   const filled = toFormValues(applyAnswers(mapped, emptyAnswers(mapped.questions)), language);
-  const next: RecipeFormValues = { ...values };
-  const suggested: SuggestedBy = {};
-  for (const field of empty) {
-    if (isEmptyValue(filled[field])) continue;
-    Object.assign(next, { [field]: filled[field] });
-    suggested[field] = 'ai';
+  const values: Partial<SuggestibleValues> = {};
+  for (const field of SUGGESTIBLE_FIELDS) {
+    if (field !== 'title' && !isEmptyValue(filled[field])) {
+      Object.assign(values, { [field]: filled[field] });
+    }
   }
-  return { values: next, suggested };
+  // Without a number of its own the draft carries the form's default: not a suggestion.
+  if (draft.servings.value === null) delete values.servings;
+  return values;
 }

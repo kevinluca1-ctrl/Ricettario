@@ -93,12 +93,12 @@ it('leaves out recipes with an allergen the user avoids', async () => {
   expect(screen.queryByText('Butter dish')).toBeNull();
 });
 
-it('opens a recipe form filled from a library dish', async () => {
+it('starts a new recipe from a library dish', async () => {
   mockParams = { id: 'carbonara' };
   await show(<DishScreen />);
-  await fireEvent.press(screen.getByTestId('dish-write'));
+  await fireEvent.press(screen.getByTestId('dish-create'));
   expect(mockPush).toHaveBeenCalledWith({
-    pathname: '/recipe/new',
+    pathname: '/recipe/import',
     params: { dish: 'carbonara' },
   });
 });

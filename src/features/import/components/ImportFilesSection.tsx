@@ -5,10 +5,13 @@ import { useTranslation } from 'react-i18next';
 
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
-import { CardGroup, Chip, ListRow } from '@/ui';
+import { Chip } from '@/ui';
 
+import type { AiError } from '../ai/aiClient';
 import { MAX_FILES } from '../ai/extract';
 import type { DocumentError } from '../filePrep';
+import type { UrlImportError } from '../urlImport';
+import { SignInHint } from './SignInHint';
 
 type Props = {
   /** Scans of one recipe in page order. */
@@ -19,6 +22,8 @@ type Props = {
   loading: boolean;
   signedIn: boolean;
   problem: 'cameraDenied' | 'importFailed' | DocumentError | null;
+  /** Why reading failed, from the server or the AI. */
+  error: UrlImportError | AiError | null;
   onCamera: () => void;
   onGallery: () => void;
   onPickDocument: () => void;
@@ -27,7 +32,6 @@ type Props = {
   onClearDocument: () => void;
   onRead: () => void;
   onOpenSettings: () => void;
-  onRecognize: () => void;
 };
 
 /**
@@ -41,6 +45,7 @@ export function ImportFilesSection({
   loading,
   signedIn,
   problem,
+  error,
   onCamera,
   onGallery,
   onPickDocument,
@@ -49,7 +54,6 @@ export function ImportFilesSection({
   onClearDocument,
   onRead,
   onOpenSettings,
-  onRecognize,
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -67,43 +71,46 @@ export function ImportFilesSection({
 
   return (
     <View style={styles.section} testID="import-files">
-      <CardGroup title={t('import.files.title')}>
-        <ListRow
+      <Text variant="bodySmall" style={muted}>
+        {t('import.files.body', { count: MAX_FILES })}
+      </Text>
+      <View style={styles.sources}>
+        <Button
+          mode="outlined"
           icon="camera-outline"
-          title={t('photos.camera')}
-          description={t('import.files.body', { count: MAX_FILES })}
           disabled={photosOff}
           onPress={onCamera}
           testID="import-files-camera"
-        />
-        <ListRow
-          divider
+        >
+          {t('photos.camera')}
+        </Button>
+        <Button
+          mode="outlined"
           icon="image-multiple-outline"
-          title={t('photos.gallery')}
           disabled={photosOff}
           onPress={onGallery}
           testID="import-files-gallery"
-        />
-        <ListRow
-          divider
+        >
+          {t('photos.gallery')}
+        </Button>
+        <Button
+          mode="outlined"
           icon="file-document-outline"
-          title={t('import.files.document')}
           disabled={documentOff}
           onPress={onPickDocument}
           testID="import-files-document"
-        />
-        <ListRow
-          divider
-          icon="camera-iris"
-          title={t('recognize.entry')}
-          description={t('recognize.entryHint')}
-          onPress={onRecognize}
-          testID="import-recognize"
-        />
-      </CardGroup>
+        >
+          {t('import.files.document')}
+        </Button>
+      </View>
       {problem ? (
         <HelperText type="error" testID="import-files-problem">
           {problemText[problem]}
+        </HelperText>
+      ) : null}
+      {error ? (
+        <HelperText type="error" testID="import-error">
+          {t(`import.errors.${error}`)}
         </HelperText>
       ) : null}
       {pages.length > 0 ? (
@@ -163,14 +170,7 @@ export function ImportFilesSection({
             {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
           </Button>
         ) : (
-          <>
-            <HelperText type="info" testID="import-files-sign-in-hint">
-              {t('import.link.signInHint')}
-            </HelperText>
-            <Button icon="cog-outline" onPress={onOpenSettings} testID="import-files-open-settings">
-              {t('import.link.openSettings')}
-            </Button>
-          </>
+          <SignInHint onOpenSettings={onOpenSettings} testID="import-files-sign-in-hint" />
         )
       ) : null}
     </View>
@@ -179,6 +179,7 @@ export function ImportFilesSection({
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   strip: { gap: spacing.sm },
   page: { alignItems: 'center', gap: spacing.xs },
   thumb: { width: 84, height: 112, borderRadius: radius.sm },

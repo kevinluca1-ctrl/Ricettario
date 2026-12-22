@@ -7,9 +7,10 @@ import {
   readFilesWithAi,
   readWithAi,
   suggestIngredientsWithAi,
-  suggestDishWithAi,
+  composeWithAi,
   translateWithAi,
 } from '../aiClient';
+import { composeRequestSchema } from '../compose';
 
 const ENVELOPE = {
   draft: {
@@ -135,35 +136,32 @@ describe('AI client with files', () => {
   });
 });
 
-describe('AI dish client', () => {
-  const request = { name: 'creme brulee', uiLanguage: 'en' as const };
+describe('composeWithAi', () => {
+  const request = composeRequestSchema.parse({ name: 'Lasagne', uiLanguage: 'en' });
+  const recipe = {
+    ingredientGroups: [{ label: 'Sauce', items: [{ name: 'tomato' }, { name: 'salt' }] }],
+    steps: [{ text: 'Cook.' }],
+  };
 
-  it('sends only the name and language and returns a checked suggestion', async () => {
-    const { invoke, client: c } = client({
-      data: { dish: { cuisine: 'French', difficulty: 'medium' } },
-    });
-    const result = await suggestDishWithAi(request, c);
+  it('sends the request in its mode and returns the checked recipe', async () => {
+    const { invoke, client: c } = client({ data: { recipe } });
+    const result = await composeWithAi(request, c);
     expect(invoke).toHaveBeenCalledWith('ai-extract-recipe', {
-      body: { mode: 'dish', ...request },
+      body: { mode: 'compose', ...request },
     });
-    expect(result.ok && result.dish.cuisine).toBe('French');
+    expect(result.ok && result.data.ingredientGroups[0]?.label).toBe('Sauce');
   });
 
-  it('rejects a bad answer and maps failures', async () => {
-    const bad = client({ data: { dish: { difficulty: 'impossible' } } });
-    expect(await suggestDishWithAi(request, bad.client)).toEqual({
+  it('says that the feature is not available when the function does not know the mode yet', async () => {
+    const old = client({ error: status(400, { error: 'bad_request' }) });
+    expect(await composeWithAi(request, old.client)).toEqual({
       ok: false,
-      error: 'ai_invalid',
+      error: 'ai_unavailable',
     });
     const notDish = client({ error: status(422, { error: 'not_a_dish' }) });
-    expect(await suggestDishWithAi(request, notDish.client)).toEqual({
+    expect(await composeWithAi(request, notDish.client)).toEqual({
       ok: false,
       error: 'ai_not_a_dish',
-    });
-    expect(await suggestDishWithAi(request, null)).toEqual({ ok: false, error: 'ai_unavailable' });
-    expect(await suggestDishWithAi(request, client(new Error('x')).client)).toEqual({
-      ok: false,
-      error: 'ai_offline',
     });
   });
 });

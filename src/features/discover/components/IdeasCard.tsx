@@ -1,5 +1,5 @@
 // "Ideas from the AI": dish names that fit what is at home and the user's diets. A name leads to
-// the online search or to an empty recipe; nothing is saved here.
+// the start of a new recipe; nothing is saved here.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -11,7 +11,7 @@ import { suggestIdeasWithAi, type AiError } from '@/features/import/ai/aiClient'
 import type { Ideas } from '@/features/import/ai/ideas';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { ActionSheet, Card, ListRow } from '@/ui';
+import { Card, ListRow } from '@/ui';
 
 const SIGN_IN = 'import.errors.ai_sign_in';
 
@@ -34,7 +34,6 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
   const [error, setError] = useState<AiError | null>(null);
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
-  const [picked, setPicked] = useState<string | null>(null);
 
   const ask = async () => {
     setBusy(true);
@@ -71,7 +70,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
           ]
             .filter(Boolean)
             .join(' ')}
-          onPress={() => setPicked(idea.name)}
+          onPress={() => router.push({ pathname: '/recipe/import', params: { title: idea.name } })}
           testID={`idea-${index}`}
         />
       ))}
@@ -95,33 +94,6 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
           {tr(`import.errors.${error}`)}
         </HelperText>
       ) : null}
-      <ActionSheet
-        visible={picked !== null}
-        onDismiss={() => setPicked(null)}
-        title={picked ?? ''}
-        groups={[
-          [
-            {
-              key: 'find',
-              icon: 'magnify',
-              title: t('dish.find'),
-              description: t('dish.findHint'),
-              onPress: () =>
-                router.push({ pathname: '/recipe/import', params: { meal: picked ?? '' } }),
-              testID: 'idea-find',
-            },
-            {
-              key: 'write',
-              icon: 'pencil-outline',
-              title: t('dish.write'),
-              description: t('dish.writeHint'),
-              onPress: () =>
-                router.push({ pathname: '/recipe/new', params: { title: picked ?? '' } }),
-              testID: 'idea-write',
-            },
-          ],
-        ]}
-      />
     </Card>
   );
 }

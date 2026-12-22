@@ -17,7 +17,7 @@ import { fold } from '@/features/search/text';
 import { spacing } from '@/theme';
 import { BottomBar, CardGroup, Chip, ListRow } from '@/ui';
 
-/** A dish of the built-in library: what it is, its main foods, and two ways to a recipe. */
+/** A dish of the built-in library: what it is, its main foods, and the way to a recipe. */
 export default function DishScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('discover');
@@ -119,26 +119,14 @@ export default function DishScreen() {
       </ScrollView>
       <BottomBar>
         <Button
-          mode="outlined"
-          icon="pencil-outline"
-          style={styles.action}
-          contentStyle={styles.actionContent}
-          onPress={() => router.push({ pathname: '/recipe/new', params: { dish: dish.id } })}
-          testID="dish-write"
-        >
-          {t('dish.write')}
-        </Button>
-        <Button
           mode="contained"
-          icon="magnify"
+          icon="plus"
           style={styles.action}
           contentStyle={styles.actionContent}
-          onPress={() =>
-            router.push({ pathname: '/recipe/import', params: { meal: dish.names.en ?? name } })
-          }
-          testID="dish-find"
+          onPress={() => router.push({ pathname: '/recipe/import', params: { dish: dish.id } })}
+          testID="dish-create"
         >
-          {t('dish.find')}
+          {t('dish.create')}
         </Button>
       </BottomBar>
     </View>

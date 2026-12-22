@@ -37,19 +37,12 @@
       "apply": "Anwenden",
       "clear": "Keine Grenzen"
     },
-    "import": "Von einer Website importieren",
     "variantCount_one": "{{count}} Variante",
     "variantCount_other": "{{count}} Varianten",
     "variantOf": "Variante von {{title}}",
     "count_one": "{{count}} Rezept",
     "count_other": "{{count}} Rezepte",
-    "addTitle": "Rezept hinzufügen",
-    "addManual": "Selbst schreiben",
-    "addManualHint": "Titel, Zutaten und Schritte eintippen",
-    "addImport": "Importieren",
-    "addImportHint": "Link, Text, Foto, Datei oder andere App",
-    "addRecognize": "Gericht auf einem Foto erkennen",
-    "addRecognizeHint": "Die KI schlägt vor, was es sein könnte"
+    "addTitle": "Neues Rezept"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -494,18 +487,14 @@
   "suggestions": {
     "known": "Bekannte Gerichte",
     "fromArchive": "Aus deinen Rezepten",
-    "suggestedFrom": "Vorschlag aus: {{source}}",
     "source": {
-      "archive": "deinen Rezepten",
-      "dictionary": "Gerichte-Lexikon",
-      "wikidata": "Wikidata",
-      "ai": "KI-Entwurf"
+      "archive": "Aus deinen Rezepten",
+      "dictionary": "Aus der Gerichte-Liste",
+      "wikidata": "Aus Wikidata",
+      "ai": "Vorschlag der KI"
     },
-    "keep": "Übernehmen",
-    "count_one": "{{count}} Feld als Vorschlag ausgefüllt.",
-    "count_other": "{{count}} Felder als Vorschlag ausgefüllt.",
-    "acceptAll": "Alle übernehmen",
-    "removeAll": "Entfernen",
+    "acceptAll": "Alle behalten",
+    "removeAll": "Alle entfernen",
     "usage": {
       "title": "Meist in deinen Rezepten",
       "amount_one": "{{amount}} für {{count}} Portion",
@@ -518,17 +507,38 @@
       "notNow": "Jetzt nicht"
     },
     "fromWikidata": "Von Wikidata",
-    "ai": {
-      "ask": "KI nach \"{{title}}\" fragen",
-      "hint": "Nur der Name wird gesendet. Die Antwort ist ein Vorschlag, den du entfernen kannst.",
-      "asking": "Die KI wird gefragt"
+    "panel": {
+      "title": "Vorschläge zum Prüfen",
+      "body": "Die farbigen Felder unten sind Vorschläge. Behalte oder entferne sie bereichsweise, oder ändere ein Feld direkt. Beim Speichern bleibt, was dann noch da steht.",
+      "keep": "{{area}} behalten",
+      "remove": "{{area}} entfernen"
+    },
+    "areas": {
+      "basics": "Grunddaten",
+      "kind": "Einordnung und Herkunft",
+      "ingredients": "Zutaten",
+      "steps": "Zubereitung",
+      "notes": "Notizen"
+    },
+    "fields": {
+      "yieldNote": "Ergibt",
+      "origins": "Herkunft",
+      "themeIds": "Themen"
+    },
+    "count": {
+      "ingredients_one": "{{count}} Zutat",
+      "ingredients_other": "{{count}} Zutaten",
+      "groups_one": "{{count}} Gruppe",
+      "groups_other": "{{count}} Gruppen",
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte"
     }
   },
   "import": {
-    "title": "Rezept importieren",
+    "title": "Neues Rezept",
     "link": {
-      "body": "Füge den Link ein. Du prüfst das Rezept, bevor es gespeichert wird.",
-      "label": "Link zum Rezept",
+      "body": "Link einfügen, oder den ganzen Rezepttext für die KI.",
+      "label": "Link oder Rezepttext",
       "read": "Rezept lesen",
       "reading": "Seite wird gelesen",
       "typeInstead": "Rezept lieber selbst eintippen",
@@ -536,8 +546,7 @@
       "readingWithAi": "KI liest",
       "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
       "signInHint": "Das Lesen mit KI braucht ein kostenloses Konto. Melde dich unter Einstellungen an.",
-      "openSettings": "Einstellungen öffnen",
-      "title": "Von einer Website"
+      "openSettings": "Einstellungen öffnen"
     },
     "errors": {
       "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",
@@ -547,7 +556,7 @@
       "not_html": "Dieser Link führt zu einer Datei, nicht zu einer Webseite.",
       "too_large": "Diese Seite ist zu groß zum Lesen.",
       "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden.",
-      "ai_unavailable": "Das Lesen mit KI ist gerade nicht verfügbar.",
+      "ai_unavailable": "Diese KI-Funktion ist gerade nicht verfügbar. Vielleicht muss die Serverfunktion aktualisiert werden.",
       "ai_sign_in": "Melde dich unter Einstellungen an, um die KI zu nutzen.",
       "ai_not_a_recipe": "Die KI hat in diesem Text kein Rezept gefunden.",
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
@@ -568,9 +577,6 @@
       "asWritten": "So lassen",
       "servings": "Für wie viele Portionen?",
       "otherNumber": "Andere Zahl",
-      "origin": "Kommt das Gericht von hier?",
-      "no": "Nein",
-      "themes": "Gehört es zu einem dieser Anlässe?",
       "continue": "Rezept prüfen"
     },
     "review": {
@@ -598,8 +604,7 @@
       "keepScans": "Scans beim Rezept behalten"
     },
     "files": {
-      "title": "Von Fotos oder einer Datei",
-      "body": "Bis zu {{count}} Seiten eines Rezepts, der Reihe nach",
+      "body": "Bis zu {{count}} Seiten eines Rezepts, in der richtigen Reihenfolge, oder eine Datei.",
       "document": "PDF- oder Word-Datei",
       "page": "Seite {{index}}",
       "moveEarlier": "Seite nach vorn",
@@ -612,7 +617,6 @@
       "openPage": "Seite {{index}} öffnen"
     },
     "meals": {
-      "title": "Von einem bekannten Rezept",
       "body": "Durchsuche TheMealDB, eine offene Rezeptsammlung mit englischen Namen.",
       "label": "Name des Gerichts (englisch)",
       "search": "Suchen",
@@ -621,7 +625,6 @@
       "credit": "Rezepte von TheMealDB (themealdb.com)"
     },
     "apps": {
-      "title": "Aus einer anderen Rezept-App",
       "body": "Paprika (.paprikarecipes) oder Mealie (.json, .zip)",
       "pick": "Exportdatei wählen",
       "none": "In dieser Datei wurden keine Rezepte gefunden.",
@@ -630,6 +633,17 @@
       "found_other": "{{count}} Rezepte gefunden. Tippe eines an, um es zu prüfen.",
       "skipped_one": "{{count}} Eintrag konnte nicht gelesen werden.",
       "skipped_other": "{{count}} Einträge konnten nicht gelesen werden."
+    },
+    "ai": {
+      "sourceName": "KI-Entwurf",
+      "title": "KI-Entwurf, noch nicht gespeichert",
+      "body": "Von einer KI geschrieben und nicht nachgekocht. Prüfe Mengen, Zeiten und Temperaturen, bevor du speicherst.",
+      "conflicts": "Passt nicht zu deiner Ernährung: {{list}}",
+      "unchecked": "Nicht mit der Zutatenliste verknüpft, daher nicht auf deine Ernährung geprüft: {{list}}",
+      "temperature": "Schritt {{step}} nennt {{stated}} °C Kerntemperatur. Empfohlen sind mindestens {{min}} °C.",
+      "rewrite": "Neu schreiben lassen",
+      "rewriteTitle": "Diesen Entwurf verwerfen?",
+      "rewriteBody": "Du kommst zu deinen Wünschen zurück und kannst sie ändern. Dieser Entwurf geht verloren."
     }
   },
   "optimize": {
@@ -754,12 +768,12 @@
   },
   "fillAi": {
     "menu": "Angaben mit KI ergänzen",
-    "title": "Angaben ergänzen",
-    "asking": "Die KI sieht sich dein Rezept an...",
-    "note": "Nur leere Felder werden ergänzt, jedes als Vorschlag markiert. Gespeichert wird erst, wenn du auf Speichern tippst.",
+    "asking": "Die KI schreibt. Du kannst weiterarbeiten.",
     "nothing": "Die KI hat nichts zu ergänzen gefunden.",
-    "retry": "Nochmal versuchen",
-    "back": "Zurück"
+    "button": "Leere Felder mit KI füllen",
+    "writes": "Schreibt fehlende Zutaten, Schritte und Angaben. Was du eingetragen hast, bleibt.",
+    "details_one": "{{count}} Angabe fehlt. Was du eingetragen hast, bleibt.",
+    "details_other": "{{count}} Angaben fehlen. Was du eingetragen hast, bleibt."
   },
   "search": {
     "placeholder": "Rezepte, Zutaten, Einstellungen suchen",
@@ -822,5 +836,46 @@
       "privacy": "Datenschutz"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
+  },
+  "start": {
+    "dishTitle": "Was möchtest du kochen?",
+    "haveTitle": "Ich habe das Rezept schon",
+    "name": "Name des Gerichts",
+    "needsName": "Gib oben zuerst den Namen des Gerichts ein.",
+    "own": "Schon vorhanden: {{title}}",
+    "ownHint": "Dein Rezept öffnen",
+    "draft": {
+      "title": "Von der KI schreiben lassen",
+      "hint": "Vollständiger Entwurf mit gruppierten Zutaten, Schritten und Zeiten",
+      "time": "Zeit",
+      "anyTime": "Egal",
+      "upTo": "Bis {{minutes}} min",
+      "wish": "Wünsche (z. B. ohne Backofen, scharf)",
+      "profile": "Meine Ernährung beachten",
+      "without": "ohne {{list}}",
+      "button": "Entwurf schreiben",
+      "note": "Dauert bis zu einer Minute. Du prüfst alles, bevor es gespeichert wird.",
+      "busy": "Die KI schreibt das Rezept. Das kann eine Minute dauern."
+    },
+    "find": {
+      "title": "Erprobtes Rezept suchen",
+      "hint": "In TheMealDB, einer offenen Sammlung"
+    },
+    "write": {
+      "title": "Selbst schreiben",
+      "hint": "Leeres Formular, bekannte Angaben schon ausgefüllt"
+    },
+    "link": {
+      "title": "Link oder Text",
+      "hint": "Website, Nachricht oder kopierter Text"
+    },
+    "files": {
+      "title": "Foto, PDF oder Word",
+      "hint": "Kochbuchseite, Rezeptkarte, Handschrift oder Datei"
+    },
+    "apps": {
+      "title": "Andere Rezept-App",
+      "hint": "Export aus Paprika oder Mealie"
+    }
   }
 }

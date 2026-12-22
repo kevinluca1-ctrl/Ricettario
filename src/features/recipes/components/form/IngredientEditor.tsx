@@ -145,14 +145,16 @@ export function IngredientEditor({
         >
           {t('form.addGroup')}
         </Button>
-        <Button
-          mode="outlined"
-          icon="creation-outline"
-          testID="suggest-ingredients"
-          onPress={() => setSuggesting(true)}
-        >
-          {t('suggestIngredients.button')}
-        </Button>
+        {rows.length > 0 ? (
+          <Button
+            mode="outlined"
+            icon="creation-outline"
+            testID="suggest-ingredients"
+            onPress={() => setSuggesting(true)}
+          >
+            {t('suggestIngredients.button')}
+          </Button>
+        ) : null}
       </View>
       <SuggestIngredientsDialog
         visible={suggesting}

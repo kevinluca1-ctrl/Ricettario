@@ -84,7 +84,7 @@ const AI_DRAFT = draftEnvelopeSchema.parse({
 
 async function open(db: AppDb) {
   await initI18n('en');
-  return render(
+  const view = await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
@@ -95,6 +95,8 @@ async function open(db: AppDb) {
       </PreferencesProvider>
     </LanguageProvider>,
   );
+  await press('start-files');
+  return view;
 }
 
 async function press(testID: string) {

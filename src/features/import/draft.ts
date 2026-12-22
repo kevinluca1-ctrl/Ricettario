@@ -12,8 +12,19 @@ import { UNIT_CODES } from '../recipes/units';
 export const CONFIDENCES = ['high', 'medium', 'low'] as const;
 export type Confidence = (typeof CONFIDENCES)[number];
 
-/** Where the draft came from. `themealdb` is level 5 of the source ladder (F56). */
-export const DRAFT_SOURCES = ['url', 'pdf', 'docx', 'photo_text', 'text', 'themealdb'] as const;
+/**
+ * Where the draft came from. `themealdb` is level 5 of the source ladder (F56); `ai` was
+ * written by the AI for a dish name and has no original to compare with (ADR-0015).
+ */
+export const DRAFT_SOURCES = [
+  'url',
+  'pdf',
+  'docx',
+  'photo_text',
+  'text',
+  'themealdb',
+  'ai',
+] as const;
 export type DraftSource = (typeof DRAFT_SOURCES)[number];
 
 const LANGUAGES = ['de', 'en', 'it', 'other'] as const;
@@ -110,6 +121,8 @@ export const draftRecipeSchema = z
     tags: z.array(text).max(20).default([]),
     ingredients: z.array(draftIngredientSchema).max(200).default([]),
     steps: z.array(draftStepSchema).max(100).default([]),
+    /** Special equipment by name; only what the app's library has is taken over. */
+    appliances: z.array(text).max(20).default([]),
     notes: optionalText,
     /** Main photo of a web recipe; offered as cover with the source credit, never saved silently. */
     imageUrl: z.string().url().nullable().default(null),

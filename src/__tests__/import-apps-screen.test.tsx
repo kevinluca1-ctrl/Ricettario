@@ -53,7 +53,7 @@ const MEALIE = mealieToDraft({
 
 async function open(db: AppDb) {
   await initI18n('en');
-  return render(
+  const view = await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
@@ -64,6 +64,8 @@ async function open(db: AppDb) {
       </PreferencesProvider>
     </LanguageProvider>,
   );
+  await press('start-apps');
+  return view;
 }
 const press = async (testID: string) =>
   act(async () => fireEvent.press(screen.getByTestId(testID)));

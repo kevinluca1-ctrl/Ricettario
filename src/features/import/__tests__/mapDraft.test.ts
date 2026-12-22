@@ -160,7 +160,7 @@ describe('fitting a draft into the app', () => {
     expect(mapDraft(draftOf({ course: 'Pork' }), catalog).recipe.course).toBeNull();
   });
 
-  it('turns reader uncertainties, unknown servings, origin and themes into questions', () => {
+  it('turns reader uncertainties, and unknown servings into questions, origin and themes into suggestions', () => {
     const christmas = catalog.themes.find((theme) => theme.names.en === 'Christmas');
     const draft = draftOf({
       servings: { value: null, confidence: 'low' },
@@ -184,22 +184,14 @@ describe('fitting a draft into the app', () => {
       'reader',
       'ingredient',
       'servings',
-      'origin',
-      'themes',
     ]);
     expect(mapped.questions[1]).toMatchObject({
       kind: 'ingredient',
       candidates: expect.arrayContaining(['flour_405']),
     });
-    expect(mapped.questions[3]).toEqual({
-      kind: 'origin',
-      placeName: 'Sardegna',
-      placeId: 'it.sardegna',
-    });
-    expect(mapped.questions[4]).toEqual({ kind: 'themes', themeIds: [christmas?.id] });
-    // Suggestions are not in the recipe until the user says yes.
-    expect(mapped.recipe.origins).toEqual([]);
-    expect(mapped.recipe.themeIds).toEqual([]);
+    expect(mapped.suggested).toEqual({ placeId: 'it.sardegna', themeIds: [christmas?.id] });
+    expect(mapped.recipe.origins).toEqual([{ placeId: 'it.sardegna', role: 'primary' }]);
+    expect(mapped.recipe.themeIds).toEqual([christmas?.id]);
   });
 
   it('falls back to the country when the place is not in the atlas', () => {
@@ -210,11 +202,7 @@ describe('fitting a draft into the app', () => {
     const country = catalog.places.find(
       (place) => place.isoCode === 'IT' && place.level === 'country',
     );
-    expect(mapped.questions).toContainEqual({
-      kind: 'origin',
-      placeName: 'Nonnas Dorf',
-      placeId: country?.id,
-    });
+    expect(mapped.suggested.placeId).toBe(country?.id);
   });
 
   it('keeps a unit the app has no code for in the ingredient name', () => {

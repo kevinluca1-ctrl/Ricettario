@@ -54,7 +54,7 @@ import {
   type VocabularyEntry,
 } from '@/features/search/understandQuery';
 import { spacing } from '@/theme';
-import { ActionSheet, Chip, EmptyState, SearchField } from '@/ui';
+import { Chip, EmptyState, SearchField } from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
@@ -83,7 +83,6 @@ export default function RecipeListScreen() {
   const allergens = useDbQuery(listRecipeAllergens);
   const [editingRanges, setEditingRanges] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const { terms } = useTerms();
   const [quick, setQuick] = useState<QuickFilter>(NO_QUICK_FILTER);
@@ -517,18 +516,10 @@ export default function RecipeListScreen() {
               <Button
                 mode="contained"
                 icon="plus"
-                onPress={() => router.push('/recipe/new')}
+                onPress={() => router.push('/recipe/import')}
                 testID="empty-add"
               >
                 {t('list.add')}
-              </Button>
-              <Button
-                mode="outlined"
-                icon="tray-arrow-down"
-                onPress={() => router.push('/recipe/import')}
-                testID="empty-import"
-              >
-                {t('list.addImport')}
               </Button>
             </EmptyState>
           ) : (
@@ -603,47 +594,13 @@ export default function RecipeListScreen() {
         onDismiss={() => setFiltersOpen(false)}
       />
 
-      <ActionSheet
-        visible={adding}
-        onDismiss={() => setAdding(false)}
-        title={t('list.addTitle')}
-        groups={[
-          [
-            {
-              key: 'manual',
-              icon: 'pencil-outline',
-              title: t('list.addManual'),
-              description: t('list.addManualHint'),
-              onPress: () => router.push('/recipe/new'),
-              testID: 'add-recipe',
-            },
-            {
-              key: 'import',
-              icon: 'tray-arrow-down',
-              title: t('list.addImport'),
-              description: t('list.addImportHint'),
-              onPress: () => router.push('/recipe/import'),
-              testID: 'import-recipe',
-            },
-            {
-              key: 'recognize',
-              icon: 'camera-outline',
-              title: t('list.addRecognize'),
-              description: t('list.addRecognizeHint'),
-              onPress: () => router.push('/recipe/recognize'),
-              testID: 'recognize-recipe',
-            },
-          ],
-        ]}
-      />
-
       <FAB
         icon="plus"
         color={theme.colors.onPrimary}
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}
         accessibilityLabel={t('list.addTitle')}
         testID="add-menu"
-        onPress={() => setAdding(true)}
+        onPress={() => router.push('/recipe/import')}
       />
     </View>
   );
