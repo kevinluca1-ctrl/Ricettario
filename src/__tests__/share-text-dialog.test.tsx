@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
@@ -260,5 +261,68 @@ describe('share as text', () => {
     await act(async () => fireEvent(screen.getByTestId('pdf-step-photos'), 'valueChange', false));
     await press('share-file');
     expect(makePdf.mock.calls[1]?.[0]).not.toContain('base64,STEP');
+  });
+
+  it('shows how the export will look, and follows every choice', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const id = createRecipe(db, {
+      title: 'Focaccia',
+      cookMin: 25,
+      ingredients: [
+        { rawText: 'Flour', quantity: 500, unit: 'g', groupLabel: 'Dough' },
+        { rawText: 'Salt', quantity: 10, unit: 'g', groupLabel: 'Dough' },
+      ],
+      steps: [{ text: 'Knead and bake.', photos: [{ path: 'photos/a.jpg' }] }],
+    });
+    await initI18n('en');
+    await render(
+      <LanguageProvider initialPreference="en" initialLanguage="en">
+        <PaperProvider theme={lightTheme}>
+          <StaticDatabaseProvider db={db}>
+            <PreferencesProvider>
+              <ShareTextDialog
+                visible
+                view={viewOf(getRecipe(db, id)!)}
+                onTranslate={jest.fn()}
+                servings={4}
+                nutritionInputs={[]}
+                family={null}
+                onDismiss={jest.fn()}
+              />
+            </PreferencesProvider>
+          </StaticDatabaseProvider>
+        </PaperProvider>
+      </LanguageProvider>,
+    );
+    const press = async (testID: string) =>
+      act(async () => fireEvent.press(screen.getByTestId(testID)));
+    const pane = () => screen.getByTestId('export-preview');
+    // The pane draws once it knows its width.
+    await act(async () => {
+      fireEvent(pane(), 'layout', { nativeEvent: { layout: { width: 380, height: 240 } } });
+    });
+    const seen = { includeHiddenElements: true };
+    expect(within(pane()).getByText('🍽 Focaccia', seen)).toBeTruthy();
+    await press('share-language-de');
+    expect(within(pane()).getByText('Zutaten', seen)).toBeTruthy();
+
+    await press('share-format-pdf');
+    const title = () => StyleSheet.flatten(within(pane()).getByText('Focaccia', seen).props.style);
+    expect(title()).toMatchObject({ color: '#8a3b12', fontSize: 24 });
+    await press('pdf-theme-modern');
+    await press('pdf-color-4');
+    expect(title()).toMatchObject({ color: '#3d5a80' });
+    await press('pdf-layout-phone');
+    expect(title()).toMatchObject({ fontSize: 23 });
+    expect(within(pane()).getByTestId('export-page-step-0', seen)).toBeTruthy();
+    await act(async () => fireEvent(screen.getByTestId('pdf-step-photos'), 'valueChange', false));
+    expect(within(pane()).queryByTestId('export-page-step-0', seen)).toBeNull();
+
+    await press('share-format-docx');
+    await press('export-preview');
+    expect(screen.getByTestId('export-preview-hint').props.children).toContain('About 1 page.');
+    await press('export-preview-close');
+    expect(screen.queryByTestId('export-preview-large')).toBeNull();
   });
 });

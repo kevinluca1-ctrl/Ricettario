@@ -2,7 +2,7 @@
 // blocks the user picks, handed to the system share sheet.
 import { useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
-import { Button, HelperText, Switch, Text } from 'react-native-paper';
+import { Button, HelperText, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeDetail } from '@/db/repositories/recipes';
@@ -22,9 +22,11 @@ import { i18next } from '@/i18n';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { BottomSheet, Chip, Segmented } from '@/ui';
+import { BottomSheet, Chip, Segmented, SwitchRow } from '@/ui';
 
 import { buildRecipeExport } from '../buildExport';
+import { previewPictures } from '../preview';
+import { ExportPreview } from './ExportPreview';
 import { shareFileName } from '../fileName';
 import { coverFor, renderPdf, shareDocx, sharePdf, stepPicturesFor } from '../pdf';
 import {
@@ -170,6 +172,8 @@ export function ShareTextDialog({
 
   const labels = exportLabels(language, detail.recipe);
   const text = recipeToText(exported, labels);
+  const aiLabel = i18next.getFixedT(language, 'recipes')('illustrate.label');
+  const pictures = previewPictures(original, aiLabel);
 
   const createFile = async () => {
     setPdfBusy(true);
@@ -177,12 +181,7 @@ export function ShareTextDialog({
     try {
       const cover = withPhoto ? await coverFor(detail) : null;
       const stepPictures =
-        withStepPhotos && hasStepPhotos
-          ? await stepPicturesFor(
-              original,
-              i18next.getFixedT(language, 'recipes')('illustrate.label'),
-            )
-          : [];
+        withStepPhotos && hasStepPhotos ? await stepPicturesFor(original, aiLabel) : [];
       const { title } = exported;
       const fileName = shareFileName(title, format === 'docx' ? 'docx' : 'pdf', { author });
       if (format === 'docx') {
@@ -209,6 +208,32 @@ export function ShareTextDialog({
       visible={visible}
       onDismiss={onDismiss}
       title={t('title')}
+      top={
+        <View style={styles.top}>
+          <Segmented
+            value={format}
+            onChange={setFormat}
+            options={[
+              { value: 'text', label: t('format.text'), testID: 'share-format-text' },
+              { value: 'pdf', label: t('format.pdf'), testID: 'share-format-pdf' },
+              { value: 'docx', label: t('format.docx'), testID: 'share-format-docx' },
+            ]}
+          />
+          <ExportPreview
+            content={{
+              kind: format === 'pdf' ? pdfStyle.layout : format,
+              recipe: exported,
+              labels,
+              style: pdfStyle,
+              text,
+              pictures: {
+                cover: withPhoto ? pictures.cover : null,
+                steps: withStepPhotos ? pictures.steps : [],
+              },
+            }}
+          />
+        </View>
+      }
       footer={
         format === 'text' ? (
           <Button
@@ -237,15 +262,6 @@ export function ShareTextDialog({
       }
     >
       <View style={styles.content}>
-        <Segmented
-          value={format}
-          onChange={setFormat}
-          options={[
-            { value: 'text', label: t('format.text'), testID: 'share-format-text' },
-            { value: 'pdf', label: t('format.pdf'), testID: 'share-format-pdf' },
-            { value: 'docx', label: t('format.docx'), testID: 'share-format-docx' },
-          ]}
-        />
         <Text variant="labelMedium">{t('language')}</Text>
         <View style={styles.chips}>
           {SUPPORTED_LANGUAGES.map((code) => (
@@ -273,34 +289,39 @@ export function ShareTextDialog({
           </View>
         ) : null}
         <Text variant="labelMedium">{t('include')}</Text>
-        <IncludeRow
-          label={t('macros')}
+        <SwitchRow
+          flush
+          title={t('macros')}
           value={macros}
           onChange={setMacros}
           testID="share-include-macros"
         />
         {detail.recipe.goodToKnow ? (
-          <IncludeRow
-            label={t('goodToKnow')}
+          <SwitchRow
+            flush
+            title={t('goodToKnow')}
             value={goodToKnow}
             onChange={setGoodToKnow}
             testID="share-include-good-to-know"
           />
         ) : null}
-        <IncludeRow
-          label={t('origin')}
+        <SwitchRow
+          flush
+          title={t('origin')}
           value={origin}
           onChange={setOrigin}
           testID="share-include-origin"
         />
-        <IncludeRow
-          label={t('alsoKnownAs')}
+        <SwitchRow
+          flush
+          title={t('alsoKnownAs')}
           value={aka}
           onChange={setAka}
           testID="share-include-aka"
         />
-        <IncludeRow
-          label={t('diets')}
+        <SwitchRow
+          flush
+          title={t('diets')}
           value={diets}
           onChange={setDiets}
           testID="share-include-diets"
@@ -309,15 +330,17 @@ export function ShareTextDialog({
           <Text variant="bodySmall">{t('copyHint')}</Text>
         ) : (
           <>
-            <IncludeRow
-              label={t('pdf.photo')}
+            <SwitchRow
+              flush
+              title={t('pdf.photo')}
               value={withPhoto}
               onChange={setWithPhoto}
               testID="pdf-photo"
             />
             {hasStepPhotos ? (
-              <IncludeRow
-                label={t('pdf.stepPhotos')}
+              <SwitchRow
+                flush
+                title={t('pdf.stepPhotos')}
                 value={withStepPhotos}
                 onChange={setWithStepPhotos}
                 testID="pdf-step-photos"
@@ -393,31 +416,11 @@ export function ShareTextDialog({
 }
 
 const styles = StyleSheet.create({
+  top: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.xs },
   content: { gap: spacing.sm, padding: spacing.md },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
   swatchSelected: { borderWidth: 3, borderColor: '#000' },
   gap: { gap: 4 },
   start: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  switchLabel: { flex: 1 },
 });
-
-function IncludeRow({
-  label,
-  value,
-  onChange,
-  testID,
-}: {
-  label: string;
-  value: boolean;
-  onChange: (value: boolean) => void;
-  testID: string;
-}) {
-  return (
-    <View style={styles.switchRow}>
-      <Text style={styles.switchLabel}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} testID={testID} />
-    </View>
-  );
-}

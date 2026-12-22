@@ -13,16 +13,29 @@ type SheetProps = {
   onDismiss: () => void;
   title?: string;
   children: ReactNode;
+  /** Stays above while the content scrolls (a preview); scrolls along on a very low screen. */
+  top?: ReactNode;
   /** Stays at the bottom while the content scrolls (buttons). */
   footer?: ReactNode;
   testID?: string;
 };
 
+/** Below this height a fixed upper part would leave no room for the rest. */
+const LOW_SCREEN = 560;
+
 /**
  * Choices and actions come from the bottom, where the thumb is. The back button and a tap
  * outside close it. Like every Paper portal, the content cannot use database hooks itself.
  */
-export function BottomSheet({ visible, onDismiss, title, children, footer, testID }: SheetProps) {
+export function BottomSheet({
+  visible,
+  onDismiss,
+  title,
+  children,
+  top,
+  footer,
+  testID,
+}: SheetProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -47,7 +60,11 @@ export function BottomSheet({ visible, onDismiss, title, children, footer, testI
               {title}
             </Text>
           ) : null}
-          <RevealScroll style={styles.scroll}>{children}</RevealScroll>
+          {height >= LOW_SCREEN ? top : null}
+          <RevealScroll style={styles.scroll}>
+            {height < LOW_SCREEN ? top : null}
+            {children}
+          </RevealScroll>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
       </Modal>
