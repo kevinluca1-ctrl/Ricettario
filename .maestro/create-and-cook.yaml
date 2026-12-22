@@ -4,6 +4,8 @@ tags: [smoke]
 ---
 - launchApp:
     clearState: true
+- tapOn:
+    id: welcome-skip
 - runFlow:
     file: subflows/new-recipe-with-steps.yaml
     env:

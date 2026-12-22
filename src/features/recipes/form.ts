@@ -63,6 +63,7 @@ export type RecipeFormValues = {
   cookMin: string;
   restMin: string;
   notes: string;
+  goodToKnow: string;
   sourceAttribution: string;
   dishLocalName: string;
   /** Set when the dish was picked from Wikidata; not shown in the form. */
@@ -115,6 +116,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       cookMin: '',
       restMin: '',
       notes: '',
+      goodToKnow: '',
       sourceAttribution: '',
       dishLocalName: '',
       wikidataId: '',
@@ -162,6 +164,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     cookMin: num(input.cookMin),
     restMin: num(input.restMin),
     notes: input.notes ?? '',
+    goodToKnow: input.goodToKnow ?? '',
     sourceAttribution: input.sourceAttribution ?? '',
     dishLocalName: input.dishLocalName ?? '',
     wikidataId: input.wikidataId ?? '',
@@ -253,6 +256,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     cookMin,
     restMin,
     notes: values.notes,
+    goodToKnow: values.goodToKnow,
     sourceAttribution: values.sourceAttribution,
     dishLocalName: values.dishLocalName,
     wikidataId: values.wikidataId,

@@ -39,7 +39,7 @@ it('shows fitting diets, allergens and explains the rest', async () => {
   expect(screen.getByText('Laktosefrei')).toBeTruthy();
   expect(screen.queryByText('Vegetarisch')).toBeNull();
   expect(screen.getByTestId('allergen-line')).toHaveTextContent(
-    'Allergene (EU 14): Gluten, Eier, Milch',
+    'Allergene (EU 14): Gluten, Eier, Milch.',
   );
 
   await act(async () => {

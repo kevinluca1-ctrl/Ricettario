@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Ricette",
-    "search": "Cerca ricette o ingredienti",
+    "search": "Cerca ricette, ingredienti, impostazioni",
     "emptyTitle": "Il tuo ricettario è vuoto",
     "emptyBody": "Aggiungi la tua prima ricetta con il pulsante +.",
     "noResults": "Nessuna ricetta corrisponde alla ricerca o ai filtri.",
@@ -16,7 +16,13 @@
       "diet": "Regime",
       "nutrition": "Valori nutrizionali",
       "nutritionActive_one": "Valori ({{count}} limite)",
-      "nutritionActive_other": "Valori ({{count}} limiti)"
+      "nutritionActive_other": "Valori ({{count}} limiti)",
+      "title": "Filtri",
+      "active": "Filtri ({{count}})",
+      "show": "Mostra {{count}} ricette",
+      "more": "Mostra altro",
+      "choose": "Scegli",
+      "profile": "La mia dieta"
     },
     "random": "Ricetta a caso",
     "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
@@ -30,7 +36,16 @@
       "sugarG_max": "Zuccheri al massimo (g)",
       "apply": "Applica",
       "clear": "Nessun limite"
-    }
+    },
+    "variantCount_one": "{{count}} variante",
+    "variantCount_other": "{{count}} varianti",
+    "variantOf": "Variante di {{title}}",
+    "count_one": "{{count}} ricetta",
+    "count_other": "{{count}} ricette",
+    "addTitle": "Nuova ricetta",
+    "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
+    "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
+    "nothingMissing": "C'è già tutto in casa."
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -48,8 +63,6 @@
     "delete": "Elimina",
     "addFavorite": "Aggiungi ai preferiti",
     "removeFavorite": "Rimuovi dai preferiti",
-    "deleteTitle": "Eliminare la ricetta?",
-    "deleteBody": "«{{title}}» e le sue foto verranno eliminate. L'operazione non si può annullare.",
     "deleteVariantsNote_one": "La sua variante resta nel tuo archivio.",
     "deleteVariantsNote_other": "Le sue {{count}} varianti restano nel tuo archivio.",
     "cancel": "Annulla",
@@ -78,7 +91,11 @@
     "equipment": "Attrezzatura",
     "equipmentOptional": "facoltativo",
     "stepPhotos_one": "{{count}} foto",
-    "stepPhotos_other": "{{count}} foto"
+    "stepPhotos_other": "{{count}} foto",
+    "menu": "Altre azioni",
+    "checkPantry": "Ho tutto in casa?",
+    "goodToKnow": "Buono a sapersi",
+    "goodToKnowHint": "Origine, occasione e particolarità"
   },
   "form": {
     "newTitle": "Nuova ricetta",
@@ -152,7 +169,7 @@
       "addTitle": "Aggiungi passaggio",
       "editTitle": "Modifica passaggio",
       "text": "Cosa fare",
-      "temperature": "Temperatura (°C)",
+      "temperature": "Temp. (°C)",
       "minutes": "Tempo (min)",
       "timer": "Offri un timer per questo passaggio",
       "photos": "Foto per la modalità cucina",
@@ -184,7 +201,9 @@
     "equipmentOptional": "Facoltativo",
     "equipmentAlternatives": "Alternative",
     "stepPhotoCount_one": "{{count}} foto",
-    "stepPhotoCount_other": "{{count}} foto"
+    "stepPhotoCount_other": "{{count}} foto",
+    "goodToKnowHint": "Sul piatto: origine, occasione, particolarità. Nella ricetta è un tocco più in là.",
+    "goodToKnowWrite": "Falla scrivere all'IA"
   },
   "difficulty": {
     "easy": "Facile",
@@ -271,9 +290,7 @@
     "setCover": "Usa come copertina",
     "isCover": "Foto di copertina",
     "delete": "Elimina foto",
-    "deleteTitle": "Eliminare la foto?",
     "deleteBody": "La foto viene rimossa da questa ricetta. La tua galleria non cambia.",
-    "cancel": "Annulla",
     "close": "Chiudi",
     "importing_one": "Aggiunta della foto…",
     "importing_other": "Aggiunta di {{count}} foto…",
@@ -293,7 +310,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "Da una ricetta importata",
-        "ai_illustration": "Illustrazione IA, non una foto reale"
+        "ai_illustration": "Immagine IA, non una foto reale"
       }
     },
     "position": "{{current}} di {{total}}",
@@ -303,7 +320,21 @@
       "use": "Usa come copertina",
       "dismiss": "Nascondi",
       "failed": "Non è stato possibile scaricare la foto. Riprova."
-    }
+    },
+    "web": {
+      "menu": "Cerca sul web",
+      "title": "Foto dal web",
+      "note": "Foto libere trovate con il titolo della ricetta. Il credito viene salvato con la foto.",
+      "empty": "Nessuna foto libera trovata per questo titolo.",
+      "error": "La ricerca di foto è sovraccarica o non raggiungibile in questo momento.",
+      "failed": "Non è stato possibile salvare questa foto. Provane un'altra.",
+      "use": "Usa questa foto",
+      "close": "Chiudi",
+      "retry": "Riprova"
+    },
+    "reorder": "Riordina le foto",
+    "reorderHint": "La prima foto è la copertina.",
+    "item": "Foto {{index}}"
   },
   "variant": {
     "create": "Crea variante",
@@ -460,18 +491,14 @@
   "suggestions": {
     "known": "Piatti noti",
     "fromArchive": "Dalle tue ricette",
-    "suggestedFrom": "Suggerito da: {{source}}",
     "source": {
-      "archive": "le tue ricette",
-      "dictionary": "dizionario dei piatti",
-      "wikidata": "Wikidata",
-      "ai": "bozza IA"
+      "archive": "Dalle tue ricette",
+      "dictionary": "Dall'elenco dei piatti",
+      "wikidata": "Da Wikidata",
+      "ai": "Proposta dell'IA"
     },
-    "keep": "Conferma",
-    "count_one": "{{count}} campo compilato come suggerimento.",
-    "count_other": "{{count}} campi compilati come suggerimenti.",
-    "acceptAll": "Conferma tutti",
-    "removeAll": "Rimuovi",
+    "acceptAll": "Tieni tutto",
+    "removeAll": "Rimuovi tutto",
     "usage": {
       "title": "Di solito nelle tue ricette",
       "amount_one": "{{amount}} per {{count}} porzione",
@@ -483,6 +510,474 @@
       "allow": "Consenti",
       "notNow": "Non ora"
     },
-    "fromWikidata": "Da Wikidata"
+    "fromWikidata": "Da Wikidata",
+    "panel": {
+      "title": "Proposte da controllare",
+      "body": "I campi colorati qui sotto sono proposte. Tienile o rimuovile per area, oppure modifica direttamente un campo. Salvando resta ciò che c'è ancora.",
+      "keep": "Tieni {{area}}",
+      "remove": "Rimuovi {{area}}"
+    },
+    "areas": {
+      "basics": "Dati di base",
+      "kind": "Categoria e origine",
+      "ingredients": "Ingredienti",
+      "steps": "Preparazione",
+      "notes": "Note"
+    },
+    "fields": {
+      "yieldNote": "Resa",
+      "origins": "Origine",
+      "themeIds": "Temi"
+    },
+    "count": {
+      "ingredients_one": "{{count}} ingrediente",
+      "ingredients_other": "{{count}} ingredienti",
+      "groups_one": "{{count}} gruppo",
+      "groups_other": "{{count}} gruppi",
+      "steps_one": "{{count}} passaggio",
+      "steps_other": "{{count}} passaggi"
+    }
+  },
+  "import": {
+    "title": "Nuova ricetta",
+    "link": {
+      "body": "Incolla un link, oppure tutto il testo della ricetta per l'IA.",
+      "label": "Link o testo della ricetta",
+      "read": "Leggi la ricetta",
+      "reading": "Lettura della pagina",
+      "typeInstead": "Scrivi la ricetta a mano",
+      "readWithAi": "Leggi con l'IA",
+      "readingWithAi": "L'IA sta leggendo",
+      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
+      "signInHint": "Le funzioni IA richiedono un account gratuito. Accedi dalle Impostazioni.",
+      "openSettings": "Apri le impostazioni"
+    },
+    "errors": {
+      "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
+      "offline": "La pagina non ha risposto. Controlla la connessione e riprova.",
+      "blocked": "Questo sito non permette alle app di leggere le sue pagine.",
+      "not_found": "A questo indirizzo non c'è nessuna pagina.",
+      "not_html": "Questo link porta a un file, non a una pagina web.",
+      "too_large": "Questa pagina è troppo grande per essere letta.",
+      "no_recipe": "In questa pagina non sono stati trovati dati di una ricetta.",
+      "ai_unavailable": "Questa funzione IA non è disponibile al momento. Forse la funzione del server va aggiornata.",
+      "ai_sign_in": "Accedi nelle Impostazioni per usare l'IA.",
+      "ai_not_a_recipe": "L'IA non ha trovato nessuna ricetta in questo testo.",
+      "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
+      "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
+      "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
+      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
+      "ai_not_a_dish": "Non sembra il nome di un piatto.",
+      "ai_limit": "Hai esaurito per ora la quota IA. Torna disponibile al più tardi entro un giorno.",
+      "ai_not_a_receipt": "Non sembra uno scontrino.",
+      "ai_nothing_seen": "Nelle foto non si riconosce cibo. Prova con più luce o più da vicino.",
+      "ai_not_known": "L'IA non ha informazioni affidabili su questo.",
+      "ai_writing": "Questa volta nessuna immagine pulita: in tutte c'erano scritte. Riprova."
+    },
+    "questions": {
+      "intro_one": "Una cosa da controllare. Puoi anche saltarla e cambiarla dopo.",
+      "intro_other": "{{count}} cose da controllare. Puoi anche saltarle e cambiarle dopo.",
+      "range": "Quale quantità per \"{{line}}\"?",
+      "ingredient": "Quale ingrediente è \"{{name}}\"?",
+      "asWritten": "Lascia così",
+      "servings": "Per quante porzioni?",
+      "otherNumber": "Altro numero",
+      "continue": "Controlla la ricetta"
+    },
+    "review": {
+      "title": "Importata, non ancora salvata",
+      "body": "Controlla la ricetta, correggi quello che non va e tocca Salva.",
+      "cuisine": "Cucina sul sito: {{value}}",
+      "course": "Portata sul sito: {{value}}",
+      "show": "Mostra l'originale",
+      "hide": "Nascondi l'originale",
+      "openPage": "Apri il sito",
+      "coverTitle": "Usa la foto del sito come copertina",
+      "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo.",
+      "stepPhotosTitle": "Usa anche le foto dei passaggi ({{count}})",
+      "stepPhotosNote": "Ogni foto viene salvata sul suo passaggio con il sito come fonte. I passaggi modificati non ne ricevono. Serve internet.",
+      "translate": "Traduci in {{language}} con l'IA",
+      "translating": "Traduzione in corso",
+      "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
+      "translated": "Tradotto dall'IA. Controlla le parole prima di salvare.",
+      "languageNames": {
+        "de": "tedesco",
+        "en": "inglese",
+        "it": "italiano"
+      },
+      "scansHint": "Tocca una pagina per confrontarla con la bozza. Controlla le parole poco chiare sull'originale.",
+      "keepScans": "Conserva le scansioni con la ricetta"
+    },
+    "files": {
+      "body": "Fino a {{count}} pagine di una ricetta, in ordine, oppure un file.",
+      "document": "File PDF o Word",
+      "page": "Pagina {{index}}",
+      "moveEarlier": "Sposta la pagina prima",
+      "remove": "Rimuovi pagina",
+      "errors": {
+        "unsupported": "Si possono leggere solo file PDF e Word (.docx).",
+        "too_large": "Questo file è troppo grande. Scegline uno più piccolo.",
+        "unreadable": "Impossibile aprire il file."
+      },
+      "openPage": "Apri pagina {{index}}"
+    },
+    "meals": {
+      "body": "Cerca in TheMealDB, una raccolta aperta con nomi in inglese.",
+      "label": "Nome del piatto (inglese)",
+      "search": "Cerca",
+      "searching": "Ricerca in corso",
+      "noResults": "Nessuna ricetta trovata. Prova il nome inglese del piatto.",
+      "credit": "Ricette da TheMealDB (themealdb.com)"
+    },
+    "apps": {
+      "body": "Paprika (.paprikarecipes) o Mealie (.json, .zip)",
+      "pick": "Scegli un file di esportazione",
+      "none": "Nessuna ricetta trovata in questo file.",
+      "unreadable": "Non è stato possibile leggere questo file.",
+      "found_one": "{{count}} ricetta trovata. Toccala per controllarla.",
+      "found_other": "{{count}} ricette trovate. Tocca una per controllarla.",
+      "skipped_one": "{{count}} voce non è leggibile.",
+      "skipped_other": "{{count}} voci non sono leggibili."
+    },
+    "ai": {
+      "sourceName": "Bozza dell'IA",
+      "title": "Bozza dell'IA, non ancora salvata",
+      "body": "Scritta da un'IA e non provata in cucina. Controlla quantità, tempi e temperature prima di salvare.",
+      "conflicts": "Non adatto alla tua alimentazione: {{list}}",
+      "unchecked": "Non collegati all'elenco ingredienti, quindi non verificati per la tua alimentazione: {{list}}",
+      "temperature": "Il passaggio {{step}} indica {{stated}} °C al cuore. Si consigliano almeno {{min}} °C.",
+      "rewrite": "Fai riscrivere",
+      "rewriteTitle": "Scartare questa bozza?",
+      "rewriteBody": "Torni ai tuoi desideri e puoi modificarli. Questa bozza va persa."
+    }
+  },
+  "optimize": {
+    "menu": "Ottimizza il procedimento con l'IA",
+    "title": "Ottimizza il procedimento",
+    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "run": "Suggerisci miglioramenti",
+    "working": "Sto pensando...",
+    "noSteps": "Questa ricetta non ha passaggi da ottimizzare.",
+    "resultTitle": "Procedimento suggerito",
+    "safetyNote": "Controllato con la tabella di sicurezza alimentare: nessuna temperatura al cuore più bassa e nessuna cottura più breve per pollame, carne macinata, maiale, pesce o uova. Tempi e temperature sono suggerimenti, non valori misurati.",
+    "original": "Originale",
+    "suggested": "Suggerimento",
+    "unchanged": "Invariato",
+    "accept": "Usa il suggerimento",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minuti",
+    "save": "Salva come variante",
+    "saveNote": "I passaggi che non accetti mantengono il testo originale.",
+    "saveFailed": "Non è stato possibile salvare la variante. Riprova.",
+    "variantTitle": "{{title}} (ottimizzata)",
+    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano."
+  },
+  "dietVariant": {
+    "menu": "Crea una variante dietetica con l'IA",
+    "title": "Variante dietetica",
+    "body": "Scegli una dieta. L'IA propone quali ingredienti sostituire. Poi l'app ricalcola i valori nutrizionali e verifica da sola la regola della dieta. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "run": "Suggerisci una variante",
+    "working": "Sto pensando...",
+    "fits": "Questa variante è adatta a {{diet}}.",
+    "fitsNot": "Questa variante non è del tutto adatta alla dieta. Motivi qui sotto.",
+    "before": "Prima",
+    "after": "Dopo",
+    "perPortion": "Per porzione",
+    "retried": "La prima proposta non ha superato il controllo, quindi l'IA ha riprovato.",
+    "changes": "Modifiche",
+    "noChanges": "L'IA non ha suggerito modifiche.",
+    "removed": "rimosso",
+    "save": "Salva come variante",
+    "note": "I valori nutrizionali e il controllo della dieta sono calcolati dall'app dagli ingredienti collegati. È un'informazione, non un consiglio medico.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Adattata a {{diet}} con l'IA; valori ricontrollati dall'app.",
+    "macros": {
+      "kcal": "Energia (kcal)",
+      "proteinG": "Proteine (g)",
+      "carbsG": "Carboidrati (g)",
+      "fatG": "Grassi (g)",
+      "sugarG": "Zuccheri (g)"
+    }
+  },
+  "family": {
+    "menu": "Famiglia di piatti",
+    "title": "Famiglia di piatti",
+    "body": "Una famiglia di piatti raggruppa piatti affini, come börek e burek, con i loro nomi locali e la loro origine. L'IA può suggerire una famiglia; la controlli prima che venga salvato qualcosa.",
+    "none": "Questa ricetta non fa ancora parte di una famiglia di piatti.",
+    "run": "Trova la famiglia con l'IA",
+    "working": "Sto pensando...",
+    "draftNote": "Suggerimento dell'IA. Controllalo prima di salvare.",
+    "save": "Salva la famiglia",
+    "discard": "Scarta",
+    "back": "Indietro",
+    "joinTitle": "Unisciti a una famiglia esistente",
+    "alsoKnownAs": "Noto anche come",
+    "open": "Apri la famiglia di piatti",
+    "originTitle": "Origine",
+    "origin": {
+      "agreed": "concorde",
+      "disputed": "contesa, più luoghi la rivendicano",
+      "unknown": "sconosciuta"
+    },
+    "recipes": "Altre ricette di questa famiglia"
+  },
+  "recognize": {
+    "entry": "Riconosci un piatto da una foto",
+    "title": "Riconosci un piatto",
+    "body": "Scatta o scegli la foto di un piatto. L'IA propone fino a tre piatti e gli ingredienti probabili. Scegli tu; per ora non viene salvato nulla.",
+    "working": "Sto guardando la foto...",
+    "candidates": "Che piatto è?",
+    "confidence": {
+      "high": "probabile",
+      "medium": "possibile",
+      "low": "incerto"
+    },
+    "ingredients": "Ingredienti probabili",
+    "continue": "Continua con la revisione",
+    "search": "Cerca invece una ricetta nota",
+    "note": "La foto viene inviata solo per questa domanda e non viene conservata. Un'ipotesi da una foto può essere sbagliata; non vengono date quantità né valori nutrizionali.",
+    "sourceName": "Riconoscimento da foto",
+    "entryHint": "L'IA suggerisce di quale piatto si tratta"
+  },
+  "illustrate": {
+    "menu": "Immagini dei passaggi con l'IA",
+    "title": "Immagini dei passaggi",
+    "body": "L'IA crea un'immagine per ogni passaggio. Ogni immagine viene prima controllata per lettere e numeri ed è una bozza: la tieni o la scarti. Le immagini tenute sono sempre indicate come immagini IA.",
+    "costNote": "Ogni immagine conta {{cost}} sul tuo limite IA e usa una quota giornaliera gratuita.",
+    "drawAll": "Crea immagini per tutti i passaggi ({{count}})",
+    "draw": "Crea immagine",
+    "drawAgain": "Creane una nuova",
+    "working": "Creo le immagini",
+    "label": "Immagine IA, non una foto reale",
+    "keep": "Tieni",
+    "discard": "Scarta",
+    "kept": "Salvata con il passaggio",
+    "noSteps": "Questa ricetta non ha ancora passaggi.",
+    "saveFailed": "Non è stato possibile salvare l'immagine.",
+    "step": "Passaggio {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Suggerisci ingredienti con l'IA",
+    "title": "Suggerisci ingredienti",
+    "body": "L'IA propone gli ingredienti che questo piatto richiede. Vede il titolo, le porzioni, i tuoi passaggi e gli ingredienti già presenti. Non viene aggiunto nulla finché non selezioni le righe e tocchi Aggiungi.",
+    "needsTitle": "Dai prima un titolo alla ricetta.",
+    "run": "Suggerisci",
+    "working": "Penso",
+    "estimate": "stima dell'IA, controlla la quantità",
+    "fromSteps": "quantità dai tuoi passaggi",
+    "noAmount": "nessuna quantità",
+    "note": "Le quantità indicate come stima sono tipiche per le porzioni. I valori nutrizionali sono calcolati da ciò che tieni.",
+    "none": "Niente da aggiungere: sembra che non manchi nessun ingrediente.",
+    "add": "Aggiungi {{count}}",
+    "close": "Chiudi"
+  },
+  "fillAi": {
+    "menu": "Completa i dettagli con l'IA",
+    "asking": "L'IA sta scrivendo. Puoi continuare a lavorare.",
+    "nothing": "L'IA non ha trovato nulla da aggiungere.",
+    "button": "Compila i campi vuoti con l'IA",
+    "writes": "Scrive ingredienti, passaggi e dettagli mancanti. Quello che hai inserito resta.",
+    "details_one": "Manca {{count}} dettaglio. Quello che hai inserito resta.",
+    "details_other": "Mancano {{count}} dettagli. Quello che hai inserito resta."
+  },
+  "search": {
+    "placeholder": "Cerca ricette, ingredienti, impostazioni",
+    "sort": {
+      "label": "Ordina",
+      "favorites": "Prima i preferiti",
+      "title": "Titolo A-Z",
+      "recent": "Aggiunte di recente",
+      "edited": "Modificate di recente",
+      "quickest": "Più veloci",
+      "relevance": "Migliore corrispondenza",
+      "athome": "Più ingredienti in casa"
+    },
+    "quick": {
+      "favorite": "Preferiti",
+      "fast": "Fino a 30 min",
+      "photo": "Con foto",
+      "atHome": "Ho tutto"
+    },
+    "intent": {
+      "time": "Fino a {{time}}",
+      "favorite": "Preferiti",
+      "photo": "Con foto",
+      "remove": "Rimuovi {{label}}",
+      "understood": "Capito"
+    },
+    "app": {
+      "title": "Nell'app",
+      "kind": {
+        "setting": "Impostazione",
+        "action": "Azione",
+        "ingredient": "Ingrediente",
+        "place": "Origine",
+        "theme": "Tema"
+      }
+    },
+    "entry": {
+      "language": "Lingua",
+      "units": "Unità (metriche o imperiali)",
+      "wwPoints": "Punti Weight Watchers",
+      "onlineSuggestions": "Suggerimenti online",
+      "aiOnImport": "Dettagli IA all'importazione",
+      "account": "Account e accesso",
+      "backup": "Backup e ripristino",
+      "photoHealth": "Riparazione foto",
+      "about": "Info e versione",
+      "newRecipe": "Nuova ricetta",
+      "importWeb": "Importa una ricetta",
+      "recognize": "Riconosci un piatto da una foto",
+      "random": "Ricetta a caso",
+      "nutritionFilter": "Filtra per valori nutrizionali",
+      "pantry": "Dispensa (cosa c'è in casa)",
+      "shopping": "Lista della spesa",
+      "scanBarcode": "Scansiona un codice a barre",
+      "importReceipt": "Importa uno scontrino",
+      "prices": "Prezzi e negozi",
+      "dietProfile": "Dieta e allergeni",
+      "discover": "Scopri: stagione, idee, atlante",
+      "shelfPhoto": "Dispensa da una foto",
+      "tour": "Giro guidato dell'app",
+      "privacy": "Privacy",
+      "trash": "Cestino",
+      "homes": "Case e dispense",
+      "dictateStock": "Detta la dispensa",
+      "speechService": "Servizio vocale per dettare",
+      "dictateRecipe": "Racconta una ricetta"
+    },
+    "hint": "Prova con meno parole o controlla l'ortografia."
+  },
+  "start": {
+    "dishTitle": "Cosa vuoi cucinare?",
+    "haveTitle": "Ho già la ricetta",
+    "name": "Nome del piatto",
+    "needsName": "Inserisci prima sopra il nome del piatto.",
+    "own": "Hai già: {{title}}",
+    "ownHint": "Apri la tua ricetta",
+    "draft": {
+      "title": "Falla scrivere all'IA",
+      "hint": "Bozza completa con ingredienti in gruppi, passaggi e tempi",
+      "time": "Tempo",
+      "anyTime": "Qualsiasi",
+      "upTo": "Fino a {{minutes}} min",
+      "wish": "Desideri (es. senza forno, piccante)",
+      "profile": "Rispetta la mia alimentazione",
+      "without": "senza {{list}}",
+      "button": "Scrivi la bozza",
+      "note": "Richiede fino a un minuto. Controlli tutto prima di salvare.",
+      "busy": "L'IA sta scrivendo la ricetta. Può volerci un minuto."
+    },
+    "find": {
+      "title": "Cerca una ricetta collaudata",
+      "hint": "In TheMealDB, una raccolta aperta"
+    },
+    "write": {
+      "title": "Scrivila tu",
+      "hint": "Modulo vuoto con i dati noti già inseriti"
+    },
+    "link": {
+      "title": "Link o testo",
+      "hint": "Sito, messaggio o testo copiato"
+    },
+    "files": {
+      "title": "Foto, PDF o Word",
+      "hint": "Pagina di libro, scheda, scrittura a mano o file"
+    },
+    "apps": {
+      "title": "Un'altra app di ricette",
+      "hint": "Esportazione da Paprika o Mealie"
+    },
+    "dictate": {
+      "title": "Racconta la ricetta",
+      "hint": "Tu parli, l'IA la scrive"
+    }
+  },
+  "languages": {
+    "title": "Lingue",
+    "translate": "Traduci",
+    "original": "Originale",
+    "none": "Non ancora tradotta",
+    "byAi": "Tradotta dall'IA",
+    "byUser": "Tradotta o modificata da te",
+    "missing_one": "{{count}} testo non è ancora tradotto",
+    "missing_other": "{{count}} testi non sono ancora tradotti",
+    "update": "Completa",
+    "writtenIn": "L'originale è scritto in"
+  },
+  "translate": {
+    "title": "Traduzione: {{language}}",
+    "body": "L'originale resta com'è. Quantità, tempi e temperature li riprende l'app.",
+    "busy": "L'IA sta traducendo. Poi controlla i testi e salva.",
+    "fill_one": "Traduci {{count}} campo vuoto con l'IA",
+    "fill_other": "Traduci {{count}} campi vuoti con l'IA",
+    "byHand": "Puoi tradurre tu i testi qui sotto. Gli ingredienti noti sono già inseriti.",
+    "delete": "Elimina traduzione",
+    "deleteTitle": "Eliminare questa traduzione?",
+    "deleteBody": "La ricetta originale resta.",
+    "kinds": {
+      "title": "Titolo",
+      "description": "Descrizione",
+      "yieldNote": "Resa",
+      "group": "Gruppi",
+      "ingredient": "Ingredienti",
+      "preparation": "Preparazione degli ingredienti",
+      "step": "Passaggi",
+      "notes": "Note",
+      "goodToKnow": "Buono a sapersi",
+      "variantSummary": "Sulla variante"
+    }
+  },
+  "dictate": {
+    "body": "Racconta la ricetta come la spiegheresti a un amico: ingredienti, quantità, passaggi. L'IA propone quello che manca e decidi tu.",
+    "label": "La tua ricetta",
+    "read": "Crea la ricetta",
+    "busy": "L'IA scrive la tua ricetta. Può volerci un minuto.",
+    "sourceName": "Dettata",
+    "reviewTitle": "Detto e aggiunto",
+    "reviewBody_one": "L'IA propone {{count}} aggiunta. Entra nella ricetta solo se la selezioni.",
+    "reviewBody_other": "L'IA propone {{count}} aggiunte. Entrano nella ricetta solo se le selezioni.",
+    "reviewNone": "Hai detto tutto quello che vedi qui.",
+    "heard": "Hai detto: \"{{words}}\"",
+    "byAi": "Aggiunto dall'IA: {{label}}",
+    "addition": "Aggiunto dall'IA, {{label}}: {{value}}",
+    "takeAll_one": "Accetta {{count}} aggiunta",
+    "takeAll_other": "Accetta tutte le {{count}} aggiunte",
+    "dropAll": "Non accettarle",
+    "areas": {
+      "details": "Dettagli",
+      "ingredients": "Ingredienti",
+      "steps": "Preparazione"
+    },
+    "again": "Torna al testo",
+    "next": "Vai al modulo",
+    "leave": "Non è ancora salvato nulla. La ricetta raccontata andrà persa.",
+    "kinds": {
+      "title": "Titolo",
+      "description": "Breve descrizione",
+      "servings": "Porzioni",
+      "yieldNote": "Resa",
+      "prepMin": "Tempo di preparazione",
+      "cookMin": "Tempo di cottura",
+      "restMin": "Tempo di riposo",
+      "difficulty": "Difficoltà",
+      "cuisine": "Cucina",
+      "course": "Portata",
+      "origin": "Origine",
+      "localDishName": "Nome locale",
+      "notes": "Note",
+      "goodToKnow": "Buono a sapersi",
+      "tag": "Etichetta",
+      "theme": "Tema",
+      "appliance": "Attrezzatura",
+      "group": "Titolo degli ingredienti",
+      "ingredient": "Ingrediente",
+      "amount": "Quantità",
+      "preparation": "Come prepararlo",
+      "step": "Passaggio {{step}}",
+      "wording": "Testo del passaggio {{step}}",
+      "duration": "Durata del passaggio {{step}}",
+      "temperature": "Temperatura del passaggio {{step}}"
+    }
   }
 }

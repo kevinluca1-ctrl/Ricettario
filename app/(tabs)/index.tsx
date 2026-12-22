@@ -1,43 +1,71 @@
 import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import {
-  Button,
-  Chip,
-  FAB,
-  IconButton,
-  Searchbar,
-  Snackbar,
-  Text,
-  useTheme,
-} from 'react-native-paper';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
+import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
   countRecipes,
   listRecipeFacets,
   listRecipes,
-  pickRandomRecipeId,
+  setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { listRecipeTexts } from '@/db/repositories/search';
+import { listRecipeAllergens } from '@/db/repositories/discover';
+import { useCookability } from '@/features/pantry/useCookability';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
-import { localizedName } from '@/db/repositories/ingredients';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
 import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/diets/recipeFacts';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
-import { FilterMenu } from '@/features/recipes/components/FilterMenu';
-import { RecipeListItem } from '@/features/recipes/components/RecipeListItem';
+import { FilterSheet } from '@/features/recipes/components/FilterSheet';
+import { RecipeCard } from '@/features/recipes/components/RecipeCard';
+import { groupVariants } from '@/features/recipes/groupVariants';
 import { useTerms } from '@/features/recipes/useTerms';
+import {
+  searchApp,
+  searchLibrary,
+  type AppResult,
+  type LibraryItem,
+} from '@/features/search/appSearch';
+import { AppResults } from '@/features/search/components/AppResults';
+import { IntentChips } from '@/features/search/components/IntentChips';
+import { SortMenu } from '@/features/search/components/SortMenu';
+import { buildRecipeDoc, rankRecipes } from '@/features/search/recipeSearch';
+import {
+  applyQuickFilter,
+  hasQuickFilter,
+  NO_QUICK_FILTER,
+  sortRecipes,
+  type QuickFilter,
+  type SortKey,
+} from '@/features/search/sortRecipes';
+import {
+  intentKey,
+  understandQuery,
+  type QueryIntent,
+  type Vocabulary,
+  type VocabularyEntry,
+} from '@/features/search/understandQuery';
+import { ShareCollectionSheet } from '@/features/export/components/ShareCollectionSheet';
+import { addToShopping, listStock, missingForRecipes } from '@/db/repositories/pantry';
+import { requestTrash } from '@/features/trash/requestTrash';
 import { spacing } from '@/theme';
+import { Chip, EmptyState, SearchField, SelectionBar, useSelection, type SheetAction } from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
 export default function RecipeListScreen() {
   const { t } = useTranslation('recipes');
+  const { t: tc } = useTranslation();
+  const db = useDb();
   const theme = useTheme();
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
@@ -54,36 +82,371 @@ export default function RecipeListScreen() {
 
   // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
+  // The diet profile from Settings (F47) narrows the list until its chip is removed.
+  const { dietProfile, avoidAllergens } = usePreferences();
+  const [profileOff, setProfileOff] = useState(false);
+  const profileOn = !profileOff && (dietProfile.length > 0 || avoidAllergens.length > 0);
+  const allergens = useDbQuery(listRecipeAllergens);
   const [editingRanges, setEditingRanges] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
-  const filter = useMemo(
+  const { terms } = useTerms();
+  const [quick, setQuick] = useState<QuickFilter>(NO_QUICK_FILTER);
+  const [sort, setSort] = useState<SortKey | null>(null);
+  // Chips the user removed: their words are searched as plain text again.
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+
+  // What the typed text means: diets, cuisines, courses, time limits, favourites, photos.
+  const vocabulary = useMemo<Vocabulary>(() => {
+    const entries = (kind: 'cuisine' | 'course'): VocabularyEntry[] =>
+      terms
+        .filter((term) => term.kind === kind && !term.isHidden)
+        .map((term) => ({
+          id: term.id,
+          label: localizedName(term.names, language),
+          names: Object.values(term.names).filter((name): name is string => !!name),
+        }));
+    return {
+      cuisines: entries('cuisine'),
+      courses: entries('course'),
+      diets: dietRules.map((rule) => ({
+        id: rule.id,
+        label: localizedName(rule.names, language),
+        names: Object.values(rule.names).filter((name): name is string => !!name),
+      })),
+    };
+  }, [terms, dietRules, language]);
+  const understood = useMemo(
+    () => understandQuery(deferredSearch, vocabulary, dismissed),
+    [deferredSearch, vocabulary, dismissed],
+  );
+  const intents = understood.intents;
+  const intentCuisine = intents.find((intent) => intent.kind === 'cuisine');
+  const intentCourse = intents.find((intent) => intent.kind === 'course');
+  const intentDietKey = intents
+    .flatMap((intent) => (intent.kind === 'diet' ? [intent.id] : []))
+    .join('|');
+  const intentCuisineId = intentCuisine && 'id' in intentCuisine ? intentCuisine.id : undefined;
+  const intentCourseId = intentCourse && 'id' in intentCourse ? intentCourse.id : undefined;
+  const intentTime = intents.find((intent) => intent.kind === 'time');
+  const effectiveQuick = useMemo<QuickFilter>(
+    () => ({
+      favorite: quick.favorite || intents.some((intent) => intent.kind === 'favorite'),
+      photo: quick.photo || intents.some((intent) => intent.kind === 'photo'),
+      atHome: quick.atHome,
+      maxMinutes:
+        intentTime && 'maxMinutes' in intentTime
+          ? Math.min(intentTime.maxMinutes, quick.maxMinutes ?? Infinity)
+          : quick.maxMinutes,
+    }),
+    [quick, intents, intentTime],
+  );
+
+  // Diets, cuisine, course and the nutrition ranges are filtered in SQL; the words are ranked
+  // in memory (features/search) so typos, umlauts and other languages are found.
+  const filter = useMemo<RecipeFilter>(
     () => ({
       ...filters,
-      search: deferredSearch,
-      dietIds: factFilter.dietIds,
+      cuisine: intentCuisineId ?? filters.cuisine,
+      course: intentCourseId ?? filters.course,
+      dietIds: [
+        ...new Set([
+          ...(profileOn ? dietProfile : []),
+          ...factFilter.dietIds,
+          ...(intentDietKey ? intentDietKey.split('|') : []),
+        ]),
+      ],
       ranges: factFilter.ranges,
     }),
-    [filters, deferredSearch, factFilter],
+    [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey, profileOn, dietProfile],
   );
-  const recipes = useDbQuery(useCallback((db) => listRecipes(db, filter), [filter]));
+  const recipes = useDbQuery(
+    useCallback((db) => listRecipes(db, filter, language), [filter, language]),
+  );
+  const texts = useDbQuery(listRecipeTexts);
+  // What is at home, for the "I have it all" chip and the sort by what is at home.
+  const cook = useCookability();
+  const docs = useMemo(() => texts.map(buildRecipeDoc), [texts]);
+  const rank = useMemo(
+    () => (understood.rest ? rankRecipes(docs, understood.rest) : null),
+    [docs, understood.rest],
+  );
+  const searching = rank !== null;
+  const sortKey: SortKey =
+    sort === null
+      ? searching
+        ? 'relevance'
+        : 'favorites'
+      : sort === 'relevance' && !searching
+        ? 'favorites'
+        : sort;
+  const visible = useMemo(() => {
+    let list = recipes;
+    if (profileOn && avoidAllergens.length > 0) {
+      list = list.filter(
+        (recipe) => !avoidAllergens.some((allergen) => allergens.get(recipe.id)?.has(allergen)),
+      );
+    }
+    if (rank) {
+      const found = new Set(rank);
+      list = list.filter((recipe) => found.has(recipe.id));
+    }
+    return sortRecipes(applyQuickFilter(list, effectiveQuick, cook), sortKey, rank, cook);
+  }, [recipes, rank, effectiveQuick, sortKey, cook, profileOn, avoidAllergens, allergens]);
+  const entries = useMemo(() => groupVariants(visible), [visible]);
+  const listed = useMemo(() => entries.map((entry) => entry.recipe.id), [entries]);
+  const selection = useSelection(listed);
+  const [sharing, setSharing] = useState<readonly string[] | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const chosen = entries.filter((entry) => selection.has(entry.recipe.id));
+  const allFavorites = chosen.every((entry) => entry.recipe.isFavorite);
+  const addMissing = () => {
+    const lines = missingForRecipes(db, selection.ids, listStock(db));
+    addToShopping(db, lines);
+    setMessage(
+      lines.length > 0 ? t('list.addedMissing', { count: lines.length }) : t('list.nothingMissing'),
+    );
+    selection.clear();
+  };
+  const variantCount = chosen.reduce((sum, entry) => sum + entry.variantCount, 0);
+  const actions: SheetAction[] = [
+    {
+      key: 'share',
+      icon: 'share-variant-outline',
+      title: tc('select.share'),
+      onPress: () => setSharing(selection.ids),
+      testID: 'selection-share',
+    },
+    {
+      key: 'favorite',
+      icon: allFavorites ? 'star-off-outline' : 'star-outline',
+      title: allFavorites ? tc('select.unfavorite') : tc('select.favorite'),
+      onPress: () => {
+        setFavorite(db, selection.ids, !allFavorites);
+        selection.clear();
+      },
+      testID: 'selection-favorite',
+    },
+    {
+      key: 'list',
+      icon: 'cart-plus',
+      title: tc('select.toList'),
+      onPress: addMissing,
+      testID: 'selection-list',
+    },
+    {
+      key: 'delete',
+      icon: 'delete-outline',
+      title: tc('select.delete'),
+      destructive: true,
+      onPress: () =>
+        requestTrash({
+          kind: 'recipe',
+          ids: selection.ids,
+          name: chosen[0]?.recipe.title,
+          note:
+            variantCount > 0 ? t('detail.deleteVariantsNote', { count: variantCount }) : undefined,
+          onDone: selection.clear,
+        }),
+      testID: 'selection-delete',
+    },
+  ];
+  const width = useWindowDimensions().width;
+  const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
   const isEmptyArchive = total.originals + total.variants === 0;
   const hasFilters =
-    Object.values(filters).some(Boolean) || search.trim() !== '' || hasFactFilter(factFilter);
+    Object.values(filters).some(Boolean) ||
+    search.trim() !== '' ||
+    hasFactFilter(factFilter) ||
+    profileOn ||
+    hasQuickFilter(quick);
+
+  const clearFilters = () => {
+    setFilters({});
+    setFactFilter(EMPTY_FACT_FILTER);
+    setProfileOff(true);
+    setQuick(NO_QUICK_FILTER);
+    onSearchChange('');
+  };
 
   const setFilter = (key: keyof Filters) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
+  const onSearchChange = (text: string) => {
+    setSearch(text);
+    if (text.trim() === '') setDismissed(new Set());
+  };
+  const removeIntent = (intent: QueryIntent) =>
+    setDismissed((current) => new Set(current).add(intentKey(intent)));
 
-  const db = useDb();
   const [randomEmpty, setRandomEmpty] = useState(false);
   const openRandom = () => {
-    // The same filter as the list, so diet and nutrition filters count too.
-    const id = pickRandomRecipeId(db, filter);
-    if (id) router.push({ pathname: '/recipe/[id]', params: { id } });
+    // From what the list shows now, so every filter and the search count.
+    const pick = visible[Math.floor(Math.random() * visible.length)];
+    if (pick) router.push({ pathname: '/recipe/[id]', params: { id: pick.id } });
     else setRandomEmpty(true);
   };
+
+  // Settings, actions and library entries that match the text.
+  const ingredientRows = useCatalogQuery('ingredients', listIngredients);
+  const placeRows = useCatalogQuery('places', listPlaces);
+  const themeRows = useCatalogQuery('themes', listThemes);
+  const libraryItems = useMemo<LibraryItem[]>(() => {
+    const names = (n: Parameters<typeof localizedName>[0]) =>
+      Object.values(n).filter((name): name is string => !!name);
+    return [
+      ...ingredientRows.map((row) => ({
+        id: row.id,
+        kind: 'ingredient' as const,
+        label: localizedName(row.names, language),
+        names: [...names(row.names), ...Object.values(row.synonyms).flatMap((list) => list ?? [])],
+      })),
+      ...placeRows.map((row) => ({
+        id: row.id,
+        kind: 'place' as const,
+        label: localizedName(row.names, language),
+        names: names(row.names),
+      })),
+      ...themeRows.map((row) => ({
+        id: row.id,
+        kind: 'theme' as const,
+        label: localizedName(row.names, language),
+        names: names(row.names),
+      })),
+    ];
+  }, [ingredientRows, placeRows, themeRows, language]);
+  const appResults = useMemo(
+    () => [
+      ...searchApp(deferredSearch, (id) => t(`search.entry.${id}` as 'search.entry.language')),
+      ...searchLibrary(deferredSearch, libraryItems),
+    ],
+    [deferredSearch, libraryItems, t],
+  );
+  const pickAppResult = (result: AppResult) => {
+    const target = result.target;
+    switch (target.type) {
+      case 'route':
+        router.push(target.href);
+        break;
+      case 'random':
+        openRandom();
+        break;
+      case 'nutritionFilter':
+        setEditingRanges(true);
+        break;
+      case 'ingredient':
+        onSearchChange(target.name);
+        break;
+      case 'place':
+        onSearchChange('');
+        setFilter('placeId')(target.id);
+        break;
+      case 'theme':
+        onSearchChange('');
+        setFilter('themeId')(target.id);
+        break;
+    }
+  };
+
+  const dietOptions = dietRules.map((rule) => ({
+    value: rule.id,
+    label: localizedName(rule.names, language),
+  }));
+  const setDiet = (dietId: string | undefined) =>
+    setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }));
+  const filterGroups = [
+    {
+      key: 'cuisine',
+      label: t('list.filters.cuisine'),
+      options: toOptions(facets.cuisines),
+      value: filters.cuisine,
+      onChange: setFilter('cuisine'),
+    },
+    {
+      key: 'course',
+      label: t('list.filters.course'),
+      options: toOptions(facets.courses),
+      value: filters.course,
+      onChange: setFilter('course'),
+    },
+    {
+      key: 'diet',
+      label: t('list.filters.diet'),
+      options: dietOptions,
+      value: factFilter.dietIds[0],
+      onChange: setDiet,
+    },
+    {
+      key: 'tag',
+      label: t('list.filters.tag'),
+      options: toOptions(facets.tags),
+      value: filters.tag,
+      onChange: setFilter('tag'),
+    },
+    {
+      key: 'theme',
+      label: tAtlas('filters.theme'),
+      options: facets.themeIds
+        .map((id) => ({ value: id, label: themeName(id) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+      value: filters.themeId,
+      onChange: setFilter('themeId'),
+    },
+  ];
+  const nutritionLabel =
+    rangeCount > 0
+      ? t('list.filters.nutritionActive', { count: rangeCount })
+      : t('list.filters.nutrition');
+  // Chosen filters stay visible next to the button and can be removed one by one.
+  const openFilters = () => setFiltersOpen(true);
+  const activeFilters = [
+    ...(profileOn
+      ? [
+          {
+            key: 'profile',
+            label: t('list.filters.profile'),
+            onPress: openFilters,
+            onClear: () => setProfileOff(true),
+          },
+        ]
+      : []),
+    ...filterGroups.flatMap((group) =>
+      group.value
+        ? [
+            {
+              key: group.key,
+              label:
+                group.options.find((option) => option.value === group.value)?.label ??
+                label(group.value),
+              onPress: openFilters,
+              onClear: () => group.onChange(undefined),
+            },
+          ]
+        : [],
+    ),
+    ...(filters.placeId
+      ? [
+          {
+            key: 'origin',
+            label: placeName(filters.placeId),
+            onPress: () => setPickingPlace(true),
+            onClear: () => setFilter('placeId')(undefined),
+          },
+        ]
+      : []),
+    ...(rangeCount > 0
+      ? [
+          {
+            key: 'nutrition',
+            label: nutritionLabel,
+            onPress: () => setEditingRanges(true),
+            onClear: () => setFactFilter((current) => ({ ...current, ranges: {} })),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <View style={styles.screen}>
@@ -102,118 +465,142 @@ export default function RecipeListScreen() {
       />
       {!isEmptyArchive ? (
         <View style={styles.header}>
-          <Searchbar
-            placeholder={t('list.search')}
-            value={search}
-            onChangeText={setSearch}
-            testID="recipe-search"
-          />
+          <View style={styles.padded}>
+            <SearchField
+              placeholder={t('list.search')}
+              value={search}
+              onChangeText={onSearchChange}
+              testID="recipe-search"
+            />
+          </View>
+          <IntentChips intents={intents} onRemove={removeIntent} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.chips}
           >
-            <FilterMenu
-              label={t('list.filters.cuisine')}
-              options={toOptions(facets.cuisines)}
-              value={filters.cuisine}
-              onChange={setFilter('cuisine')}
-            />
-            <FilterMenu
-              label={t('list.filters.course')}
-              options={toOptions(facets.courses)}
-              value={filters.course}
-              onChange={setFilter('course')}
-            />
-            <FilterMenu
-              label={t('list.filters.tag')}
-              options={toOptions(facets.tags)}
-              value={filters.tag}
-              onChange={setFilter('tag')}
-            />
             <Chip
-              selected={!!filters.placeId}
-              showSelectedOverlay
-              icon={filters.placeId ? 'map-marker' : 'chevron-down'}
-              onPress={() => setPickingPlace(true)}
-              onClose={filters.placeId ? () => setFilter('placeId')(undefined) : undefined}
-              testID="filter-origin"
+              icon="tune-variant"
+              selected={activeFilters.length > 0}
+              onPress={() => setFiltersOpen(true)}
+              testID="open-filters"
             >
-              {filters.placeId ? placeName(filters.placeId) : tAtlas('filters.origin')}
+              {activeFilters.length > 0
+                ? t('list.filters.active', { count: activeFilters.length })
+                : t('list.filters.title')}
             </Chip>
-            <FilterMenu
-              label={tAtlas('filters.theme')}
-              options={facets.themeIds
-                .map((id) => ({ value: id, label: themeName(id) }))
-                .sort((a, b) => a.label.localeCompare(b.label))}
-              value={filters.themeId}
-              onChange={setFilter('themeId')}
-            />
-            <FilterMenu
-              label={t('list.filters.diet')}
-              options={dietRules.map((rule) => ({
-                value: rule.id,
-                label: localizedName(rule.names, language),
-              }))}
-              value={factFilter.dietIds[0]}
-              onChange={(dietId) =>
-                setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }))
-              }
-            />
+            {activeFilters.map((active) => (
+              <Chip
+                key={active.key}
+                selected
+                onPress={active.onPress}
+                onClose={active.onClear}
+                closeIconAccessibilityLabel={t('search.intent.remove', { label: active.label })}
+                testID={`active-filter-${active.key}`}
+              >
+                {active.label}
+              </Chip>
+            ))}
+            <SortMenu value={sortKey} searching={searching} onChange={setSort} />
             <Chip
-              selected={rangeCount > 0}
-              showSelectedOverlay
-              icon={rangeCount > 0 ? 'scale-balance' : 'chevron-down'}
-              onPress={() => setEditingRanges(true)}
-              onClose={
-                rangeCount > 0
-                  ? () => setFactFilter((current) => ({ ...current, ranges: {} }))
-                  : undefined
-              }
-              testID="filter-nutrition"
+              selected={quick.favorite}
+              icon="star-outline"
+              onPress={() => setQuick((current) => ({ ...current, favorite: !current.favorite }))}
+              testID="quick-favorite"
             >
-              {rangeCount > 0
-                ? t('list.filters.nutritionActive', { count: rangeCount })
-                : t('list.filters.nutrition')}
+              {t('search.quick.favorite')}
+            </Chip>
+            <Chip
+              selected={quick.maxMinutes !== null}
+              icon="timer-outline"
+              onPress={() =>
+                setQuick((current) => ({
+                  ...current,
+                  maxMinutes: current.maxMinutes === null ? 30 : null,
+                }))
+              }
+              testID="quick-fast"
+            >
+              {t('search.quick.fast')}
+            </Chip>
+            <Chip
+              selected={quick.atHome}
+              icon="fridge-outline"
+              onPress={() => setQuick((current) => ({ ...current, atHome: !current.atHome }))}
+              testID="quick-athome"
+            >
+              {t('search.quick.atHome')}
+            </Chip>
+            <Chip
+              selected={quick.photo}
+              icon="image-outline"
+              onPress={() => setQuick((current) => ({ ...current, photo: !current.photo }))}
+              testID="quick-photo"
+            >
+              {t('search.quick.photo')}
             </Chip>
           </ScrollView>
         </View>
       ) : null}
 
       <FlashList
-        data={recipes}
-        keyExtractor={(item) => item.id}
+        key={columns}
+        data={entries}
+        extraData={selection.ids}
+        numColumns={columns}
+        keyExtractor={(item) => item.recipe.id}
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={RowGap}
+        ListHeaderComponent={
+          <>
+            <AppResults results={appResults} onPick={pickAppResult} />
+            {entries.length > 0 ? (
+              <Text
+                variant="labelMedium"
+                style={[styles.count, { color: theme.colors.onSurfaceVariant }]}
+                testID="recipe-count"
+              >
+                {t('list.count', { count: entries.length })}
+              </Text>
+            ) : null}
+          </>
+        }
         renderItem={({ item }) => (
-          <RecipeListItem
-            recipe={item}
-            onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: item.id } })}
+          <RecipeCard
+            entry={item}
+            row={selection.row(item.recipe.id, () =>
+              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
+            )}
+            marked={selection.active ? selection.has(item.recipe.id) : undefined}
           />
         )}
         ListEmptyComponent={
           isEmptyArchive ? (
-            <View style={styles.empty}>
-              <Text variant="titleMedium">{t('list.emptyTitle')}</Text>
-              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                {t('list.emptyBody')}
-              </Text>
-            </View>
+            <EmptyState
+              icon="book-open-page-variant-outline"
+              title={t('list.emptyTitle')}
+              body={t('list.emptyBody')}
+            >
+              <Button
+                mode="contained"
+                icon="plus"
+                onPress={() => router.push('/recipe/import')}
+                testID="empty-add"
+              >
+                {t('list.add')}
+              </Button>
+            </EmptyState>
           ) : (
-            <View style={styles.empty}>
-              <Text variant="bodyMedium">{t('list.noResults')}</Text>
+            <EmptyState
+              icon="magnify"
+              title={t('list.noResults')}
+              body={search.trim() !== '' ? t('search.hint') : undefined}
+            >
               {hasFilters ? (
-                <Button
-                  onPress={() => {
-                    setFilters({});
-                    setFactFilter(EMPTY_FACT_FILTER);
-                    setSearch('');
-                  }}
-                >
+                <Button mode="contained-tonal" onPress={clearFilters}>
                   {t('list.filters.clear')}
                 </Button>
               ) : null}
-            </View>
+            </EmptyState>
           )
         }
       />
@@ -242,28 +629,65 @@ export default function RecipeListScreen() {
         {t('list.randomEmpty')}
       </Snackbar>
 
-      <FAB
-        icon="plus"
-        style={styles.fab}
-        accessibilityLabel={t('list.add')}
-        testID="add-recipe"
-        onPress={() => router.push('/recipe/new')}
+      <FilterSheet
+        visible={filtersOpen}
+        groups={filterGroups}
+        rows={[
+          {
+            key: 'origin',
+            label: tAtlas('filters.origin'),
+            icon: 'map-marker-outline',
+            value: filters.placeId ? placeName(filters.placeId) : t('list.filters.choose'),
+            onPress: () => {
+              setFiltersOpen(false);
+              setPickingPlace(true);
+            },
+            testID: 'filter-origin',
+          },
+          {
+            key: 'nutrition',
+            label: nutritionLabel,
+            icon: 'scale-balance',
+            value: t('list.filters.choose'),
+            onPress: () => {
+              setFiltersOpen(false);
+              setEditingRanges(true);
+            },
+            testID: 'filter-nutrition',
+          },
+        ]}
+        count={entries.length}
+        onClear={activeFilters.length > 0 ? clearFilters : undefined}
+        onDismiss={() => setFiltersOpen(false)}
       />
+
+      <SelectionBar selection={selection} actions={actions} />
+      <ShareCollectionSheet ids={sharing} onDismiss={() => setSharing(null)} />
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
+        {message ?? ''}
+      </Snackbar>
+
+      {selection.active ? null : (
+        <FAB
+          icon="plus"
+          color={theme.colors.onPrimary}
+          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+          accessibilityLabel={t('list.addTitle')}
+          testID="add-menu"
+          onPress={() => router.push('/recipe/import')}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.sm },
-  chips: { gap: spacing.sm, paddingBottom: spacing.xs },
-  // FlashList positions rows itself, so the gap comes from a separator, not `gap`.
-  list: { padding: spacing.md, paddingBottom: 96 },
-  separator: { height: spacing.sm },
-  empty: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
+  header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
+  padded: { paddingHorizontal: spacing.md },
+  chips: { gap: spacing.sm, paddingHorizontal: spacing.md },
+  // FlashList positions the cards itself; each card has its own margin.
+  list: { paddingHorizontal: spacing.sm, paddingBottom: 96 },
+  count: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });
-
-function RowGap() {
-  return <View style={styles.separator} />;
-}

@@ -65,8 +65,6 @@ export function NutritionFilterDialog({ ranges, onApply, onDismiss }: Props) {
             {FIELDS.map(({ key, bound }) => (
               <View key={key}>
                 <StableTextInput
-                  mode="outlined"
-                  dense
                   keyboardType="decimal-pad"
                   label={t(
                     `list.nutritionFilter.${key}_${bound}` as 'list.nutritionFilter.kcal_max',

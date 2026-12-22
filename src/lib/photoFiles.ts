@@ -18,6 +18,15 @@ export function resolvePhotoUri(stored: string): string {
   return isAbsoluteUri(stored) ? stored : new File(Paths.document, stored).uri;
 }
 
+/** True when the file of a stored photo path is on the phone. */
+export function photoFileExists(stored: string): boolean {
+  try {
+    return new File(resolvePhotoUri(stored)).exists;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Copies a picked or captured image into app storage: shrunk to the max edge,
  * re-encoded as JPEG. The original in the gallery is never touched.
@@ -41,6 +50,25 @@ export async function importPhoto(
     () => null,
   );
   return { path, thumbPath, width: saved.width, height: saved.height };
+}
+
+/**
+ * Stores a JPEG that arrives as base64 text (an AI drawing) like any imported photo: re-encoded
+ * into the photo folder with a thumbnail. The temporary file is always removed.
+ */
+export async function importPhotoFromBase64(data: string): Promise<StoredPhoto> {
+  const temp = new File(Paths.cache, `${newId()}.jpg`);
+  try {
+    temp.create({ intermediates: true, overwrite: true });
+    await temp.write(data, { encoding: 'base64' });
+    return await importPhoto(temp.uri);
+  } finally {
+    try {
+      temp.delete();
+    } catch {
+      // Nothing left to clean up.
+    }
+  }
 }
 
 /**

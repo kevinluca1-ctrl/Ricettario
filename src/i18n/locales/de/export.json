@@ -1,0 +1,71 @@
+{
+  "menu": "Teilen oder exportieren",
+  "title": "Teilen oder exportieren",
+  "language": "Sprache des Textes",
+  "include": "Enthalten",
+  "macros": "Nährwerte pro Portion",
+  "origin": "Herkunft",
+  "alsoKnownAs": "Auch bekannt als",
+  "share": "Teilen",
+  "copyHint": "Der Text öffnet sich im Teilen-Menü, zum Beispiel für WhatsApp.",
+  "labels": {
+    "servings_one": "{{count}} Portion",
+    "servings_other": "{{count}} Portionen",
+    "ingredients": "Zutaten",
+    "method": "Zubereitung",
+    "tip": "Tipp",
+    "createdWith": "Erstellt mit Ricettario",
+    "perPortion": "Pro Portion",
+    "kcal": "kcal",
+    "protein": "Eiweiß",
+    "carbs": "KH",
+    "fat": "Fett",
+    "source": "Quelle",
+    "alsoKnownAs": "Auch bekannt als",
+    "optional": "optional",
+    "shoppingTitle": "Einkaufsliste",
+    "minutes": "{{count}} Min.",
+    "goodToKnow": "Gut zu wissen"
+  },
+  "pdf": {
+    "theme": {
+      "label": "Aussehen",
+      "classic": "Klassisch",
+      "modern": "Modern",
+      "rustic": "Rustikal"
+    },
+    "colorLabel": "Farbe",
+    "colorOption": "Farbe {{index}}",
+    "colorDefault": "Farbe des Aussehens",
+    "font": {
+      "label": "Schrift",
+      "themeDefault": "Des Aussehens",
+      "serif": "Mit Serifen",
+      "sans": "Schlicht"
+    },
+    "photo": "Titelfoto",
+    "create": "PDF erstellen",
+    "failed": "Die Datei konnte nicht erstellt werden."
+  },
+  "format": {
+    "text": "Text",
+    "pdf": "PDF",
+    "docx": "Word"
+  },
+  "diets": "Passende Ernährungsformen",
+  "docx": {
+    "create": "Word-Datei erstellen"
+  },
+  "notTranslated": "Der Rezepttext ist nur auf {{language}} da. So geteilt sind nur Überschriften und Einheiten übersetzt.",
+  "incomplete": "Einige Texte sind in dieser Sprache noch nicht übersetzt.",
+  "unknownLanguage": "Für diese Sprache gibt es noch keine Übersetzung des Rezepts.",
+  "translateFirst": "Zuerst übersetzen",
+  "goodToKnow": "Gut zu wissen",
+  "collection": {
+    "title_one": "{{count}} Rezept teilen",
+    "title_other": "{{count}} Rezepte teilen",
+    "fileName_one": "Rezept",
+    "fileName_other": "{{count}} Rezepte",
+    "fileHint": "Eine Datei, jedes Rezept auf einer eigenen Seite."
+  }
+}

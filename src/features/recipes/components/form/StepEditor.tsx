@@ -75,6 +75,7 @@ export function StepEditor({
         steps.map((item, index) => (
           <Pressable
             key={item.key}
+            accessibilityRole="button"
             onPress={() => setEditing({ index, step: item })}
             style={[formStyles.listRow, { backgroundColor: theme.colors.surface }]}
             testID={`step-row-${index}`}

@@ -1,22 +1,18 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Vibration, View } from 'react-native';
 import {
   Button,
-  Chip,
   Dialog,
   IconButton,
   Portal,
   ProgressBar,
-  Surface,
   Text,
   useTheme,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
-import { getRecipe } from '@/db/repositories/recipes';
 import {
   formatClock,
   idleTimer,
@@ -31,19 +27,25 @@ import { StepPhotos } from '@/features/cooking/StepPhotos';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { formatNumber } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
-import { radius, spacing } from '@/theme';
+import { useRecipeView } from '@/features/translation/useRecipeView';
+import { spacing } from '@/theme';
+import { BottomBar, Card, Chip } from '@/ui';
 
 /** Vibration when a timer is done: three long pulses. */
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
 
 export default function CookingModeScreen() {
-  const { id, servings: servingsParam } = useLocalSearchParams<{ id: string; servings?: string }>();
+  const {
+    id,
+    servings: servingsParam,
+    lang,
+  } = useLocalSearchParams<{ id: string; servings?: string; lang?: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
   useKeepAwake();
 
-  const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const { shown: detail, language: readIn } = useRecipeView(id, lang);
   const [index, setIndex] = useState(0);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
@@ -120,7 +122,10 @@ export default function CookingModeScreen() {
           ),
         }}
       />
-      <ProgressBar progress={(index + 1) / steps.length} />
+      {/* A fixed height: in the browser the bar would otherwise fill the page. */}
+      <View style={styles.progress}>
+        <ProgressBar progress={(index + 1) / steps.length} />
+      </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
           {t('cooking.stepOf', { current: index + 1, total: steps.length })}
@@ -133,17 +138,13 @@ export default function CookingModeScreen() {
         </Text>
         <StepPhotos key={step.id} photos={step.photos} />
         {step.temperatureC !== null ? (
-          <Chip icon="thermometer" style={styles.chip} textStyle={styles.chipText}>
+          <Chip icon="thermometer" style={styles.chip}>
             {t('detail.temperature', { value: formatNumber(step.temperatureC, language) })}
           </Chip>
         ) : null}
 
         {timer ? (
-          <Surface
-            mode="flat"
-            elevation={0}
-            style={[styles.timer, { backgroundColor: theme.colors.surfaceVariant }]}
-          >
+          <Card quiet style={styles.timer}>
             <Text
               style={[styles.clock, timer.status === 'done' && { color: theme.colors.primary }]}
               testID="cook-timer"
@@ -184,7 +185,7 @@ export default function CookingModeScreen() {
                 </Button>
               ) : null}
             </View>
-          </Surface>
+          </Card>
         ) : null}
 
         {runningElsewhere > 0 ? (
@@ -194,7 +195,7 @@ export default function CookingModeScreen() {
         ) : null}
       </ScrollView>
 
-      <View style={[styles.nav, { borderTopColor: theme.colors.outlineVariant }]}>
+      <BottomBar>
         <Button
           mode="outlined"
           icon="chevron-left"
@@ -216,7 +217,7 @@ export default function CookingModeScreen() {
         >
           {isLast ? t('cooking.finish') : t('cooking.next')}
         </Button>
-      </View>
+      </BottomBar>
 
       <Portal>
         <Dialog
@@ -233,6 +234,7 @@ export default function CookingModeScreen() {
                 ingredients={detail.ingredients}
                 baseServings={base}
                 servings={servings}
+                language={readIn ?? undefined}
               />
             </ScrollView>
           </Dialog.ScrollArea>
@@ -246,23 +248,17 @@ export default function CookingModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  progress: { height: 4 },
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg },
   stepText: { fontSize: 26, lineHeight: 36 },
   chip: { alignSelf: 'flex-start' },
-  chipText: { fontSize: 16 },
-  timer: { borderRadius: radius.md, padding: spacing.md, alignItems: 'center', gap: spacing.xs },
+  timer: { padding: spacing.md, alignItems: 'center', gap: spacing.xs },
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },
   timerButtons: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
-  nav: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
   navButton: { flex: 1 },
-  navContent: { height: 52 },
+  navContent: { minHeight: 52 },
   iconRight: { flexDirection: 'row-reverse' },
   dialog: { maxHeight: '85%' },
   dialogContent: { paddingVertical: spacing.sm },

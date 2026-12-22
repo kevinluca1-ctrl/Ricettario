@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, List, Portal, Text, useTheme } from 'react-native-paper';
+import { Button, Dialog, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -16,6 +16,7 @@ import {
 import { APPLIANCE_GROUPS, TAG_GROUPS, type TermKind } from '@/db/schema/types';
 import { usualTerms, type HabitField } from '@/features/suggestions/archiveHabits';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { useTerms } from '../useTerms';
 
 type Props = {
@@ -49,7 +50,6 @@ export function TermField({ kind, label, value, onChange, multiple = false, test
         ))}
         <Chip
           compact
-          mode="outlined"
           icon={value.length > 0 && !multiple ? 'pencil' : 'plus'}
           onPress={() => setOpen(true)}
           testID={testID}
@@ -152,8 +152,6 @@ function TermPickerDialog({
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.search}>
           <StableTextInput
-            mode="outlined"
-            dense
             placeholder={t('form.picker.search')}
             value={query}
             onChangeText={setQuery}

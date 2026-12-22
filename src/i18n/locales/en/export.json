@@ -1,0 +1,71 @@
+{
+  "menu": "Share or export",
+  "title": "Share or export",
+  "language": "Language of the text",
+  "include": "Include",
+  "macros": "Nutrition per portion",
+  "origin": "Origin",
+  "alsoKnownAs": "Also known as",
+  "share": "Share",
+  "copyHint": "The text opens in your share sheet, for example WhatsApp.",
+  "labels": {
+    "servings_one": "{{count}} serving",
+    "servings_other": "{{count}} servings",
+    "ingredients": "Ingredients",
+    "method": "Method",
+    "tip": "Tip",
+    "createdWith": "Made with Ricettario",
+    "perPortion": "Per portion",
+    "kcal": "kcal",
+    "protein": "protein",
+    "carbs": "carbs",
+    "fat": "fat",
+    "source": "Source",
+    "alsoKnownAs": "Also known as",
+    "optional": "optional",
+    "shoppingTitle": "Shopping list",
+    "minutes": "{{count}} min",
+    "goodToKnow": "Good to know"
+  },
+  "pdf": {
+    "theme": {
+      "label": "Look",
+      "classic": "Classic",
+      "modern": "Modern",
+      "rustic": "Rustic"
+    },
+    "colorLabel": "Colour",
+    "colorOption": "Colour {{index}}",
+    "colorDefault": "Colour of the look",
+    "font": {
+      "label": "Font",
+      "themeDefault": "Of the look",
+      "serif": "With serifs",
+      "sans": "Plain"
+    },
+    "photo": "Cover photo",
+    "create": "Create PDF",
+    "failed": "The file could not be created."
+  },
+  "format": {
+    "text": "Text",
+    "pdf": "PDF",
+    "docx": "Word"
+  },
+  "diets": "Diets it fits",
+  "docx": {
+    "create": "Create Word file"
+  },
+  "notTranslated": "The recipe text is only available in {{language}}. Shared like this, only headings and units are translated.",
+  "incomplete": "Some texts are not translated into this language yet.",
+  "unknownLanguage": "The recipe has no translation into this language yet.",
+  "translateFirst": "Translate first",
+  "goodToKnow": "Good to know",
+  "collection": {
+    "title_one": "Share {{count}} recipe",
+    "title_other": "Share {{count}} recipes",
+    "fileName_one": "Recipe",
+    "fileName_other": "{{count}} recipes",
+    "fileHint": "One file, each recipe on its own page."
+  }
+}

@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
+import { ensureHomes } from '../repositories/homes';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
 import {
   appMeta,
@@ -8,6 +9,7 @@ import {
   ingredientNutrition,
   ingredients,
   places,
+  stores,
   terms,
   themes,
 } from '../schema/tables';
@@ -17,6 +19,7 @@ import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
 import { NUTRITION_SEED } from './nutrition';
 import { PLACE_SEED } from './places';
+import { STORE_SEED } from './stores';
 import { TERM_SEED } from './terms';
 import { THEME_SEED } from './themes';
 
@@ -24,7 +27,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 15;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -41,6 +44,7 @@ export function readSeedVersion(db: AppDb): number {
 
 /** Loads or updates the seed data if needed. Returns true when something was written. */
 export function runSeed(db: AppDb): boolean {
+  ensureHomes(db);
   if (readSeedVersion(db) >= SEED_VERSION) return false;
 
   db.transaction((tx) => {
@@ -51,6 +55,7 @@ export function runSeed(db: AppDb): boolean {
           target: ingredients.id,
           set: {
             names: sql`excluded.names`,
+            synonyms: sql`excluded.synonyms`,
             category: sql`excluded.category`,
             defaultUnit: sql`excluded.default_unit`,
             dietFlags: sql`excluded.diet_flags`,
@@ -77,6 +82,17 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
+    // Stores: new ones arrive; name, kind, hidden, favorite and order are the user's to change.
+    tx.insert(stores)
+      .values(STORE_SEED.map((row) => ({ ...row, isSeeded: true })))
+      .onConflictDoUpdate({
+        target: stores.id,
+        set: {
+          country: sql`excluded.country`,
+          isSeeded: true,
+        },
+      })
+      .run();
     // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020). Values the user changed stay.
     for (const chunk of chunks(NUTRITION_SEED, CHUNK)) {
       tx.insert(ingredientNutrition)

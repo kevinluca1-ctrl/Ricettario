@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Chip, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeStepWithPhotos } from '@/db/repositories/steps';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { formatNumber } from '../format';
 import { useRecipeFormat } from '../useRecipeFormat';
 

@@ -32,7 +32,7 @@ export function Section({ title, action, children, testID }: Props) {
 }
 
 const styles = StyleSheet.create({
-  section: { padding: spacing.md, gap: spacing.sm },
+  section: { paddingHorizontal: spacing.md, paddingTop: spacing.lg, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1 },
 });

@@ -1,44 +1,88 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Divider, IconButton, Menu, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
-import { deleteRecipe, getRecipe, setFavorite } from '@/db/repositories/recipes';
+import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
+import { dishTextFor } from '@/db/repositories/discover';
+import { getRecipeFamily } from '@/db/repositories/families';
+import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
+import { GoodToKnow } from '@/features/recipes/components/GoodToKnow';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
+import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
+import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
+import { useRecipeView } from '@/features/translation/useRecipeView';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
-import { deletePhotoFiles } from '@/lib/photoFiles';
 import { spacing } from '@/theme';
-import { ConfirmDialog, Section } from '@/ui';
+import { emptyFields } from '@/features/recipes/fillWithAi';
+import { toFormValues } from '@/features/recipes/form';
+import { requestTrash } from '@/features/trash/requestTrash';
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { ActionSheet, BottomBar, Section } from '@/ui';
+
+/** Scroll distance after which the photo no longer sits behind the bar. */
+const SOLID_BAR_AT = 220;
 
 export default function RecipeDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, lang, share } = useLocalSearchParams<{
+    id: string;
+    lang?: string;
+    share?: string;
+  }>();
   const { t } = useTranslation('recipes');
+  const { t: tp } = useTranslation('pantry');
+  const { t: tx } = useTranslation('export');
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  // The photo reaches the top edge; the bar turns solid once the title has scrolled away.
+  const [scrolled, setScrolled] = useState(false);
+  const { language } = useLanguage();
   const mutate = useDbMutation();
-  const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
+  const view = useRecipeView(id, lang);
+  const { detail, shown } = view;
+  const readIn = view.language ?? undefined;
+  // A text saved about the dish in Discover shows in its recipes too.
+  const dishText = useDbQuery(
+    useCallback(
+      (db) => {
+        const row = getRecipe(db, id)?.recipe;
+        return row ? dishTextFor(db, [row.title, row.dishLocalName], readIn ?? language) : '';
+      },
+      [id, language, readIn],
+    ),
+  );
+  const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
   const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  // Back from translating for the share dialog: open it again, once.
+  const [reopened, setReopened] = useState<string | null>(null);
+  const shareKey = share === '1' && lang ? lang : null;
+  if (shareKey !== null && reopened !== shareKey) {
+    setReopened(shareKey);
+    setShareOpen(true);
+  }
   // Null means "as written": a new recipe or an edited base resets the choice.
   const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [variantFailed, setVariantFailed] = useState(false);
   const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
-  if (!detail) {
+  if (!detail || !shown) {
     return (
       <View style={styles.center}>
         <Stack.Screen options={{ title: '' }} />
@@ -48,83 +92,200 @@ export default function RecipeDetailScreen() {
   }
 
   const { recipe } = detail;
+  const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
+    router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
+  const openPantryCheck = () =>
+    router.push({
+      pathname: '/recipe/[id]/pantry',
+      params: { id: recipe.id, servings: String(servings) },
+    });
+  // Round buttons with their own ground, readable on any photo.
+  const buttonGround = theme.colors.elevation.level2;
+  // Offered only when there is something the AI could fill in.
+  const hasGaps = emptyFields(toFormValues(toRecipeInput(detail), language)).length > 0;
   const servings = chosenServings ?? recipe.servingsBase;
 
-  const onDelete = () => {
-    setConfirmDelete(false);
-    const { photoUris } = mutate((db) => deleteRecipe(db, recipe.id));
-    deletePhotoFiles(photoUris);
-    router.back();
-  };
+  const onDelete = () =>
+    requestTrash({
+      kind: 'recipe',
+      ids: [recipe.id],
+      name: recipe.title,
+      note:
+        detail.variants.length > 0
+          ? t('detail.deleteVariantsNote', { count: detail.variants.length })
+          : undefined,
+      onDone: () => router.back(),
+    });
 
   return (
     <>
       <Stack.Screen
         options={{
-          title: recipe.title,
+          title: scrolled ? shown.recipe.title : '',
+          headerTransparent: true,
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor: scrolled ? theme.colors.surface : 'transparent',
+          },
+          headerBackVisible: false,
+          headerLeft: () => (
+            <IconButton
+              icon="arrow-left"
+              mode="contained"
+              containerColor={buttonGround}
+              iconColor={theme.colors.onSurface}
+              size={22}
+              style={styles.headerButton}
+              accessibilityLabel={t('family.back')}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              testID="recipe-back"
+            />
+          ),
           headerRight: () => (
             <View style={styles.headerActions}>
               <IconButton
                 icon={recipe.isFavorite ? 'star' : 'star-outline'}
+                mode="contained"
+                containerColor={buttonGround}
+                iconColor={recipe.isFavorite ? theme.colors.tertiary : theme.colors.onSurface}
+                size={22}
+                style={styles.headerButton}
                 accessibilityLabel={
                   recipe.isFavorite ? t('detail.removeFavorite') : t('detail.addFavorite')
                 }
                 onPress={() => mutate((db) => setFavorite(db, recipe.id, !recipe.isFavorite))}
                 testID="toggle-favorite"
               />
-              <Menu
-                visible={menuOpen}
-                onDismiss={() => setMenuOpen(false)}
-                anchor={
-                  <IconButton
-                    icon="dots-vertical"
-                    onPress={() => setMenuOpen(true)}
-                    testID="recipe-menu"
-                  />
-                }
-              >
-                <Menu.Item
-                  leadingIcon="pencil-outline"
-                  title={t('detail.edit')}
-                  onPress={() => {
-                    setMenuOpen(false);
-                    router.push({ pathname: '/recipe/[id]/edit', params: { id: recipe.id } });
-                  }}
-                />
-                <Menu.Item
-                  leadingIcon="source-branch"
-                  title={t('variant.create')}
-                  onPress={() => {
-                    setMenuOpen(false);
-                    setVariantFailed(false);
-                    setVariantOpen(true);
-                  }}
-                />
-                <Menu.Item
-                  leadingIcon="delete-outline"
-                  title={t('detail.delete')}
-                  onPress={() => {
-                    setMenuOpen(false);
-                    setConfirmDelete(true);
-                  }}
-                />
-              </Menu>
+              <IconButton
+                icon="dots-vertical"
+                mode="contained"
+                containerColor={buttonGround}
+                iconColor={theme.colors.onSurface}
+                size={22}
+                style={styles.headerButton}
+                accessibilityLabel={t('detail.menu')}
+                onPress={() => setMenuOpen(true)}
+                testID="recipe-menu"
+              />
             </View>
           ),
         }}
       />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ActionSheet
+        visible={menuOpen}
+        onDismiss={() => setMenuOpen(false)}
+        groups={[
+          [
+            {
+              key: 'edit',
+              icon: 'pencil-outline',
+              title: t('detail.edit'),
+              onPress: () => go('edit'),
+              testID: 'menu-edit',
+            },
+            {
+              key: 'share',
+              icon: 'share-variant-outline',
+              title: tx('menu'),
+              onPress: () => setShareOpen(true),
+              testID: 'menu-share-text',
+            },
+            {
+              key: 'pantry',
+              icon: 'fridge-outline',
+              title: tp('check.menu'),
+              onPress: openPantryCheck,
+              testID: 'menu-pantry',
+            },
+            {
+              key: 'family',
+              icon: 'family-tree',
+              title: t('family.menu'),
+              onPress: () => go('family'),
+              testID: 'menu-family',
+            },
+            {
+              key: 'variant',
+              icon: 'source-branch',
+              title: t('variant.create'),
+              onPress: () => {
+                setVariantFailed(false);
+                setVariantOpen(true);
+              },
+              testID: 'menu-variant',
+            },
+          ],
+          [
+            ...(hasGaps
+              ? [
+                  {
+                    key: 'fill',
+                    icon: 'creation-outline',
+                    title: t('fillAi.menu'),
+                    onPress: () =>
+                      router.push({
+                        pathname: '/recipe/[id]/edit',
+                        params: { id: recipe.id, ai: '1' },
+                      }),
+                    testID: 'menu-fill-ai',
+                  },
+                ]
+              : []),
+            {
+              key: 'diet',
+              icon: 'food-apple-outline',
+              title: t('dietVariant.menu'),
+              onPress: () => go('diet'),
+              testID: 'menu-diet-variant',
+            },
+            {
+              key: 'optimize',
+              icon: 'auto-fix',
+              title: t('optimize.menu'),
+              onPress: () => go('optimize'),
+              testID: 'menu-optimize',
+            },
+            {
+              key: 'illustrate',
+              icon: 'palette-outline',
+              title: t('illustrate.menu'),
+              onPress: () => go('illustrate'),
+              testID: 'menu-illustrate',
+            },
+          ],
+          [
+            {
+              key: 'delete',
+              icon: 'delete-outline',
+              title: t('detail.delete'),
+              destructive: true,
+              onPress: onDelete,
+              testID: 'menu-delete',
+            },
+          ],
+        ]}
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={64}
+        onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > SOLID_BAR_AT)}
+      >
         <RecipePhotos
           recipeId={recipe.id}
           photos={detail.photos}
           coverPhotoId={recipe.coverPhotoId}
           wikidataId={recipe.wikidataId}
+          title={shown.recipe.title}
+          topInset={insets.top + 56}
         />
 
-        <RecipeHeader recipe={recipe} />
+        <RecipeHeader recipe={shown.recipe} />
+        <RecipeLanguages recipeId={recipe.id} view={view} />
+        <AlsoKnownAs recipe={recipe} family={family} />
 
-        <Divider />
         <Section title={t('detail.ingredients')}>
           {detail.ingredients.length > 0 ? (
             <>
@@ -134,15 +295,24 @@ export default function RecipeDetailScreen() {
                 onChange={setChosenServings}
               />
               <IngredientList
-                ingredients={detail.ingredients}
+                ingredients={shown.ingredients}
                 baseServings={recipe.servingsBase}
                 servings={servings}
+                language={readIn}
               />
               {servings !== recipe.servingsBase ? (
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
                   {t('scaling.scaledNote')}
                 </Text>
               ) : null}
+              <Button
+                mode="contained-tonal"
+                icon="fridge-outline"
+                onPress={openPantryCheck}
+                testID="check-pantry"
+              >
+                {t('detail.checkPantry')}
+              </Button>
             </>
           ) : (
             <Text variant="bodyMedium">{t('detail.noIngredients')}</Text>
@@ -151,14 +321,27 @@ export default function RecipeDetailScreen() {
 
         {recipe.appliances.length > 0 ? (
           <>
-            <Divider />
             <Section title={t('detail.equipment')}>
               <EquipmentList items={recipe.appliances} />
             </Section>
           </>
         ) : null}
 
-        <Divider />
+        <Section title={t('detail.steps')}>
+          {detail.steps.length > 0 ? (
+            <StepList steps={shown.steps} />
+          ) : (
+            <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
+          )}
+        </Section>
+
+        {shown.recipe.notes ? (
+          <Section title={t('detail.notes')}>
+            <Text variant="bodyLarge">{shown.recipe.notes}</Text>
+          </Section>
+        ) : null}
+        <GoodToKnow text={shown.recipe.goodToKnow ?? dishText} />
+
         <Section title={t('nutrition.title')}>
           <NutritionPanel
             inputs={nutritionInputs}
@@ -168,42 +351,54 @@ export default function RecipeDetailScreen() {
           <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
         </Section>
 
-        <Divider />
-        <Section title={t('detail.steps')}>
-          {detail.steps.length > 0 ? (
-            <Button
-              mode="contained"
-              icon="chef-hat"
-              style={styles.cookButton}
-              onPress={() =>
-                router.push({
-                  pathname: '/recipe/[id]/cook',
-                  params: { id: recipe.id, servings: String(servings) },
-                })
-              }
-              testID="start-cooking"
-            >
-              {t('cooking.start')}
-            </Button>
-          ) : null}
-          {detail.steps.length > 0 ? (
-            <StepList steps={detail.steps} />
-          ) : (
-            <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
-          )}
-        </Section>
-
-        {recipe.notes ? (
-          <>
-            <Divider />
-            <Section title={t('detail.notes')}>
-              <Text variant="bodyLarge">{recipe.notes}</Text>
-            </Section>
-          </>
-        ) : null}
-
-        <RecipeMoreInfo detail={detail} />
+        <RecipeMoreInfo detail={shown} />
       </ScrollView>
+
+      {detail.steps.length > 0 ? (
+        <BottomBar>
+          <Button
+            mode="contained"
+            icon="chef-hat"
+            style={styles.cookButton}
+            contentStyle={styles.cookContent}
+            onPress={() =>
+              router.push({
+                pathname: '/recipe/[id]/cook',
+                params: {
+                  id: recipe.id,
+                  servings: String(servings),
+                  ...(readIn ? { lang: readIn } : {}),
+                },
+              })
+            }
+            testID="start-cooking"
+          >
+            {t('cooking.start')}
+          </Button>
+        </BottomBar>
+      ) : null}
+
+      {shareOpen ? (
+        <ShareTextDialog
+          visible
+          view={{ ...view, detail }}
+          servings={servings}
+          nutritionInputs={nutritionInputs}
+          family={family}
+          onDismiss={() => setShareOpen(false)}
+          onTranslate={(to) => {
+            setShareOpen(false);
+            view.choose(to);
+            // Forget the last way back, so the same language opens the dialog again.
+            setReopened(null);
+            router.setParams({ share: undefined });
+            router.push({
+              pathname: '/recipe/[id]/translate',
+              params: { id: recipe.id, to, share: '1' },
+            });
+          }}
+        />
+      ) : null}
 
       {variantOpen ? (
         <VariantDialog
@@ -225,27 +420,6 @@ export default function RecipeDetailScreen() {
           }}
         />
       ) : null}
-
-      <ConfirmDialog
-        visible={confirmDelete}
-        title={t('detail.deleteTitle')}
-        body={
-          <>
-            <Text variant="bodyMedium">{t('detail.deleteBody', { title: recipe.title })}</Text>
-            {detail.variants.length > 0 ? (
-              <Text variant="bodyMedium">
-                {t('detail.deleteVariantsNote', { count: detail.variants.length })}
-              </Text>
-            ) : null}
-          </>
-        }
-        cancelLabel={t('detail.cancel')}
-        confirmLabel={t('detail.delete')}
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={onDelete}
-        destructive
-        confirmTestID="confirm-delete"
-      />
     </>
   );
 }
@@ -254,5 +428,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
-  cookButton: { alignSelf: 'flex-start' },
+  headerButton: { margin: 2 },
+  cookButton: { flex: 1 },
+  cookContent: { minHeight: 48 },
 });

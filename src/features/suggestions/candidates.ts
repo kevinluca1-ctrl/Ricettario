@@ -6,20 +6,33 @@ import type { RecipeFormValues } from '@/features/recipes/form';
 
 import type { Candidate } from './match';
 
-/** Form fields a dish can fill. */
-export const SUGGESTIBLE_FIELDS = [
-  'title',
-  'dishLocalName',
-  'cuisine',
-  'course',
-  'difficulty',
-  'prepMin',
-  'cookMin',
-  'origins',
-  'themeIds',
-] as const;
+/**
+ * Form fields that can hold a suggestion, by the area they are shown and decided in
+ * (ADR-0015): the user keeps or removes an area, or edits a single field.
+ */
+export const SUGGESTION_AREAS = {
+  basics: [
+    'title',
+    'description',
+    'servings',
+    'yieldNote',
+    'prepMin',
+    'cookMin',
+    'restMin',
+    'difficulty',
+  ],
+  kind: ['course', 'cuisine', 'tags', 'origins', 'themeIds', 'dishLocalName'],
+  ingredients: ['ingredients'],
+  steps: ['appliances', 'steps'],
+  notes: ['notes', 'goodToKnow'],
+} as const;
 
-export type SuggestibleField = (typeof SUGGESTIBLE_FIELDS)[number];
+export type SuggestionArea = keyof typeof SUGGESTION_AREAS;
+export type SuggestibleField = (typeof SUGGESTION_AREAS)[SuggestionArea][number];
+export const SUGGESTION_AREA_NAMES = Object.keys(SUGGESTION_AREAS) as SuggestionArea[];
+export const SUGGESTIBLE_FIELDS: readonly SuggestibleField[] = SUGGESTION_AREA_NAMES.flatMap(
+  (area): readonly SuggestibleField[] => SUGGESTION_AREAS[area],
+);
 export type SuggestibleValues = Pick<RecipeFormValues, SuggestibleField>;
 
 const text = (value: number | null) => (value === null ? '' : String(value));

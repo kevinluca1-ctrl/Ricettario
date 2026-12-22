@@ -98,6 +98,7 @@ export const recipeInputSchema = z
     cookMin: optionalNonNegativeInt,
     restMin: optionalNonNegativeInt,
     notes: optionalText,
+    goodToKnow: optionalText,
     sourceAttribution: optionalText,
     dishLocalName: optionalText,
     wikidataId: optionalWikidataId,

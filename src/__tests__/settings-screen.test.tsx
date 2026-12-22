@@ -25,13 +25,17 @@ it('switches the UI language and persists the choice', async () => {
   );
 
   expect(screen.getByText('Sprache')).toBeTruthy();
-  expect(screen.getByText('Systemsprache (Deutsch)')).toBeTruthy();
+  expect(screen.getByText('System (Deutsch)')).toBeTruthy();
 
+  await fireEvent.press(screen.getByTestId('settings-language'));
   await fireEvent.press(screen.getByTestId('language-it'));
 
   expect(screen.getByText('Lingua')).toBeTruthy();
   // The backup section follows the language too.
   expect(screen.getByText('Crea backup')).toBeTruthy();
-  expect(screen.getByText('Nessun backup creato finora.')).toBeTruthy();
+  expect(screen.getByText(/Nessun backup creato finora\./)).toBeTruthy();
   expect(await AsyncStorage.getItem(SETTING_KEYS.uiLanguage)).toBe('it');
+  // At the very bottom, in the chosen language.
+  expect(screen.getByTestId('settings-dedication')).toHaveTextContent(/Per mia madre Sabrina/);
+  expect(screen.getByTestId('settings-tour')).toBeTruthy();
 });

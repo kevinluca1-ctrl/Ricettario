@@ -1,0 +1,26 @@
+# Add a food to the shopping list, check it off without a price, move it to the stock.
+appId: app.ricettario
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-skip
+- tapOn: Vorrat
+- tapOn:
+    id: segment-shopping
+- tapOn:
+    id: shopping-add
+- inputText: Tomaten
+- tapOn:
+    id: shopping-add-button
+- hideKeyboard
+- assertVisible: Tomaten
+- tapOn: Tomaten
+- tapOn:
+    id: bought-save
+- tapOn:
+    id: shopping-move
+- tapOn:
+    id: segment-stock
+- assertVisible: Tomaten

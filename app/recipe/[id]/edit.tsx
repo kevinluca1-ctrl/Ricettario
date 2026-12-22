@@ -11,16 +11,20 @@ import { toFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
-import { spacing } from '@/theme';
 
+/**
+ * Edit a saved recipe. With `ai=1` (menu: "Fill in details with AI", ADR-0009) the form asks the
+ * AI right away; its answer fills only the empty fields, as suggestions, and nothing is saved
+ * before the user taps Save.
+ */
 export default function EditRecipeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, ai } = useLocalSearchParams<{ id: string; ai?: string }>();
   const { t } = useTranslation('recipes');
   const { language } = useLanguage();
   const db = useDb();
   const mutate = useDbMutation();
   // Read once: the form owns the values while editing.
-  const [initialValues] = useState(() => {
+  const [values] = useState(() => {
     const detail = getRecipe(db, id);
     return detail ? toFormValues(toRecipeInput(detail), language) : null;
   });
@@ -34,16 +38,16 @@ export default function EditRecipeScreen() {
     [mutate, id],
   );
 
-  if (!initialValues) {
+  if (!values) {
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge">{t('detail.notFound')}</Text>
       </View>
     );
   }
-  return <RecipeForm initialValues={initialValues} onSubmit={onSubmit} />;
+  return <RecipeForm initialValues={values} autoFill={ai === '1'} onSubmit={onSubmit} />;
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

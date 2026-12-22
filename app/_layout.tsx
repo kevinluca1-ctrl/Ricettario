@@ -8,7 +8,13 @@ import { PaperProvider } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { DatabaseProvider } from '@/db/DatabaseProvider';
+import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
+import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
+import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
+import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
+import { TrashHost } from '@/features/trash/TrashHost';
+import { WelcomeGate } from '@/features/welcome/WelcomeGate';
 import { useThumbnailBackfill } from '@/features/photos/useThumbnailBackfill';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
@@ -32,6 +38,7 @@ function RootLayout() {
     (async () => {
       const preference = await loadLanguagePreference();
       const language = await initI18n(preference);
+      await warmUpDatabase();
       if (active) setBoot({ preference, language });
     })();
     return () => {
@@ -60,22 +67,55 @@ function RootLayout() {
 
 function AppStack() {
   const { t } = useTranslation('recipes');
+  const { t: tp } = useTranslation('pantry');
+  const { t: tc } = useTranslation();
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.surface },
-        headerTintColor: theme.colors.onSurface,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
-      <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
-      <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
-      <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
-    </Stack>
+    <>
+      <ShareIntentBridge />
+      <AutoBackupWatcher />
+      <NameTranslationWatcher />
+      <WelcomeGate />
+      <TrashHost />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: theme.colors.background },
+          headerTintColor: theme.colors.onSurface,
+          headerShadowVisible: false,
+          headerTitleStyle: { fontWeight: '600', fontSize: 18 },
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="tour" options={{ title: '' }} />
+        <Stack.Screen name="recipe/new" options={{ title: t('form.newTitle') }} />
+        <Stack.Screen name="recipe/import" options={{ title: t('import.title') }} />
+        <Stack.Screen name="recipe/recognize" options={{ title: t('recognize.title') }} />
+        <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
+        <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
+        <Stack.Screen name="recipe/[id]/edit" options={{ title: t('form.editTitle') }} />
+        <Stack.Screen name="recipe/[id]/optimize" options={{ title: t('optimize.title') }} />
+        <Stack.Screen name="recipe/[id]/illustrate" options={{ title: t('illustrate.title') }} />
+        <Stack.Screen name="recipe/[id]/translate" options={{ title: '' }} />
+        <Stack.Screen name="recipe/[id]/diet" options={{ title: t('dietVariant.title') }} />
+        <Stack.Screen name="recipe/[id]/family" options={{ title: t('family.title') }} />
+        <Stack.Screen name="recipe/[id]/pantry" options={{ title: tp('check.title') }} />
+        <Stack.Screen name="pantry/scan" options={{ title: tp('scan.title') }} />
+        <Stack.Screen name="pantry/prices" options={{ title: tp('prices.title') }} />
+        <Stack.Screen name="pantry/foods" options={{ title: tp('foods.title') }} />
+        <Stack.Screen name="pantry/homes" options={{ title: tp('homes.title') }} />
+        <Stack.Screen name="trash" options={{ title: tc('trash.title') }} />
+        <Stack.Screen name="privacy" options={{ title: tc('privacy.title') }} />
+        <Stack.Screen name="pantry/dictate" options={{ title: tp('dictate.title') }} />
+        <Stack.Screen name="pantry/shelf" options={{ title: tp('shelf.title') }} />
+        <Stack.Screen name="discover/[kind]/[id]" options={{ title: '' }} />
+        <Stack.Screen name="discover/dish/[id]" options={{ title: '' }} />
+        <Stack.Screen name="pantry/receipt" options={{ title: tp('receipt.title') }} />
+        <Stack.Screen name="recipe/[id]/cook" options={{ title: t('cooking.title') }} />
+      </Stack>
+    </>
   );
 }
 

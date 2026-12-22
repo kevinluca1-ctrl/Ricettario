@@ -1,0 +1,374 @@
+// Share or export: text for a chat, a PDF or a Word file, in the language and with the optional
+// blocks the user picks, handed to the system share sheet.
+import { useMemo, useState } from 'react';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Button, HelperText, Switch, Text } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import type { RecipeDetail } from '@/db/repositories/recipes';
+import type { FamilyView } from '@/db/repositories/families';
+import { alsoKnownAs as familyNames } from '@/db/repositories/families';
+import { localizedName } from '@/db/repositories/ingredients';
+import { useAtlas } from '@/features/atlas/useAtlas';
+import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { listDietDefinitions } from '@/db/repositories/nutrition';
+import { classifyDiets, type DietInput } from '@/features/diets/classifyDiets';
+import { translateDetail } from '@/features/translation/recipeTexts';
+import type { RecipeView } from '@/features/translation/useRecipeView';
+import { usePreferences } from '@/features/preferences/PreferencesProvider';
+import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { spacing } from '@/theme';
+import { BottomSheet, Chip, Segmented } from '@/ui';
+
+import { buildRecipeExport } from '../buildExport';
+import { coverFor, renderPdf, shareDocx, sharePdf } from '../pdf';
+import {
+  PDF_THEMES,
+  recipeToHtml,
+  type PdfFont,
+  type PdfStyle,
+  type PdfTheme,
+} from '../recipeHtml';
+import { exportLabels, exportRecipeWords } from '../labels';
+import { recipeToDocx } from '../recipeDocx';
+import { recipeToText } from '../recipeText';
+
+type Props = {
+  visible: boolean;
+  /** The recipe with its translations; the language it is read in is the first choice. */
+  view: RecipeView & { detail: RecipeDetail };
+  servings: number;
+  nutritionInputs: readonly DietInput[];
+  family: FamilyView | null;
+  onDismiss: () => void;
+  /** Opens the translation of the recipe into this language. */
+  onTranslate: (language: Language) => void;
+  /** Replaces the system share sheet (tests). */
+  share?: (message: string) => Promise<unknown>;
+  /** Replaces PDF creation and sharing (tests); gets the page and the recipe title. */
+  makePdf?: (html: string, title: string) => Promise<void>;
+  /** Replaces sharing the Word file (tests). */
+  makeDocx?: (bytes: Uint8Array, title: string) => Promise<void>;
+};
+
+type Format = 'text' | 'pdf' | 'docx';
+
+const FONT_CHOICES: readonly (PdfFont | null)[] = [null, 'serif', 'sans'];
+const ACCENTS: readonly (string | null)[] = [
+  null,
+  '#8a3b12',
+  '#0b6e6e',
+  '#a4452c',
+  '#3d5a80',
+  '#5b4b8a',
+];
+
+export function ShareTextDialog({
+  visible,
+  view,
+  servings,
+  nutritionInputs,
+  family,
+  onDismiss,
+  onTranslate,
+  share = (message) => Share.share({ message }),
+  makePdf,
+  makeDocx = shareDocx,
+}: Props) {
+  const { t } = useTranslation('export');
+  const { t: tc } = useTranslation();
+  const { language: uiLanguage } = useLanguage();
+  const { unitSystem } = usePreferences();
+  const { places } = useAtlas();
+  const [language, setLanguage] = useState<Language>(view.language ?? uiLanguage);
+  const original = view.detail;
+  const texts = view.translations.find((row) => row.language === language)?.texts;
+  // Rendered only with a recipe; the first form is what the hook always has.
+  const detail = useMemo(
+    () => (texts && language !== view.original ? translateDetail(original, texts) : original),
+    [language, original, texts, view.original],
+  );
+  const translated = view.languages.find((row) => row.language === language);
+  const gap =
+    language === view.original || translated?.missing === 0
+      ? null
+      : translated
+        ? t('incomplete')
+        : view.original
+          ? t('notTranslated', { language: tc(`language.${view.original}`) })
+          : t('unknownLanguage');
+  const [goodToKnow, setGoodToKnow] = useState(false);
+  const [macros, setMacros] = useState(true);
+  const [origin, setOrigin] = useState(true);
+  const [aka, setAka] = useState(true);
+  const [diets, setDiets] = useState(true);
+  const [format, setFormat] = useState<Format>('text');
+  const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
+  const [pdfStyle, setPdfStyle] = useState<PdfStyle>({
+    theme: 'classic',
+    accent: null,
+    font: null,
+  });
+  const [withPhoto, setWithPhoto] = useState(true);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
+
+  const exported = useMemo(() => {
+    const words = exportRecipeWords(language);
+    const primary = detail.origins.find((o) => o.role === 'primary') ?? detail.origins[0];
+    const place = primary ? places.byId.get(primary.placeId) : undefined;
+    const fits = diets
+      ? classifyDiets(dietRules, nutritionInputs, detail.recipe.servingsBase)
+          .filter((result) => result.status === 'compliant')
+          .flatMap((result) => dietRules.find((rule) => rule.id === result.dietId) ?? [])
+      : [];
+    return buildRecipeExport(detail, {
+      diets: fits.map((rule) => localizedName(rule.names, language)),
+      language,
+      servings,
+      unitSystem,
+      ...words,
+      macros,
+      origin,
+      alsoKnownAs: aka,
+      nutritionInputs,
+      originName: place ? localizedName(place.names, language) : null,
+      alsoKnownAsNames: family ? familyNames(family, original.recipe) : [],
+      goodToKnow,
+    });
+  }, [
+    aka,
+    detail,
+    dietRules,
+    diets,
+    family,
+    goodToKnow,
+    language,
+    macros,
+    nutritionInputs,
+    origin,
+    original,
+    places,
+    servings,
+    unitSystem,
+  ]);
+
+  const labels = exportLabels(language, detail.recipe.difficulty);
+  const text = recipeToText(exported, labels);
+
+  const createFile = async () => {
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const cover = withPhoto ? await coverFor(detail) : null;
+      const { title } = detail.recipe;
+      if (format === 'docx') {
+        await makeDocx(await recipeToDocx(exported, labels, pdfStyle, cover), title);
+      } else {
+        const html = recipeToHtml(exported, labels, pdfStyle, cover);
+        if (makePdf) await makePdf(html, title);
+        else await sharePdf(await renderPdf(html), title);
+      }
+      onDismiss();
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
+  return (
+    <BottomSheet
+      visible={visible}
+      onDismiss={onDismiss}
+      title={t('title')}
+      footer={
+        format === 'text' ? (
+          <Button
+            mode="contained"
+            icon="share-variant-outline"
+            onPress={() => {
+              void share(text);
+              onDismiss();
+            }}
+            testID="share-text-send"
+          >
+            {t('share')}
+          </Button>
+        ) : (
+          <Button
+            mode="contained"
+            icon="file-export-outline"
+            onPress={() => void createFile()}
+            loading={pdfBusy}
+            disabled={pdfBusy}
+            testID="share-file"
+          >
+            {t(format === 'pdf' ? 'pdf.create' : 'docx.create')}
+          </Button>
+        )
+      }
+    >
+      <View style={styles.content}>
+        <Segmented
+          value={format}
+          onChange={setFormat}
+          options={[
+            { value: 'text', label: t('format.text'), testID: 'share-format-text' },
+            { value: 'pdf', label: t('format.pdf'), testID: 'share-format-pdf' },
+            { value: 'docx', label: t('format.docx'), testID: 'share-format-docx' },
+          ]}
+        />
+        <Text variant="labelMedium">{t('language')}</Text>
+        <View style={styles.chips}>
+          {SUPPORTED_LANGUAGES.map((code) => (
+            <Chip
+              key={code}
+              selected={language === code}
+              onPress={() => setLanguage(code)}
+              testID={`share-language-${code}`}
+            >
+              {tc(`language.${code}`)}
+            </Chip>
+          ))}
+        </View>
+        {gap ? (
+          <View style={styles.gap} testID="share-not-translated">
+            <Text variant="bodySmall">{gap}</Text>
+            <Button
+              icon="translate"
+              onPress={() => onTranslate(language)}
+              style={styles.start}
+              testID="share-translate"
+            >
+              {t('translateFirst')}
+            </Button>
+          </View>
+        ) : null}
+        <Text variant="labelMedium">{t('include')}</Text>
+        <IncludeRow
+          label={t('macros')}
+          value={macros}
+          onChange={setMacros}
+          testID="share-include-macros"
+        />
+        {detail.recipe.goodToKnow ? (
+          <IncludeRow
+            label={t('goodToKnow')}
+            value={goodToKnow}
+            onChange={setGoodToKnow}
+            testID="share-include-good-to-know"
+          />
+        ) : null}
+        <IncludeRow
+          label={t('origin')}
+          value={origin}
+          onChange={setOrigin}
+          testID="share-include-origin"
+        />
+        <IncludeRow
+          label={t('alsoKnownAs')}
+          value={aka}
+          onChange={setAka}
+          testID="share-include-aka"
+        />
+        <IncludeRow
+          label={t('diets')}
+          value={diets}
+          onChange={setDiets}
+          testID="share-include-diets"
+        />
+        {format === 'text' ? (
+          <Text variant="bodySmall">{t('copyHint')}</Text>
+        ) : (
+          <>
+            <Text variant="labelMedium">{t('pdf.theme.label')}</Text>
+            <View style={styles.chips}>
+              {PDF_THEMES.map((theme: PdfTheme) => (
+                <Chip
+                  key={theme}
+                  selected={pdfStyle.theme === theme}
+                  onPress={() => setPdfStyle((current) => ({ ...current, theme }))}
+                  testID={`pdf-theme-${theme}`}
+                >
+                  {t(`pdf.theme.${theme}`)}
+                </Chip>
+              ))}
+            </View>
+            <Text variant="labelMedium">{t('pdf.colorLabel')}</Text>
+            <View style={styles.chips}>
+              {ACCENTS.map((accent, index) => (
+                <Pressable
+                  key={accent ?? 'theme'}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    accent ? t('pdf.colorOption', { index }) : t('pdf.colorDefault')
+                  }
+                  accessibilityState={{ selected: pdfStyle.accent === accent }}
+                  onPress={() => setPdfStyle((current) => ({ ...current, accent }))}
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: accent ?? '#ffffff' },
+                    pdfStyle.accent === accent && styles.swatchSelected,
+                  ]}
+                  testID={`pdf-color-${index}`}
+                />
+              ))}
+            </View>
+            <Text variant="labelMedium">{t('pdf.font.label')}</Text>
+            <View style={styles.chips}>
+              {FONT_CHOICES.map((font) => (
+                <Chip
+                  key={font ?? 'theme'}
+                  selected={pdfStyle.font === font}
+                  onPress={() => setPdfStyle((current) => ({ ...current, font }))}
+                  testID={`pdf-font-${font ?? 'theme'}`}
+                >
+                  {font ? t(`pdf.font.${font}`) : t('pdf.font.themeDefault')}
+                </Chip>
+              ))}
+            </View>
+            <IncludeRow
+              label={t('pdf.photo')}
+              value={withPhoto}
+              onChange={setWithPhoto}
+              testID="pdf-photo"
+            />
+            {pdfFailed ? <HelperText type="error">{t('pdf.failed')}</HelperText> : null}
+          </>
+        )}
+      </View>
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: spacing.sm, padding: spacing.md },
+  swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
+  swatchSelected: { borderWidth: 3, borderColor: '#000' },
+  gap: { gap: 4 },
+  start: { alignSelf: 'flex-start' },
+  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  switchLabel: { flex: 1 },
+});
+
+function IncludeRow({
+  label,
+  value,
+  onChange,
+  testID,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  testID: string;
+}) {
+  return (
+    <View style={styles.switchRow}>
+      <Text style={styles.switchLabel}>{label}</Text>
+      <Switch value={value} onValueChange={onChange} testID={testID} />
+    </View>
+  );
+}

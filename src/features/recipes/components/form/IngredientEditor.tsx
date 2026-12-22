@@ -11,6 +11,7 @@ import { useRecipeFormat } from '../../useRecipeFormat';
 import { GroupDialog } from '../GroupDialog';
 import { IngredientDialog } from '../IngredientDialog';
 import { ReorderSheet } from '../ReorderSheet';
+import { SuggestIngredientsDialog } from '../SuggestIngredientsDialog';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 type IngredientEditing =
@@ -66,18 +67,24 @@ export function IngredientEditor({
   onChange,
   error,
   servings,
+  title,
+  stepTexts,
 }: {
   rows: IngredientFormRow[];
   onChange: (rows: IngredientFormRow[]) => void;
   error: string | undefined;
   /** Current servings of the recipe, or null while the field is empty or invalid. */
   servings: number | null;
+  /** For "Suggest ingredients with AI": what the model is told about the dish. */
+  title: string;
+  stepTexts: string[];
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const label = useIngredientLabel();
   const [editing, setEditing] = useState<IngredientEditing>(null);
   const [reordering, setReordering] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
 
   const saveRow = (row: IngredientFormRow) => {
     if (editing?.index === null || editing === null) onChange([...rows, row]);
@@ -105,6 +112,7 @@ export function IngredientEditor({
         rows.map((item, index) => (
           <Pressable
             key={item.key}
+            accessibilityRole="button"
             onPress={() =>
               setEditing(
                 item.kind === 'group'
@@ -137,7 +145,26 @@ export function IngredientEditor({
         >
           {t('form.addGroup')}
         </Button>
+        {rows.length > 0 ? (
+          <Button
+            mode="outlined"
+            icon="creation-outline"
+            testID="suggest-ingredients"
+            onPress={() => setSuggesting(true)}
+          >
+            {t('suggestIngredients.button')}
+          </Button>
+        ) : null}
       </View>
+      <SuggestIngredientsDialog
+        visible={suggesting}
+        title={title}
+        servings={servings}
+        steps={stepTexts}
+        existing={rows.flatMap((row) => (row.kind === 'ingredient' ? [row.rawText] : []))}
+        onAdd={(added) => onChange([...rows, ...added])}
+        onDismiss={() => setSuggesting(false)}
+      />
 
       <IngredientDialog
         item={editing?.kind === 'ingredient' ? editing.item : undefined}

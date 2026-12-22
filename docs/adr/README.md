@@ -1,0 +1,26 @@
+# Decision records
+
+Numbered globally, one file per decision. Status: Accepted, Proposed or Superseded. To reverse a decision, add a new record that says so; do not edit history.
+
+| #    | Decision                                                                                                                                       | Status   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 0001 | [Local sqlite is the source of truth](0001-local-sqlite-is-the-source-of-truth.md)                                                             | Accepted |
+| 0002 | [Ai only through one edge function and one client](0002-ai-only-through-one-edge-function-and-one-client.md)                                   | Accepted |
+| 0003 | [Ai never produces final numbers](0003-ai-never-produces-final-numbers.md)                                                                     | Accepted |
+| 0004 | [Variants are new linked recipes](0004-variants-are-new-linked-recipes.md)                                                                     | Accepted |
+| 0005 | [Supplied data wins enrichment fills gaps](0005-supplied-data-wins-enrichment-fills-gaps.md)                                                   | Accepted |
+| 0006 | [A source category is not a course](0006-a-source-category-is-not-a-course.md)                                                                 | Accepted |
+| 0007 | [Sync is replay with parked conflicts](0007-sync-is-replay-with-parked-conflicts.md)                                                           | Proposed |
+| 0008 | [Ingredient identity is a spelling pointing at an ingredient](0008-ingredient-identity-is-a-spelling-pointing-at-an-ingredient.md)             | Accepted |
+| 0009 | [Ai after saving fills gaps on a saved recipe](0009-ai-after-saving-fills-gaps-on-a-saved-recipe.md)                                           | Accepted |
+| 0010 | [Basic AI modes run on a free provider chosen per mode](0010-basic-ai-modes-run-on-a-free-provider-chosen-per-mode.md)                         | Proposed |
+| 0011 | [Step illustrations are labelled drawings from the same function](0011-step-illustrations-are-labelled-drawings-from-the-same-function.md)     | Accepted |
+| 0012 | [Barcodes are global and are looked up in Open Food Facts](0012-barcodes-are-global-and-looked-up-in-open-food-facts.md)                       | Accepted |
+| 0013 | [Receipts are read by AI as a draft and household items are opt-in](0013-receipts-are-read-by-ai-as-a-draft-and-household-items-are-opt-in.md) | Accepted |
+| 0014 | [Automatic backup writes one file the user chose](0014-automatic-backup-writes-one-file-the-user-chose.md)                                     | Accepted |
+| 0015 | [One start for every new recipe](0015-one-start-for-every-new-recipe.md)                                                                       | Accepted |
+| 0016 | [Recipes and own ingredients in every language](0016-recipes-and-own-ingredients-in-every-language.md)                                         | Accepted |
+| 0017 | [Step images are described scenes, checked for writing](0017-step-images-are-described-scenes-checked-for-writing.md)                          | Accepted |
+| 0018 | [Deleted things move whole into the bin](0018-deleted-things-move-whole-into-the-bin.md)                                                       | Accepted |
+| 0019 | [Homes hold storage places](0019-homes-hold-storage-places.md)                                                                                 | Accepted |
+| 0020 | [Dictation separates what was said from what the AI added](0020-dictation-separates-said-from-added.md)                                        | Accepted |

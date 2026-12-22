@@ -7,13 +7,10 @@
     "title": "Settings",
     "language": {
       "title": "Language",
-      "description": "Choose the language of the app. System follows your phone.",
-      "system": "System language",
-      "systemCurrent": "System language ({{language}})"
+      "systemCurrent": "System ({{language}})"
     },
     "backup": {
-      "title": "Backup",
-      "description": "Save all recipes, photos and your own entries in one ZIP file, e.g. to Google Drive or your computer. Restoring replaces the whole archive.",
+      "description": "All recipes, photos and your own entries in one ZIP file, e.g. for Google Drive or your computer.",
       "export": "Create backup",
       "exporting": "Creating backup…",
       "exported": "Backup created: {{recipes}} recipes, {{photos}} photos.",
@@ -34,12 +31,20 @@
         "damaged": "The backup is damaged. Nothing was changed.",
         "missingImage": "A photo is missing. Nothing was changed.",
         "unknown": "Something went wrong. Nothing was changed."
-      }
+      },
+      "dataTitle": "Your data",
+      "restoreHint": "Replaces everything now in the app. You are asked first."
     },
     "about": {
       "title": "About and sources",
       "nutrition": "Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table. Both licensed CC BY 4.0. Values were matched to the app's ingredients; some are close substitutes.",
-      "version": "Version {{version}}"
+      "version": "Version {{version}}",
+      "barcodes": "Product data for barcodes: Open Food Facts, open data under the Open Database License (ODbL).",
+      "tour": "Tour of the app",
+      "tourDescription": "All features in twelve short steps",
+      "dedication": "For my mother Sabrina",
+      "dedicationBody": "I vibe-coded this app with love for her.",
+      "photos": "Welcome photos: Unsplash. Logo based on Oleo Script (SIL Open Font License)."
     },
     "display": {
       "title": "Display",
@@ -47,12 +52,105 @@
       "wwPointsDescription": "Adds an estimate of WW points (SmartPoints formula) to the nutrition values of each recipe.",
       "units": "Units",
       "metric": "Metric (g, ml)",
-      "imperial": "Imperial (oz, lb, fl oz, cups)"
+      "imperial": "Imperial (oz, cups)"
     },
     "online": {
       "title": "Online",
       "suggestions": "Online suggestions",
-      "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else."
+      "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
+      "aiOnImport": "AI details on import",
+      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance.",
+      "speechService": "The phone's speech service",
+      "speechServiceDescription": "For dictating when the phone cannot recognize the language itself. The service may send the audio to its provider."
+    },
+    "account": {
+      "title": "Account (optional)",
+      "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
+      "email": "Email address",
+      "send": "Send sign-in link",
+      "sent": "Link sent. Open it on this phone, or type the code from the email below.",
+      "signedIn": "Signed in as {{email}}",
+      "signOut": "Sign out",
+      "linkFailed": "The link did not work. It may have expired. Ask for a new one.",
+      "back": "Back to settings",
+      "errors": {
+        "unavailable": "Sign-in is not available for this address.",
+        "invalid_email": "Enter a valid email address.",
+        "rate_limited": "Too many requests. Try again in a few minutes.",
+        "offline": "No connection. Try again later."
+      },
+      "code": "Code from the email",
+      "codeWrong": "The code is wrong or has expired. Ask for a new one.",
+      "verify": "Sign in with the code"
+    },
+    "photos": {
+      "summary": "{{total}} photos. Waiting for a list thumbnail: {{pending}}. Thumbnail file missing: {{thumbs}}. Photo file missing: {{photos}}.",
+      "check": "Check photos",
+      "repair": "Repair thumbnails",
+      "repaired": "Done. Missing thumbnails are made again in the background.",
+      "fine_one": "{{count}} photo, all fine.",
+      "fine_other": "{{count}} photos, all fine."
+    },
+    "shopping": {
+      "title": "Shopping",
+      "askPrice": "Ask for the price when checking off",
+      "askPriceDescription": "When you check something off you can note price and store, or skip it. This gives you the cost of your recipes.",
+      "region": "Barcode region",
+      "regionDescription": "Which product names the scanner prefers. A barcode is the same in every country, so any pack can be scanned.",
+      "household": "Track household items",
+      "householdDescription": "Cleaning products, toilet paper and other non-food things you use up. Shown in their own section. Lasting goods like tools are always ignored.",
+      "prices": "Prices and stores",
+      "pricesDescription": "Everything noted so far, and which stores are offered"
+    },
+    "diet": {
+      "title": "Your diet",
+      "diets": "Diets I follow",
+      "allergens": "Allergens to avoid",
+      "none": "Nothing chosen",
+      "done": "Done",
+      "dietNote": "The recipe list and Discover then only show what fits every chosen diet. You can remove the filter in the list at any time.",
+      "allergenNote": "Hides recipes whose linked ingredients contain these allergens. The app cannot check ingredients that are not linked. With an allergy, always check yourself."
+    },
+    "autoBackup": {
+      "title": "Automatic backup",
+      "off": "Off",
+      "offHint": "Keeps one file in Google Drive or another cloud up to date.",
+      "notYet": "Not backed up yet.",
+      "savedAt": "Last saved: {{date}}",
+      "every": {
+        "day": "Daily",
+        "week": "Weekly"
+      },
+      "when": "Runs when you open the app and something has changed. All photos are uploaded each time, so weekly uses less data if you have many.",
+      "now": "Back up now",
+      "works": "Saved and checked.",
+      "chooseOther": "Choose another file",
+      "stop": "Turn off",
+      "intro": "You choose a backup file once and the app keeps it up to date. Its content is replaced each time.",
+      "step1": "1. Create the file",
+      "step1Body": "In the next window, save it to Google Drive or another cloud and wait until it is uploaded.",
+      "create": "Create file",
+      "step2": "2. Choose the file",
+      "step2Body": "In the file window open the menu, then Drive, and tap {{file}}. The app writes a backup right away as a test.",
+      "choose": "Choose file",
+      "privacy": "The file is not encrypted. Anyone with access to your cloud account can read it.",
+      "replace": "Replace anyway",
+      "replaceTitle": "Replace the backup?",
+      "replaceBody_one": "The file holds {{count}} recipe, the app far fewer. Afterwards the file holds only what is in the app now.",
+      "replaceBody_other": "The file holds {{count}} recipes, the app far fewer. Afterwards the file holds only what is in the app now.",
+      "problems": {
+        "unreachable": {
+          "short": "The last backup did not work.",
+          "help": "The file could not be written. Check your connection and whether the file still exists, or choose it again."
+        },
+        "shrunk": {
+          "short": "Paused: the backup holds more than the app.",
+          "help_one": "The file holds {{count}} recipe, the app far fewer. After a new installation, use \"Restore from backup\" first.",
+          "help_other": "The file holds {{count}} recipes, the app far fewer. After a new installation, use \"Restore from backup\" first."
+        }
+      },
+      "failedNotice": "The automatic backup did not work.",
+      "look": "Look"
     }
   },
   "language": {
@@ -66,6 +164,118 @@
   },
   "tabs": {
     "recipes": "Recipes",
-    "settings": "Settings"
+    "settings": "Settings",
+    "pantry": "Pantry",
+    "discover": "Discover"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "entry": "What stays on the phone and what does not",
+    "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
+    "phone": {
+      "title": "On your phone",
+      "body": "Recipes, photos, stock, shopping list, prices and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app. What you delete stays in the recycle bin for 30 days."
+    },
+    "account": {
+      "title": "Sign-in (optional)",
+      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address and a count of AI calls (kind and time, no content)."
+    },
+    "ai": {
+      "title": "AI features",
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+    },
+    "speech": {
+      "title": "Dictating",
+      "body": "If the language is installed on the phone, your voice is recognized only there. Otherwise the phone's speech service does it, which may send the audio to its provider, for example Google. The app asks once first, and you can switch it off again in Settings. Ricettario stores no audio."
+    },
+    "lookups": {
+      "title": "Looking things up online",
+      "body": "Wikidata and Wikimedia Commons get the dish name you type, Wikimedia Commons and Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
+    },
+    "crash": {
+      "title": "Crash reports",
+      "body": "Only in versions where Sentry is set up: technical details of the error, without names, recipes or screenshots."
+    },
+    "control": {
+      "title": "You decide",
+      "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. The account is deleted by the person who gave you the app."
+    }
+  },
+  "select": {
+    "action": "Select",
+    "end": "End selection",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "all": "All",
+    "share": "Share",
+    "delete": "Delete",
+    "favorite": "Favorite",
+    "toList": "Add to list",
+    "move": "Move",
+    "tick": "Tick off",
+    "unfavorite": "Unfavorite"
+  },
+  "trash": {
+    "title": "Recycle bin",
+    "entry": "Bring back what you deleted in the last 30 days",
+    "intro": "Deleted things stay here for {{days}} days and are then removed for good. Press and hold to select several.",
+    "emptyTitle": "The recycle bin is empty",
+    "emptyBody": "What you delete stays here for {{days}} days and can be brought back.",
+    "kinds": {
+      "recipe": "Recipe",
+      "stock": "Pantry",
+      "shopping": "Shopping list",
+      "photo": "Photo",
+      "food": "Own ingredient",
+      "store": "Shop",
+      "price": "Price",
+      "home": "Home",
+      "place": "Storage place"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "restore": "Restore",
+    "restored_one": "{{count}} item restored",
+    "restored_other": "{{count}} items restored",
+    "notRestored_one": "{{count}} item stays here because what it belonged to is deleted too. Restore that first.",
+    "notRestored_other": "{{count}} items stay here because what they belonged to is deleted too. Restore that first.",
+    "emptyAll": "Empty the recycle bin",
+    "purge": "Delete for good",
+    "purgeTitle_one": "Delete {{count}} item for good?",
+    "purgeTitle_other": "Delete {{count}} items for good?",
+    "purgeBody": "This cannot be undone.",
+    "confirmOne": "Delete \"{{name}}\"?",
+    "confirm_one": "Delete {{count}} item?",
+    "confirm_other": "Delete {{count}} items?",
+    "confirmBody": "Goes to the recycle bin and can be brought back for {{days}} days.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "undo": "Undo",
+    "moved_one": "{{count}} item in the recycle bin",
+    "moved_other": "{{count}} items in the recycle bin"
+  },
+  "speech": {
+    "start": "Speak",
+    "more": "Keep speaking",
+    "stop": "Done",
+    "listening": "Listening ...",
+    "noModule": "Speaking needs the new version of the app. You can type the text or use the microphone of your keyboard.",
+    "openSettings": "Open settings",
+    "downloading": "The language is being downloaded. Then tap Speak again.",
+    "problems": {
+      "permission": "This needs permission to use the microphone.",
+      "unavailable": "This phone has no speech recognition. Type the text in.",
+      "network": "Speech recognition needs internet here. The text so far stays.",
+      "language": "Speech recognition on this phone does not know this language.",
+      "failed": "Listening did not work. Try again."
+    },
+    "service": {
+      "title": "Allow speech recognition?",
+      "body": "This language is not downloaded for offline recognition on this phone. The phone's speech service may send the recording to its provider, for example Google. Ricettario stores no audio.",
+      "downloadBody": "Or download the language, then everything stays on the phone.",
+      "cancel": "Cancel",
+      "download": "Download language",
+      "allow": "Allow"
+    }
   }
 }

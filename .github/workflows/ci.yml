@@ -22,7 +22,8 @@ jobs:
       - name: Bench budgets (docs/ENGINEERING.md section 5)
         run: npm run bench -- --ci
         env:
-          # Budgets are set on a Mac; shared CI runners are about half as fast.
+          # Budgets are set on a Mac; shared CI runners are at best half as fast. The bench
+          # measures the machine itself and scales further when it is slower than that.
           BENCH_BUDGET_FACTOR: '2'
       - name: Android bundle
         run: npx expo export --platform android --output-dir "$RUNNER_TEMP/ricettario-export"

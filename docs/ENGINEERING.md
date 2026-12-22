@@ -123,7 +123,7 @@ phone is roughly 3 to 5 times slower):
 
 ### D. Tooling and process
 
-- **Development build** with EAS (`eas build --profile development`), installed once on the
+- **Development build** with EAS (`npx eas-cli build --profile development`), installed once on the
   phone; Expo Go stays possible for quick checks while we only use Expo Go modules.
 - **Sentry** (`@sentry/react-native`) for crash and performance reports from the phone, without
   personal data.
@@ -157,8 +157,9 @@ and import) follows 2.5 and needs the development build for the share intent.
 ## 5. Performance budgets
 
 Measured by `npm run bench` on the 300-recipe archive (Mac, Node). CI fails above budget.
-Each timing is the median of five batch averages. CI runs the bench with
-`BENCH_BUDGET_FACTOR=2` because shared runners are slower than a Mac; the 0 ms row is
+Each timing is the median of five batch averages. The bench first
+times a fixed piece of work without app code (1.1 ms on the Mac) and stretches the budgets by how
+much slower the machine is: at least `BENCH_BUDGET_FACTOR` (2 in CI), at most 4. The 0 ms row is
 checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
 
 | Operation                                               | Budget |
@@ -170,3 +171,18 @@ checked by `src/__tests__/db-query-invalidation.test.tsx` instead of a timing.
 
 On the phone (release build): list scroll at 60 fps with 300 recipes, recipe opens in under
 300 ms, keyboard input never drops characters.
+
+## Definition of done
+
+A change is done when all of these pass, and the commit says so only after they have:
+
+1. `npm run lint`, `npm run typecheck`, `npm run format:check`.
+2. `node scripts/sync-functions.mjs` leaves no diff (shared AI files copied to the function).
+3. `npm test`, with a test for every new behaviour and a regression test for every bug found on the phone.
+4. `npx expo export --platform android` builds.
+5. New UI text exists in de, en and it, without an em dash.
+6. New words are in `CONTEXT.md`; a decision that someone could later question is a record in `docs/adr/`.
+7. `docs/STATUS.md` is updated at the end of the session.
+
+Boundaries the linter enforces: no `any`, no literal UI strings, and the AI Edge Function is
+called only from `src/features/import/ai/aiClient.ts` and `mealDbClient.ts` (ADR-0002).

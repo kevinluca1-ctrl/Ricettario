@@ -1,0 +1,71 @@
+{
+  "menu": "Condividi o esporta",
+  "title": "Condividi o esporta",
+  "language": "Lingua del testo",
+  "include": "Includi",
+  "macros": "Valori nutrizionali per porzione",
+  "origin": "Origine",
+  "alsoKnownAs": "Noto anche come",
+  "share": "Condividi",
+  "copyHint": "Il testo si apre nel menu di condivisione, per esempio per WhatsApp.",
+  "labels": {
+    "servings_one": "{{count}} porzione",
+    "servings_other": "{{count}} porzioni",
+    "ingredients": "Ingredienti",
+    "method": "Procedimento",
+    "tip": "Consiglio",
+    "createdWith": "Creato con Ricettario",
+    "perPortion": "Per porzione",
+    "kcal": "kcal",
+    "protein": "proteine",
+    "carbs": "carboidrati",
+    "fat": "grassi",
+    "source": "Fonte",
+    "alsoKnownAs": "Noto anche come",
+    "optional": "facoltativo",
+    "shoppingTitle": "Lista della spesa",
+    "minutes": "{{count}} min",
+    "goodToKnow": "Buono a sapersi"
+  },
+  "pdf": {
+    "theme": {
+      "label": "Aspetto",
+      "classic": "Classico",
+      "modern": "Moderno",
+      "rustic": "Rustico"
+    },
+    "colorLabel": "Colore",
+    "colorOption": "Colore {{index}}",
+    "colorDefault": "Colore dell'aspetto",
+    "font": {
+      "label": "Carattere",
+      "themeDefault": "Dell'aspetto",
+      "serif": "Con grazie",
+      "sans": "Semplice"
+    },
+    "photo": "Foto di copertina",
+    "create": "Crea PDF",
+    "failed": "Impossibile creare il file."
+  },
+  "format": {
+    "text": "Testo",
+    "pdf": "PDF",
+    "docx": "Word"
+  },
+  "diets": "Diete adatte",
+  "docx": {
+    "create": "Crea file Word"
+  },
+  "notTranslated": "Il testo della ricetta è solo in {{language}}. Condividendo così, sono tradotti solo titoli e unità.",
+  "incomplete": "Alcuni testi non sono ancora tradotti in questa lingua.",
+  "unknownLanguage": "La ricetta non ha ancora una traduzione in questa lingua.",
+  "translateFirst": "Prima traduci",
+  "goodToKnow": "Buono a sapersi",
+  "collection": {
+    "title_one": "Condividi {{count}} ricetta",
+    "title_other": "Condividi {{count}} ricette",
+    "fileName_one": "Ricetta",
+    "fileName_other": "{{count}} ricette",
+    "fileHint": "Un solo file, ogni ricetta su una pagina."
+  }
+}

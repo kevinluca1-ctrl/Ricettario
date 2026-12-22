@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import fs from 'node:fs';
+import path from 'node:path';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { Button, PaperProvider } from 'react-native-paper';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -62,5 +65,35 @@ describe('StableTextInput', () => {
     expect(screen.getByTestId('lagging').props.value).toBe('Risot');
     expect(screen.getByTestId('lagging')).toBe(field);
     jest.useRealTimers();
+  });
+
+  // The fields used to be a mix of pills and rectangles (user report, 2026-12-22).
+  it('has one look, set in one place', () => {
+    const files = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) return entry.name === '__tests__' ? [] : files(full);
+        return entry.name.endsWith('.tsx') ? [full] : [];
+      });
+    const root = path.join(__dirname, '../..');
+    const own = [...files(path.join(root, 'app')), ...files(path.join(root, 'src'))].filter(
+      (file) =>
+        !file.endsWith('StableTextInput.tsx') &&
+        /<(TextInput|RNTextInput)\b/.test(fs.readFileSync(file, 'utf8')),
+    );
+    expect(own).toEqual([]);
+  });
+
+  it('is round on all four corners', async () => {
+    await render(<LaggingHarness />);
+    const corners = ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'];
+    type Node = { props: { style?: object }; parent: Node | null };
+    let node = screen.getByTestId('lagging') as unknown as Node | null;
+    let style: Record<string, unknown> = {};
+    while (node && style.borderWidth === undefined) {
+      style = (StyleSheet.flatten(node.props.style) ?? {}) as Record<string, unknown>;
+      node = node.parent;
+    }
+    expect(corners.map((corner) => style[`border${corner}Radius`])).toEqual([999, 999, 999, 999]);
   });
 });

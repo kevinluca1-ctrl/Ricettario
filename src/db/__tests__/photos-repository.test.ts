@@ -2,6 +2,7 @@
 import { createRecipe, deleteRecipe, getRecipe, listRecipes } from '../repositories/recipes';
 import {
   addRecipePhotos,
+  addStepPhotos,
   photoAttribution,
   photoCrop,
   setPhotoCrop,
@@ -9,6 +10,7 @@ import {
   reorderRecipePhotos,
   setCoverPhoto,
 } from '../repositories/photos';
+import { getStepsWithPhotos } from '../repositories/steps';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
 
@@ -49,6 +51,15 @@ describe('photos repository', () => {
     expect(() => setCoverPhoto(db, recipeId, foreign ?? '')).toThrow(/does not belong/);
   });
 
+  it('puts a chosen cover first and keeps the others in order (found on the phone)', () => {
+    const [, , c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c'), file('d')]);
+    setCoverPhoto(db, recipeId, c ?? '');
+    expect(cover()).toBe(c);
+    expect(photoPaths()).toEqual(['photos/c.jpg', 'photos/a.jpg', 'photos/b.jpg', 'photos/d.jpg']);
+    setCoverPhoto(db, recipeId, c ?? '');
+    expect(photoPaths()?.slice(0, 1)).toEqual(['photos/c.jpg']);
+  });
+
   it('moves the cover to the next photo when the cover is deleted', () => {
     const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
     expect(deleteRecipePhoto(db, a ?? '')).toBe('photos/a.jpg');
@@ -64,6 +75,15 @@ describe('photos repository', () => {
     const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
     reorderRecipePhotos(db, recipeId, [c ?? '', a ?? '', b ?? '']);
     expect(photoPaths()).toEqual(['photos/c.jpg', 'photos/a.jpg', 'photos/b.jpg']);
+    expect(cover()).toBe(c);
+  });
+
+  it('ignores unknown and repeated ids when reordering and keeps photos left out', () => {
+    const [a, b, c] = addRecipePhotos(db, recipeId, [file('a'), file('b'), file('c')]);
+    reorderRecipePhotos(db, recipeId, ['nope', b ?? '', b ?? '']);
+    expect(photoPaths()).toEqual(['photos/b.jpg', 'photos/a.jpg', 'photos/c.jpg']);
+    expect(cover()).toBe(b);
+    expect([a, c]).toHaveLength(2);
   });
 
   it('returns photo files when the recipe is deleted', () => {
@@ -131,5 +151,30 @@ describe('photos repository', () => {
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seadas.jpg',
     });
     expect(ownRow && photoAttribution(ownRow)).toBeUndefined();
+  });
+
+  it('adds credited photos to a step, in order, and rejects unknown steps', () => {
+    const id = createRecipe(db, {
+      title: 'With steps',
+      steps: [{ text: 'Mix.' }, { text: 'Bake.' }],
+    });
+    const [first] = getStepsWithPhotos(db, id);
+    const credit = {
+      source: 'import' as const,
+      license: null,
+      licenseUrl: null,
+      author: 'Site',
+      sourceUrl: 'https://example.com/r',
+    };
+    addStepPhotos(db, first?.id ?? '', [{ ...file('s1'), attribution: credit }]);
+    addStepPhotos(db, first?.id ?? '', [file('s2')]);
+    const after = getStepsWithPhotos(db, id);
+    expect(after[0]?.photos.map((p) => [p.uriLocal, p.source, p.author])).toEqual([
+      ['photos/s1.jpg', 'import', 'Site'],
+      ['photos/s2.jpg', 'own', null],
+    ]);
+    expect(after[1]?.photos).toEqual([]);
+    expect(addStepPhotos(db, first?.id ?? '', [])).toEqual([]);
+    expect(() => addStepPhotos(db, 'nope', [file('x')])).toThrow(/not found/);
   });
 });

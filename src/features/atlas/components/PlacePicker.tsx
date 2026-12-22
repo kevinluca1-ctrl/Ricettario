@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, Dialog, IconButton, List, Portal, Text, useTheme } from 'react-native-paper';
+import { Button, Dialog, IconButton, List, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -8,6 +8,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { placePath, searchPlaces, type PlaceRow } from '@/db/repositories/atlas';
 import { localizedName } from '@/db/repositories/ingredients';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { useAtlas } from '../useAtlas';
 
 type Props = {
@@ -78,8 +79,6 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
         <Dialog.Title>{title}</Dialog.Title>
         <View style={styles.header}>
           <StableTextInput
-            mode="outlined"
-            dense
             placeholder={t('origin.search')}
             value={query}
             onChangeText={setQuery}

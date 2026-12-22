@@ -1,7 +1,14 @@
 import { startTransition, useState, type ComponentProps } from 'react';
-import { TextInput } from 'react-native-paper';
+import { StyleSheet } from 'react-native';
+import { TextInput, useTheme } from 'react-native-paper';
 
-type Props = Omit<ComponentProps<typeof TextInput>, 'value' | 'defaultValue'> & {
+import { radius, spacing } from '@/theme';
+
+// The look is fixed here (one design for every field), so a screen cannot pick another one.
+type Props = Omit<
+  ComponentProps<typeof TextInput>,
+  'value' | 'defaultValue' | 'mode' | 'dense' | 'contentStyle' | 'underlineStyle'
+> & {
   value: string;
 };
 
@@ -9,7 +16,10 @@ type Props = Omit<ComponentProps<typeof TextInput>, 'value' | 'defaultValue'> & 
 const ECHO_MEMORY = 50;
 
 /**
- * Text field that stays responsive with any keyboard (SwiftKey, Gboard, ...),
+ * The app's one text field: a filled pill like the search field, with the label inside. Long
+ * texts keep the fill and get round corners instead of round ends.
+ *
+ * It stays responsive with any keyboard (SwiftKey, Gboard, ...),
  * including word suggestions and autocorrect.
  *
  * - Each keystroke is drawn from the field's own state right away; the parent
@@ -20,7 +30,9 @@ const ECHO_MEMORY = 50;
  * - A parent value that is a late echo of something typed here is ignored; any
  *   other value (a picked suggestion, a reset) replaces the text.
  */
-export function StableTextInput({ value, onChangeText, ...rest }: Props) {
+export function StableTextInput({ value, onChangeText, onFocus, onBlur, style, ...rest }: Props) {
+  const theme = useTheme();
+  const [focused, setFocused] = useState(false);
   const [text, setText] = useState(value);
   const [known, setKnown] = useState<readonly string[]>([value]);
 
@@ -33,6 +45,30 @@ export function StableTextInput({ value, onChangeText, ...rest }: Props) {
   return (
     <TextInput
       {...rest}
+      mode="flat"
+      underlineStyle={styles.noUnderline}
+      style={[
+        styles.field,
+        rest.multiline ? styles.long : styles.pill,
+        {
+          backgroundColor: theme.colors.surfaceVariant,
+          borderColor: rest.error
+            ? theme.colors.error
+            : focused
+              ? theme.colors.primary
+              : theme.colors.outlineVariant,
+        },
+        style,
+      ]}
+      contentStyle={rest.label ? undefined : styles.noLabel}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       value={text}
       onChangeText={(next) => {
         setText(next);
@@ -49,3 +85,20 @@ export function StableTextInput({ value, onChangeText, ...rest }: Props) {
 
 StableTextInput.Icon = TextInput.Icon;
 StableTextInput.Affix = TextInput.Affix;
+
+/** Every corner by name: Paper sets the top ones itself, and those would win over `borderRadius`. */
+const corners = (size: number) => ({
+  borderTopLeftRadius: size,
+  borderTopRightRadius: size,
+  borderBottomLeftRadius: size,
+  borderBottomRightRadius: size,
+});
+
+const styles = StyleSheet.create({
+  field: { borderWidth: 1.5, overflow: 'hidden', paddingHorizontal: spacing.md + 2 },
+  pill: corners(radius.full),
+  long: corners(radius.lg),
+  noUnderline: { display: 'none' },
+  // Without a label the text sits in the middle, also in a field that grows with its text.
+  noLabel: { paddingTop: 12, paddingBottom: 12, textAlignVertical: 'center' },
+});

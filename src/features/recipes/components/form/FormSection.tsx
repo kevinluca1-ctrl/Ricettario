@@ -56,4 +56,5 @@ export const formStyles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   bold: { fontWeight: '700' },
+  start: { alignSelf: 'flex-start' },
 });

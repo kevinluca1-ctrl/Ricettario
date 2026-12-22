@@ -8,11 +8,16 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/ios-icon-dark.png",
+        "tinted": "./assets/ios-icon-tinted.png"
+      },
       "infoPlist": {}
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#EEEEEE",
+        "backgroundColor": "#A8472E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,12 +32,51 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#FBF8F5",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#13100E"
+          }
+        }
+      ],
       "expo-localization",
       "expo-font",
       "expo-sqlite",
       "expo-image",
       "expo-sharing",
-      "@sentry/react-native"
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera scans barcodes on food packs. Nothing is recorded or uploaded.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "disableIOS": true,
+          "androidIntentFilters": [
+            "text/*",
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "image/*"
+          ],
+          "androidMultiIntentFilters": ["image/*"]
+        }
+      ],
+      "@sentry/react-native",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "The microphone is used only while you dictate a recipe or your stock.",
+          "speechRecognitionPermission": "Your speech is turned into text so you do not have to type."
+        }
+      ]
     ],
     "scheme": "ricettario",
     "experiments": {

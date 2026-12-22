@@ -1,8 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
-import { listHabitRows } from '@/db/repositories/dishes';
+import { listDishes, listHabitRows } from '@/db/repositories/dishes';
+import { localizedName } from '@/db/repositories/ingredients';
+import { dishText } from '@/db/repositories/discover';
 import { createRecipe } from '@/db/repositories/recipes';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { numberToInput } from '@/features/recipes/format';
@@ -15,9 +17,26 @@ export default function NewRecipeScreen() {
   const { language } = useLanguage();
   const db = useDb();
   const mutate = useDbMutation();
+  // From Discover: a dish of the library, or only a name.
+  const { dish: dishId, title } = useLocalSearchParams<{ dish?: string; title?: string }>();
   // A new recipe starts with the servings most of the user's recipes have (F58).
   const [initialValues] = useState(() => {
-    const values = toFormValues(null, language);
+    const dish = dishId ? listDishes(db).find((row) => row.id === dishId) : undefined;
+    const values = {
+      ...toFormValues(null, language),
+      title: dish ? localizedName(dish.names, language) : (title ?? ''),
+      ...(dish
+        ? {
+            dishLocalName: dish.names.local ?? '',
+            wikidataId: dish.wikidataId ?? '',
+            cuisine: dish.cuisine ?? '',
+            course: dish.course ?? '',
+            difficulty: dish.difficulty,
+            goodToKnow: dishText(db, dish, language),
+            origins: dish.placeId ? [{ placeId: dish.placeId, role: 'primary' as const }] : [],
+          }
+        : {}),
+    };
     const servings = usualServings(listHabitRows(db));
     return servings === null ? values : { ...values, servings: numberToInput(servings, language) };
   });

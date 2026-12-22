@@ -78,6 +78,76 @@
       "when": 1796663262151,
       "tag": "0010_recipe_wikidata_id",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797864262297,
+      "tag": "0011_pantry_and_shopping",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797865227272,
+      "tag": "0012_stores_and_prices",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797868448764,
+      "tag": "0013_barcodes_and_bought",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797872793831,
+      "tag": "0014_item_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1797887455516,
+      "tag": "0015_ingredient_spellings",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797888431340,
+      "tag": "0016_food_aisles",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797888754891,
+      "tag": "0017_learn_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797903284246,
+      "tag": "0018_recipe_translations",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797948417430,
+      "tag": "0019_recycle_bin",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797948936360,
+      "tag": "0020_homes_and_places",
+      "breakpoints": true
     }
   ]
 }

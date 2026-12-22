@@ -1,0 +1,271 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { PaperProvider } from 'react-native-paper';
+
+import ImportRecipeScreen from '../../app/recipe/import';
+import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
+import { countRecipes, getRecipe, listRecipes } from '@/db/repositories/recipes';
+import { runSeed } from '@/db/seed';
+import { createTestDb } from '@/db/testing/testDb';
+import type { AppDb } from '@/db/types';
+import { draftEnvelopeSchema } from '@/features/import/draft';
+import { setPendingShare } from '@/features/import/shared';
+import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
+import { initI18n } from '@/i18n';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { lightTheme } from '@/theme';
+
+const mockReplace = jest.fn();
+const mockPush = jest.fn();
+let mockEmail: string | null = null;
+const mockReadWithAi = jest.fn();
+let mockGuardEnabled = false;
+
+jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
+jest.mock('@/features/account/useAccount', () => ({
+  useAccount: () => ({ configured: true, email: mockEmail, ready: true }),
+}));
+jest.mock('@/features/import/ai/aiClient', () => ({
+  readWithAi: (...args: unknown[]) => mockReadWithAi(...args),
+}));
+jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
+  router: {
+    replace: (...args: unknown[]) => mockReplace(...args),
+    push: (...args: unknown[]) => mockPush(...args),
+  },
+  Stack: {
+    Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
+      options.headerRight?.() ?? null,
+  },
+  useNavigation: () => ({ dispatch: jest.fn() }),
+  usePreventRemove: (enabled: boolean) => {
+    mockGuardEnabled = enabled;
+  },
+}));
+
+function page(name: string): string {
+  return readFileSync(join(__dirname, '../features/import/__tests__/fixtures', name), 'utf8');
+}
+
+function serve(body: string, status = 200) {
+  global.fetch = jest.fn(
+    async () => new Response(body, { status, headers: { 'content-type': 'text/html' } }),
+  ) as unknown as typeof fetch;
+}
+
+async function open(db: AppDb) {
+  await initI18n('en');
+  await render(
+    <LanguageProvider initialPreference="en" initialLanguage="en">
+      <PreferencesProvider>
+        <PaperProvider theme={lightTheme}>
+          <StaticDatabaseProvider db={db}>
+            <ImportRecipeScreen />
+          </StaticDatabaseProvider>
+        </PaperProvider>
+      </PreferencesProvider>
+    </LanguageProvider>,
+  );
+}
+
+async function press(testID: string) {
+  await act(async () => fireEvent.press(screen.getByTestId(testID)));
+}
+
+async function paste(text: string) {
+  await press('start-link');
+  await act(async () => fireEvent.changeText(screen.getByTestId('import-url'), text));
+  await press('import-read');
+}
+
+describe('website import screen', () => {
+  let db: AppDb;
+  const original = global.fetch;
+
+  beforeEach(async () => {
+    db = await createTestDb();
+    runSeed(db);
+    mockReplace.mockClear();
+    mockPush.mockClear();
+    mockReadWithAi.mockReset();
+    mockEmail = null;
+    mockGuardEnabled = false;
+  });
+  afterEach(() => {
+    global.fetch = original;
+  });
+
+  it('goes straight to the review when nothing is unclear, and saves only on Save', async () => {
+    serve(page('giallozafferano-carbonara.html'));
+    await open(db);
+    await paste('https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html');
+
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    expect(screen.getByTestId('field-title').props.value).toBe('Spaghetti alla Carbonara');
+    expect(countRecipes(db).originals).toBe(0);
+    // Nothing was typed, but leaving would lose the import, so the guard is on.
+    expect(mockGuardEnabled).toBe(true);
+
+    await press('save-recipe');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    const [saved] = listRecipes(db, {});
+    const detail = getRecipe(db, saved?.id ?? '');
+    expect(detail?.recipe.languageOriginal).toBe('it');
+    expect(detail?.recipe.sourceAttribution).toContain('GialloZafferano');
+    expect(detail?.ingredients.map((row) => row.ingredientId)).toEqual([
+      'spaghetti',
+      'guanciale',
+      'egg_yolk',
+      'pecorino_romano',
+      'black_pepper',
+    ]);
+  });
+
+  it('links "durchwachsener Speck" to bacon without asking, adjective in the preparation', async () => {
+    serve(page('eatsmarter-carbonara.html'));
+    await open(db);
+    await paste('https://eatsmarter.de/rezepte/spaghetti-carbonara');
+
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    expect(screen.queryByText('Which ingredient is "durchwachsener Speck"?')).toBeNull();
+    await press('save-recipe');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    const [saved] = listRecipes(db, {});
+    expect(getRecipe(db, saved?.id ?? '')?.ingredients[1]).toMatchObject({
+      ingredientId: 'bacon',
+      rawText: 'Speck',
+      preparation: 'durchwachsen',
+    });
+  });
+
+  // F60: a link shared from the browser or WhatsApp opens the import screen already reading it.
+  it('reads a link that was shared into the app', async () => {
+    serve(page('eatsmarter-carbonara.html'));
+    setPendingShare({ kind: 'link', url: 'https://eatsmarter.de/rezepte/spaghetti-carbonara' });
+    await open(db);
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    expect(global.fetch).toHaveBeenCalled();
+  });
+
+  it('opens the review with a draft handed over from a recognised dish', async () => {
+    const draft = draftEnvelopeSchema.parse({
+      draft: {
+        title: { value: 'Lasagne', confidence: 'medium' },
+        language: 'en',
+        ingredients: [{ rawText: 'Pasta sheets', name: 'Pasta sheets' }],
+        source: { kind: 'photo_text', name: 'Photo recognition' },
+      },
+      reader: 'ai',
+      promptVersion: 'recognize-1',
+      model: 'x',
+      createdAt: 1,
+    }).draft;
+    setPendingShare({ kind: 'draft', draft });
+    await open(db);
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('import-source') ?? screen.queryByTestId('import-continue'),
+      ).toBeTruthy(),
+    );
+  });
+
+  it('shows shared text for the AI reader without sending it on its own', async () => {
+    mockEmail = 'me@example.com';
+    setPendingShare({ kind: 'text', text: 'Pancakes: 200 g Mehl, 2 Eier, Milch. Alles braten.' });
+    await open(db);
+    await waitFor(() => expect(screen.getByTestId('import-read-ai')).toBeTruthy());
+    expect(mockReadWithAi).not.toHaveBeenCalled();
+  });
+
+  it('shows the original lines on demand', async () => {
+    serve(page('giallozafferano-carbonara.html'));
+    await open(db);
+    await paste('https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html');
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+
+    expect(screen.queryByTestId('import-original')).toBeNull();
+    await press('import-toggle-original');
+    expect(screen.getByText('Spaghetti 320 g')).toBeTruthy();
+  });
+
+  it('says why a page could not be read and offers typing the recipe in', async () => {
+    serve('', 403);
+    await open(db);
+    await paste('https://www.example.com/recipe');
+
+    await waitFor(() =>
+      expect(screen.getByText('This website does not let apps read its pages.')).toBeTruthy(),
+    );
+    await press('import-type-instead');
+    expect(mockReplace).toHaveBeenCalledWith('/recipe/new');
+  });
+
+  const ABOUT =
+    '<html><body><h1>Pancakes</h1><p>200 g flour, 2 eggs, 1 cup of milk. Mix and fry.</p></body></html>';
+  const AI_DRAFT = {
+    draft: {
+      title: { value: 'Pancakes', confidence: 'high' },
+      language: 'en',
+      ingredients: [{ rawText: '200 g flour', name: 'flour', quantity: 200, unit: 'g' }],
+      steps: [{ text: 'Mix and fry.' }],
+      source: { kind: 'url', url: 'https://example.com/pancakes' },
+    },
+    reader: 'ai',
+    promptVersion: 'extract-1',
+    model: 'claude-sonnet-5-5',
+    createdAt: 1,
+  };
+
+  it('offers the AI for a page without recipe data and reviews its draft before saving', async () => {
+    mockEmail = 'me@example.com';
+    serve(ABOUT);
+    mockReadWithAi.mockResolvedValue({ ok: true, envelope: draftEnvelopeSchema.parse(AI_DRAFT) });
+    await open(db);
+    await paste('https://example.com/pancakes');
+
+    await waitFor(() => expect(screen.getByTestId('import-read-ai')).toBeTruthy());
+    await press('import-read-ai');
+    // "flour" is ambiguous, so the draft goes through the questions like any other import.
+    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
+    await press('import-continue');
+    expect(screen.getByTestId('import-source')).toBeTruthy();
+    expect(mockReadWithAi).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://example.com/pancakes', uiLanguage: 'en' }),
+    );
+    expect(mockReadWithAi.mock.calls[0]?.[0].text).toContain('200 g flour');
+    expect(screen.getByTestId('field-title').props.value).toBe('Pancakes');
+    expect(countRecipes(db).originals).toBe(0);
+  });
+
+  it('asks to sign in first when there is no account', async () => {
+    serve(ABOUT);
+    await open(db);
+    await paste('https://example.com/pancakes');
+
+    await waitFor(() => expect(screen.getByTestId('import-sign-in-hint')).toBeTruthy());
+    expect(screen.queryByTestId('import-read-ai')).toBeNull();
+    await press('import-sign-in-hint-settings');
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+    expect(mockReadWithAi).not.toHaveBeenCalled();
+  });
+
+  it('reads pasted recipe text with the AI and shows its error when it fails', async () => {
+    mockEmail = 'me@example.com';
+    mockReadWithAi.mockResolvedValue({ ok: false, error: 'ai_not_a_recipe' });
+    await open(db);
+    await press('start-link');
+    await act(async () =>
+      fireEvent.changeText(
+        screen.getByTestId('import-url'),
+        'Pancakes: 200 g flour, 2 eggs, 1 cup of milk. Mix and fry in butter.',
+      ),
+    );
+    await press('import-read-ai');
+    await waitFor(() =>
+      expect(screen.getByText('The AI found no recipe in this text.')).toBeTruthy(),
+    );
+    expect(mockReadWithAi.mock.calls[0]?.[0]).toMatchObject({ url: null });
+  });
+});

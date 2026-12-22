@@ -1,107 +1,366 @@
-# Ricettario
+<div align="center">
 
-Recipe archive, home kitchen ERP and culinary atlas for Android (web later).
-Expo (React Native), TypeScript, local SQLite. German, English and Italian from day one.
+<img src="assets/brand/ricettario-wordmark-auto.svg" alt="Ricettario" width="420" />
 
-- Product and development plan: [docs/PLAN.md](docs/PLAN.md)
-- Rules for Claude Code: [CLAUDE.md](CLAUDE.md)
+### Your kitchen, in one book
 
-## Status
+Collect recipes, cook step by step and always know what is at home.<br />
+A recipe archive, pantry and culinary atlas for Android, in German, English and Italian.
 
-| Phase             | What                                                               | State                                       |
-| ----------------- | ------------------------------------------------------------------ | ------------------------------------------- |
-| 0                 | Project setup                                                      | Done, tag `v0.1-phase0`                     |
-| 1                 | Recipe archive (manual)                                            | Done, tag `v0.2-phase1`                     |
-| 2                 | Scaling, units, nutrition, diets, cooking mode                     | Built, device check pending (`v0.3-phase2`) |
-| 3b (offline part) | Dish dictionary and marked suggestions                             | Next                                        |
-| 3                 | Backend and AI import (URL, PDF, DOCX, handwritten scans)          | Planned                                     |
-| 4 to 10           | AI enrichment, inventory, shopping, export, prices, Discover, sync | Planned                                     |
+[![CI](https://github.com/kevinluca1-ctrl/Ricettario/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kevinluca1-ctrl/Ricettario/actions/workflows/ci.yml)
+![Android](https://img.shields.io/badge/Android-A8472E?style=flat-square&logo=android&logoColor=white)
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-13100E?style=flat-square&logo=expo&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Offline first](https://img.shields.io/badge/offline-first-5E6B3A?style=flat-square)
+![Languages](https://img.shields.io/badge/DE_%C2%B7_EN_%C2%B7_IT-A8472E?style=flat-square)
 
-## What works today
+[Features](#features) · [How it works](#how-it-works) · [Get started](#get-started) · [Privacy](#privacy) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
-Everything below runs offline on the phone; the local database is the source of truth.
+<br />
+
+<img src="docs/screenshots/welcome.webp" alt="Welcome screen with moving recipe photos behind the logo" width="24%" />
+<img src="docs/screenshots/recipes.webp" alt="Recipe overview with photo cards" width="24%" />
+<img src="docs/screenshots/recipe.webp" alt="Recipe page of a Pizza Margherita" width="24%" />
+<img src="docs/screenshots/dictated.webp" alt="A told recipe: what was said, and what the AI added, coloured and unticked" width="24%" />
+
+</div>
+
+## At a glance
+
+|                                |                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| 📖 **Every recipe, one place** | Type it, tell it, paste a link, photograph a handwritten page, or let the AI write a first draft |
+| 👩‍🍳 **Made for the stove**      | One step per screen, timers, scaled amounts, and a display that stays on                         |
+| 🥕 **A pantry that thinks**    | Barcodes, receipts and expiry dates; the app knows what you can cook tonight                     |
+| 🌍 **Three languages**         | The app and your recipes in German, English and Italian                                          |
+| 🔒 **Yours**                   | Everything lives on the phone and works offline. No account needed for recipes, pantry or lists  |
+
+## Features
 
 ### Recipes
 
-- Create, edit and delete recipes; title, description, servings, yield, prep, cook and rest times, difficulty, notes, source, local dish name.
-- **Ingredients:** amount (accepts `1,5`, `1/2`, `1 ½`), unit, preparation, groups ("For the sauce"), optional ingredients (with a checkbox to count them in nutrition values), and **alternatives** ("basmati rice, or long grain rice"). While typing, names are matched to a dictionary of 345 canonical ingredients in DE/EN/IT.
-- **Steps** with temperature, time and a timer option. Ingredients and steps are reordered in a full-screen reorder view.
-- **Special equipment** from a library of 58 items in four groups (cooking equipment, electric helpers, baking tins, special tools), each optional or with alternatives. Basic items (stove, camping stove, standard oven, pots, pans, knives, cutting boards) are assumed and not listed.
-- **Cuisine, course and tags** from a translated library (17 courses, 32 cuisines, 75 tags in five groups); custom entries only when nothing matches, then reusable.
-- **Photos** from camera or gallery, stored in the app (shrunk to 1600 px), cover photo, full-screen viewer, **non-destructive crop** (drag and pinch, re-croppable anytime).
-- **Variants** (personal or regional): a linked copy including photos; the original is never changed.
-- **Recipe page:** cuisine and course with flags and icons, a facts panel (total time with breakdown, difficulty, servings), compact tag pills, and an educational section one tap deeper (origin, themes, variants, source).
+<table>
+<tr>
+<td width="62%" valign="top">
 
-### Culinary atlas
+**One start for every new recipe**
 
-- Place hierarchy: Germany (16 states, culinary areas, cities), Italy (20 regions, areas, cities), **Sardinia in detail** (24 historic subregions, towns, Sardinian local names such as _Gaddura_, _Tempiu_, _Casteddu_), Austria by state and 43 more countries.
-- Origin picker (drill down or search in every language and local names), "also typical in", 40 themes (history and tradition, seasons, festivals, occasions, dietary traditions).
+- **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
+- **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
+- **Coming from another app?** Import from Paprika or Mealie.
+- **Share into the app** from the browser, the gallery or your files.
+- **Recognize a dish from a photo** and start from there.
+- **Write it yourself** with suggestions from 149 known dishes, your own habits and Wikidata.
 
-### Finding recipes
+**Everything a recipe needs**
 
-- Search titles, local names and ingredients; filter by cuisine, course, tag, **origin (including everything below it)**, theme, **diet** and **nutrition per portion** (energy, protein, carbs, fat, sugar).
-- Random recipe (dice) within the current search and filters.
+- Ingredients with groups, preparations, optional lines and alternatives, matched to 460 known ingredients
+- Steps with temperature, time, timer and their own photos
+- Cuisine, course, tags, difficulty, times, yield, special equipment, notes and source
+- Photos from the camera, the gallery or free web collections, with a crop you can always undo
+- Variants as linked copies, so the original never changes
+
+</td>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/new-recipe.webp" alt="New recipe screen with all ways to start" width="260" />
+</td>
+</tr>
+</table>
+
+### Just say it
+
+<table>
+<tr>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/dictated.webp" alt="Review of a told recipe with your own words under each value" width="260" />
+</td>
+<td width="62%" valign="top">
+
+**Tell a recipe** the way you would explain it to a friend. The AI fills in the fields, and you see two things kept apart:
+
+- **What you said,** with your own words quoted under each value
+- **What the AI added,** coloured and unticked. It only goes into the recipe if you tick it: one by one, by section, or all at once
+
+**Read out your pantry.** Stand in front of the shelf and say what is there: "Fridge: two litres of milk until Friday, basement freezer: a kilo of peas." Foods, amounts, dates and places are sorted for you. What you did not say stays empty.
+
+The app itself checks your words against each value, so the AI cannot pass off a guess as something you said. Speech is recognized on the phone where Android has the language installed. Otherwise the app asks before it uses the phone's speech service.
+
+</td>
+</tr>
+</table>
+
+### Search and filters
+
+- Search in any of the three languages, typos included, across titles, ingredients and even settings
+- Type the way you think: "vegan italian" or "under 30 min" turns into filters
+- Filter by cuisine, course, tag, origin, theme, diet, nutrition per portion, time, or what is at home
+- Cannot decide? The dice pick a recipe
 
 ### Cooking
 
-- **Servings stepper** with kitchen rounding: 5 g steps, quarter spoons, whole eggs (never "1.75 eggs"), kg and l for big batches; per ingredient "scales", "scales less" (salt, spices, yeast) or "fixed" (one bay leaf).
-- **Metric or imperial** display (oz, lb, fl oz, US cups); recipes are stored in metric.
-- **Cooking mode:** one step per screen in large type, progress, scaled ingredients one tap away, screen kept awake, step timers that keep running across steps and vibrate when done.
+<table>
+<tr>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/cooking.webp" alt="Cooking mode with a step and its timer" width="260" />
+</td>
+<td width="62%" valign="top">
+
+- **Cooking mode:** one step at a time in large type, with photos and the ingredient list one tap away
+- **Timers** start from the step and keep running while you move on
+- **Servings stepper** with kitchen sense: whole eggs, quarter spoons, and salt that does not simply double
+- **Metric or imperial**, switched in the settings
+- **The screen stays on** while you cook
+
+</td>
+</tr>
+</table>
 
 ### Nutrition and diets
 
-- **Macros per portion** or for the whole recipe: kcal, protein, carbs, fat on the card; sugar, fibre, saturated fat and salt one tap deeper. Shows how many ingredients had data and why the others were left out.
-- Data from two open European databases: **BLS 4.0** (Max Rubner-Institut, Dec 2025) and **CIQUAL 2020** (ANSES), both CC BY 4.0. 330 of 345 ingredients covered; the reviewable mapping is in `src/db/seed/nutrition/mapping.csv`, see [scripts/nutrition/README.md](scripts/nutrition/README.md).
-- **Diets** worked out from the ingredients: vegetarian, vegan, pescatarian, carnivore, keto, low carb, sugar-free, low sugar, gluten-free, lactose-free, high protein. Rules are data (editable thresholds), EU claim limits where they exist; every verdict has reasons ("contains guanciale") and missing data gives "not sure", never a guess.
-- **EU 14 allergens** per recipe.
-- Optional **estimated WW points** (SmartPoints formula), switched on in Settings, clearly labelled as an estimate.
+<table>
+<tr>
+<td width="62%" valign="top">
 
-### Settings and safety
+- **Per portion or for the whole recipe:** calories, protein, carbs and fat; sugar, fibre, saturated fat and salt one tap deeper
+- **Real food data** from two open European databases (BLS 4.0 and CIQUAL 2020), and an honest note when an ingredient has none
+- **Eleven diets** worked out from the ingredients: vegetarian, vegan, pescatarian, carnivore, keto, low carb, sugar-free, low sugar, gluten-free, lactose-free and high protein. "Why?" names the reason
+- **The 14 EU allergens**
+- **Your diet profile** filters recipes and ideas for you
+- Optional estimate of WW points
 
-- Language: system, Deutsch, English, Italiano.
-- Units, WW points.
-- **Backup and restore:** one ZIP with all recipes, own entries and photos, shared to Drive or Files; restore replaces the archive in one transaction (all or nothing).
-- About and data sources.
+> Diet and allergen results are a help, not medical advice. Always check the packaging.
 
-## Planned
+</td>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/nutrition.webp" alt="Nutrition, diets and allergens of a recipe" width="260" />
+</td>
+</tr>
+</table>
 
-See [docs/PLAN.md](docs/PLAN.md) for details, acceptance criteria and open decisions.
+### Pantry and shopping
 
-- **Smart entry (Phase 3b):** typing "creme brulee" offers "Crème brûlée" and prefills cuisine, course, difficulty, origin and times, each visibly marked as a suggestion; dish dictionary offline, Wikidata and Wikimedia Commons photos online, TheMealDB to start from a known recipe.
-- **Import (Phase 3):** website URL (schema.org first, AI fallback), PDF, DOCX, and photos or scans of handwritten recipes, including several pages as one recipe, with a clarification questionnaire for unclear parts and the original kept next to the draft. Share into the app from the browser, WhatsApp or Files.
-- **AI enrichment (Phase 4):** recognise a dish from a photo, optimise the method with food-safety checks, diet variants (e.g. keto lasagna), dish families (börek, burek) with disputed origins stated openly.
-- **Inventory (Phase 5)** with photo recognition and barcodes; **cook planning and shopping lists (Phase 6)**; **export** as WhatsApp text, PDF and DOCX **(Phase 7)**; **in-store shopping mode, own prices and price history (Phase 8)**; **Discover and the culinary atlas screen (Phase 9)**; **sync and release (Phase 10)**.
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<img src="docs/screenshots/pantry.webp" alt="Pantry with expiry dates" width="260" />
+</td>
+<td width="50%" align="center" valign="top">
+<img src="docs/screenshots/shopping.webp" alt="Shopping list with aisles and running total" width="260" />
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-## Run it
+**At home**
 
-```bash
-npm install
-npm run dev        # then scan the QR code with Expo Go on Android
+- Fridge, freezer and pantry, with what to use soon at the top
+- Read out what is there, and amounts, dates and places are sorted for you
+- Scan a barcode from any country and the product is filled in
+- Photograph a shelf and confirm what the AI sees
+- After cooking, take the used amounts out of stock
+- The pantry check shows what is missing and suggests swaps you have
+
+</td>
+<td valign="top">
+
+**To buy**
+
+- Send missing ingredients from a recipe to the list
+- Sorted by aisle, for the shop you are in
+- Read a receipt: food and prices go to the pantry
+- Compare prices between shops and see what a recipe costs
+- Household items if you want them, kept in their own section
+- Your own shops next to the ready-made list of German and Italian chains
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="62%" valign="top">
+
+**More than one kitchen**
+
+- As many homes as you have, each with its own stock and shopping list
+- Storage places with a spot: the freezer in the basement, the shelf in the garage
+- The pantry check and "what can I cook" follow the home you are in, or look at all of them
+
+**Many things at once**
+
+- Press and hold to select recipes, stock, list items or photos, then share, move or delete them together
+- What you delete waits in the recycle bin for 30 days and comes back complete, with photos and translations
+
+</td>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/homes.webp" alt="Two homes with their storage places, one freezer in the basement" width="260" />
+</td>
+</tr>
+</table>
+
+### Discover and the culinary atlas
+
+<table>
+<tr>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/discover.webp" alt="Discover tab with ideas for tonight" width="260" />
+</td>
+<td width="62%" valign="top">
+
+- **What can I cook tonight?** Your recipes and known dishes, ranked by what is at home
+- **What is in season** in Germany and Italy
+- **253 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
+- **40 themes:** traditions, seasons, festivals and occasions
+- **Dish families:** how a dish travels and changes, with disputed origins stated openly
+- **Good to know:** the story behind a dish, one tap below the recipe
+
+</td>
+</tr>
+</table>
+
+### AI, as a helper
+
+You see and confirm what the AI suggests before it goes into a recipe. The one exception is the translated names of your own ingredients and tags, which are added automatically, marked as AI and editable.
+
+| The AI can                        | What stays with you or the app's own code                       |
+| --------------------------------- | --------------------------------------------------------------- |
+| Read links, scans, PDFs, receipts | You review the draft and answer questions about it              |
+| Write a full draft from a name    | You keep, change or drop it                                     |
+| Write down what you dictate       | The app checks what you really said; you approve every addition |
+| Improve the method                | Food-safety temperatures are checked by the app                 |
+| Make a diet variant               | The app checks the diet itself; the original stays              |
+| Translate a recipe                | Amounts and times stay as they were                             |
+| Make an image for a step          | Labelled as an AI image, and kept only if you want it           |
+
+Scaling, units, nutrition, diets and costs always come from tested code, never from a model.
+
+### Share and keep safe
+
+- **Share** as text for WhatsApp, as a PDF in three looks, or as a Word file, in any language the recipe has
+- **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
+- **Manual backup and restore** as one ZIP with recipes and photos
+- **Guided tour** through all features in twelve short steps, available again in the settings
+- **Light and dark** look, large text and screen reader support
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph phone["On the phone"]
+    UI["Screens<br/>Expo Router, Paper"] --> Logic["Tested logic<br/>scaling, nutrition, diets, costs"]
+    UI --> DB[("SQLite<br/>source of truth")]
+    Logic --> DB
+  end
+  UI -- "only when you use AI" --> Edge["Supabase Edge Function<br/>keys and limits"]
+  Edge --> CF["Cloudflare Workers AI"]
+  Edge --> Claude["Anthropic Claude"]
+  Edge --> MealDB["TheMealDB"]
+  UI -- "lookups" --> Open["Open Food Facts, Wikidata,<br/>Wikimedia Commons, Openverse"]
 ```
 
-Web is best effort for now (local SQLite in the browser needs extra setup).
+- **Offline first.** The local database is the source of truth. The network only adds to it.
+- **No keys in the app.** Every AI call goes through one Edge Function that checks the user and the daily limits.
+- **Drafts, checked twice.** AI answers are validated with Zod, then reviewed by you.
 
-## Checks
+| Area     | Built with                                                           |
+| -------- | -------------------------------------------------------------------- |
+| App      | Expo SDK 58, React Native 0.88, Expo Router, React Compiler          |
+| Look     | React Native Paper (Material 3), Reanimated, Gesture Handler         |
+| Data     | SQLite with Drizzle ORM, Zod                                         |
+| Language | i18next, with a lint rule against hardcoded texts                    |
+| Backend  | Supabase (sign-in by email and one Edge Function)                    |
+| Quality  | Jest, React Native Testing Library, Maestro flows, speed budgets, CI |
+
+## Get started
+
+You need Node.js, and for the full app an Android phone with a development build.
 
 ```bash
-npm run lint       # includes the "no hardcoded UI strings" rule
+npm ci
+npm run dev
+```
+
+The camera scanner, sharing into the app and some other native parts need the development build, made with EAS:
+
+```bash
+npx eas-cli build --profile development --platform android
+```
+
+To look at the app in a browser (local use, for design checks):
+
+```bash
+node scripts/web-preview.mjs
+```
+
+**Optional: AI and sign-in.** Without a backend the app runs with everything except the AI features and TheMealDB. To connect your own Supabase project, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key) and follow [docs/SUPABASE.md](docs/SUPABASE.md). Provider keys belong in the Supabase secrets, never in the app.
+
+### Checks
+
+```bash
+npm run lint
 npm run typecheck
 npm run format:check
-npm test           # unit tests for repositories, scaling, nutrition, diets, backup, screens
+npm test
+npm run bench
 ```
 
-## Structure
+### Project layout
 
-- `app/` screens (Expo Router): tabs (recipes, settings), recipe detail, edit, new, cooking mode
-- `src/db/` SQLite schema, migrations (`drizzle-kit`), seed data (ingredients, terms, places, themes, diets, nutrition), repositories, backup
-- `src/features/` recipes, atlas, scaling, nutrition, diets, photos, cooking, backup, preferences
-- `src/components/` shared UI (`StableTextInput` avoids the Android cursor jump in text fields)
-- `src/i18n/` i18next setup, `locales/{de,en,it}/{common,recipes,atlas}.json`
-- `src/theme/` colour tokens, light and dark theme (React Native Paper)
-- `scripts/nutrition/` how the nutrition values are built from BLS and CIQUAL
-- `patches/` a one-line fix for `react-native-draggable-flatlist` on the new architecture
+| Folder                  | Content                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `app/`                  | Screens (Expo Router)                                              |
+| `src/features/`         | One folder per feature: recipes, pantry, scaling, diets, and so on |
+| `src/db/`               | Schema, migrations, dictionaries, repositories                     |
+| `src/ui/`, `src/theme/` | Shared building blocks, colours and spacing                        |
+| `src/i18n/locales/`     | All texts in German, English and Italian                           |
+| `supabase/`             | The Edge Function and its tables                                   |
+| `.maestro/`             | Flows that drive the app on a device                               |
 
-## Data sources and licences
+## Privacy
 
-- Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table; both CC BY 4.0.
-- Ingredient, term, place and theme dictionaries: written for this project.
+Recipes, photos, stock and prices stay on the phone. Something is sent only when a feature needs it, such as an AI request, a barcode lookup or a dish name for suggestions. The app has a page that lists every case, and so does [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Roadmap
+
+In active development for private use, and not in the Play Store.
+
+|                     |                                                                    |
+| ------------------- | ------------------------------------------------------------------ |
+| ✅ **Built**        | Everything described above                                         |
+| 📝 **Planned next** | Your own profile with a top ten of recipes                         |
+| 💭 **Later**        | Syncing between devices                                            |
+| 💭 **Much later**   | Groups for family and friends to share recipes, private by default |
+
+Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
+
+## Documentation
+
+| Document                               | About                                  |
+| -------------------------------------- | -------------------------------------- |
+| [PLAN](docs/PLAN.md)                   | Product plan, features and phases      |
+| [STATUS](docs/STATUS.md)               | Where the work stands                  |
+| [AUDIT](docs/AUDIT.md)                 | Checks to run on the phone             |
+| [ENGINEERING](docs/ENGINEERING.md)     | How it is built, and the speed budgets |
+| [Decision records](docs/adr/README.md) | Why things are the way they are        |
+| [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
+| [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
+| [CONTEXT](CONTEXT.md)                  | The words used in the project          |
+
+## Credits
+
+- **Nutrition values:** Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table, both CC BY 4.0
+- **Products:** Open Food Facts, Open Database License
+- **Recipes to look up:** TheMealDB
+- **Dish names and web photos:** Wikidata, Wikimedia Commons and Openverse. Every saved web photo keeps its author and licence
+- **Photos on the welcome screen and in the screenshots:** Unsplash
+- **Logo:** based on Oleo Script, SIL Open Font License
+
+<div align="center">
+<br />
+
+❤️
+
+**For my mother Sabrina**<br />
+I vibe-coded this app with love for her.
+
+</div>

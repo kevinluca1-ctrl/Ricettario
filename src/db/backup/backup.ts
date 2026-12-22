@@ -8,9 +8,12 @@ import { z } from 'zod';
 
 import { isAbsoluteUri, PHOTO_DIR } from '@/lib/photoSize';
 import journal from '../migrations/meta/_journal.json';
+import { ensureHomes } from '../repositories/homes';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
 import { migrateRecipeTermsToIds } from '../repositories/terms';
+import { mapTrashPhotos, trashPhotoUris } from '../repositories/trash';
 import * as t from '../schema/tables';
+import type { TrashPayload } from '../schema/types';
 import type { AppDb } from '../types';
 
 export const BACKUP_FORMAT = 'ricettario-backup';
@@ -33,6 +36,8 @@ type TableSpec = {
   table: SQLiteTable;
   /** Rows the user owns. Undefined: all rows. */
   own?: SQL;
+  /** Rows that ship with the app carry choices of the user (hidden, favourite): backed up too. */
+  choices?: boolean;
 };
 
 const TABLES: readonly TableSpec[] = [
@@ -44,9 +49,26 @@ const TABLES: readonly TableSpec[] = [
   { name: 'dish_families', table: t.dishFamilies },
   { name: 'diet_definitions', table: t.dietDefinitions },
   { name: 'recipes', table: t.recipes },
+  { name: 'recipe_translations', table: t.recipeTranslations },
   { name: 'recipe_ingredients', table: t.recipeIngredients },
   { name: 'recipe_steps', table: t.recipeSteps },
   { name: 'photos', table: t.photos },
+  { name: 'homes', table: t.homes },
+  { name: 'storage_places', table: t.storagePlaces },
+  { name: 'inventory_items', table: t.inventoryItems },
+  { name: 'shopping_items', table: t.shoppingItems },
+  {
+    name: 'stores',
+    table: t.stores,
+    own: eq(t.stores.isSeeded, false),
+    choices: true,
+  },
+  { name: 'price_records', table: t.priceRecords },
+  { name: 'trash_items', table: t.trashItems },
+  { name: 'barcode_products', table: t.barcodeProducts },
+  { name: 'learn_cards', table: t.learnCards },
+  { name: 'food_aisles', table: t.foodAisles },
+  { name: 'ingredient_spellings', table: t.ingredientSpellings },
   { name: 'recipe_origins', table: t.recipeOrigins },
   { name: 'recipe_themes', table: t.recipeThemes },
   { name: 'dish_family_members', table: t.dishFamilyMembers },
@@ -109,7 +131,7 @@ export function snapshot(db: AppDb): BackupData {
   const tables: Record<string, Row[]> = {};
   for (const spec of TABLES) {
     const query = db.select().from(spec.table);
-    const rows = (spec.own ? query.where(spec.own) : query).all() as Row[];
+    const rows = (spec.own && !spec.choices ? query.where(spec.own) : query).all() as Row[];
     tables[spec.name] = rows;
   }
   tables.photos = (tables.photos ?? []).map((row) => ({
@@ -117,6 +139,11 @@ export function snapshot(db: AppDb): BackupData {
     uriLocal: `${PHOTO_DIR}/${imageName(String(row.uriLocal))}`,
     // Thumbnails are not in the ZIP; the app makes them again after a restore.
     thumbUri: null,
+  }));
+  // Photos of deleted recipes travel along, so the bin still works after a restore.
+  tables.trash_items = (tables.trash_items ?? []).map((row) => ({
+    ...row,
+    payload: mapTrashPhotos(row.payload as TrashPayload, (uri) => `${PHOTO_DIR}/${imageName(uri)}`),
   }));
   return { tables };
 }
@@ -145,11 +172,14 @@ export function withoutPhotos(data: BackupData, missing: ReadonlySet<string>): B
 
 /** Photo files the backup needs: stored path in the app -> name in the ZIP. */
 export function photoFilesToBackup(db: AppDb): { stored: string; name: string }[] {
-  return db
-    .select({ uri: t.photos.uriLocal })
-    .from(t.photos)
-    .all()
-    .map((row) => ({ stored: row.uri, name: imageName(row.uri) }));
+  return allPhotoUris(db).map((uri) => ({ stored: uri, name: imageName(uri) }));
+}
+
+/** Photo files in use: of recipes and steps, and of what lies in the recycle bin. */
+function allPhotoUris(db: AppDb): string[] {
+  const live = db.select({ uri: t.photos.uriLocal }).from(t.photos).all();
+  const binned = db.select({ payload: t.trashItems.payload }).from(t.trashItems).all();
+  return [...live.map((row) => row.uri), ...binned.flatMap((row) => trashPhotoUris(row.payload))];
 }
 
 export async function createBackupZip(
@@ -226,6 +256,17 @@ function safeJson(text: string): unknown {
   }
 }
 
+/** Seeded stores stay in the app; what the user chose for them comes from the backup. */
+function restoreStoreChoices(tx: Pick<AppDb, 'update'>, rows: readonly Row[]): void {
+  for (const row of rows as (typeof t.stores.$inferSelect)[]) {
+    const { name, kind, isHidden, isFavorite, sortOrder } = row;
+    tx.update(t.stores)
+      .set({ name, kind, isHidden, isFavorite, sortOrder })
+      .where(eq(t.stores.id, row.id))
+      .run();
+  }
+}
+
 /**
  * Replaces the archive with the backup in one transaction: either everything is
  * restored or nothing changes. Photo files must already be written to
@@ -233,11 +274,7 @@ function safeJson(text: string): unknown {
  * caller can delete files no longer referenced.
  */
 export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: string[] } {
-  const previousPhotos = db
-    .select({ uri: t.photos.uriLocal })
-    .from(t.photos)
-    .all()
-    .map((row) => row.uri);
+  const previousPhotos = allPhotoUris(db);
 
   db.transaction((tx) => {
     // Rows may reference each other in any order (variants, photos, origins):
@@ -257,6 +294,7 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
           .onConflictDoNothing()
           .run();
       }
+      if (spec.choices) restoreStoreChoices(tx, rows);
     }
     const violations = tx.all(sql`PRAGMA foreign_key_check`);
     if (violations.length > 0) {
@@ -264,6 +302,8 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
     }
     // Backups older than the term library may still hold free-text values.
     migrateRecipeTermsToIds(tx);
+    // Backups from before homes have stock without a place.
+    ensureHomes(tx);
     rebuildAllRecipeFacts(tx);
   });
   return { previousPhotos };
@@ -271,7 +311,12 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
 
 /** Paths that were in use before the restore and are not part of the restored archive. */
 export function orphanedPhotos(previous: readonly string[], data: BackupData): string[] {
-  const kept = new Set((data.tables.photos ?? []).map((row) => String(row.uriLocal)));
+  const kept = new Set([
+    ...(data.tables.photos ?? []).map((row) => String(row.uriLocal)),
+    ...(data.tables.trash_items ?? []).flatMap((row) =>
+      trashPhotoUris(row.payload as TrashPayload),
+    ),
+  ]);
   return previous.filter((path) => !kept.has(path) && !isAbsoluteUri(path));
 }
 

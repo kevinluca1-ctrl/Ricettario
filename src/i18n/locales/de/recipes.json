@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Rezepte",
-    "search": "Rezepte oder Zutaten suchen",
+    "search": "Rezepte, Zutaten, Einstellungen suchen",
     "emptyTitle": "Dein Rezeptbuch ist leer",
     "emptyBody": "Lege mit dem + Button dein erstes Rezept an.",
     "noResults": "Kein Rezept passt zu deiner Suche oder deinen Filtern.",
@@ -16,7 +16,13 @@
       "diet": "Ernährung",
       "nutrition": "Nährwerte",
       "nutritionActive_one": "Nährwerte ({{count}} Grenze)",
-      "nutritionActive_other": "Nährwerte ({{count}} Grenzen)"
+      "nutritionActive_other": "Nährwerte ({{count}} Grenzen)",
+      "title": "Filter",
+      "active": "Filter ({{count}})",
+      "show": "{{count}} Rezepte anzeigen",
+      "more": "Mehr anzeigen",
+      "choose": "Auswählen",
+      "profile": "Meine Ernährung"
     },
     "random": "Zufälliges Rezept",
     "randomEmpty": "Es gibt kein Rezept zur Auswahl.",
@@ -30,7 +36,16 @@
       "sugarG_max": "Zucker höchstens (g)",
       "apply": "Anwenden",
       "clear": "Keine Grenzen"
-    }
+    },
+    "variantCount_one": "{{count}} Variante",
+    "variantCount_other": "{{count}} Varianten",
+    "variantOf": "Variante von {{title}}",
+    "count_one": "{{count}} Rezept",
+    "count_other": "{{count}} Rezepte",
+    "addTitle": "Neues Rezept",
+    "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
+    "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
+    "nothingMissing": "Alles dafür ist schon zu Hause."
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -48,8 +63,6 @@
     "delete": "Löschen",
     "addFavorite": "Zu Favoriten hinzufügen",
     "removeFavorite": "Aus Favoriten entfernen",
-    "deleteTitle": "Rezept löschen?",
-    "deleteBody": "„{{title}}“ und seine Fotos werden gelöscht. Das kann nicht rückgängig gemacht werden.",
     "deleteVariantsNote_one": "Seine Variante bleibt in deinem Archiv.",
     "deleteVariantsNote_other": "Seine {{count}} Varianten bleiben in deinem Archiv.",
     "cancel": "Abbrechen",
@@ -78,7 +91,11 @@
     "equipment": "Ausstattung",
     "equipmentOptional": "optional",
     "stepPhotos_one": "{{count}} Foto",
-    "stepPhotos_other": "{{count}} Fotos"
+    "stepPhotos_other": "{{count}} Fotos",
+    "menu": "Mehr Aktionen",
+    "checkPantry": "Habe ich alles da?",
+    "goodToKnow": "Gut zu wissen",
+    "goodToKnowHint": "Herkunft, Anlass und Besonderheiten"
   },
   "form": {
     "newTitle": "Neues Rezept",
@@ -152,7 +169,7 @@
       "addTitle": "Schritt hinzufügen",
       "editTitle": "Schritt bearbeiten",
       "text": "Was ist zu tun",
-      "temperature": "Temperatur (°C)",
+      "temperature": "Temp. (°C)",
       "minutes": "Zeit (Min.)",
       "timer": "Für diesen Schritt einen Timer anbieten",
       "photos": "Fotos für den Kochmodus",
@@ -184,7 +201,9 @@
     "equipmentOptional": "Optional",
     "equipmentAlternatives": "Alternativen",
     "stepPhotoCount_one": "{{count}} Foto",
-    "stepPhotoCount_other": "{{count}} Fotos"
+    "stepPhotoCount_other": "{{count}} Fotos",
+    "goodToKnowHint": "Über das Gericht: Herkunft, Anlass, Besonderheiten. Steht im Rezept eine Ebene tiefer.",
+    "goodToKnowWrite": "Von der KI schreiben lassen"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -271,9 +290,7 @@
     "setCover": "Als Titelbild verwenden",
     "isCover": "Titelbild",
     "delete": "Foto löschen",
-    "deleteTitle": "Foto löschen?",
     "deleteBody": "Das Foto wird aus diesem Rezept entfernt. Deine Galerie bleibt unverändert.",
-    "cancel": "Abbrechen",
     "close": "Schließen",
     "importing_one": "Foto wird hinzugefügt …",
     "importing_other": "{{count}} Fotos werden hinzugefügt …",
@@ -293,7 +310,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "Aus einem importierten Rezept",
-        "ai_illustration": "KI-Illustration, kein echtes Foto"
+        "ai_illustration": "KI-Bild, kein echtes Foto"
       }
     },
     "position": "{{current}} von {{total}}",
@@ -303,7 +320,21 @@
       "use": "Als Titelbild verwenden",
       "dismiss": "Ausblenden",
       "failed": "Das Foto konnte nicht geladen werden. Bitte versuche es erneut."
-    }
+    },
+    "web": {
+      "menu": "Im Web suchen",
+      "title": "Fotos aus dem Web",
+      "note": "Freie Fotos, gefunden über den Rezepttitel. Die Quellenangabe wird mit dem Foto gespeichert.",
+      "empty": "Für diesen Titel wurde kein freies Foto gefunden.",
+      "error": "Die Fotosuche ist gerade überlastet oder nicht erreichbar.",
+      "failed": "Dieses Foto konnte nicht gespeichert werden. Probiere ein anderes.",
+      "use": "Dieses Foto verwenden",
+      "close": "Schließen",
+      "retry": "Erneut versuchen"
+    },
+    "reorder": "Fotos anordnen",
+    "reorderHint": "Das erste Foto ist das Titelbild.",
+    "item": "Foto {{index}}"
   },
   "variant": {
     "create": "Variante erstellen",
@@ -460,18 +491,14 @@
   "suggestions": {
     "known": "Bekannte Gerichte",
     "fromArchive": "Aus deinen Rezepten",
-    "suggestedFrom": "Vorschlag aus: {{source}}",
     "source": {
-      "archive": "deinen Rezepten",
-      "dictionary": "Gerichte-Lexikon",
-      "wikidata": "Wikidata",
-      "ai": "KI-Entwurf"
+      "archive": "Aus deinen Rezepten",
+      "dictionary": "Aus der Gerichte-Liste",
+      "wikidata": "Aus Wikidata",
+      "ai": "Vorschlag der KI"
     },
-    "keep": "Übernehmen",
-    "count_one": "{{count}} Feld als Vorschlag ausgefüllt.",
-    "count_other": "{{count}} Felder als Vorschlag ausgefüllt.",
-    "acceptAll": "Alle übernehmen",
-    "removeAll": "Entfernen",
+    "acceptAll": "Alle behalten",
+    "removeAll": "Alle entfernen",
     "usage": {
       "title": "Meist in deinen Rezepten",
       "amount_one": "{{amount}} für {{count}} Portion",
@@ -483,6 +510,474 @@
       "allow": "Erlauben",
       "notNow": "Jetzt nicht"
     },
-    "fromWikidata": "Von Wikidata"
+    "fromWikidata": "Von Wikidata",
+    "panel": {
+      "title": "Vorschläge zum Prüfen",
+      "body": "Die farbigen Felder unten sind Vorschläge. Behalte oder entferne sie bereichsweise, oder ändere ein Feld direkt. Beim Speichern bleibt, was dann noch da steht.",
+      "keep": "{{area}} behalten",
+      "remove": "{{area}} entfernen"
+    },
+    "areas": {
+      "basics": "Grunddaten",
+      "kind": "Einordnung und Herkunft",
+      "ingredients": "Zutaten",
+      "steps": "Zubereitung",
+      "notes": "Notizen"
+    },
+    "fields": {
+      "yieldNote": "Ergibt",
+      "origins": "Herkunft",
+      "themeIds": "Themen"
+    },
+    "count": {
+      "ingredients_one": "{{count}} Zutat",
+      "ingredients_other": "{{count}} Zutaten",
+      "groups_one": "{{count}} Gruppe",
+      "groups_other": "{{count}} Gruppen",
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte"
+    }
+  },
+  "import": {
+    "title": "Neues Rezept",
+    "link": {
+      "body": "Link einfügen, oder den ganzen Rezepttext für die KI.",
+      "label": "Link oder Rezepttext",
+      "read": "Rezept lesen",
+      "reading": "Seite wird gelesen",
+      "typeInstead": "Rezept lieber selbst eintippen",
+      "readWithAi": "Mit KI lesen",
+      "readingWithAi": "KI liest",
+      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
+      "signInHint": "KI-Funktionen brauchen ein kostenloses Konto. Melde dich in den Einstellungen an.",
+      "openSettings": "Einstellungen öffnen"
+    },
+    "errors": {
+      "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",
+      "offline": "Die Seite hat nicht geantwortet. Prüfe deine Verbindung und versuche es noch einmal.",
+      "blocked": "Diese Website lässt Apps ihre Seiten nicht lesen.",
+      "not_found": "Unter dieser Adresse gibt es keine Seite.",
+      "not_html": "Dieser Link führt zu einer Datei, nicht zu einer Webseite.",
+      "too_large": "Diese Seite ist zu groß zum Lesen.",
+      "no_recipe": "Auf dieser Seite wurden keine Rezeptdaten gefunden.",
+      "ai_unavailable": "Diese KI-Funktion ist gerade nicht verfügbar. Vielleicht muss die Serverfunktion aktualisiert werden.",
+      "ai_sign_in": "Melde dich unter Einstellungen an, um die KI zu nutzen.",
+      "ai_not_a_recipe": "Die KI hat in diesem Text kein Rezept gefunden.",
+      "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
+      "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
+      "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
+      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
+      "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
+      "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
+      "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
+      "ai_nothing_seen": "Auf den Fotos ist kein Essen zu erkennen. Versuche es mit mehr Licht oder näher dran.",
+      "ai_not_known": "Dazu weiß die KI nichts Verlässliches.",
+      "ai_writing": "Diesmal kein sauberes Bild: In allen war Schrift. Versuche es noch einmal."
+    },
+    "questions": {
+      "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",
+      "intro_other": "{{count}} Sachen zu prüfen. Du kannst sie auch überspringen und später ändern.",
+      "range": "Welche Menge bei „{{line}}“?",
+      "ingredient": "Welche Zutat ist „{{name}}“?",
+      "asWritten": "So lassen",
+      "servings": "Für wie viele Portionen?",
+      "otherNumber": "Andere Zahl",
+      "continue": "Rezept prüfen"
+    },
+    "review": {
+      "title": "Importiert, noch nicht gespeichert",
+      "body": "Prüfe das Rezept, ändere was nicht stimmt und tippe auf Speichern.",
+      "cuisine": "Küche auf der Website: {{value}}",
+      "course": "Gang auf der Website: {{value}}",
+      "show": "Original anzeigen",
+      "hide": "Original ausblenden",
+      "openPage": "Website öffnen",
+      "coverTitle": "Foto der Website als Titelbild verwenden",
+      "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist.",
+      "stepPhotosTitle": "Auch die Schrittfotos verwenden ({{count}})",
+      "stepPhotosNote": "Jedes Foto wird mit der Website als Quelle am Schritt gespeichert. Geänderte Schritte bekommen keins. Braucht Internet.",
+      "translate": "Mit KI ins {{language}} übersetzen",
+      "translating": "Wird übersetzt",
+      "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
+      "translated": "Von der KI übersetzt. Prüfe den Wortlaut vor dem Speichern.",
+      "languageNames": {
+        "de": "Deutsche",
+        "en": "Englische",
+        "it": "Italienische"
+      },
+      "scansHint": "Tippe auf eine Seite, um sie mit dem Entwurf zu vergleichen. Prüfe unklare Wörter am Original.",
+      "keepScans": "Scans beim Rezept behalten"
+    },
+    "files": {
+      "body": "Bis zu {{count}} Seiten eines Rezepts, in der richtigen Reihenfolge, oder eine Datei.",
+      "document": "PDF- oder Word-Datei",
+      "page": "Seite {{index}}",
+      "moveEarlier": "Seite nach vorn",
+      "remove": "Seite entfernen",
+      "errors": {
+        "unsupported": "Nur PDF- und Word-Dateien (.docx) können gelesen werden.",
+        "too_large": "Diese Datei ist zu groß. Wähle eine kleinere.",
+        "unreadable": "Die Datei konnte nicht geöffnet werden."
+      },
+      "openPage": "Seite {{index}} öffnen"
+    },
+    "meals": {
+      "body": "Durchsuche TheMealDB, eine offene Rezeptsammlung mit englischen Namen.",
+      "label": "Name des Gerichts (englisch)",
+      "search": "Suchen",
+      "searching": "Suche läuft",
+      "noResults": "Kein Rezept gefunden. Versuche den englischen Namen des Gerichts.",
+      "credit": "Rezepte von TheMealDB (themealdb.com)"
+    },
+    "apps": {
+      "body": "Paprika (.paprikarecipes) oder Mealie (.json, .zip)",
+      "pick": "Exportdatei wählen",
+      "none": "In dieser Datei wurden keine Rezepte gefunden.",
+      "unreadable": "Diese Datei konnte nicht gelesen werden.",
+      "found_one": "{{count}} Rezept gefunden. Tippe darauf zum Prüfen.",
+      "found_other": "{{count}} Rezepte gefunden. Tippe eines an, um es zu prüfen.",
+      "skipped_one": "{{count}} Eintrag konnte nicht gelesen werden.",
+      "skipped_other": "{{count}} Einträge konnten nicht gelesen werden."
+    },
+    "ai": {
+      "sourceName": "KI-Entwurf",
+      "title": "KI-Entwurf, noch nicht gespeichert",
+      "body": "Von einer KI geschrieben und nicht nachgekocht. Prüfe Mengen, Zeiten und Temperaturen, bevor du speicherst.",
+      "conflicts": "Passt nicht zu deiner Ernährung: {{list}}",
+      "unchecked": "Nicht mit der Zutatenliste verknüpft, daher nicht auf deine Ernährung geprüft: {{list}}",
+      "temperature": "Schritt {{step}} nennt {{stated}} °C Kerntemperatur. Empfohlen sind mindestens {{min}} °C.",
+      "rewrite": "Neu schreiben lassen",
+      "rewriteTitle": "Diesen Entwurf verwerfen?",
+      "rewriteBody": "Du kommst zu deinen Wünschen zurück und kannst sie ändern. Dieser Entwurf geht verloren."
+    }
+  },
+  "optimize": {
+    "menu": "Ablauf mit KI optimieren",
+    "title": "Ablauf optimieren",
+    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "run": "Verbesserungen vorschlagen",
+    "working": "Denke nach...",
+    "noSteps": "Dieses Rezept hat keine Schritte zum Optimieren.",
+    "resultTitle": "Vorgeschlagener Ablauf",
+    "safetyNote": "Gegen die Lebensmittelsicherheits-Tabelle geprüft: keine niedrigeren Kerntemperaturen und keine kürzere Garung bei Geflügel, Hackfleisch, Schwein, Fisch oder Eiern. Zeiten und Temperaturen sind Vorschläge, keine Messwerte.",
+    "original": "Original",
+    "suggested": "Vorschlag",
+    "unchanged": "Unverändert",
+    "accept": "Vorschlag übernehmen",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten",
+    "save": "Als Variante speichern",
+    "saveNote": "Schritte, die du nicht übernimmst, behalten ihren Originaltext.",
+    "saveFailed": "Die Variante konnte nicht gespeichert werden. Versuche es erneut.",
+    "variantTitle": "{{title}} (optimiert)",
+    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen."
+  },
+  "dietVariant": {
+    "menu": "Diät-Variante mit KI erstellen",
+    "title": "Diät-Variante",
+    "body": "Wähle eine Diät. Die KI schlägt vor, welche Zutaten ersetzt werden. Danach berechnet die App die Nährwerte neu und prüft die Diät-Regel selbst. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "run": "Variante vorschlagen",
+    "working": "Denke nach...",
+    "fits": "Diese Variante passt zu {{diet}}.",
+    "fitsNot": "Diese Variante passt nicht ganz zur Diät. Gründe unten.",
+    "before": "Vorher",
+    "after": "Nachher",
+    "perPortion": "Pro Portion",
+    "retried": "Der erste Vorschlag hat die Prüfung nicht bestanden, deshalb hat die KI es noch einmal versucht.",
+    "changes": "Änderungen",
+    "noChanges": "Die KI hat keine Änderungen vorgeschlagen.",
+    "removed": "entfernt",
+    "save": "Als Variante speichern",
+    "note": "Nährwerte und Diät-Prüfung berechnet die App aus den verknüpften Zutaten. Das ist eine Information, keine medizinische Beratung.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Mit KI an {{diet}} angepasst; Nährwerte von der App neu geprüft.",
+    "macros": {
+      "kcal": "Energie (kcal)",
+      "proteinG": "Eiweiß (g)",
+      "carbsG": "Kohlenhydrate (g)",
+      "fatG": "Fett (g)",
+      "sugarG": "Zucker (g)"
+    }
+  },
+  "family": {
+    "menu": "Gerichtefamilie",
+    "title": "Gerichtefamilie",
+    "body": "Eine Gerichtefamilie fasst zusammengehörige Gerichte zusammen, etwa Börek und Burek, mit ihren lokalen Namen und ihrer Herkunft. Die KI kann eine Familie vorschlagen; du prüfst sie, bevor etwas gespeichert wird.",
+    "none": "Dieses Rezept gehört noch zu keiner Gerichtefamilie.",
+    "run": "Familie mit KI finden",
+    "working": "Denke nach...",
+    "draftNote": "KI-Vorschlag. Vor dem Speichern prüfen.",
+    "save": "Familie speichern",
+    "discard": "Verwerfen",
+    "back": "Zurück",
+    "joinTitle": "Einer vorhandenen Familie beitreten",
+    "alsoKnownAs": "Auch bekannt als",
+    "open": "Gerichtefamilie öffnen",
+    "originTitle": "Herkunft",
+    "origin": {
+      "agreed": "unstrittig",
+      "disputed": "umstritten, mehrere Orte beanspruchen es",
+      "unknown": "unbekannt"
+    },
+    "recipes": "Weitere Rezepte dieser Familie"
+  },
+  "recognize": {
+    "entry": "Gericht per Foto erkennen",
+    "title": "Gericht erkennen",
+    "body": "Mache oder wähle ein Foto eines Gerichts. Die KI schlägt bis zu drei Gerichte und die wahrscheinlichen Zutaten vor. Du entscheidest; noch wird nichts gespeichert.",
+    "working": "Betrachte das Foto...",
+    "candidates": "Welches Gericht ist es?",
+    "confidence": {
+      "high": "wahrscheinlich",
+      "medium": "möglich",
+      "low": "unsicher"
+    },
+    "ingredients": "Wahrscheinliche Zutaten",
+    "continue": "Weiter zur Prüfung",
+    "search": "Stattdessen ein bekanntes Rezept suchen",
+    "note": "Das Foto wird nur für diese eine Frage gesendet und nicht gespeichert. Eine Vermutung nach einem Bild kann falsch sein; Mengen und Nährwerte gibt es nicht.",
+    "sourceName": "Fotoerkennung",
+    "entryHint": "Die KI schlägt vor, welches Gericht es ist"
+  },
+  "illustrate": {
+    "menu": "Schrittbilder mit KI",
+    "title": "Schrittbilder",
+    "body": "Die KI erstellt pro Schritt ein Bild. Jedes Bild wird zuerst auf Buchstaben und Zahlen geprüft und ist ein Entwurf: Du behältst es oder verwirfst es. Behaltene Bilder sind immer als KI-Bild gekennzeichnet.",
+    "costNote": "Jedes Bild zählt {{cost}} auf dein KI-Limit und nutzt ein kostenloses Tageskontingent.",
+    "drawAll": "Bilder für alle Schritte erstellen ({{count}})",
+    "draw": "Bild erstellen",
+    "drawAgain": "Neu erstellen",
+    "working": "Bilder werden erstellt",
+    "label": "KI-Bild, kein echtes Foto",
+    "keep": "Behalten",
+    "discard": "Verwerfen",
+    "kept": "Beim Schritt gespeichert",
+    "noSteps": "Dieses Rezept hat noch keine Schritte.",
+    "saveFailed": "Das Bild konnte nicht gespeichert werden.",
+    "step": "Schritt {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Zutaten mit KI vorschlagen",
+    "title": "Zutaten vorschlagen",
+    "body": "Die KI schlägt Zutaten vor, die dieses Gericht braucht. Sie sieht den Titel, die Portionen, deine Schritte und die vorhandenen Zutaten. Nichts wird hinzugefügt, bis du Zeilen ankreuzt und auf Hinzufügen tippst.",
+    "needsTitle": "Gib dem Rezept zuerst einen Titel.",
+    "run": "Vorschlagen",
+    "working": "Überlege",
+    "estimate": "KI-Schätzung, Menge prüfen",
+    "fromSteps": "Menge aus deinen Schritten",
+    "noAmount": "keine Menge",
+    "note": "Mengen mit Schätzung sind typisch für die Portionen. Die Nährwerte werden aus dem berechnet, was du behältst.",
+    "none": "Nichts hinzuzufügen: Es scheint keine Zutat zu fehlen.",
+    "add": "{{count}} hinzufügen",
+    "close": "Schließen"
+  },
+  "fillAi": {
+    "menu": "Angaben mit KI ergänzen",
+    "asking": "Die KI schreibt. Du kannst weiterarbeiten.",
+    "nothing": "Die KI hat nichts zu ergänzen gefunden.",
+    "button": "Leere Felder mit KI füllen",
+    "writes": "Schreibt fehlende Zutaten, Schritte und Angaben. Was du eingetragen hast, bleibt.",
+    "details_one": "{{count}} Angabe fehlt. Was du eingetragen hast, bleibt.",
+    "details_other": "{{count}} Angaben fehlen. Was du eingetragen hast, bleibt."
+  },
+  "search": {
+    "placeholder": "Rezepte, Zutaten, Einstellungen suchen",
+    "sort": {
+      "label": "Sortieren",
+      "favorites": "Favoriten zuerst",
+      "title": "Titel A bis Z",
+      "recent": "Zuletzt hinzugefügt",
+      "edited": "Zuletzt bearbeitet",
+      "quickest": "Am schnellsten",
+      "relevance": "Beste Treffer",
+      "athome": "Meiste zuhause"
+    },
+    "quick": {
+      "favorite": "Favoriten",
+      "fast": "Bis 30 Min.",
+      "photo": "Mit Foto",
+      "atHome": "Alles da"
+    },
+    "intent": {
+      "time": "Bis {{time}}",
+      "favorite": "Favoriten",
+      "photo": "Mit Foto",
+      "remove": "{{label}} entfernen",
+      "understood": "Verstanden"
+    },
+    "app": {
+      "title": "In der App",
+      "kind": {
+        "setting": "Einstellung",
+        "action": "Aktion",
+        "ingredient": "Zutat",
+        "place": "Herkunft",
+        "theme": "Thema"
+      }
+    },
+    "entry": {
+      "language": "Sprache",
+      "units": "Einheiten (metrisch oder imperial)",
+      "wwPoints": "Weight-Watchers-Punkte",
+      "onlineSuggestions": "Online-Vorschläge",
+      "aiOnImport": "KI-Angaben beim Import",
+      "account": "Konto und Anmeldung",
+      "backup": "Sicherung und Wiederherstellung",
+      "photoHealth": "Foto-Reparatur",
+      "about": "Info und Version",
+      "newRecipe": "Neues Rezept",
+      "importWeb": "Rezept importieren",
+      "recognize": "Gericht auf einem Foto erkennen",
+      "random": "Zufallsrezept",
+      "nutritionFilter": "Nach Nährwerten filtern",
+      "pantry": "Vorrat (was zuhause ist)",
+      "shopping": "Einkaufsliste",
+      "scanBarcode": "Barcode scannen",
+      "importReceipt": "Kassenbon importieren",
+      "prices": "Preise und Geschäfte",
+      "dietProfile": "Ernährung und Allergene",
+      "discover": "Entdecken: Saison, Ideen, Atlas",
+      "shelfPhoto": "Vorrat aus einem Foto",
+      "tour": "Rundgang durch die App",
+      "privacy": "Datenschutz",
+      "trash": "Papierkorb",
+      "homes": "Zuhause und Lagerorte",
+      "dictateStock": "Vorrat diktieren",
+      "speechService": "Sprachdienst beim Diktieren",
+      "dictateRecipe": "Rezept erzählen"
+    },
+    "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
+  },
+  "start": {
+    "dishTitle": "Was möchtest du kochen?",
+    "haveTitle": "Ich habe das Rezept schon",
+    "name": "Name des Gerichts",
+    "needsName": "Gib oben zuerst den Namen des Gerichts ein.",
+    "own": "Schon vorhanden: {{title}}",
+    "ownHint": "Dein Rezept öffnen",
+    "draft": {
+      "title": "Von der KI schreiben lassen",
+      "hint": "Vollständiger Entwurf mit gruppierten Zutaten, Schritten und Zeiten",
+      "time": "Zeit",
+      "anyTime": "Egal",
+      "upTo": "Bis {{minutes}} min",
+      "wish": "Wünsche (z. B. ohne Backofen, scharf)",
+      "profile": "Meine Ernährung beachten",
+      "without": "ohne {{list}}",
+      "button": "Entwurf schreiben",
+      "note": "Dauert bis zu einer Minute. Du prüfst alles, bevor es gespeichert wird.",
+      "busy": "Die KI schreibt das Rezept. Das kann eine Minute dauern."
+    },
+    "find": {
+      "title": "Erprobtes Rezept suchen",
+      "hint": "In TheMealDB, einer offenen Sammlung"
+    },
+    "write": {
+      "title": "Selbst schreiben",
+      "hint": "Leeres Formular, bekannte Angaben schon ausgefüllt"
+    },
+    "link": {
+      "title": "Link oder Text",
+      "hint": "Website, Nachricht oder kopierter Text"
+    },
+    "files": {
+      "title": "Foto, PDF oder Word",
+      "hint": "Kochbuchseite, Rezeptkarte, Handschrift oder Datei"
+    },
+    "apps": {
+      "title": "Andere Rezept-App",
+      "hint": "Export aus Paprika oder Mealie"
+    },
+    "dictate": {
+      "title": "Rezept erzählen",
+      "hint": "Sprechen, die KI schreibt es auf"
+    }
+  },
+  "languages": {
+    "title": "Sprachen",
+    "translate": "Übersetzen",
+    "original": "Original",
+    "none": "Noch nicht übersetzt",
+    "byAi": "Von der KI übersetzt",
+    "byUser": "Von dir übersetzt oder bearbeitet",
+    "missing_one": "{{count}} Text ist noch nicht übersetzt",
+    "missing_other": "{{count}} Texte sind noch nicht übersetzt",
+    "update": "Ergänzen",
+    "writtenIn": "Das Original ist geschrieben auf"
+  },
+  "translate": {
+    "title": "Übersetzung: {{language}}",
+    "body": "Das Original bleibt unverändert. Mengen, Zeiten und Temperaturen übernimmt die App selbst.",
+    "busy": "Die KI übersetzt. Prüfe die Texte danach und speichere.",
+    "fill_one": "{{count}} leeres Feld mit KI übersetzen",
+    "fill_other": "{{count}} leere Felder mit KI übersetzen",
+    "byHand": "Du kannst die Texte unten selbst übersetzen. Bekannte Zutaten sind schon ausgefüllt.",
+    "delete": "Übersetzung löschen",
+    "deleteTitle": "Diese Übersetzung löschen?",
+    "deleteBody": "Das Rezept im Original bleibt erhalten.",
+    "kinds": {
+      "title": "Titel",
+      "description": "Beschreibung",
+      "yieldNote": "Ergibt",
+      "group": "Gruppen",
+      "ingredient": "Zutaten",
+      "preparation": "Vorbereitung der Zutaten",
+      "step": "Schritte",
+      "notes": "Notizen",
+      "goodToKnow": "Gut zu wissen",
+      "variantSummary": "Über die Variante"
+    }
+  },
+  "dictate": {
+    "body": "Erzähle das Rezept, wie du es einem Freund erklären würdest: Zutaten, Mengen, Schritte. Was fehlt, schlägt die KI vor, und du entscheidest.",
+    "label": "Dein Rezept",
+    "read": "Rezept erstellen",
+    "busy": "Die KI schreibt dein Rezept auf. Das kann eine Minute dauern.",
+    "sourceName": "Diktiert",
+    "reviewTitle": "Gesagt und ergänzt",
+    "reviewBody_one": "Die KI hat {{count}} Ergänzung. Sie kommt nur ins Rezept, wenn du sie ankreuzt.",
+    "reviewBody_other": "Die KI hat {{count}} Ergänzungen. Sie kommen nur ins Rezept, wenn du sie ankreuzt.",
+    "reviewNone": "Alles hier hast du gesagt.",
+    "heard": "Gesagt: \"{{words}}\"",
+    "byAi": "Von der KI ergänzt: {{label}}",
+    "addition": "Von der KI ergänzt, {{label}}: {{value}}",
+    "takeAll_one": "{{count}} Ergänzung übernehmen",
+    "takeAll_other": "Alle {{count}} Ergänzungen übernehmen",
+    "dropAll": "Doch nicht übernehmen",
+    "areas": {
+      "details": "Angaben",
+      "ingredients": "Zutaten",
+      "steps": "Zubereitung"
+    },
+    "again": "Zurück zum Text",
+    "next": "Weiter zum Formular",
+    "leave": "Es ist noch nichts gespeichert. Das gesprochene Rezept geht verloren.",
+    "kinds": {
+      "title": "Titel",
+      "description": "Kurzbeschreibung",
+      "servings": "Portionen",
+      "yieldNote": "Ergibt",
+      "prepMin": "Vorbereitungszeit",
+      "cookMin": "Kochzeit",
+      "restMin": "Ruhezeit",
+      "difficulty": "Schwierigkeit",
+      "cuisine": "Küche",
+      "course": "Gang",
+      "origin": "Herkunft",
+      "localDishName": "Name vor Ort",
+      "notes": "Notizen",
+      "goodToKnow": "Gut zu wissen",
+      "tag": "Tag",
+      "theme": "Thema",
+      "appliance": "Gerät",
+      "group": "Überschrift der Zutaten",
+      "ingredient": "Zutat",
+      "amount": "Menge",
+      "preparation": "Vorbereitung der Zutat",
+      "step": "Schritt {{step}}",
+      "wording": "Text für Schritt {{step}}",
+      "duration": "Dauer von Schritt {{step}}",
+      "temperature": "Temperatur von Schritt {{step}}"
+    }
   }
 }

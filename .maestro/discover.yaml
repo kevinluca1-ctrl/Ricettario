@@ -1,0 +1,29 @@
+# From the atlas to a dish and into a prefilled new recipe.
+appId: app.ricettario
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-skip
+- tapOn: Entdecken
+- assertVisible:
+    id: discover-season
+- scrollUntilVisible:
+    element:
+      id: atlas-it
+- tapOn:
+    id: atlas-it
+- scrollUntilVisible:
+    element:
+      id: atlas-it.sardegna
+- tapOn:
+    id: atlas-it.sardegna
+- tapOn: Culurgiones
+- tapOn:
+    id: dish-create
+- tapOn:
+    id: add-recipe
+- assertVisible:
+    id: field-title
+    text: Culurgiones

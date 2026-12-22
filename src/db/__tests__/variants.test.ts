@@ -99,13 +99,14 @@ describe('recipe variants', () => {
       variantType: 'personal',
       title: 'Copy',
       variantSummary: null,
+      // In the parent's order: the cover comes first.
       photos: [
-        { path: 'photos/a2.jpg', width: 10, height: 10 },
         { path: 'photos/b2.jpg', width: 10, height: 10 },
+        { path: 'photos/a2.jpg', width: 10, height: 10 },
       ],
     });
     const variant = getRecipe(db, variantId);
-    expect(variant?.photos.map((p) => p.uriLocal)).toEqual(['photos/a2.jpg', 'photos/b2.jpg']);
+    expect(variant?.photos.map((p) => p.uriLocal)).toEqual(['photos/b2.jpg', 'photos/a2.jpg']);
     const cover = variant?.photos.find((p) => p.id === variant.recipe.coverPhotoId);
     expect(cover?.uriLocal).toBe('photos/b2.jpg');
     // Deleting the variant only frees the variant's own files.

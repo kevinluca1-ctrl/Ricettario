@@ -1,0 +1,47 @@
+import { i18next } from '@/i18n';
+import type { Language } from '@/i18n/languages';
+import { splitMinutes } from '@/features/recipes/format';
+
+import type { ExportLabels } from './recipeText';
+
+/** The words of an export in `language`, whatever the app is shown in. */
+export function exportLabels(language: Language, difficulty: string | null): ExportLabels {
+  const t = i18next.getFixedT(language, 'export');
+  const r = i18next.getFixedT(language, 'recipes');
+  const minutes = (total: number) => {
+    const { hours, minutes: rest } = splitMinutes(total);
+    if (hours === 0) return r('time.minutes', { minutes: rest });
+    if (rest === 0) return r('time.hours', { hours });
+    return r('time.hoursMinutes', { hours, minutes: rest });
+  };
+  return {
+    servings: (count) => t('labels.servings', { count }),
+    minutes,
+    difficulty: difficulty ? r(`difficulty.${difficulty as 'easy' | 'medium' | 'hard'}`) : null,
+    ingredients: t('labels.ingredients'),
+    method: t('labels.method'),
+    tip: t('labels.tip'),
+    goodToKnow: t('labels.goodToKnow'),
+    createdWith: t('labels.createdWith'),
+    perPortion: t('labels.perPortion'),
+    kcal: t('labels.kcal'),
+    protein: t('labels.protein'),
+    carbs: t('labels.carbs'),
+    fat: t('labels.fat'),
+    source: t('labels.source'),
+    alsoKnownAs: t('labels.alsoKnownAs'),
+    optional: t('labels.optional'),
+    shoppingTitle: t('labels.shoppingTitle'),
+  };
+}
+
+/** Unit names and "or ..." in the export language. */
+export function exportRecipeWords(language: Language) {
+  const r = i18next.getFixedT(language, 'recipes');
+  return {
+    unitLabel: (unit: string, count: number) =>
+      r(`units.${unit as 'g'}`, { count: count === 1 ? 1 : 2 }),
+    optionalLabel: r('detail.optional'),
+    alternativesLabel: (list: string) => r('detail.alternatives', { list }),
+  };
+}

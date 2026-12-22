@@ -56,6 +56,11 @@ Rule of thumb: **never ask Claude Code to build two phases at once.** Small, ver
 - Medical diet guidance (e.g. for diabetes or kidney disease); the app shows data, not advice
 - Online grocery ordering / checkout
 
+**Parked ideas (from the Norish review, 2026-12-21, not scheduled):** links from a step to
+the ingredient lines it uses (with a share, "half the water"); cookbooks as user-made
+collections (Phase 9 has themed collections first); household sharing (see D15, and Phase 13);
+cooking-timer widgets; AI-drawn ingredient icons.
+
 ---
 
 ## 2. Feature catalogue (prioritized)
@@ -118,12 +123,17 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F52 | Smart entry | Title suggestions with the canonical name and spelling while typing ("creme brulee" offers "Crème brûlée"), in DE/EN/IT | S | Local dish dictionary offline, Wikidata labels online (6.10) |
 | F53 | Smart entry | Choosing a suggested dish prefills cuisine, course, origin, typical themes, difficulty and time estimates; every prefilled field is visibly marked as a suggestion until confirmed or edited | S | "Accept all" and per-field undo; never overwrites what the user typed |
 | F54 | Smart entry | Cover photo suggestions from free-licensed sources (Wikimedia Commons), with license and attribution stored and shown | S | Own photos always rank first; nothing is saved without a tap |
-| F55 | Smart entry | Step photo suggestions where a source provides them (e.g. step images in an imported web recipe) | C | No open source has step photos for arbitrary dishes; optional AI illustrations only if D14 says yes, always labeled |
+| F55 | Smart entry | Step photo suggestions where a source provides them (e.g. step images in an imported web recipe) | C | No open source has step photos for arbitrary dishes; optional AI illustrations (D14: yes), see F65 and Phase 4c, always labeled |
 | F56 | Smart entry | "Start from a known recipe": search open recipe sources and import a result as a draft into the normal review flow | S | TheMealDB first (license, D13); same draft and questionnaire as Phase 3 |
 | F57 | Smart entry | Smart ingredient rows: default unit, typical amount per serving and common preparations suggested per canonical ingredient | S | Unit default exists since Phase 1; amounts come from the dish dictionary and the user's own archive |
 | F58 | Smart entry | Suggestions learn from the user's own archive (usual cuisines, tags, servings, own spellings) and rank those first | C | Local only, no data leaves the phone |
 | F59 | Capture | Multi-page scans: several photos of one handwritten or printed recipe (e.g. front and back of a card) become one draft; the original scans stay attached to the recipe | M | Extends F04 |
 | F60 | Capture | Share into the app: share a web page, PDF, DOCX or photo from another app (browser, WhatsApp, Files) straight into the import flow | S | Needs a development build (Expo Go cannot register share targets) |
+| F61 | Capture | "Fill in details with AI" on a saved recipe: only empty fields, shown as marked suggestions | S | Phase 4b; ADR-0009; same enrich mode, no import-time cost |
+| F64 | Capture | Free AI providers: basic modes run on a free provider chosen per mode; paid fallback only if switched on | S | Phase 4c; ADR-0010 |
+| F65 | Capture | Step illustrations: one labelled "Drawn by AI" image per step, per step or for all steps, kept only on a tap | S | Phase 4c; ADR-0011; extends F55 and D14 |
+| F62 | Capture | Import from other recipe apps (Mealie, Tandoor, Paprika, Mela exports) into the normal review flow | C | Phase 7; ideas from the Norish review |
+| F63 | Ingredients | Ingredient identity: many spellings point at one ingredient, with parent foods ("onion" of "red onion") | M | Phase 5 starts with it; ADR-0008 |
 
 ---
 
@@ -673,7 +683,7 @@ their licenses and what is sent over the network before adding any online lookup
 ---
 
 ### Phase 4: AI enrichment (dish photo, method, diet variants, dish families)
-- [ ] Done
+- [x] Done (built 2026-12-19, phone audit open: docs/AUDIT.md section Phase 4)
 
 **Goal:** "What is this dish?", "make this method better", "make this keto", "what else is this dish called?"
 **Tasks:**
@@ -696,11 +706,52 @@ Function at a time.
 
 ---
 
+### Phase 4c: Free AI providers and step illustrations
+- [x] Done (built 2026-12-21, phone audit open: docs/AUDIT.md section Phase 4c)
+
+**Goal:** Basic AI features run on a free provider, and every step can get a labelled drawing.
+**Tasks:**
+- Provider table: one place maps each mode to a provider; `callModel` takes the provider (ADR-0010); Cloudflare Workers AI first (secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, set by the owner in the dashboard)
+- The comparison is a phone check (AUDIT 21 to 23): one secret per mode (`AI_PROVIDER_<MODE>`) flips it between the free and the paid provider without a deploy of new code, so the same input can be tried on both; the result decides which modes stay free
+- Move the basic modes first (`dish`, `translate`, `enrich`, `family`, `optimize`, `variant`); `recognize` after a vision comparison; reading pages and handwriting stays on Anthropic unless the comparison says otherwise
+- Per-mode share of the free daily allowance in the usage table; the "AI is used up for now" message for an exhausted free allowance; paid fallback only with `AI_FALLBACK_TO_ANTHROPIC=1`
+- New mode `illustrate` (ADR-0011): request and answer schema, fixed prompt parts, cost and daily cap, handler test
+- UI: illustrate per step and for all steps with the cost shown first; review each image, keep or discard; saved as step photo with source `ai_illustration`, model credit and the "Drawn by AI" label in the viewer and in PDF, DOCX and WhatsApp exports
+- Regression: a failed or refused image never leaves a half-saved photo; an image never becomes the cover on its own
+
+**Acceptance:** With Anthropic's key removed from the function, dish, enrich, optimize, variant and family still work on the free provider and every number is still recomputed by our own engines; "Illustrate all steps" on a 6-step recipe shows 6 drafts, keeps the ones you tap, and the saved ones show the label; when the free allowance is gone the app says so and nothing is billed.
+
+**Prompt:**
+```
+Implement Phase 4c from docs/PLAN.md (ADR-0010 and ADR-0011). Keys only as Edge Function
+secrets. AI output stays a draft and numbers stay with our pure functions. Start with the
+provider table and the comparison run, plan first, then implement one mode at a time.
+```
+
+---
+
+### Phase 4b: AI after saving (from the Norish review)
+- [x] Done (2026-12-21, phone check 29 open)
+
+**Goal:** Fill the gaps of a saved recipe on demand, so imports stay cheap and fast.
+**Tasks:**
+- Recipe menu entry "Fill in details with AI" (F61, ADR-0009), only for recipes with empty fields
+- Reuses the `enrich` mode; fills only empty fields and joins lists (ADR-0005); results appear as marked suggestions on the edit screen, kept or removed one by one
+- Import-time enrichment becomes a setting (default on). The limit cannot be read on the phone; a refused or failed AI call already lets the plain import go on
+- Mark the AI-added values in the import review as suggestions (open gap from check 13)
+- Diagnose why the course stays empty after the TheMealDB import (log the model's answer once, then remove the log)
+
+**Acceptance:** A saved recipe with no cuisine, course, times or origin gets them as marked suggestions; nothing is changed without a tap; an import never needs an AI call to succeed.
+
+---
+
 ### Phase 5: Inventory
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 31, 37, 38, 41 open.)
 
 **Goal:** Know what is at home.
 **Tasks:**
+- **First, ingredient identity (F63, ADR-0008):** a Spelling table pointing at Ingredients, parent foods, one resolver (clean the text, find the Spelling by its words, never by a contained word, never ask an AI), unknown names become flagged new Ingredients, AI changes to the catalogue are listed and undoable
+- Recipe lines, inventory and shopping store the text as written plus the Spelling it resolved to
 - Inventory screens by location (fridge, freezer, pantry, spices)
 - Manual quick-add with autocomplete from canonical ingredients
 - Barcode scan via Open Food Facts
@@ -712,7 +763,7 @@ Function at a time.
 ---
 
 ### Phase 6: Cook planning & shopping list
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone check 40 open.)
 
 **Goal:** "Do I have everything?"
 **Tasks:**
@@ -727,7 +778,7 @@ Function at a time.
 ---
 
 ### Phase 7: Export & sharing
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 33, 34, 43 open. Tandoor and Mela imports left out (D16).)
 
 **Goal:** Beautiful sharing.
 **Tasks:**
@@ -736,6 +787,7 @@ Function at a time.
 - DOCX export with the same theme tokens
 - Export in any of the 3 UI languages
 - Optional blocks in every export: macros per portion, diet badges, origin line, "also known as"
+- Import from other recipe apps (F62): Mealie, Tandoor, Paprika and Mela exports read into the normal review flow (nothing saved before confirmation); our own backup keeps its `formatVersion`
 - Photo credit in every export for photos that are not the user's own (author, license, source; `photoCredit` in `src/features/photos/credit.ts`), as decided in docs/SOURCES.md (Q2)
 
 **Acceptance:** Same recipe exports to all 3 formats; PDF includes cover photo and looks good on print preview.
@@ -743,7 +795,7 @@ Function at a time.
 ---
 
 ### Phase 8: Shopping mode, stores, prices & cost estimate
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 35, 36, 39, 42 open.)
 
 **Goal:** Use the list in the store, optionally record what you paid and where, and get cost estimates from your own history. No external price sources.
 **Tasks:**
@@ -751,8 +803,9 @@ Function at a time.
 2. **In-store shopping mode (F18):** open a list, items grouped by category, big tap targets, offline, screen stays awake, checked items move to the bottom, undo
 3. **Optional price entry (F48):** when checking off an item, a small inline sheet: price, package size, store (defaults to the list's store or the last used one); "skip" is the default action; unit price computed (€/kg, €/l, €/piece)
 4. **Price history (F49):** per ingredient: last, average, lowest price, per store, simple trend chart
-5. **Cost estimate (F19):** per recipe and per portion, scales with servings, uses latest unit price (setting: latest / average / lowest), shows which ingredients have no price yet
-6. **"Bought" → inventory (F51):** finishing a list offers to add checked items to inventory
+5. **Aisle per ingredient per store:** an aisle is a fact about an Ingredient at one store (a child food with no aisle uses its parent's), so the list groups correctly in each shop
+6. **Cost estimate (F19), as pack arithmetic:** the unit price comes from the pack the shop presents (price and size), not from guessing the amount used; per recipe and per portion, scales with servings, uses latest unit price (setting: latest / average / lowest), shows which ingredients have no price yet
+7. **"Bought" → inventory (F51):** finishing a list offers to add checked items to inventory
 
 **Acceptance:** A list can be shopped fully offline; a new store typed via "Other..." is available in the dropdown afterwards; entering 1.29 € for 500 g pasta stores 2.58 €/kg and updates the cost estimate of every recipe using pasta; skipping price entry never blocks checking off.
 
@@ -766,7 +819,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 ---
 
 ### Phase 9: Discover & Culinary atlas
-- [ ] Done
+- [ ] Done (Built 2026-12-21, phone checks 44 to 46 open. Left out: map view (F36 says later), external recipe API (D5).)
 
 **Goal:** Inspiration that also teaches.
 **Tasks:**
@@ -785,15 +838,158 @@ estimate are pure functions with unit tests. Plan first, then implement.
 ---
 
 ### Phase 10: Sync, polish, release
-- [ ] Done
+- [ ] Done (built 2026-12-21: accessibility guards, privacy page, two more Maestro flows, EAS profiles. Open: cloud sync, which needs a decision because recipes would leave the phone; Impressum and the closed test only for a public release)
 
 **Tasks:**
-- Cloud sync (last-write-wins with version field to start; conflict view later)
+- Cloud sync as replay with parked conflicts (ADR-0007): ids minted on the device, an operation id per queued change so a replay is harmless, newer server state wins and the dropped change is parked in a visible conflicts list to re-apply, never discarded silently
 - Accessibility pass (font scaling, contrast, screen reader labels)
 - E2E tests with Maestro on Android
 - EAS Build: APK for sideloading, AAB for Play Store
 - Privacy policy + Impressum
 - If publishing: start the closed test with 12+ testers early, keep them opted in 14 days
+
+### Phase 11: Selecting, recycle bin, homes and dictation
+
+- [ ] Approved 2026-12-22 and built the same day in this order (ADR-0018, 0019, 0020). Ticked after
+  phone checks 63 to 72.
+
+**11.1 Recycle bin.** What is deleted moves whole into one table (ADR-0018): recipes, stock,
+shopping lines, photos, own ingredients, shops, prices, homes and places. Every delete asks first, then offers
+Undo. The bin (Settings) restores or deletes for good and empties itself after 30 days. Photo
+files stay until then. Deleted things vanish from lists, search, Discover, pantry checks, cost
+and counts. Backups contain the bin.
+
+**11.2 Selecting.** Press and hold selects, taps add more, a bar shows the count and actions,
+Back ends it. One shared hook and bar for all lists, usable with a screen reader. Recipes: share
+(one text, PDF or Word file), favourite, add to the shopping list, delete. Stock: move, add to
+the shopping list, share, delete. Shopping: tick, share, delete. Other lists: delete.
+
+**11.3 Homes and storage places.** Tables `homes` and `storage_places` (home, kind: fridge,
+freezer, pantry or spices, own name, spot such as "Basement"). Stock points at a storage place.
+Everything stored today moves to a first home with today's four places. The pantry shows one
+home at a time, with a switcher and "All homes", grouped by spot and place. Called "home"
+because "household" already means non-food items in the app. Each home has its own shopping list;
+pantry check, cooking and Discover use the chosen home. No sharing between people (D15).
+
+**11.4 Dictate the stock.** Speech becomes text (`expo-speech-recognition`), the user can correct
+the text, mode `dictate_stock` splits it into lines: food, amount, date, storage place. A place
+said once counts until the next one. What was not said stays empty and is marked. Unknown places
+are offered as new. Relative dates ("next Friday") are worked out by our code. Review as for the
+shelf photo; nothing is saved before the tap.
+
+**11.5 Dictate a recipe.** A fourth way in the start screen (ADR-0015). Mode `dictate_recipe`
+fills all fields. Every value is "said", with the words it came from, or "added by the AI". Our
+code looks the words up in the transcript; without a match the value counts as added. Additions
+look different, start as not accepted, are approved one by one, per area or all, and are left out
+of the saved recipe otherwise.
+
+Speech: on the phone where Android 13+ has the language installed; else the phone's speech
+service, which may send audio to its maker, so the app asks once first. The app stores no audio;
+only the text goes to the Edge Function. New ADRs: bin, homes, dictation. Needs one new APK and
+one function deploy, no Supabase migration.
+
+Acceptance: a recipe spoken in German has all said values right and every addition marked; ten
+stock items spoken in one go land in the right places with amounts and dates; an upgrade keeps
+all stock; a deleted recipe comes back with photos, steps and translations.
+
+### Phase 12: Your profile
+
+- [ ] Proposed 2026-12-22, waits for approval.
+
+A page about the user, stored on the phone like everything else. It needs no account and nothing
+is sent anywhere; Phase 13 can later show parts of it to others, each only when switched on.
+
+**12.1 The profile.** One row in a new table `user_profile`, one screen to read and one to edit.
+Opens from a card at the top of Settings with photo and name. Every field is optional:
+
+| Field | How it is entered | What the app does with it |
+|---|---|---|
+| Photo | camera or gallery, round crop | card in Settings |
+| Name, short text about me | text | card, and the author line on shared PDFs if switched on |
+| Country of residence | list of countries in the app language | suggests the barcode region |
+| Country of origin, and a region if wanted | places the app already knows | "From home" row in Discover |
+| Languages I cook in | list | first suggestion when translating |
+| Favourite cuisines | the existing cuisine list | ranked higher in Discover |
+| Cooking experience | beginner, regular, very experienced | shown only |
+| Diet and allergens | the existing diet profile, linked, not stored twice | as today |
+
+**12.2 Top 10 recipes.** Up to ten recipes in an order the user sets by dragging. Separate from the
+heart, which has no limit. Added from the profile or the recipe menu; at ten the app asks which one
+to replace. A recipe in the recycle bin leaves the list and returns with a restore.
+
+**12.3 Fitting in.** Backup and restore contain the profile. Search finds it. Privacy page and
+`docs/PRIVACY.md` name it. Existing stock, recipes and settings are not touched by the migration.
+
+Acceptance: all fields survive a restart and a restore on another phone; the eleventh recipe cannot
+be added silently; without any profile the app behaves as before; German, English and Italian.
+Needs no new APK, no function deploy and no Supabase migration.
+
+### Phase 13: Friends, groups and a feed (very late, do not start)
+
+- [ ] Idea recorded 2026-12-22. Not to be worked on until the user names this phase.
+
+Following people, posting recipes, liking and commenting, and closed groups such as family or close
+friends that share all or some recipes.
+
+**Why late.** Today the app is private and offline. This phase puts content of people on a server and
+makes the owner of the app responsible for it. It needs first: Phase 12, a tested cloud sync (Phase
+10, ADR-0007), and decisions D18 to D22.
+
+**Order.** Groups come before the public feed: people there know each other, it is useful with three
+members, and it carries far less risk.
+
+- **13.1 Account and public profile.** Unique name, chosen parts of the profile, invitation links.
+  Delete the account and everything posted from inside the app; download all own data.
+- **13.2 Groups.** Create, invite by link or code, leave. Roles: owner, admin, member. Each member
+  shares nothing, chosen recipes, a tag, or everything; "everything" says clearly that new recipes
+  are included. Members read and copy a recipe into their own archive as a linked copy with the
+  author's name; the original belongs to its author. Leaving or unsharing withdraws the recipe;
+  copies already made stay, and the app says so before sharing.
+- **13.3 Following and feed.** Follow, with approval for private profiles. New recipes from people I
+  follow, newest first, no ranking by engagement. A saved recipe is never posted by itself.
+- **13.4 Likes and comments.** On posts and in groups. Edit and delete own comments; the author can
+  delete comments on their post or switch them off. Quiet notifications, off by default.
+- **13.5 Safety.** Report, block and mute from the first day; limits against spam; a place to handle
+  reports, and a record of decisions with a way to object.
+
+**Privacy settings** (strictest choice is the default everywhere):
+
+| Setting | Choices | Default |
+|---|---|---|
+| Who sees my profile | only me, groups, followers, everyone | only me |
+| Each profile field | the same, per field | only me |
+| Who can follow me | nobody, on request, everyone | on request |
+| Who can comment | nobody, groups, followers, everyone | groups |
+| Findable by name | yes, no | no |
+| New recipes | private, or shared with chosen groups | private |
+
+Never shared: stock, shopping lists, prices, receipts, homes, notes marked private. Diet and
+allergens can reveal health or religion, so they are never part of a public profile. Place data is
+removed from photos before upload.
+
+**How it is built.** Local SQLite stays the source of truth for the own archive; shared recipes are
+copies on the server. Access is decided by row level security in Supabase, with tests that try to
+read as a stranger, a follower, a former member and a blocked person. Photos sit in private storage
+with links that expire. Everything works offline as today; the feed shows what was loaded last.
+
+**Rules to check before building** (with a lawyer before any public release):
+
+- Copyright: recipes and photos imported from websites, books and TheMealDB may not simply be posted.
+  Imported recipes are blocked for the public feed unless rewritten with own photos; the source stays
+  visible.
+- GDPR: legal basis, processing agreements, deletion, a minimum age (16 in Germany without consent
+  of the parents).
+- EU Digital Services Act: a way to report illegal content, reasons for removals, a contact point.
+- Google Play rules for content of users: terms accepted before posting, reporting, blocking,
+  moderation, and account deletion also from the web.
+- AI images and AI texts stay labelled in posts.
+
+**Cost and work.** Storage and traffic for photos exceed the free Supabase plan once more than a few
+families use it. Someone has to answer reports. If neither is wanted, stop after 13.2.
+
+Acceptance: a stranger, a blocked person and a former member can read nothing that is not meant for
+them, proven by tests; deleting an account leaves no recipe, photo or comment on the server; without
+an account the app is unchanged.
 
 ---
 
@@ -825,7 +1021,7 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | # | Question | Needed by | Default if undecided |
 |---|---|---|---|
 | D1 | Personal use only, or Play Store release? | Phase 10 | Personal (sideload APK) |
-| D2 | Account login required, or fully local without account? | Phase 3 | Optional login, local works without |
+| D2 | Account login required, or fully local without account? | Phase 3 | **Decided 2026-12-07:** optional login; everything local works without an account, only the online importers (AI, TheMealDB) need sign-in |
 | D3 | Which UI kit (Tamagui vs. Paper)? | Phase 0 | React Native Paper (simpler) |
 | D4 | Which stores to preseed in the pick list | Phase 8 | Main DE and IT chains (F50); everything else added by you |
 | D5 | Recipe content source for Discover (API vs. AI-only)? | Phase 9 | AI-only + own archive |
@@ -837,7 +1033,15 @@ estimate are pure functions with unit tests. Plan first, then implement.
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |
 | D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | **Decided 2026-12-07:** become a supporter before daily use, after reading their terms page |
-| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend |
+| D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend; to be built in Phase 4c on a free provider |
+| D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? Raised by the Norish review | Phase 10 | One person; household sharing stays a parked idea |
+| D16 | Which other recipe apps to import from first (Mealie, Tandoor, Paprika, Mela)? | Phase 7 | Paprika and Mealie exports, the ones with open formats |
+| D17 | Allow a paid fallback (Anthropic) when the free provider fails or is used up? | Phase 4c | No: free only, a clear message instead; switch with `AI_FALLBACK_TO_ANTHROPIC=1` |
+| D18 | Stay private (groups by invitation only), or a public network? | Phase 13 | Groups only |
+| D19 | Who answers reports and is named as responsible for the content? | Phase 13.3 | Nobody yet, so no public feed |
+| D20 | May members of a group edit each other's recipes, or only read and copy? | Phase 13.2 | Read and copy; the author's original is never changed |
+| D21 | May the group also share a home (stock and shopping list)? Replaces D15 when decided | Phase 13.2 | No |
+| D22 | Where are photos stored, and what may it cost per month? | Phase 13 | Supabase, spending cap on |
 
 ---
 

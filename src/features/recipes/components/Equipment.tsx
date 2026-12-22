@@ -1,9 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import { Chip, Surface, Text, useTheme } from 'react-native-paper';
+import { Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeAppliance } from '@/db/schema/types';
 import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
 import { termIcon } from '../termIcons';
 import { useTerms } from '../useTerms';
 import { TermField } from './TermPicker';
@@ -64,7 +65,6 @@ export function EquipmentEditor({
             <Chip
               compact
               selected={item.optional}
-              showSelectedOverlay
               onPress={() => update(item.termId, { optional: !item.optional })}
               testID={`equipment-optional-${item.termId}`}
             >

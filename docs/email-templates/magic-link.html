@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin: 0; padding: 0; background: #f4efe9">
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #f4efe9; padding: 32px 12px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="480"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 480px;
+              width: 100%;
+              background: #ffffff;
+              border-radius: 16px;
+              overflow: hidden;
+              font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+              color: #2b2420;
+            "
+          >
+            <tr>
+              <td style="background: #7a3020; padding: 28px 32px">
+                <div
+                  style="
+                    font-size: 13px;
+                    letter-spacing: 2px;
+                    text-transform: uppercase;
+                    color: #f1c9b8;
+                  "
+                >
+                  Ricettario
+                </div>
+                <div style="font-size: 24px; font-weight: 700; color: #ffffff; margin-top: 6px">
+                  Your sign-in code
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 32px 8px 32px; font-size: 16px; line-height: 24px">
+                <p style="margin: 0 0 20px 0">
+                  Type this code in the app under <strong>Settings, Account</strong> to sign in:
+                </p>
+                <div style="text-align: center; margin: 8px 0 24px 0">
+                  <div
+                    style="
+                      display: inline-block;
+                      background: #f4efe9;
+                      border: 2px dashed #7a3020;
+                      border-radius: 12px;
+                      padding: 14px 28px;
+                      font-size: 34px;
+                      font-weight: 700;
+                      letter-spacing: 10px;
+                      color: #7a3020;
+                      font-family: 'SF Mono', Menlo, Consolas, monospace;
+                    "
+                  >
+                    {{ .Token }}
+                  </div>
+                </div>
+                <p style="margin: 0 0 20px 0; color: #5c5249; font-size: 14px; line-height: 21px">
+                  The code works once and expires soon.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 8px 32px;
+                  font-size: 14px;
+                  line-height: 21px;
+                  color: #5c5249;
+                  border-top: 1px solid #eee5db;
+                "
+              >
+                <p style="margin: 16px 0 10px 0">
+                  <strong>Deutsch:</strong> Gib den Code in der App unter
+                  <em>Einstellungen, Konto</em> ein.
+                </p>
+                <p style="margin: 0 0 10px 0">
+                  <strong>Italiano:</strong> Scrivi il codice nell'app in
+                  <em>Impostazioni, Account</em>.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 8px 32px 28px 32px;
+                  font-size: 12px;
+                  line-height: 18px;
+                  color: #8a7f75;
+                "
+              >
+                The code works once and expires soon. If you did not ask for this email, you can
+                ignore it; nothing happens without the code.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

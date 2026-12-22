@@ -29,14 +29,19 @@ function backupFileName(now: Date): string {
   return `ricettario-backup_${stamp}.zip`;
 }
 
-/**
- * Writes a backup ZIP to the cache folder and opens the share sheet, so it can
- * be saved to Files, Google Drive, sent by mail, etc. Photos whose file is gone
- * from the phone are left out and counted in `missing`.
- */
-export async function exportBackup(
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Backup and restore never overlap: a backup taken during a restore would mix two archives. */
+export function exclusive<T>(work: () => Promise<T>): Promise<T> {
+  const run = queue.then(work, work);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** The whole archive as ZIP. Photos whose file is gone are left out and counted in `missing`. */
+export async function buildBackup(
   db: AppDb,
-): Promise<{ recipes: number; photos: number; missing: number }> {
+): Promise<{ zip: Uint8Array; recipes: number; photos: number; missing: number }> {
   const images = new Map<string, Uint8Array>();
   const missing = new Set<string>();
   for (const { stored, name } of photoFilesToBackup(db)) {
@@ -46,12 +51,34 @@ export async function exportBackup(
   }
   const data = withoutPhotos(snapshot(db), missing);
   const zip = await createBackupZip(data, images, { appVersion: appVersion() });
-  const target = new File(Paths.cache, backupFileName(new Date()));
-  if (target.exists) target.delete();
-  target.create();
-  await target.write(zip);
-  await Sharing.shareAsync(target.uri, { mimeType: 'application/zip', UTI: 'public.zip-archive' });
-  return { recipes: data.tables.recipes?.length ?? 0, photos: images.size, missing: missing.size };
+  return {
+    zip,
+    recipes: data.tables.recipes?.length ?? 0,
+    photos: images.size,
+    missing: missing.size,
+  };
+}
+
+/**
+ * Writes a backup ZIP to the cache folder and opens the share sheet, so it can
+ * be saved to Files, Google Drive, sent by mail, etc.
+ */
+export function exportBackup(
+  db: AppDb,
+  fileName: string = backupFileName(new Date()),
+): Promise<{ recipes: number; photos: number; missing: number }> {
+  return exclusive(async () => {
+    const { zip, ...counts } = await buildBackup(db);
+    const target = new File(Paths.cache, fileName);
+    if (target.exists) target.delete();
+    target.create();
+    await target.write(zip);
+    await Sharing.shareAsync(target.uri, {
+      mimeType: 'application/zip',
+      UTI: 'public.zip-archive',
+    });
+    return counts;
+  });
 }
 
 /**
@@ -75,7 +102,11 @@ export async function pickBackup(): Promise<OpenedBackup | null> {
  * transaction. If the database step fails, the newly written files are removed
  * again and the archive stays as it was.
  */
-export async function restoreBackup(db: AppDb, backup: OpenedBackup): Promise<void> {
+export function restoreBackup(db: AppDb, backup: OpenedBackup): Promise<void> {
+  return exclusive(() => restoreFiles(db, backup));
+}
+
+async function restoreFiles(db: AppDb, backup: OpenedBackup): Promise<void> {
   const directory = new Directory(Paths.document, PHOTO_DIR);
   directory.create({ idempotent: true, intermediates: true });
 

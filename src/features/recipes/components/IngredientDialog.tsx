@@ -2,29 +2,27 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   Button,
-  Checkbox,
-  Chip,
   Dialog,
   HelperText,
-  List,
   Menu,
   Portal,
   Switch,
   Text,
   useTheme,
-  SegmentedButtons,
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { useCatalogQuery } from '@/db/DatabaseProvider';
-import { listIngredients, localizedName, matchIngredients } from '@/db/repositories/ingredients';
+import { listIngredients, matchIngredients } from '@/db/repositories/ingredients';
 import {
   IngredientUsageHints,
   useIngredientUsage,
 } from '@/features/suggestions/components/IngredientUsageHints';
+import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
+import { Check, Chip, Segmented } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
@@ -133,7 +131,6 @@ function IngredientDialogContent({
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             <StableTextInput
-              mode="outlined"
               label={t('form.ingredientDialog.name')}
               value={draft.rawText}
               autoFocus={!item}
@@ -147,29 +144,18 @@ function IngredientDialogContent({
               right={draft.ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined}
             />
             {nameError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
-            {suggestions.length > 0 ? (
-              <View style={[styles.suggestions, { borderColor: theme.colors.outlineVariant }]}>
-                {suggestions.map((suggestion) => {
-                  const name = localizedName(suggestion.names, language);
-                  return (
-                    <List.Item
-                      key={suggestion.id}
-                      title={name}
-                      left={(props) => <List.Icon {...props} icon="link-variant" />}
-                      onPress={() => {
-                        update({
-                          rawText: name,
-                          ingredientId: suggestion.id,
-                          unit:
-                            draft.unit ?? (suggestion.defaultUnit as IngredientFormItem['unit']),
-                        });
-                        setShowSuggestions(false);
-                      }}
-                    />
-                  );
-                })}
-              </View>
-            ) : null}
+            <FoodSuggestionList
+              foods={suggestions}
+              language={language}
+              onPick={(food, name) => {
+                update({
+                  rawText: name,
+                  ingredientId: food.id,
+                  unit: draft.unit ?? (food.defaultUnit as IngredientFormItem['unit']),
+                });
+                setShowSuggestions(false);
+              }}
+            />
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {draft.ingredientId
                 ? t('form.ingredientDialog.linked')
@@ -193,7 +179,6 @@ function IngredientDialogContent({
 
             <View style={styles.row}>
               <StableTextInput
-                mode="outlined"
                 label={t('form.ingredientDialog.quantity')}
                 value={draft.quantity}
                 keyboardType="decimal-pad"
@@ -219,7 +204,7 @@ function IngredientDialogContent({
                   </Button>
                 }
               >
-                <ScrollView style={styles.unitMenu}>
+                <ScrollView style={styles.unitMenu} keyboardShouldPersistTaps="handled">
                   <Menu.Item
                     title={t('form.ingredientDialog.noUnit')}
                     onPress={() => {
@@ -254,7 +239,6 @@ function IngredientDialogContent({
             ) : null}
 
             <StableTextInput
-              mode="outlined"
               label={t('form.ingredientDialog.preparation')}
               value={draft.preparation}
               onChangeText={(text) => update({ preparation: text })}
@@ -280,8 +264,6 @@ function IngredientDialogContent({
               </View>
             ) : null}
             <StableTextInput
-              mode="outlined"
-              dense
               label={t('form.ingredientDialog.addAlternative')}
               value={altText}
               onChangeText={setAltText}
@@ -294,29 +276,19 @@ function IngredientDialogContent({
               }
               testID="ingredient-alternative"
             />
-            {altText.trim().length >= 2 && altSuggestions.length > 0 ? (
-              <View style={[styles.suggestions, { borderColor: theme.colors.outlineVariant }]}>
-                {altSuggestions.map((suggestion) => {
-                  const name = localizedName(suggestion.names, language);
-                  return (
-                    <List.Item
-                      key={suggestion.id}
-                      title={name}
-                      left={(props) => <List.Icon {...props} icon="link-variant" />}
-                      onPress={() => addAlternative(name, suggestion.id)}
-                    />
-                  );
-                })}
-              </View>
+            {altText.trim().length >= 2 ? (
+              <FoodSuggestionList
+                foods={altSuggestions}
+                language={language}
+                onPick={(food, name) => addAlternative(name, food.id)}
+              />
             ) : null}
 
             <Text variant="labelLarge">{t('form.ingredientDialog.scaling.label')}</Text>
-            <SegmentedButtons
+            <Segmented
               value={draft.scalingRule === 'to_taste' ? 'linear' : draft.scalingRule}
-              onValueChange={(value) =>
-                update({ scalingRule: value as IngredientFormItem['scalingRule'] })
-              }
-              buttons={SCALING_CHOICES.map((rule) => ({
+              onChange={(scalingRule) => update({ scalingRule })}
+              options={SCALING_CHOICES.map((rule) => ({
                 value: rule,
                 label: t(`form.ingredientDialog.scaling.${rule}`),
               }))}
@@ -334,8 +306,9 @@ function IngredientDialogContent({
             </View>
             {draft.optional ? (
               <View style={styles.switchRow}>
-                <Checkbox.Android
-                  status={draft.includeInNutrition ? 'checked' : 'unchecked'}
+                <Check
+                  label={t('form.ingredientDialog.includeInNutrition')}
+                  checked={draft.includeInNutrition}
                   onPress={() => update({ includeInNutrition: !draft.includeInNutrition })}
                   testID="include-in-nutrition"
                 />
@@ -370,11 +343,10 @@ const styles = StyleSheet.create({
   dialog: { maxHeight: '90%' },
   scrollArea: { paddingHorizontal: 0 },
   content: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
-  suggestions: { borderWidth: 1, borderRadius: 4 },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   quantity: { flex: 1 },
   unitButton: { flex: 1, borderRadius: 4 },
-  unitButtonContent: { flexDirection: 'row-reverse', height: 48 },
+  unitButtonContent: { flexDirection: 'row-reverse', minHeight: 48 },
   unitMenu: { maxHeight: 380 },
   unitGroup: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, opacity: 0.7 },
   switchRow: { flexDirection: 'row', alignItems: 'center' },

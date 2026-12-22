@@ -12,6 +12,16 @@ import m0007 from './0007_dish_dictionary.sql';
 import m0008 from './0008_photo_attribution.sql';
 import m0009 from './0009_online_lookups.sql';
 import m0010 from './0010_recipe_wikidata_id.sql';
+import m0011 from './0011_pantry_and_shopping.sql';
+import m0012 from './0012_stores_and_prices.sql';
+import m0013 from './0013_barcodes_and_bought.sql';
+import m0014 from './0014_item_kind.sql';
+import m0015 from './0015_ingredient_spellings.sql';
+import m0016 from './0016_food_aisles.sql';
+import m0017 from './0017_learn_cards.sql';
+import m0018 from './0018_recipe_translations.sql';
+import m0019 from './0019_recycle_bin.sql';
+import m0020 from './0020_homes_and_places.sql';
 
   export default {
     journal,
@@ -26,7 +36,17 @@ m0006,
 m0007,
 m0008,
 m0009,
-m0010
+m0010,
+m0011,
+m0012,
+m0013,
+m0014,
+m0015,
+m0016,
+m0017,
+m0018,
+m0019,
+m0020
     }
   }
   

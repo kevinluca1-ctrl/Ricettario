@@ -1,0 +1,100 @@
+{
+  "title": "Deine Küche in einem Buch",
+  "body": "Sammle Rezepte, koche Schritt für Schritt und wisse immer, was zu Hause ist.",
+  "startTour": "Rundgang starten",
+  "skip": "Gleich loslegen",
+  "tour": {
+    "progress": "Schritt {{step}} von {{count}}",
+    "skipAll": "Überspringen",
+    "show": "Zeig es mir",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Los geht's",
+    "steps": {
+      "create": {
+        "title": "Rezepte anlegen",
+        "body": "Alles beginnt mit dem Plus im Tab Rezepte.",
+        "a": "Tippe ein Rezept selbst ein, mit Vorschlägen für Gerichte und Zutaten.",
+        "b": "Gib der KI nur einen Namen und prüfe ihren Entwurf.",
+        "c": "Füge eigene Fotos hinzu, schneide sie zu und wähle das Titelbild."
+      },
+      "import": {
+        "title": "Rezepte mitbringen",
+        "body": "Was du schon hast, musst du nicht abtippen.",
+        "a": "Füge einen Link ein oder suche ein Gericht in einer Online-Sammlung.",
+        "b": "Lies Fotos, Handschriftliches, PDF- und Word-Dateien mit der KI ein.",
+        "c": "Teile Rezepte in die App oder importiere aus Paprika und Mealie."
+      },
+      "find": {
+        "title": "Das Richtige finden",
+        "body": "Die Suche versteht Gerichte, Zutaten und sogar Einstellungen.",
+        "a": "Suche auf Deutsch, Englisch oder Italienisch, auch mit Tippfehlern.",
+        "b": "Filtere nach Küche, Ernährung, Herkunft, Zeit oder Vorrat.",
+        "c": "Unentschlossen? Der Würfel wählt ein Rezept."
+      },
+      "cook": {
+        "title": "Kochen ohne Scrollen",
+        "body": "Öffne ein Rezept und starte den Kochmodus.",
+        "a": "Ändere die Portionen und alle Mengen passen sich an.",
+        "b": "Ein Schritt nach dem anderen in großer Schrift, der Bildschirm bleibt an.",
+        "c": "Starte Timer direkt im Schritt und lass sie weiterlaufen."
+      },
+      "nutrition": {
+        "title": "Wissen, was drin ist",
+        "body": "Die App berechnet Nährwerte und Ernährungsformen aus den Zutaten.",
+        "a": "Kalorien, Eiweiß, Kohlenhydrate und Fett pro Portion.",
+        "b": "Vegetarisch, vegan, keto und mehr, immer mit Begründung.",
+        "c": "Allergene und dein Ernährungsprofil, in den Einstellungen."
+      },
+      "ai": {
+        "title": "Die KI hilft mit",
+        "body": "Melde dich dafür unter Einstellungen an. Ohne dein OK wird nichts gespeichert.",
+        "a": "Verbessere die Zubereitung oder ergänze fehlende Zutaten.",
+        "b": "Erstelle eine Diät- oder Regionalvariante. Das Original bleibt, wie es ist.",
+        "c": "Lass dir zu jedem Schritt ein Bild erstellen."
+      },
+      "languages": {
+        "title": "Drei Sprachen",
+        "body": "Die App spricht Deutsch, Englisch und Italienisch, und deine Rezepte können das auch.",
+        "a": "Übersetze ein Rezept und wechsle die Sprache mit einem Tippen.",
+        "b": "Deine eigenen Zutaten bekommen Namen in allen drei Sprachen.",
+        "c": "Zeige Mengen metrisch oder imperial an."
+      },
+      "pantry": {
+        "title": "Dein Vorrat",
+        "body": "Sieh, was zu Hause ist und was bald weg muss.",
+        "a": "Scanne einen Barcode und das Produkt wird ausgefüllt.",
+        "b": "Fotografiere den Kühlschrank und bestätige, was die KI erkennt.",
+        "c": "Das Haltbarkeitsdatum zeigt, was zuerst dran ist."
+      },
+      "shopping": {
+        "title": "Einkaufen leicht gemacht",
+        "body": "Die Liste ist so sortiert, wie du durch den Laden gehst.",
+        "a": "Setze fehlende Zutaten aus einem Rezept auf die Liste.",
+        "b": "Lies einen Kassenbon ein: Lebensmittel und Preise landen im Vorrat.",
+        "c": "Vergleiche Preise zwischen Läden und sieh, was ein Rezept kostet."
+      },
+      "discover": {
+        "title": "Neues entdecken",
+        "body": "Ein Tab voller Ideen für das nächste Essen.",
+        "a": "Ideen für heute Abend aus dem, was du da hast.",
+        "b": "Was gerade Saison hat.",
+        "c": "Der kulinarische Atlas: Gerichte, Regionen und ihre Geschichten."
+      },
+      "share": {
+        "title": "Rezepte teilen",
+        "body": "Öffne ein Rezept und wähle Teilen.",
+        "a": "Als fertiger Text für WhatsApp.",
+        "b": "Als PDF in drei Designs, mit Foto.",
+        "c": "Als Word-Datei zum Weiterbearbeiten."
+      },
+      "safe": {
+        "title": "Sicher und deins",
+        "body": "Deine Rezepte liegen auf diesem Handy und funktionieren offline.",
+        "a": "Für Rezepte, Vorrat und Einkauf brauchst du kein Konto.",
+        "b": "Automatisches Backup in eine Datei deiner Wahl, zum Beispiel in Google Drive.",
+        "c": "Die Datenschutzseite sagt genau, was das Handy wann verlässt."
+      }
+    }
+  }
+}

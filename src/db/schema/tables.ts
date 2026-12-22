@@ -29,8 +29,13 @@ import type {
   RecipeAppliance,
   ScalingRule,
   SourceType,
+  StorageLocation,
+  StoreKind,
+  ItemKind,
   TermKind,
   ThemeType,
+  TrashKind,
+  TrashPayload,
   VariantType,
 } from './types';
 
@@ -64,6 +69,10 @@ export const ingredients = sqliteTable('ingredients', {
     .notNull()
     .default(sql`'[]'`),
   isSeeded: bool('is_seeded').notNull().default(false),
+  /** Languages whose name was translated by the AI and not edited since (ADR-0016). */
+  aiNames: json<string[]>('ai_names')
+    .notNull()
+    .default(sql`'[]'`),
 });
 
 // ---------- Term library (cuisines, courses, tags) ----------
@@ -82,6 +91,10 @@ export const terms = sqliteTable(
     sortOrder: integer('sort_order').notNull().default(0),
     isSeeded: bool('is_seeded').notNull().default(false),
     isHidden: bool('is_hidden').notNull().default(false),
+    /** Languages whose name was translated by the AI and not edited since (ADR-0016). */
+    aiNames: json<string[]>('ai_names')
+      .notNull()
+      .default(sql`'[]'`),
   },
   (t) => [index('terms_kind_idx').on(t.kind)],
 );
@@ -198,6 +211,8 @@ export const recipes = sqliteTable(
     isFavorite: bool('is_favorite').notNull().default(false),
     rating: integer('rating'),
     notes: text('notes'),
+    /** "Good to know": where the dish comes from, when it is eaten, what sets it apart. */
+    goodToKnow: text('good_to_know'),
     version: integer('version').notNull().default(1),
     parentRecipeId: text('parent_recipe_id').references((): AnySQLiteColumn => recipes.id, {
       onDelete: 'set null',
@@ -220,6 +235,27 @@ export const recipes = sqliteTable(
     updatedAt: timestamp('updated_at').notNull(),
   },
   (t) => [index('recipes_parent_idx').on(t.parentRecipeId)],
+);
+
+/**
+ * A recipe in another language, beside the original (ADR-0016). `texts` maps each text of the
+ * original to its translation, so after an edit only the changed texts are missing.
+ */
+export const recipeTranslations = sqliteTable(
+  'recipe_translations',
+  {
+    recipeId: text('recipe_id')
+      .notNull()
+      .references(() => recipes.id, { onDelete: 'cascade' }),
+    language: text('language').notNull(),
+    /** The translated title on its own, for lists. Null while the title is not translated. */
+    title: text('title'),
+    texts: json<Record<string, string>>('texts').notNull(),
+    /** Written by the AI and saved without an edit. */
+    fromAi: bool('from_ai').notNull().default(false),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.recipeId, t.language] })],
 );
 
 export const recipeIngredients = sqliteTable(
@@ -413,6 +449,203 @@ export const recipeDiets = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.recipeId, t.dietId] })],
 );
+
+// ---------- Pantry and shopping (Phase 5 and 6) ----------
+
+/** A home with its own stock and shopping list. "Household" in this app means non-food items. */
+export const homes = sqliteTable('homes', {
+  id: text('id').primaryKey(),
+  /** Empty until the user names it: the first home is simply "Home". */
+  name: text('name').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at').notNull(),
+});
+
+/** A fridge, freezer, pantry or spice rack in a home, for example the freezer in the basement. */
+export const storagePlaces = sqliteTable(
+  'storage_places',
+  {
+    id: text('id').primaryKey(),
+    homeId: text('home_id')
+      .notNull()
+      .references(() => homes.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<StorageLocation>().notNull(),
+    /** Own name; null shows the kind ("Fridge"). */
+    name: text('name'),
+    /** Where in the home it stands, for example "Basement". */
+    spot: text('spot'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (t) => [index('storage_places_home_idx').on(t.homeId)],
+);
+
+/** What is at home. The text is kept as written; `ingredientId` is the library food it was placed on. */
+export const inventoryItems = sqliteTable(
+  'inventory_items',
+  {
+    id: text('id').primaryKey(),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    /** Null means "some, amount not noted". */
+    quantity: real('quantity'),
+    unit: text('unit'),
+    /** Kind of the storage place, kept in step with it. */
+    location: text('location').$type<StorageLocation>().notNull().default('pantry'),
+    /** Null only until `ensureHomes` has placed it. */
+    placeId: text('place_id').references(() => storagePlaces.id, { onDelete: 'cascade' }),
+    /** ISO date, yyyy-mm-dd. */
+    expiresOn: text('expires_on'),
+    note: text('note'),
+    /** What was paid for this pack, euro cents; null when not noted. */
+    priceCents: integer('price_cents'),
+    /** Where it was bought. */
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    /** The GTIN it was scanned from. */
+    barcode: text('barcode'),
+    kind: text('kind').$type<ItemKind>().notNull().default('food'),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [index('inventory_items_ingredient_idx').on(t.ingredientId)],
+);
+
+/** The shopping list: one row per food to buy, merged across recipes. */
+export const shoppingItems = sqliteTable(
+  'shopping_items',
+  {
+    id: text('id').primaryKey(),
+    /** Each home has its own list. Null only until `ensureHomes` has placed it. */
+    homeId: text('home_id').references(() => homes.id, { onDelete: 'cascade' }),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    name: text('name').notNull(),
+    quantity: real('quantity'),
+    unit: text('unit'),
+    checked: bool('checked').notNull().default(false),
+    /** What was actually bought when the line was checked off: the pack, not the need. */
+    boughtQuantity: real('bought_quantity'),
+    boughtUnit: text('bought_unit'),
+    priceCents: integer('price_cents'),
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    barcode: text('barcode'),
+    kind: text('kind').$type<ItemKind>().notNull().default('food'),
+    /** Recipes this line was added for. */
+    recipeIds: json<string[]>('recipe_ids')
+      .notNull()
+      .default(sql`'[]'`),
+    createdAt: timestamp('created_at').notNull(),
+  },
+  (t) => [index('shopping_items_ingredient_idx').on(t.ingredientId)],
+);
+
+// ---------- Barcodes ----------
+
+/**
+ * Products the user scanned: the answer of the product database kept for offline use, or what
+ * the user typed for a code the database does not know. The user's choice of food wins.
+ */
+export const barcodeProducts = sqliteTable('barcode_products', {
+  /** GTIN as 13 digits (14 for GTIN-14, 8 for EAN-8). */
+  gtin: text('gtin').primaryKey(),
+  name: text('name').notNull(),
+  brand: text('brand'),
+  ingredientId: text('ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
+  packQuantity: real('pack_quantity'),
+  packUnit: text('pack_unit'),
+  /** 'off' from Open Food Facts, 'user' typed by the user. */
+  source: text('source').notNull().default('user'),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
+// ---------- Stores and prices (Phase 8) ----------
+
+/** Where the user shops: seeded chains and stores typed in by the user ("Wochenmarkt Heidelberg"). */
+export const stores = sqliteTable('stores', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind').$type<StoreKind>().notNull().default('other'),
+  /** ISO country of a chain's home market; null for chains in several or typed-in stores. */
+  country: text('country'),
+  isHidden: bool('is_hidden').notNull().default(false),
+  isFavorite: bool('is_favorite').notNull().default(false),
+  sortOrder: integer('sort_order').notNull().default(0),
+  isSeeded: bool('is_seeded').notNull().default(false),
+});
+
+/** One price the user entered: a pack of an ingredient at a store. Euro cents, no other currency. */
+export const priceRecords = sqliteTable(
+  'price_records',
+  {
+    id: text('id').primaryKey(),
+    ingredientId: text('ingredient_id').references(() => ingredients.id, {
+      onDelete: 'set null',
+    }),
+    /** The item as written on the list, for prices of foods the library does not know. */
+    name: text('name').notNull(),
+    storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
+    priceCents: integer('price_cents').notNull(),
+    packQuantity: real('pack_quantity').notNull(),
+    packUnit: text('pack_unit').notNull(),
+    recordedAt: timestamp('recorded_at').notNull(),
+  },
+  (t) => [index('price_records_ingredient_idx').on(t.ingredientId)],
+);
+
+/**
+ * Names the user linked to a food by hand (docs/adr/0008): "REWE Bio Rispentom." once linked to
+ * Tomato is a tomato everywhere from then on. The key is the folded name.
+ */
+/** Short texts about a dish, place or theme (F35), one per subject and language. */
+export const learnCards = sqliteTable('learn_cards', {
+  /** `<subject>:<ref>:<language>`. */
+  id: text('id').primaryKey(),
+  text: text('text').notNull(),
+  /** Where the user looked it up; the AI gives none. */
+  sources: text('sources').notNull().default(''),
+  /** The user read and checked it. */
+  reviewed: bool('reviewed').notNull().default(false),
+  /** The text came from the AI (also after small edits). */
+  fromAi: bool('from_ai').notNull().default(true),
+  updatedAt: timestamp('updated_at').notNull(),
+});
+
+export const foodAisles = sqliteTable('food_aisles', {
+  /** `<store or any>:<ingredient>`, so one food has one aisle per store. */
+  id: text('id').primaryKey(),
+  /** Null: true in every shop that has no aisle of its own for this food. */
+  storeId: text('store_id').references(() => stores.id, { onDelete: 'cascade' }),
+  ingredientId: text('ingredient_id')
+    .notNull()
+    .references(() => ingredients.id, { onDelete: 'cascade' }),
+  aisle: text('aisle').notNull(),
+});
+
+export const ingredientSpellings = sqliteTable('ingredient_spellings', {
+  key: text('key').primaryKey(),
+  ingredientId: text('ingredient_id')
+    .notNull()
+    .references(() => ingredients.id, { onDelete: 'cascade' }),
+  learnedAt: timestamp('learned_at').notNull(),
+});
+
+// ---------- Recycle bin ----------
+
+/**
+ * What the user deleted, whole, until it is restored or 30 days have passed (ADR-0018). The rows
+ * themselves are gone from their tables, so no list, search or total can count them by accident.
+ */
+export const trashItems = sqliteTable('trash_items', {
+  id: text('id').primaryKey(),
+  kind: text('kind').$type<TrashKind>().notNull(),
+  /** What it was called, for the list in the bin. */
+  title: text('title').notNull(),
+  payload: json<TrashPayload>('payload').notNull(),
+  deletedAt: timestamp('deleted_at').notNull(),
+});
 
 // ---------- App bookkeeping ----------
 

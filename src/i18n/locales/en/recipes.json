@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Recipes",
-    "search": "Search recipes or ingredients",
+    "search": "Search recipes, ingredients, settings",
     "emptyTitle": "Your recipe book is empty",
     "emptyBody": "Add your first recipe with the + button.",
     "noResults": "No recipe matches your search or filters.",
@@ -16,7 +16,13 @@
       "diet": "Diet",
       "nutrition": "Nutrition",
       "nutritionActive_one": "Nutrition ({{count}} limit)",
-      "nutritionActive_other": "Nutrition ({{count}} limits)"
+      "nutritionActive_other": "Nutrition ({{count}} limits)",
+      "title": "Filters",
+      "active": "Filters ({{count}})",
+      "show": "Show {{count}} recipes",
+      "more": "Show more",
+      "choose": "Choose",
+      "profile": "My diet"
     },
     "random": "Random recipe",
     "randomEmpty": "There is no recipe to pick from.",
@@ -30,7 +36,16 @@
       "sugarG_max": "Sugar at most (g)",
       "apply": "Apply",
       "clear": "No limits"
-    }
+    },
+    "variantCount_one": "{{count}} variant",
+    "variantCount_other": "{{count}} variants",
+    "variantOf": "Variant of {{title}}",
+    "count_one": "{{count}} recipe",
+    "count_other": "{{count}} recipes",
+    "addTitle": "New recipe",
+    "addedMissing_one": "{{count}} missing ingredient added to the shopping list",
+    "addedMissing_other": "{{count}} missing ingredients added to the shopping list",
+    "nothingMissing": "Everything for this is already at home."
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -48,8 +63,6 @@
     "delete": "Delete",
     "addFavorite": "Add to favorites",
     "removeFavorite": "Remove from favorites",
-    "deleteTitle": "Delete recipe?",
-    "deleteBody": "\"{{title}}\" and its photos will be deleted. This cannot be undone.",
     "deleteVariantsNote_one": "Its variant stays in your archive.",
     "deleteVariantsNote_other": "Its {{count}} variants stay in your archive.",
     "cancel": "Cancel",
@@ -78,7 +91,11 @@
     "equipment": "Equipment",
     "equipmentOptional": "optional",
     "stepPhotos_one": "{{count}} photo",
-    "stepPhotos_other": "{{count}} photos"
+    "stepPhotos_other": "{{count}} photos",
+    "menu": "More actions",
+    "checkPantry": "Do I have everything?",
+    "goodToKnow": "Good to know",
+    "goodToKnowHint": "Origin, occasion and what sets it apart"
   },
   "form": {
     "newTitle": "New recipe",
@@ -152,7 +169,7 @@
       "addTitle": "Add step",
       "editTitle": "Edit step",
       "text": "What to do",
-      "temperature": "Temperature (°C)",
+      "temperature": "Temp. (°C)",
       "minutes": "Time (min)",
       "timer": "Offer a timer for this step",
       "photos": "Photos for cooking mode",
@@ -184,7 +201,9 @@
     "equipmentOptional": "Optional",
     "equipmentAlternatives": "Alternatives",
     "stepPhotoCount_one": "{{count}} photo",
-    "stepPhotoCount_other": "{{count}} photos"
+    "stepPhotoCount_other": "{{count}} photos",
+    "goodToKnowHint": "About the dish: origin, occasion, what sets it apart. One tap deeper in the recipe.",
+    "goodToKnowWrite": "Let the AI write it"
   },
   "difficulty": {
     "easy": "Easy",
@@ -271,9 +290,7 @@
     "setCover": "Use as cover",
     "isCover": "Cover photo",
     "delete": "Delete photo",
-    "deleteTitle": "Delete photo?",
     "deleteBody": "The photo is removed from this recipe. Your gallery is not affected.",
-    "cancel": "Cancel",
     "close": "Close",
     "importing_one": "Adding photo…",
     "importing_other": "Adding {{count}} photos…",
@@ -293,7 +310,7 @@
       "source": {
         "wikimedia": "Wikimedia Commons",
         "import": "From an imported recipe",
-        "ai_illustration": "AI illustration, not a real photo"
+        "ai_illustration": "AI image, not a real photo"
       }
     },
     "position": "{{current}} of {{total}}",
@@ -303,7 +320,21 @@
       "use": "Use as cover",
       "dismiss": "Dismiss",
       "failed": "The photo could not be downloaded. Please try again."
-    }
+    },
+    "web": {
+      "menu": "Browse web",
+      "title": "Photos from the web",
+      "note": "Free photos found by the recipe title. The credit is saved with the photo.",
+      "empty": "No free photo found for this title.",
+      "error": "The photo search is busy or not reachable right now.",
+      "failed": "This photo could not be saved. Try another one.",
+      "use": "Use this photo",
+      "close": "Close",
+      "retry": "Try again"
+    },
+    "reorder": "Reorder photos",
+    "reorderHint": "The first photo is the cover.",
+    "item": "Photo {{index}}"
   },
   "variant": {
     "create": "Create variant",
@@ -460,18 +491,14 @@
   "suggestions": {
     "known": "Known dishes",
     "fromArchive": "From your recipes",
-    "suggestedFrom": "Suggested from: {{source}}",
     "source": {
-      "archive": "your recipes",
-      "dictionary": "dish dictionary",
-      "wikidata": "Wikidata",
-      "ai": "AI draft"
+      "archive": "From your recipes",
+      "dictionary": "From the dish list",
+      "wikidata": "From Wikidata",
+      "ai": "Suggested by the AI"
     },
-    "keep": "Keep",
-    "count_one": "{{count}} field filled in as a suggestion.",
-    "count_other": "{{count}} fields filled in as suggestions.",
     "acceptAll": "Keep all",
-    "removeAll": "Remove",
+    "removeAll": "Remove all",
     "usage": {
       "title": "Usually in your recipes",
       "amount_one": "{{amount}} for {{count}} serving",
@@ -483,6 +510,474 @@
       "allow": "Allow",
       "notNow": "Not now"
     },
-    "fromWikidata": "From Wikidata"
+    "fromWikidata": "From Wikidata",
+    "panel": {
+      "title": "Suggestions to check",
+      "body": "The coloured fields below are suggestions. Keep or remove them by area, or change a field directly. Saving keeps what is still there.",
+      "keep": "Keep {{area}}",
+      "remove": "Remove {{area}}"
+    },
+    "areas": {
+      "basics": "Basics",
+      "kind": "Category and origin",
+      "ingredients": "Ingredients",
+      "steps": "Method",
+      "notes": "Notes"
+    },
+    "fields": {
+      "yieldNote": "Yield",
+      "origins": "Origin",
+      "themeIds": "Themes"
+    },
+    "count": {
+      "ingredients_one": "{{count}} ingredient",
+      "ingredients_other": "{{count}} ingredients",
+      "groups_one": "{{count}} group",
+      "groups_other": "{{count}} groups",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps"
+    }
+  },
+  "import": {
+    "title": "New recipe",
+    "link": {
+      "body": "Paste a link, or the whole recipe text for the AI.",
+      "label": "Link or recipe text",
+      "read": "Read recipe",
+      "reading": "Reading the page",
+      "typeInstead": "Type the recipe in instead",
+      "readWithAi": "Read with AI",
+      "readingWithAi": "Reading with AI",
+      "aiHint": "Paste the recipe text above to have the AI read it.",
+      "signInHint": "AI features need a free account. Sign in under Settings.",
+      "openSettings": "Open settings"
+    },
+    "errors": {
+      "invalid_url": "That is not a web address. It should start with https://",
+      "offline": "The page did not answer. Check your connection and try again.",
+      "blocked": "This website does not let apps read its pages.",
+      "not_found": "There is no page at this address.",
+      "not_html": "This link leads to a file, not a web page.",
+      "too_large": "This page is too large to read.",
+      "no_recipe": "No recipe data was found on this page.",
+      "ai_unavailable": "This AI feature is not available right now. The server function may need an update.",
+      "ai_sign_in": "Sign in under Settings to use the AI.",
+      "ai_not_a_recipe": "The AI found no recipe in this text.",
+      "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
+      "ai_busy": "The AI reader is busy. Try again in a moment.",
+      "ai_offline": "No connection to the AI reader. Check your connection and try again.",
+      "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
+      "ai_not_a_dish": "That does not look like the name of a dish.",
+      "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest.",
+      "ai_not_a_receipt": "That does not look like a receipt.",
+      "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot.",
+      "ai_not_known": "The AI has nothing reliable on this.",
+      "ai_writing": "No clean image this time: there was writing in all of them. Try again."
+    },
+    "questions": {
+      "intro_one": "One thing to check. You can also skip it and change it later.",
+      "intro_other": "{{count}} things to check. You can also skip them and change them later.",
+      "range": "Which amount for \"{{line}}\"?",
+      "ingredient": "Which ingredient is \"{{name}}\"?",
+      "asWritten": "Keep as written",
+      "servings": "For how many servings?",
+      "otherNumber": "Other number",
+      "continue": "Check the recipe"
+    },
+    "review": {
+      "title": "Imported, not saved yet",
+      "body": "Check the recipe, change what is wrong and tap Save.",
+      "cuisine": "Cuisine on the website: {{value}}",
+      "course": "Course on the website: {{value}}",
+      "show": "Show the original",
+      "hide": "Hide the original",
+      "openPage": "Open website",
+      "coverTitle": "Use the website photo as cover",
+      "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on.",
+      "stepPhotosTitle": "Also use the step photos ({{count}})",
+      "stepPhotosNote": "Each photo is saved on its step with the site as credit. Steps you changed get none. Needs internet.",
+      "translate": "Translate to {{language}} with AI",
+      "translating": "Translating",
+      "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
+      "translated": "Translated by AI. Check the wording before you save.",
+      "languageNames": {
+        "de": "German",
+        "en": "English",
+        "it": "Italian"
+      },
+      "scansHint": "Tap a page to compare it with the draft. Check unclear words against the original.",
+      "keepScans": "Keep the scans with the recipe"
+    },
+    "files": {
+      "body": "Up to {{count}} pages of one recipe, in order, or one file.",
+      "document": "PDF or Word file",
+      "page": "Page {{index}}",
+      "moveEarlier": "Move page earlier",
+      "remove": "Remove page",
+      "errors": {
+        "unsupported": "Only PDF and Word (.docx) files can be read.",
+        "too_large": "This file is too large. Choose a smaller one.",
+        "unreadable": "The file could not be opened."
+      },
+      "openPage": "Open page {{index}}"
+    },
+    "meals": {
+      "body": "Search TheMealDB, an open recipe collection with English names.",
+      "label": "Dish name (English)",
+      "search": "Search",
+      "searching": "Searching",
+      "noResults": "No recipe found. Try the English name of the dish.",
+      "credit": "Recipes from TheMealDB (themealdb.com)"
+    },
+    "apps": {
+      "body": "Paprika (.paprikarecipes) or Mealie (.json, .zip)",
+      "pick": "Choose an export file",
+      "none": "No recipes were found in this file.",
+      "unreadable": "This file could not be read.",
+      "found_one": "{{count}} recipe found. Tap it to review.",
+      "found_other": "{{count}} recipes found. Tap one to review it.",
+      "skipped_one": "{{count}} entry could not be read.",
+      "skipped_other": "{{count}} entries could not be read."
+    },
+    "ai": {
+      "sourceName": "AI draft",
+      "title": "AI draft, not saved yet",
+      "body": "Written by an AI and not tested in a kitchen. Check amounts, times and temperatures before you save.",
+      "conflicts": "Does not fit your diet: {{list}}",
+      "unchecked": "Not linked to the ingredient list, so not checked against your diet: {{list}}",
+      "temperature": "Step {{step}} gives a core temperature of {{stated}} °C. At least {{min}} °C is recommended.",
+      "rewrite": "Write it again",
+      "rewriteTitle": "Drop this draft?",
+      "rewriteBody": "You go back to your wishes and can change them. This draft is lost."
+    }
+  },
+  "optimize": {
+    "menu": "Optimize method with AI",
+    "title": "Optimize method",
+    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "run": "Suggest improvements",
+    "working": "Thinking...",
+    "noSteps": "This recipe has no steps to optimize.",
+    "resultTitle": "Suggested method",
+    "safetyNote": "Checked against the food-safety table: no lower core temperatures and no less heating for poultry, minced meat, pork, fish or eggs. Times and temperatures are suggestions, not measured values.",
+    "original": "Original",
+    "suggested": "Suggestion",
+    "unchanged": "Unchanged",
+    "accept": "Use the suggestion",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "save": "Save as variant",
+    "saveNote": "Steps you do not accept keep their original text.",
+    "saveFailed": "The variant could not be saved. Try again.",
+    "variantTitle": "{{title}} (optimized)",
+    "variantSummary": "Method optimized with AI; every change accepted by hand."
+  },
+  "dietVariant": {
+    "menu": "Make a diet variant with AI",
+    "title": "Diet variant",
+    "body": "Pick a diet. The AI suggests which ingredients to swap. The app then recalculates the nutrition and checks the diet rule itself. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "run": "Suggest a variant",
+    "working": "Thinking...",
+    "fits": "This variant fits {{diet}}.",
+    "fitsNot": "This variant does not fully fit the diet. Reasons below.",
+    "before": "Before",
+    "after": "After",
+    "perPortion": "Per portion",
+    "retried": "The first proposal did not pass the check, so the AI tried once more.",
+    "changes": "Changes",
+    "noChanges": "The AI suggested no changes.",
+    "removed": "removed",
+    "save": "Save as variant",
+    "note": "Nutrition values and the diet check are calculated by the app from the linked ingredients. This is information, not medical advice.",
+    "variantTitle": "{{title}} ({{diet}})",
+    "variantSummary": "Adapted for {{diet}} with AI; nutrition rechecked by the app.",
+    "macros": {
+      "kcal": "Energy (kcal)",
+      "proteinG": "Protein (g)",
+      "carbsG": "Carbohydrates (g)",
+      "fatG": "Fat (g)",
+      "sugarG": "Sugars (g)"
+    }
+  },
+  "family": {
+    "menu": "Dish family",
+    "title": "Dish family",
+    "body": "A dish family groups dishes that belong together, like börek and burek, with their local names and where they come from. The AI can suggest a family; you review it before anything is saved.",
+    "none": "This recipe is not in a dish family yet.",
+    "run": "Find the family with AI",
+    "working": "Thinking...",
+    "draftNote": "AI suggestion. Check it before saving.",
+    "save": "Save family",
+    "discard": "Discard",
+    "back": "Back",
+    "joinTitle": "Join a family you already have",
+    "alsoKnownAs": "Also known as",
+    "open": "Open dish family",
+    "originTitle": "Origin",
+    "origin": {
+      "agreed": "agreed",
+      "disputed": "disputed, several places claim it",
+      "unknown": "unknown"
+    },
+    "recipes": "Other recipes of this family"
+  },
+  "recognize": {
+    "entry": "Recognize a dish from a photo",
+    "title": "Recognize a dish",
+    "body": "Take or pick a photo of a dish. The AI suggests up to three dishes and the ingredients it probably contains. You choose; nothing is saved yet.",
+    "working": "Looking at the photo...",
+    "candidates": "Which dish is it?",
+    "confidence": {
+      "high": "likely",
+      "medium": "possible",
+      "low": "unsure"
+    },
+    "ingredients": "Probable ingredients",
+    "continue": "Continue to review",
+    "search": "Look for a known recipe instead",
+    "note": "The photo is sent for this one question and is not kept. A guess from a picture can be wrong, and no amounts or nutrition are given.",
+    "sourceName": "Photo recognition",
+    "entryHint": "The AI suggests which dish it is"
+  },
+  "illustrate": {
+    "menu": "Step images with AI",
+    "title": "Step images",
+    "body": "The AI makes one image per step. Every image is checked for letters and numbers first and is a draft: you keep it or discard it. Kept images are always marked as AI images.",
+    "costNote": "Each image counts {{cost}} against your AI limit and uses a free daily allowance.",
+    "drawAll": "Make images for all steps ({{count}})",
+    "draw": "Make image",
+    "drawAgain": "Make a new one",
+    "working": "Making images",
+    "label": "AI image, not a real photo",
+    "keep": "Keep",
+    "discard": "Discard",
+    "kept": "Saved with the step",
+    "noSteps": "This recipe has no steps yet.",
+    "saveFailed": "The image could not be saved.",
+    "step": "Step {{number}}"
+  },
+  "suggestIngredients": {
+    "button": "Suggest ingredients with AI",
+    "title": "Suggest ingredients",
+    "body": "The AI proposes ingredients this dish needs. It sees the title, the servings, your steps and the ingredients you already have. Nothing is added until you tick lines and tap Add.",
+    "needsTitle": "Give the recipe a title first.",
+    "run": "Suggest",
+    "working": "Thinking",
+    "estimate": "AI estimate, check the amount",
+    "fromSteps": "amount from your steps",
+    "noAmount": "no amount",
+    "note": "Amounts marked as an estimate are typical for the servings. Nutrition is calculated from what you keep.",
+    "none": "Nothing to add: no ingredient seems to be missing.",
+    "add": "Add {{count}}",
+    "close": "Close"
+  },
+  "fillAi": {
+    "menu": "Fill in details with AI",
+    "asking": "The AI is writing. You can keep working.",
+    "nothing": "The AI found nothing to add.",
+    "button": "Fill empty fields with AI",
+    "writes": "Writes missing ingredients, steps and details. What you entered stays.",
+    "details_one": "{{count}} detail is missing. What you entered stays.",
+    "details_other": "{{count}} details are missing. What you entered stays."
+  },
+  "search": {
+    "placeholder": "Search recipes, ingredients, settings",
+    "sort": {
+      "label": "Sort",
+      "favorites": "Favorites first",
+      "title": "Title A to Z",
+      "recent": "Recently added",
+      "edited": "Recently edited",
+      "quickest": "Quickest",
+      "relevance": "Best match",
+      "athome": "Most at home"
+    },
+    "quick": {
+      "favorite": "Favorites",
+      "fast": "Up to 30 min",
+      "photo": "With photo",
+      "atHome": "I have it all"
+    },
+    "intent": {
+      "time": "Up to {{time}}",
+      "favorite": "Favorites",
+      "photo": "With photo",
+      "remove": "Remove {{label}}",
+      "understood": "Understood"
+    },
+    "app": {
+      "title": "In the app",
+      "kind": {
+        "setting": "Setting",
+        "action": "Action",
+        "ingredient": "Ingredient",
+        "place": "Origin",
+        "theme": "Theme"
+      }
+    },
+    "entry": {
+      "language": "Language",
+      "units": "Units (metric or imperial)",
+      "wwPoints": "Weight Watchers points",
+      "onlineSuggestions": "Online suggestions",
+      "aiOnImport": "AI details on import",
+      "account": "Account and sign in",
+      "backup": "Backup and restore",
+      "photoHealth": "Photo repair",
+      "about": "About and version",
+      "newRecipe": "New recipe",
+      "importWeb": "Import a recipe",
+      "recognize": "Recognize a dish from a photo",
+      "random": "Random recipe",
+      "nutritionFilter": "Filter by nutrition",
+      "pantry": "Pantry (what is at home)",
+      "shopping": "Shopping list",
+      "scanBarcode": "Scan a barcode",
+      "importReceipt": "Import a receipt",
+      "prices": "Prices and stores",
+      "dietProfile": "Diet and allergens",
+      "discover": "Discover: season, ideas, atlas",
+      "shelfPhoto": "Stock from a photo",
+      "tour": "Tour of the app",
+      "privacy": "Privacy",
+      "trash": "Recycle bin",
+      "homes": "Homes and storage places",
+      "dictateStock": "Dictate your stock",
+      "speechService": "Speech service for dictating",
+      "dictateRecipe": "Tell a recipe"
+    },
+    "hint": "Try fewer words, or check the spelling."
+  },
+  "start": {
+    "dishTitle": "What do you want to cook?",
+    "haveTitle": "I already have the recipe",
+    "name": "Name of the dish",
+    "needsName": "Enter the name of the dish above first.",
+    "own": "You already have: {{title}}",
+    "ownHint": "Open your recipe",
+    "draft": {
+      "title": "Let the AI write it",
+      "hint": "Complete draft with grouped ingredients, steps and times",
+      "time": "Time",
+      "anyTime": "Any",
+      "upTo": "Up to {{minutes}} min",
+      "wish": "Wishes (e.g. no oven, spicy)",
+      "profile": "Respect my diet",
+      "without": "without {{list}}",
+      "button": "Write the draft",
+      "note": "Takes up to a minute. You check everything before it is saved.",
+      "busy": "The AI is writing the recipe. This can take a minute."
+    },
+    "find": {
+      "title": "Find a tested recipe",
+      "hint": "In TheMealDB, an open collection"
+    },
+    "write": {
+      "title": "Write it yourself",
+      "hint": "Empty form with what is known filled in"
+    },
+    "link": {
+      "title": "Link or text",
+      "hint": "Website, message or copied text"
+    },
+    "files": {
+      "title": "Photo, PDF or Word",
+      "hint": "Cookbook page, recipe card, handwriting or file"
+    },
+    "apps": {
+      "title": "Another recipe app",
+      "hint": "Export from Paprika or Mealie"
+    },
+    "dictate": {
+      "title": "Tell the recipe",
+      "hint": "You speak, the AI writes it down"
+    }
+  },
+  "languages": {
+    "title": "Languages",
+    "translate": "Translate",
+    "original": "Original",
+    "none": "Not translated yet",
+    "byAi": "Translated by AI",
+    "byUser": "Translated or edited by you",
+    "missing_one": "{{count}} text is not translated yet",
+    "missing_other": "{{count}} texts are not translated yet",
+    "update": "Complete",
+    "writtenIn": "The original is written in"
+  },
+  "translate": {
+    "title": "Translation: {{language}}",
+    "body": "The original stays as it is. The app takes over amounts, times and temperatures itself.",
+    "busy": "The AI is translating. Check the texts afterwards and save.",
+    "fill_one": "Translate {{count}} empty field with AI",
+    "fill_other": "Translate {{count}} empty fields with AI",
+    "byHand": "You can translate the texts below yourself. Known ingredients are filled in already.",
+    "delete": "Delete translation",
+    "deleteTitle": "Delete this translation?",
+    "deleteBody": "The original recipe is kept.",
+    "kinds": {
+      "title": "Title",
+      "description": "Description",
+      "yieldNote": "Yield",
+      "group": "Groups",
+      "ingredient": "Ingredients",
+      "preparation": "Preparation of ingredients",
+      "step": "Steps",
+      "notes": "Notes",
+      "goodToKnow": "Good to know",
+      "variantSummary": "About the variant"
+    }
+  },
+  "dictate": {
+    "body": "Tell the recipe the way you would explain it to a friend: ingredients, amounts, steps. The AI suggests what is missing, and you decide.",
+    "label": "Your recipe",
+    "read": "Make the recipe",
+    "busy": "The AI is writing your recipe down. This can take a minute.",
+    "sourceName": "Dictated",
+    "reviewTitle": "Said and added",
+    "reviewBody_one": "The AI has {{count}} addition. It only goes into the recipe if you tick it.",
+    "reviewBody_other": "The AI has {{count}} additions. They only go into the recipe if you tick them.",
+    "reviewNone": "You said everything shown here.",
+    "heard": "You said: \"{{words}}\"",
+    "byAi": "Added by the AI: {{label}}",
+    "addition": "Added by the AI, {{label}}: {{value}}",
+    "takeAll_one": "Take {{count}} addition",
+    "takeAll_other": "Take all {{count}} additions",
+    "dropAll": "Leave them out",
+    "areas": {
+      "details": "Details",
+      "ingredients": "Ingredients",
+      "steps": "Method"
+    },
+    "again": "Back to the text",
+    "next": "On to the form",
+    "leave": "Nothing is saved yet. The recipe you told will be lost.",
+    "kinds": {
+      "title": "Title",
+      "description": "Short description",
+      "servings": "Servings",
+      "yieldNote": "Makes",
+      "prepMin": "Preparation time",
+      "cookMin": "Cooking time",
+      "restMin": "Resting time",
+      "difficulty": "Difficulty",
+      "cuisine": "Cuisine",
+      "course": "Course",
+      "origin": "Origin",
+      "localDishName": "Local name",
+      "notes": "Notes",
+      "goodToKnow": "Good to know",
+      "tag": "Tag",
+      "theme": "Theme",
+      "appliance": "Equipment",
+      "group": "Ingredient heading",
+      "ingredient": "Ingredient",
+      "amount": "Amount",
+      "preparation": "How to prepare it",
+      "step": "Step {{step}}",
+      "wording": "Wording of step {{step}}",
+      "duration": "Time of step {{step}}",
+      "temperature": "Temperature of step {{step}}"
+    }
   }
 }

@@ -54,6 +54,7 @@ export function StepPhotosField({ photos, onChange, onStored }: Props) {
             {photos.map((photo, index) => (
               <View key={photo.id ?? photo.path}>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() => setViewing(index)}
                   accessibilityLabel={t('photos.open', { index: index + 1 })}
                 >

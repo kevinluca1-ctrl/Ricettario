@@ -94,3 +94,47 @@ fields are still empty. Waits for the Phase 3 backend; nothing to decide here no
 Build order: Wikidata lookup behind the switch, then Commons photo suggestions, then
 TheMealDB, then AI fallback and illustrations once the Phase 3 backend exists. Photo
 attribution fields are done (3b.5).
+
+## Browse web photos (Wikimedia Commons, then Openverse)
+
+Source of the third photo option "Browse web". Only the recipe title (as search words, some with "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA, https only. A photo is downloaded only after a tap and saved with license, author and source link. Google image search is not used: its results carry no reliable license.
+
+- **Wikimedia Commons** is asked first (`commons.wikimedia.org/w/api.php`, no key). It refuses bursts (429) and sometimes says "too busy" with status 200 and an `error` field, so searches run one after the other and stop at 12 photos. When the search is refused, files are listed by name (`allimages`, which does not use the search engine) and the search is tried once more after a pause.
+- **Openverse** (`https://api.openverse.org/v1/images/`, no key) is asked once, only when Commons has fewer than 12. Without an account it allows 10 searches a day (seen on 2026-12-22, header `x-ratelimit-limit-anon_search`); the app used up to 5 per opened dialog before, which took the feature down.
+- Full results (12 or more) are kept per title for 90 days in `online_lookups`, so opening the dialog again asks nobody.
+
+## Open Food Facts (barcode scan)
+
+Source of the product behind a scanned barcode. API: `https://world.openfoodfacts.org/api/v2/product/<gtin>.json`, no key, open data under the ODbL (attribution shown in Settings, About). Only the barcode, a region country code and the UI language are sent; no account, no email, a generic client name. The answer is a draft the user confirms, and it is stored locally in `barcode_products` so the next scan of the same code needs no network. The region setting only changes which names are preferred. See ADR-0012.
+
+## Norish (ideas only)
+
+Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glossary and
+decision records). It is licensed AGPL-3.0, so no code, prompt or text is copied into
+Ricettario; only ideas were taken and written in our own words (ADR-0006 to ADR-0009,
+`CONTEXT.md`, and the Phase 4b, 5, 7, 8 and 10 notes in `docs/PLAN.md`).
+
+## Free AI providers (read 2026-12-21, from the providers' own pages)
+
+Candidates came from the public list `OuterSpacee/free-ai-apis`; the list is a pointer, every
+claim below was checked on the provider's page. Re-read before a Play Store release.
+
+- **Google AI Studio, free tier:** not used. The Gemini API terms allow only Paid Services
+  for API clients made available to users in the EEA, Switzerland or the UK; unpaid use lets
+  Google improve its products with the prompts, with human review.
+- **Cloudflare Workers AI:** chosen first. 10,000 Neurons per day free, reset 00:00 UTC; the
+  data-usage page says Customer Content is not used to train models. Text, vision (Mistral
+  Small 3.1) and image (FLUX.2 klein 4B, before 2026-12-22 FLUX.1 schnell) models. Model licences to be checked per model before
+  use; Llama 3.2 Vision is not used because its licence excludes EU-based users.
+- **Not used:** OpenRouter free models (50 calls a day), Z.ai (servers in China), NVIDIA NIM
+  (prototyping only), Stability and Leonardo (small or one-time allowances), Hugging Face
+  (pay-as-you-go credits).
+
+## Photos and font in the app
+
+- **Welcome screen and tour:** 15 photos from Unsplash in `assets/welcome/`, scaled to 400x500.
+  The Unsplash License (https://unsplash.com/license, read 2026-12-22) allows free use without
+  naming the author, but not selling the photos or building a competing photo service. The
+  README screenshots show the same photos.
+- **Logo:** drawn from Oleo Script, SIL Open Font License; the licence text is in
+  `assets/brand/OleoScript-OFL.txt`. The font itself is not in the app.

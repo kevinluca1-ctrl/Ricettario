@@ -16,6 +16,16 @@ export type VariantType = (typeof VARIANT_TYPES)[number];
 export const SCALING_RULES = ['linear', 'sublinear', 'fixed', 'to_taste'] as const;
 export type ScalingRule = (typeof SCALING_RULES)[number];
 
+export const STORAGE_LOCATIONS = ['fridge', 'freezer', 'pantry', 'spices'] as const;
+export type StorageLocation = (typeof STORAGE_LOCATIONS)[number];
+
+/** Food, or consumables for the home that are not food (cleaning, toilet paper, batteries). */
+export const ITEM_KINDS = ['food', 'household'] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+export const STORE_KINDS = ['supermarket', 'discount', 'drugstore', 'market', 'other'] as const;
+export type StoreKind = (typeof STORE_KINDS)[number];
+
 export const PHOTO_OWNER_TYPES = ['recipe', 'step', 'inventory_scan'] as const;
 export type PhotoOwnerType = (typeof PHOTO_OWNER_TYPES)[number];
 
@@ -115,3 +125,27 @@ export type ApplianceGroup = (typeof APPLIANCE_GROUPS)[number];
 
 /** Special equipment a recipe needs, optional or replaceable by alternatives. */
 export type RecipeAppliance = { termId: string; optional: boolean; alternatives: string[] };
+
+/** What can lie in the recycle bin. */
+export const TRASH_KINDS = [
+  'recipe',
+  'stock',
+  'shopping',
+  'photo',
+  'food',
+  'store',
+  'price',
+  'home',
+  'place',
+] as const;
+export type TrashKind = (typeof TRASH_KINDS)[number];
+
+/** A deleted thing with everything that belonged to it. */
+export type TrashPayload = {
+  /** Rows by SQL table name, parents before their children. */
+  tables: { name: string; rows: Record<string, unknown>[] }[];
+  /** Rows elsewhere that pointed to it and lost the link: put back with it. */
+  links: { table: string; column: string; ids: string[]; to: string }[];
+  /** The photo was the cover of its recipe. */
+  wasCover?: boolean;
+};

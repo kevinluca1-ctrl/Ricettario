@@ -1,0 +1,100 @@
+{
+  "title": "La tua cucina in un libro",
+  "body": "Raccogli ricette, cucina passo dopo passo e sappi sempre cosa c'è in casa.",
+  "startTour": "Fai il giro guidato",
+  "skip": "Inizia subito",
+  "tour": {
+    "progress": "Passo {{step}} di {{count}}",
+    "skipAll": "Salta il giro",
+    "show": "Fammi vedere",
+    "back": "Indietro",
+    "next": "Avanti",
+    "done": "Si cucina",
+    "steps": {
+      "create": {
+        "title": "Aggiungi le tue ricette",
+        "body": "Tutto parte dal pulsante più nella scheda Ricette.",
+        "a": "Scrivi una ricetta tu, con suggerimenti per piatti e ingredienti.",
+        "b": "Dai all'IA solo un nome e controlla la bozza che scrive.",
+        "c": "Aggiungi le tue foto, ritagliale e scegli la copertina."
+      },
+      "import": {
+        "title": "Porta con te le ricette",
+        "body": "Quelle che hai già non vanno riscritte.",
+        "a": "Incolla un link o cerca un piatto in una raccolta online.",
+        "b": "Leggi foto, pagine scritte a mano, file PDF e Word con l'IA.",
+        "c": "Condividi ricette nell'app o importale da Paprika e Mealie."
+      },
+      "find": {
+        "title": "Trova quella giusta",
+        "body": "La ricerca capisce piatti, ingredienti e anche le impostazioni.",
+        "a": "Cerca in tedesco, inglese o italiano, anche con errori di battitura.",
+        "b": "Filtra per cucina, dieta, origine, tempo o dispensa.",
+        "c": "Non sai decidere? Il dado sceglie una ricetta."
+      },
+      "cook": {
+        "title": "Cucina senza scorrere",
+        "body": "Apri una ricetta e avvia la modalità cucina.",
+        "a": "Cambia le porzioni e tutte le quantità si adattano.",
+        "b": "Un passaggio alla volta in caratteri grandi, lo schermo resta acceso.",
+        "c": "Avvia i timer da un passaggio e lasciali andare."
+      },
+      "nutrition": {
+        "title": "Sai cosa c'è dentro",
+        "body": "L'app calcola valori nutrizionali e diete dagli ingredienti.",
+        "a": "Calorie, proteine, carboidrati e grassi per porzione.",
+        "b": "Vegetariana, vegana, cheto e altre, sempre con il motivo.",
+        "c": "Allergeni e il tuo profilo alimentare, nelle impostazioni."
+      },
+      "ai": {
+        "title": "L'IA ti aiuta",
+        "body": "Per usarla accedi nelle Impostazioni. Nulla viene salvato senza il tuo OK.",
+        "a": "Migliora il procedimento o completa gli ingredienti mancanti.",
+        "b": "Crea una variante dietetica o regionale. L'originale resta com'è.",
+        "c": "Ottieni un'immagine per ogni passaggio."
+      },
+      "languages": {
+        "title": "Tre lingue",
+        "body": "L'app parla tedesco, inglese e italiano, e anche le tue ricette possono farlo.",
+        "a": "Traduci una ricetta e cambia lingua con un tocco.",
+        "b": "I tuoi ingredienti ricevono un nome in tutte e tre le lingue.",
+        "c": "Mostra le quantità in unità metriche o imperiali."
+      },
+      "pantry": {
+        "title": "La tua dispensa",
+        "body": "Vedi cosa c'è in casa e cosa va usato presto.",
+        "a": "Scansiona un codice a barre e il prodotto si compila da solo.",
+        "b": "Fotografa il frigo e conferma ciò che l'IA riconosce.",
+        "c": "Le scadenze mostrano cosa cucinare per primo."
+      },
+      "shopping": {
+        "title": "La spesa diventa facile",
+        "body": "La lista è ordinata come il tuo giro nel negozio.",
+        "a": "Metti in lista gli ingredienti che mancano per una ricetta.",
+        "b": "Leggi uno scontrino: alimenti e prezzi vanno in dispensa.",
+        "c": "Confronta i prezzi tra i negozi e vedi quanto costa una ricetta."
+      },
+      "discover": {
+        "title": "Scopri qualcosa di nuovo",
+        "body": "Una scheda piena di idee per il prossimo piatto.",
+        "a": "Idee per stasera con quello che hai in casa.",
+        "b": "Cosa è di stagione adesso.",
+        "c": "L'atlante culinario: piatti, regioni e le loro storie."
+      },
+      "share": {
+        "title": "Condividi le ricette",
+        "body": "Apri una ricetta e scegli Condividi.",
+        "a": "Come testo pronto per WhatsApp.",
+        "b": "Come PDF in tre stili, con la foto.",
+        "c": "Come file Word da modificare."
+      },
+      "safe": {
+        "title": "Al sicuro e tuo",
+        "body": "Le tue ricette sono su questo telefono e funzionano offline.",
+        "a": "Nessun account per ricette, dispensa e spesa.",
+        "b": "Backup automatico in un file a tua scelta, per esempio su Google Drive.",
+        "c": "La pagina sulla privacy dice esattamente cosa lascia il telefono e quando."
+      }
+    }
+  }
+}

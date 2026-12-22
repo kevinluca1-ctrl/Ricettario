@@ -22,10 +22,21 @@ export async function writeSetting(key: string, value: string): Promise<void> {
 
 export const SETTING_KEYS = {
   uiLanguage: 'settings.uiLanguage',
+  welcomeSeen: 'welcome.seen',
   lastBackupAt: 'backup.lastBackupAt',
+  autoBackup: 'backup.auto',
   showWwPoints: 'settings.showWwPoints',
   unitSystem: 'settings.unitSystem',
   onlineSuggestions: 'settings.onlineSuggestions',
   onlineNoticeSeen: 'settings.onlineNoticeSeen',
+  aiOnImport: 'settings.aiOnImport',
+  speechService: 'settings.speechService',
+  askPriceOnCheck: 'settings.askPriceOnCheck',
+  scanRegion: 'settings.scanRegion',
+  householdItems: 'settings.householdItems',
+  seasonCountry: 'settings.seasonCountry',
+  dietProfile: 'settings.dietProfile',
+  avoidAllergens: 'settings.avoidAllergens',
+  shoppingStoreId: 'settings.shoppingStoreId',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

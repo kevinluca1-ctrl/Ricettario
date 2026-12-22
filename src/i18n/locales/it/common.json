@@ -7,13 +7,10 @@
     "title": "Impostazioni",
     "language": {
       "title": "Lingua",
-      "description": "Scegli la lingua dell'app. Lingua di sistema segue il tuo telefono.",
-      "system": "Lingua di sistema",
-      "systemCurrent": "Lingua di sistema ({{language}})"
+      "systemCurrent": "Sistema ({{language}})"
     },
     "backup": {
-      "title": "Backup",
-      "description": "Salva tutte le ricette, le foto e le tue voci in un unico file ZIP, ad esempio su Google Drive o sul computer. Il ripristino sostituisce l'intero archivio.",
+      "description": "Tutte le ricette, le foto e le tue voci in un unico file ZIP, ad es. per Google Drive o il computer.",
       "export": "Crea backup",
       "exporting": "Creazione del backup…",
       "exported": "Backup creato: {{recipes}} ricette, {{photos}} foto.",
@@ -34,12 +31,20 @@
         "damaged": "Il backup è danneggiato. Non è stato modificato nulla.",
         "missingImage": "Manca una foto. Non è stato modificato nulla.",
         "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
-      }
+      },
+      "dataTitle": "I tuoi dati",
+      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto."
     },
     "about": {
       "title": "Informazioni e fonti",
       "nutrition": "Valori nutrizionali: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, e ANSES (2020), tabella di composizione CIQUAL. Entrambi con licenza CC BY 4.0. I valori sono stati associati agli ingredienti dell'app; alcuni sono sostituti vicini.",
-      "version": "Versione {{version}}"
+      "version": "Versione {{version}}",
+      "barcodes": "Dati dei prodotti per i codici a barre: Open Food Facts, dati aperti con licenza Open Database License (ODbL).",
+      "tour": "Giro guidato dell'app",
+      "tourDescription": "Tutte le funzioni in dodici brevi passi",
+      "dedication": "Per mia madre Sabrina",
+      "dedicationBody": "Ho creato questa app in vibe coding, con amore, per lei.",
+      "photos": "Foto di benvenuto: Unsplash. Logo basato su Oleo Script (SIL Open Font License)."
     },
     "display": {
       "title": "Visualizzazione",
@@ -47,12 +52,105 @@
       "wwPointsDescription": "Aggiunge ai valori nutrizionali di ogni ricetta una stima dei punti WW (formula SmartPoints).",
       "units": "Unità di misura",
       "metric": "Metrico (g, ml)",
-      "imperial": "Imperiale (oz, lb, fl oz, cup)"
+      "imperial": "Imperiale (oz, cups)"
     },
     "online": {
       "title": "Online",
       "suggestions": "Suggerimenti online",
-      "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro."
+      "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
+      "aiOnImport": "Dettagli IA all'importazione",
+      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Usa parte della tua quota IA.",
+      "speechService": "Servizio vocale del telefono",
+      "speechServiceDescription": "Per dettare quando il telefono non riconosce la lingua da solo. Il servizio può inviare l'audio al suo fornitore."
+    },
+    "account": {
+      "title": "Account (facoltativo)",
+      "description": "Serve solo per leggere le ricette con l'IA e per TheMealDB. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password. Un nuovo indirizzo ottiene automaticamente un account.",
+      "email": "Indirizzo email",
+      "send": "Invia il link di accesso",
+      "sent": "Link inviato. Aprilo su questo telefono oppure scrivi qui sotto il codice dell'email.",
+      "signedIn": "Accesso eseguito come {{email}}",
+      "signOut": "Esci",
+      "linkFailed": "Il link non ha funzionato. Forse è scaduto. Richiedine uno nuovo.",
+      "back": "Torna alle impostazioni",
+      "errors": {
+        "unavailable": "L'accesso non è disponibile per questo indirizzo.",
+        "invalid_email": "Inserisci un indirizzo email valido.",
+        "rate_limited": "Troppe richieste. Riprova tra qualche minuto.",
+        "offline": "Nessuna connessione. Riprova più tardi."
+      },
+      "code": "Codice dell'email",
+      "codeWrong": "Il codice è errato o scaduto. Richiedine uno nuovo.",
+      "verify": "Accedi con il codice"
+    },
+    "photos": {
+      "summary": "{{total}} foto. In attesa dell'anteprima per l'elenco: {{pending}}. File anteprima mancante: {{thumbs}}. File foto mancante: {{photos}}.",
+      "check": "Controlla le foto",
+      "repair": "Ripara le anteprime",
+      "repaired": "Fatto. Le anteprime mancanti vengono rifatte in background.",
+      "fine_one": "{{count}} foto, tutto a posto.",
+      "fine_other": "{{count}} foto, tutto a posto."
+    },
+    "shopping": {
+      "title": "Spesa",
+      "askPrice": "Chiedi il prezzo quando spunti",
+      "askPriceDescription": "Quando spunti un articolo puoi annotare prezzo e negozio, oppure saltare. Così ottieni il costo delle ricette.",
+      "region": "Regione dei codici a barre",
+      "regionDescription": "Quali nomi di prodotto preferisce lo scanner. Un codice a barre è uguale in ogni paese, quindi puoi scansionare qualsiasi confezione.",
+      "household": "Tieni traccia degli articoli per la casa",
+      "householdDescription": "Detersivi, carta igienica e altri articoli di consumo non alimentari. Appaiono in una sezione separata. I beni durevoli come gli attrezzi sono sempre ignorati.",
+      "prices": "Prezzi e negozi",
+      "pricesDescription": "Tutto ciò che è stato annotato e quali negozi vengono proposti"
+    },
+    "diet": {
+      "title": "La tua dieta",
+      "diets": "Diete che seguo",
+      "allergens": "Allergeni da evitare",
+      "none": "Nessuna scelta",
+      "done": "Fatto",
+      "dietNote": "L'elenco delle ricette e Scopri mostrano solo ciò che rispetta tutte le diete scelte. Puoi togliere il filtro dall'elenco in ogni momento.",
+      "allergenNote": "Nasconde le ricette i cui ingredienti collegati contengono questi allergeni. L'app non può controllare gli ingredienti non collegati. In caso di allergia, verifica sempre di persona."
+    },
+    "autoBackup": {
+      "title": "Backup automatico",
+      "off": "No",
+      "offHint": "Tiene aggiornato un file su Google Drive o un altro cloud.",
+      "notYet": "Nessun backup ancora.",
+      "savedAt": "Ultimo salvataggio: {{date}}",
+      "every": {
+        "day": "Ogni giorno",
+        "week": "Ogni settimana"
+      },
+      "when": "Parte quando apri l'app e qualcosa è cambiato. Ogni volta vengono caricate tutte le foto: se sono molte, ogni settimana consuma meno dati.",
+      "now": "Esegui ora",
+      "works": "Salvato e verificato.",
+      "chooseOther": "Scegli un altro file",
+      "stop": "Disattiva",
+      "intro": "Scegli una volta un file di backup e l'app lo tiene aggiornato. Il contenuto viene sostituito ogni volta.",
+      "step1": "1. Crea il file",
+      "step1Body": "Nella finestra successiva salvalo su Google Drive o un altro cloud e attendi che sia caricato.",
+      "create": "Crea file",
+      "step2": "2. Scegli il file",
+      "step2Body": "Nella finestra dei file apri il menu, poi Drive, e tocca {{file}}. L'app scrive subito un backup di prova.",
+      "choose": "Scegli file",
+      "privacy": "Il file non è cifrato. Chi ha accesso al tuo account cloud può leggerlo.",
+      "replace": "Sostituisci comunque",
+      "replaceTitle": "Sostituire il backup?",
+      "replaceBody_one": "Il file contiene {{count}} ricetta, l'app molte meno. Dopo, il file conterrà solo ciò che è ora nell'app.",
+      "replaceBody_other": "Il file contiene {{count}} ricette, l'app molte meno. Dopo, il file conterrà solo ciò che è ora nell'app.",
+      "problems": {
+        "unreachable": {
+          "short": "L'ultimo backup non è riuscito.",
+          "help": "Non è stato possibile scrivere il file. Controlla la connessione e che il file esista ancora, oppure sceglilo di nuovo."
+        },
+        "shrunk": {
+          "short": "In pausa: il backup contiene più dell'app.",
+          "help_one": "Nel file c'è {{count}} ricetta, nell'app molte meno. Dopo una nuova installazione usa prima \"Ripristina da backup\".",
+          "help_other": "Nel file ci sono {{count}} ricette, nell'app molte meno. Dopo una nuova installazione usa prima \"Ripristina da backup\"."
+        }
+      },
+      "failedNotice": "Il backup automatico non è riuscito.",
+      "look": "Vedi"
     }
   },
   "language": {
@@ -66,6 +164,118 @@
   },
   "tabs": {
     "recipes": "Ricette",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "pantry": "Dispensa",
+    "discover": "Scopri"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "entry": "Cosa resta sul telefono e cosa no",
+    "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
+    "phone": {
+      "title": "Sul tuo telefono",
+      "body": "Ricette, foto, dispensa, lista della spesa, prezzi e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app. Quello che elimini resta nel cestino per 30 giorni."
+    },
+    "account": {
+      "title": "Accesso (facoltativo)",
+      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email e un conteggio delle chiamate IA (tipo e ora, nessun contenuto)."
+    },
+    "ai": {
+      "title": "Funzioni IA",
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+    },
+    "speech": {
+      "title": "Dettatura",
+      "body": "Se la lingua è installata sul telefono, la voce viene riconosciuta solo lì. Altrimenti lo fa il servizio vocale del telefono, che può inviare l'audio al suo fornitore, per esempio Google. L'app te lo chiede una volta prima e puoi disattivarlo nelle impostazioni. Ricettario non salva l'audio."
+    },
+    "lookups": {
+      "title": "Ricerche online",
+      "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Wikimedia Commons e Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
+    },
+    "crash": {
+      "title": "Segnalazioni di errori",
+      "body": "Solo nelle versioni in cui Sentry è configurato: dettagli tecnici dell'errore, senza nomi, ricette o schermate."
+    },
+    "control": {
+      "title": "Decidi tu",
+      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. L'account viene eliminato da chi ti ha dato l'app."
+    }
+  },
+  "select": {
+    "action": "Seleziona",
+    "end": "Termina selezione",
+    "count_one": "{{count}} selezionato",
+    "count_other": "{{count}} selezionati",
+    "all": "Tutti",
+    "share": "Condividi",
+    "delete": "Elimina",
+    "favorite": "Preferiti",
+    "toList": "Nella lista",
+    "move": "Sposta",
+    "tick": "Spunta",
+    "unfavorite": "Rimuovi"
+  },
+  "trash": {
+    "title": "Cestino",
+    "entry": "Recupera ciò che hai eliminato negli ultimi 30 giorni",
+    "intro": "Ciò che elimini resta qui per {{days}} giorni, poi viene rimosso per sempre. Tieni premuto per selezionarne più di uno.",
+    "emptyTitle": "Il cestino è vuoto",
+    "emptyBody": "Ciò che elimini resta qui per {{days}} giorni e si può recuperare.",
+    "kinds": {
+      "recipe": "Ricetta",
+      "stock": "Dispensa",
+      "shopping": "Lista della spesa",
+      "photo": "Foto",
+      "food": "Ingrediente personale",
+      "store": "Negozio",
+      "price": "Prezzo",
+      "home": "Casa",
+      "place": "Posto"
+    },
+    "daysLeft_one": "ancora {{count}} giorno",
+    "daysLeft_other": "ancora {{count}} giorni",
+    "restore": "Ripristina",
+    "restored_one": "{{count}} elemento ripristinato",
+    "restored_other": "{{count}} elementi ripristinati",
+    "notRestored_one": "{{count}} elemento resta qui perché anche ciò a cui apparteneva è eliminato. Ripristina prima quello.",
+    "notRestored_other": "{{count}} elementi restano qui perché anche ciò a cui appartenevano è eliminato. Ripristina prima quello.",
+    "emptyAll": "Svuota il cestino",
+    "purge": "Elimina per sempre",
+    "purgeTitle_one": "Eliminare {{count}} elemento per sempre?",
+    "purgeTitle_other": "Eliminare {{count}} elementi per sempre?",
+    "purgeBody": "Non si può annullare.",
+    "confirmOne": "Eliminare \"{{name}}\"?",
+    "confirm_one": "Eliminare {{count}} elemento?",
+    "confirm_other": "Eliminare {{count}} elementi?",
+    "confirmBody": "Va nel cestino e si può recuperare per {{days}} giorni.",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "undo": "Annulla",
+    "moved_one": "{{count}} elemento nel cestino",
+    "moved_other": "{{count}} elementi nel cestino"
+  },
+  "speech": {
+    "start": "Parla",
+    "more": "Continua a parlare",
+    "stop": "Fatto",
+    "listening": "Ti ascolto ...",
+    "noModule": "Per parlare serve la nuova versione dell'app. Puoi scrivere il testo o usare il microfono della tastiera.",
+    "openSettings": "Apri le impostazioni",
+    "downloading": "La lingua viene scaricata. Poi tocca di nuovo Parla.",
+    "problems": {
+      "permission": "Serve il permesso di usare il microfono.",
+      "unavailable": "Questo telefono non ha il riconoscimento vocale. Scrivi il testo.",
+      "network": "Il riconoscimento vocale qui richiede internet. Il testo già scritto resta.",
+      "language": "Il riconoscimento vocale di questo telefono non conosce questa lingua.",
+      "failed": "L'ascolto non ha funzionato. Riprova."
+    },
+    "service": {
+      "title": "Consentire il riconoscimento vocale?",
+      "body": "Su questo telefono la lingua non è scaricata per il riconoscimento senza internet. Il servizio vocale del telefono può inviare la registrazione al suo fornitore, per esempio Google. Ricettario non salva l'audio.",
+      "downloadBody": "Oppure scarica la lingua: così tutto resta sul telefono.",
+      "cancel": "Annulla",
+      "download": "Scarica lingua",
+      "allow": "Consenti"
+    }
   }
 }

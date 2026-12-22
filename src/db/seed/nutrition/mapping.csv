@@ -43,6 +43,7 @@ beetroot,BLS 4.0,G613100,exact,
 radish,BLS 4.0,G691100,exact,
 parsnip,BLS 4.0,G640100,exact,
 turnip,BLS 4.0,G611100,exact,
+iceberg_lettuce,BLS 4.0,G105100,proxy,lettuce
 lettuce,BLS 4.0,G105100,exact,
 arugula,BLS 4.0,G130100,exact,
 radicchio,BLS 4.0,G106100,exact,
@@ -166,6 +167,7 @@ egg,BLS 4.0,E111100,exact,
 egg_yolk,BLS 4.0,E112100,exact,
 egg_white,BLS 4.0,E113100,exact,
 beef_minced,BLS 4.0,U010100,exact,
+minced_meat,BLS 4.0,U050100,proxy,mixed mince
 mixed_minced,BLS 4.0,U050100,exact,
 beef_steak,BLS 4.0,U131100,exact,
 beef_stew,BLS 4.0,U151100,exact,
@@ -194,6 +196,7 @@ pancetta,CIQUAL 2020,28858,exact,
 bacon,BLS 4.0,W411300,exact,
 speck,BLS 4.0,W410400,close,smoked cured ham
 prosciutto_crudo,BLS 4.0,W441000,exact,Parma ham
+ham,BLS 4.0,W424000,proxy,cooked ham
 cooked_ham,BLS 4.0,W424000,exact,
 salami,BLS 4.0,W140000,exact,
 mortadella,BLS 4.0,W275000,exact,
@@ -251,6 +254,7 @@ stale_bread,BLS 4.0,B251000,proxy,"mixed wheat bread, fresh weight"
 bread,BLS 4.0,B251000,close,mixed wheat bread
 bread_roll,BLS 4.0,B511000,exact,
 carasau,,,none,no data
+pasta,BLS 4.0,E401000,exact,dried pasta
 spaghetti,BLS 4.0,E401000,exact,dried pasta
 linguine,BLS 4.0,E401000,exact,dried pasta
 bucatini,BLS 4.0,E401000,exact,dried pasta

@@ -4,7 +4,7 @@
 // so the caller reads the usage before the portal (`useIngredientUsage`).
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Chip, Text, useTheme } from 'react-native-paper';
+import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
@@ -12,6 +12,7 @@ import { listIngredientUsage } from '@/db/repositories/ingredients';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
+import { Chip } from '@/ui';
 
 import { summarizeUsage, typicalAmount, type IngredientUsage } from '../ingredientUsage';
 

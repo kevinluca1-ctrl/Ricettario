@@ -1,7 +1,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { newId } from '@/lib/id';
-import { photos, recipes } from '../schema/tables';
+import { photos, recipes, recipeSteps } from '../schema/tables';
 import type { PhotoSource } from '../schema/types';
 import type { AppDb } from '../types';
 
@@ -122,16 +122,64 @@ export function addRecipePhotos(
   });
 }
 
+/** Adds photos at the end of one preparation step, each with its credit. */
+export function addStepPhotos(
+  db: AppDb,
+  stepId: string,
+  files: readonly NewPhoto[],
+  now: () => number = Date.now,
+): string[] {
+  if (files.length === 0) return [];
+  return db.transaction((tx) => {
+    const step = tx
+      .select({ id: recipeSteps.id })
+      .from(recipeSteps)
+      .where(eq(recipeSteps.id, stepId))
+      .get();
+    if (!step) throw new Error(`Step not found: ${stepId}`);
+    const last = tx
+      .select({ max: sql<number | null>`max(${photos.orderIndex})` })
+      .from(photos)
+      .where(and(eq(photos.ownerType, 'step'), eq(photos.ownerId, stepId)))
+      .get();
+    const start = (last?.max ?? -1) + 1;
+    const createdAt = now();
+    const ids = files.map(() => newId());
+    tx.insert(photos)
+      .values(
+        files.map((file, index) => ({
+          id: ids[index] ?? newId(),
+          ownerType: 'step' as const,
+          ownerId: stepId,
+          uriLocal: file.path,
+          thumbUri: file.thumbPath ?? null,
+          width: file.width,
+          height: file.height,
+          ...cropColumns(file.crop),
+          ...(file.attribution ?? { source: 'own' as const }),
+          orderIndex: start + index,
+          createdAt,
+        })),
+      )
+      .run();
+    return ids;
+  });
+}
+
+/**
+ * Makes a photo the cover and moves it to the front, so the cover is always the first photo
+ * (found on the phone: the chosen cover stayed at its old place in the strip). The others keep
+ * their order.
+ */
 export function setCoverPhoto(db: AppDb, recipeId: string, photoId: string): void {
-  const photo = db
-    .select({ id: photos.id })
-    .from(photos)
-    .where(
-      and(eq(photos.id, photoId), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)),
-    )
-    .get();
-  if (!photo) throw new Error(`Photo ${photoId} does not belong to recipe ${recipeId}`);
-  db.update(recipes).set({ coverPhotoId: photoId }).where(eq(recipes.id, recipeId)).run();
+  db.transaction((tx) => {
+    const all = recipePhotos(tx, recipeId);
+    if (!all.some((photo) => photo.id === photoId)) {
+      throw new Error(`Photo ${photoId} does not belong to recipe ${recipeId}`);
+    }
+    const ordered = [photoId, ...all.map((photo) => photo.id).filter((id) => id !== photoId)];
+    reorderRecipePhotos(tx, recipeId, ordered);
+  });
 }
 
 /**
@@ -158,19 +206,31 @@ export function deleteRecipePhoto(db: AppDb, photoId: string): string | null {
   });
 }
 
-/** New order for a recipe's photos, given as the full list of ids. */
+/**
+ * New order for a recipe's photos, given as the full list of ids. The first one becomes the
+ * cover: the cover is always the first photo. Photos missing from the list keep their relative
+ * order after the listed ones.
+ */
 export function reorderRecipePhotos(
   db: AppDb,
   recipeId: string,
   orderedIds: readonly string[],
 ): void {
   db.transaction((tx) => {
-    orderedIds.forEach((id, index) => {
+    const known = recipePhotos(tx, recipeId).map((photo) => photo.id);
+    const listed = orderedIds.filter(
+      (id, index) => known.includes(id) && orderedIds.indexOf(id) === index,
+    );
+    const ids = [...listed, ...known.filter((id) => !listed.includes(id))];
+    ids.forEach((id, index) => {
       tx.update(photos)
         .set({ orderIndex: index })
         .where(and(eq(photos.id, id), eq(photos.ownerType, 'recipe'), eq(photos.ownerId, recipeId)))
         .run();
     });
+    const first = ids[0];
+    if (first)
+      tx.update(recipes).set({ coverPhotoId: first }).where(eq(recipes.id, recipeId)).run();
   });
 }
 
@@ -195,4 +255,21 @@ export function listPhotosWithoutThumbnail(
 
 export function setPhotoThumbnail(db: AppDb, photoId: string, thumbPath: string): void {
   db.update(photos).set({ thumbUri: thumbPath }).where(eq(photos.id, photoId)).run();
+}
+
+/** Every photo with its file paths, to check the files on disk. */
+export function listPhotoFiles(
+  db: AppDb,
+): { id: string; uriLocal: string; thumbUri: string | null }[] {
+  return db
+    .select({ id: photos.id, uriLocal: photos.uriLocal, thumbUri: photos.thumbUri })
+    .from(photos)
+    .all();
+}
+
+/** Forgets thumbnails, so the background job makes them again. */
+export function clearPhotoThumbnails(db: AppDb, photoIds: readonly string[]): void {
+  for (const id of photoIds) {
+    db.update(photos).set({ thumbUri: null }).where(eq(photos.id, id)).run();
+  }
 }

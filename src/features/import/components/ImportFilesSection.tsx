@@ -1,0 +1,187 @@
+import { Image } from 'expo-image';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Button, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
+import { useTranslation } from 'react-i18next';
+
+import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+import { radius, spacing } from '@/theme';
+import { Chip } from '@/ui';
+
+import type { AiError } from '../ai/aiClient';
+import { MAX_FILES } from '../ai/extract';
+import type { DocumentError } from '../filePrep';
+import type { UrlImportError } from '../urlImport';
+import { SignInHint } from './SignInHint';
+
+type Props = {
+  /** Scans of one recipe in page order. */
+  pages: readonly StoredPhoto[];
+  /** A chosen PDF or Word file (instead of scans). */
+  documentName: string | null;
+  busy: boolean;
+  loading: boolean;
+  signedIn: boolean;
+  problem: 'cameraDenied' | 'importFailed' | DocumentError | null;
+  /** Why reading failed, from the server or the AI. */
+  error: UrlImportError | AiError | null;
+  onCamera: () => void;
+  onGallery: () => void;
+  onPickDocument: () => void;
+  onMovePage: (index: number, by: -1 | 1) => void;
+  onRemovePage: (index: number) => void;
+  onClearDocument: () => void;
+  onRead: () => void;
+  onOpenSettings: () => void;
+};
+
+/**
+ * Import from photos or a file: up to 6 scans of one recipe (front and back of a card, a
+ * two-page spread) in page order, or one PDF or Word file. Read by the AI as one draft.
+ */
+export function ImportFilesSection({
+  pages,
+  documentName,
+  busy,
+  loading,
+  signedIn,
+  problem,
+  error,
+  onCamera,
+  onGallery,
+  onPickDocument,
+  onMovePage,
+  onRemovePage,
+  onClearDocument,
+  onRead,
+  onOpenSettings,
+}: Props) {
+  const { t } = useTranslation('recipes');
+  const theme = useTheme();
+  const muted = { color: theme.colors.onSurfaceVariant };
+  const hasInput = pages.length > 0 || documentName !== null;
+  const photosOff = loading || busy || documentName !== null || pages.length >= MAX_FILES;
+  const documentOff = loading || busy || pages.length > 0;
+  const problemText = {
+    cameraDenied: t('photos.cameraDenied'),
+    importFailed: t('photos.importFailed'),
+    unsupported: t('import.files.errors.unsupported'),
+    too_large: t('import.files.errors.too_large'),
+    unreadable: t('import.files.errors.unreadable'),
+  };
+
+  return (
+    <View style={styles.section} testID="import-files">
+      <Text variant="bodySmall" style={muted}>
+        {t('import.files.body', { count: MAX_FILES })}
+      </Text>
+      <View style={styles.sources}>
+        <Button
+          mode="outlined"
+          icon="camera-outline"
+          disabled={photosOff}
+          onPress={onCamera}
+          testID="import-files-camera"
+        >
+          {t('photos.camera')}
+        </Button>
+        <Button
+          mode="outlined"
+          icon="image-multiple-outline"
+          disabled={photosOff}
+          onPress={onGallery}
+          testID="import-files-gallery"
+        >
+          {t('photos.gallery')}
+        </Button>
+        <Button
+          mode="outlined"
+          icon="file-document-outline"
+          disabled={documentOff}
+          onPress={onPickDocument}
+          testID="import-files-document"
+        >
+          {t('import.files.document')}
+        </Button>
+      </View>
+      {problem ? (
+        <HelperText type="error" testID="import-files-problem">
+          {problemText[problem]}
+        </HelperText>
+      ) : null}
+      {error ? (
+        <HelperText type="error" testID="import-error">
+          {t(`import.errors.${error}`)}
+        </HelperText>
+      ) : null}
+      {pages.length > 0 ? (
+        <ScrollView horizontal contentContainerStyle={styles.strip} testID="import-pages">
+          {pages.map((page, index) => (
+            <View key={page.path} style={styles.page}>
+              <Image
+                source={{ uri: resolvePhotoUri(page.thumbPath ?? page.path) }}
+                style={styles.thumb}
+                contentFit="cover"
+                accessibilityLabel={t('import.files.page', { index: index + 1 })}
+              />
+              <Text variant="labelSmall" style={muted}>
+                {t('import.files.page', { index: index + 1 })}
+              </Text>
+              <View style={styles.pageActions}>
+                <IconButton
+                  icon="arrow-left"
+                  size={18}
+                  disabled={index === 0 || loading}
+                  accessibilityLabel={t('import.files.moveEarlier')}
+                  onPress={() => onMovePage(index, -1)}
+                  testID={`import-page-earlier-${index}`}
+                />
+                <IconButton
+                  icon="close"
+                  size={18}
+                  disabled={loading}
+                  accessibilityLabel={t('import.files.remove')}
+                  onPress={() => onRemovePage(index)}
+                  testID={`import-page-remove-${index}`}
+                />
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
+      {documentName ? (
+        <Chip
+          icon="file-document-outline"
+          onClose={loading ? undefined : onClearDocument}
+          testID="import-document"
+        >
+          {documentName}
+        </Chip>
+      ) : null}
+      {hasInput ? (
+        signedIn ? (
+          <Button
+            mode="contained"
+            icon="creation-outline"
+            loading={loading}
+            disabled={loading || busy}
+            onPress={onRead}
+            testID="import-read-files"
+          >
+            {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
+          </Button>
+        ) : (
+          <SignInHint onOpenSettings={onOpenSettings} testID="import-files-sign-in-hint" />
+        )
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  strip: { gap: spacing.sm },
+  page: { alignItems: 'center', gap: spacing.xs },
+  thumb: { width: 84, height: 112, borderRadius: radius.sm },
+  pageActions: { flexDirection: 'row' },
+});

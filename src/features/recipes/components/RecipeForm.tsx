@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Chip, HelperText, Surface, Text, useTheme } from 'react-native-paper';
+import { Button, HelperText, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -11,16 +11,20 @@ import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { SuggestedField } from '@/features/suggestions/components/SuggestedField';
-import { SuggestionBar } from '@/features/suggestions/components/SuggestionBar';
+import { SuggestionPanel } from '@/features/suggestions/components/SuggestionPanel';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
-import { useFormSuggestions } from '@/features/suggestions/useFormSuggestions';
+import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { radius, spacing } from '@/theme';
-import { ConfirmDialog } from '@/ui';
+import { Chip, ConfirmDialog } from '@/ui';
 import { parseQuantity } from '../format';
+import { emptyFields, needsWriting } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
 import type { RecipeInput } from '../schema';
+import { suggestedAreas } from '../suggestedAreas';
+import { useGapFiller } from '../useGapFiller';
 import { EquipmentEditor } from './Equipment';
 import { FormSectionTitle, formStyles } from './form/FormSection';
+import { GoodToKnowField } from './form/GoodToKnowField';
 import { IngredientEditor } from './form/IngredientEditor';
 import { StepEditor } from './form/StepEditor';
 import { useLeaveGuard } from './form/useLeaveGuard';
@@ -31,6 +35,14 @@ type Props = {
   initialValues: RecipeFormValues;
   /** Persist the recipe and navigate away. Called once, after the leave guard is off. */
   onSubmit: (input: RecipeInput) => void;
+  /** The values are not saved anywhere yet (an import): ask before leaving even if untouched. */
+  unsaved?: boolean;
+  /** Shown above the fields, e.g. the source of an import. */
+  header?: ReactNode;
+  /** Fields that start out as unconfirmed suggestions, e.g. what the AI filled in on import. */
+  initialSuggested?: SuggestedBy;
+  /** Lets the AI fill the empty fields as soon as the form is open. */
+  autoFill?: boolean;
 };
 
 /** Translated error text for an error key from the form conversion. */
@@ -42,7 +54,14 @@ function useErrorText() {
       : undefined;
 }
 
-export function RecipeForm({ initialValues, onSubmit }: Props) {
+export function RecipeForm({
+  initialValues,
+  onSubmit,
+  unsaved = false,
+  header,
+  initialSuggested,
+  autoFill = false,
+}: Props) {
   const { t } = useTranslation('recipes');
   const { t: tAtlas } = useTranslation('atlas');
   const theme = useTheme();
@@ -59,9 +78,11 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
     clearErrors,
     formState: { errors, isDirty },
   } = form;
-  const suggestions = useFormSuggestions(form);
-  const title = useWatch({ control, name: 'title' });
-  const servingsText = useWatch({ control, name: 'servings' });
+  const suggestions = useFormSuggestions(form, initialSuggested);
+  const filler = useGapFiller(form, suggestions, autoFill);
+  const values = useWatch({ control }) as RecipeFormValues;
+  const missing = emptyFields(values);
+  const { title, servings: servingsText, steps: stepRows } = values;
   const servingsValue = parseQuantity(servingsText);
   const servings = servingsValue.ok && servingsValue.value ? servingsValue.value : null;
   // Known dishes show while the title is being typed, until one is picked or the user
@@ -78,16 +99,12 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
 
   /** Tints a field while it holds a suggestion. */
   const suggestable = (name: SuggestibleField, node: ReactNode) => (
-    <SuggestedField
-      source={suggestions.suggested[name]}
-      onKeep={() => suggestions.confirm(name)}
-      testID={`suggested-${name}`}
-    >
+    <SuggestedField source={suggestions.suggested[name]} testID={`suggested-${name}`}>
       {node}
     </SuggestedField>
   );
 
-  const leave = useLeaveGuard(isDirty && !saved);
+  const leave = useLeaveGuard((isDirty || unsaved) && !saved);
   const onPhotosStored = useStepPhotoCleanup(saved);
 
   useEffect(() => {
@@ -127,7 +144,6 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         return (
           <View style={options.style}>
             <StableTextInput
-              mode="outlined"
               label={label}
               value={field.value as string}
               onChangeText={field.onChange}
@@ -165,6 +181,7 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
           </Surface>
         ) : null}
 
+        {header}
         <Text variant="titleMedium">{t('form.sections.basics')}</Text>
         {textField('title', t('form.fields.title'))}
         {titleTyped ? (
@@ -179,18 +196,35 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
             }}
           />
         ) : null}
-        <SuggestionBar
-          count={Object.keys(suggestions.suggested).length}
+        <SuggestionPanel
+          areas={suggestedAreas(suggestions.suggested, values, t)}
+          onKeep={suggestions.confirm}
+          onRemove={suggestions.remove}
           onKeepAll={suggestions.confirmAll}
           onRemoveAll={suggestions.removeAll}
+          fill={
+            filler.signedIn && title.trim().length > 2 && missing.length > 0
+              ? { missing: missing.length, writes: needsWriting(values), onPress: filler.run }
+              : null
+          }
+          busy={filler.state.status === 'busy'}
+          error={filler.state.status === 'error' ? filler.state.error : null}
+          nothing={filler.state.status === 'done' && filler.state.count === 0}
         />
-        {textField('description', t('form.fields.description'), { multiline: true })}
+        {suggestable(
+          'description',
+          textField('description', t('form.fields.description'), { multiline: true }),
+        )}
         <View style={styles.row}>
-          {textField('servings', t('form.fields.servings'), {
-            keyboardType: 'decimal-pad',
-            style: formStyles.flex,
-          })}
-          {textField('yieldNote', t('form.fields.yieldNote'), { style: styles.flex2 })}
+          <View style={formStyles.flex}>
+            {suggestable(
+              'servings',
+              textField('servings', t('form.fields.servings'), { keyboardType: 'decimal-pad' }),
+            )}
+          </View>
+          <View style={styles.flex2}>
+            {suggestable('yieldNote', textField('yieldNote', t('form.fields.yieldNote')))}
+          </View>
         </View>
         <View style={styles.row}>
           <View style={formStyles.flex}>
@@ -205,10 +239,12 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
               textField('cookMin', t('form.fields.cookMin'), { keyboardType: 'number-pad' }),
             )}
           </View>
-          {textField('restMin', t('form.fields.restMin'), {
-            keyboardType: 'number-pad',
-            style: formStyles.flex,
-          })}
+          <View style={formStyles.flex}>
+            {suggestable(
+              'restMin',
+              textField('restMin', t('form.fields.restMin'), { keyboardType: 'number-pad' }),
+            )}
+          </View>
         </View>
 
         <Controller
@@ -224,7 +260,6 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
                     <Chip
                       key={level}
                       selected={field.value === level}
-                      showSelectedOverlay
                       onPress={() => field.onChange(field.value === level ? null : level)}
                     >
                       {t(`difficulty.${level}`)}
@@ -271,16 +306,19 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         <Controller
           control={control}
           name="tags"
-          render={({ field }) => (
-            <TermField
-              kind="tag"
-              multiple
-              label={t('form.fields.tags')}
-              value={field.value}
-              onChange={field.onChange}
-              testID="pick-tags"
-            />
-          )}
+          render={({ field }) =>
+            suggestable(
+              'tags',
+              <TermField
+                kind="tag"
+                multiple
+                label={t('form.fields.tags')}
+                value={field.value}
+                onChange={field.onChange}
+                testID="pick-tags"
+              />,
+            )
+          }
         />
 
         <FormSectionTitle title={tAtlas('origin.section')} />
@@ -302,38 +340,61 @@ export function RecipeForm({ initialValues, onSubmit }: Props) {
         <Controller
           control={control}
           name="ingredients"
-          render={({ field }) => (
-            <IngredientEditor
-              rows={field.value}
-              onChange={field.onChange}
-              error={fieldError('ingredients')}
-              servings={servings}
-            />
-          )}
+          render={({ field }) =>
+            suggestable(
+              'ingredients',
+              <IngredientEditor
+                rows={field.value}
+                onChange={field.onChange}
+                error={fieldError('ingredients')}
+                servings={servings}
+                title={title}
+                stepTexts={stepRows.map((step) => step.text)}
+              />,
+            )
+          }
         />
 
         <FormSectionTitle title={t('form.sections.equipment')} />
         <Controller
           control={control}
           name="appliances"
-          render={({ field }) => <EquipmentEditor value={field.value} onChange={field.onChange} />}
+          render={({ field }) =>
+            suggestable(
+              'appliances',
+              <EquipmentEditor value={field.value} onChange={field.onChange} />,
+            )
+          }
         />
 
         <Controller
           control={control}
           name="steps"
-          render={({ field }) => (
-            <StepEditor
-              steps={field.value}
-              onChange={field.onChange}
-              error={fieldError('steps')}
-              onPhotosStored={onPhotosStored}
-            />
-          )}
+          render={({ field }) =>
+            suggestable(
+              'steps',
+              <StepEditor
+                steps={field.value}
+                onChange={field.onChange}
+                error={fieldError('steps')}
+                onPhotosStored={onPhotosStored}
+              />,
+            )
+          }
         />
 
         <FormSectionTitle title={t('form.sections.extra')} />
-        {textField('notes', t('form.fields.notes'), { multiline: true })}
+        {suggestable('notes', textField('notes', t('form.fields.notes'), { multiline: true }))}
+        <GoodToKnowField
+          title={title}
+          onWritten={(text) => suggestions.fill({ goodToKnow: text }, 'ai')}
+          empty={values.goodToKnow.trim() === ''}
+        >
+          {suggestable(
+            'goodToKnow',
+            textField('goodToKnow', t('detail.goodToKnow'), { multiline: true }),
+          )}
+        </GoodToKnowField>
         {suggestable('dishLocalName', textField('dishLocalName', t('form.fields.dishLocalName')))}
         {textField('sourceAttribution', t('form.fields.sourceAttribution'))}
       </ScrollView>

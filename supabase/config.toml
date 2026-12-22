@@ -1,0 +1,5 @@
+# Supabase CLI settings. The project itself is created in the dashboard (docs/SUPABASE.md).
+# verify_jwt is off because the app uses a publishable key (not a JWT); the function checks
+# the signed-in user itself and refuses everyone else.
+[functions.ai-extract-recipe]
+verify_jwt = false
