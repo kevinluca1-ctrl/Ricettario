@@ -1,4 +1,3 @@
-import { StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { StepId } from '@/features/guide/chapters';
@@ -44,14 +43,10 @@ export function EditDialogActions({
         testID: keepTestID,
       }}
       wrapMain={(button) => (
-        <GuideTarget at={guide} shape="pill" style={styles.frame}>
+        <GuideTarget at={guide} shape="pill">
           {button}
         </GuideTarget>
       )}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  frame: { marginLeft: 8 },
-});

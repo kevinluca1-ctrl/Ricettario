@@ -42,7 +42,12 @@ export function DialogActions({ cancel, main, remove, wrapMain }: Props) {
           {remove.label}
         </Button>
       ) : null}
-      <Button onPress={cancel.onPress} disabled={cancel.disabled} testID={cancel.testID}>
+      <Button
+        onPress={cancel.onPress}
+        disabled={cancel.disabled}
+        style={styles.cancel}
+        testID={cancel.testID}
+      >
         {cancel.label}
       </Button>
       {wrapMain ? wrapMain(button) : button}
@@ -54,5 +59,7 @@ const styles = StyleSheet.create({
   // Long words or a large system font: the main button goes below instead of out of the window.
   row: { flexWrap: 'wrap', rowGap: 4 },
   remove: { marginRight: 'auto' },
+  // Paper leaves this gap out when there is nothing to delete.
+  cancel: { marginRight: 8 },
   main: { paddingHorizontal: 8 },
 });

@@ -223,7 +223,7 @@ function Content({
           cancel={{ label: t('dialog.cancel'), onPress: onDismiss }}
           main={{ label: t('dialog.save'), onPress: save, testID: 'pantry-save' }}
           wrapMain={(button) => (
-            <GuideTarget at="pantry.keep" shape="pill" style={styles.save}>
+            <GuideTarget at="pantry.keep" shape="pill">
               {button}
             </GuideTarget>
           )}
@@ -236,6 +236,5 @@ function Content({
 const styles = StyleSheet.create({
   dialog: { maxHeight: '90%' },
   scroll: { paddingHorizontal: 0 },
-  save: { marginLeft: spacing.sm },
   content: { padding: spacing.md, gap: spacing.sm },
 });
