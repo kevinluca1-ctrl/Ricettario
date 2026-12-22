@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
+import { ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactElement } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
@@ -24,6 +25,7 @@ import { PreferencesProvider } from '@/features/preferences/PreferencesProvider'
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { initMonitoring } from '@/lib/monitoring';
 import { darkTheme, lightTheme } from '@/theme';
+import { navigationTheme } from '@/theme/navigation';
 import { UpdateWatcher } from '@/features/updates/UpdateWatcher';
 
 // A reload or deep link to a recipe still gets the tabs underneath it (back arrow works).
@@ -57,14 +59,16 @@ function RootLayout() {
   if (!boot) return null;
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <LanguageProvider initialPreference={boot.preference} initialLanguage={boot.language}>
         <PaperProvider theme={theme}>
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
           <ErrorCatcher outermost>
             <PreferencesProvider>
               <DatabaseProvider>
-                <AppStack />
+                <ThemeProvider value={navigationTheme(theme)}>
+                  <AppStack />
+                </ThemeProvider>
               </DatabaseProvider>
             </PreferencesProvider>
           </ErrorCatcher>

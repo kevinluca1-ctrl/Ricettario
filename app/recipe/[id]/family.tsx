@@ -272,7 +272,6 @@ export default function FamilyScreen() {
           </View>
         </View>
       ) : null}
-      <Button onPress={() => router.back()}>{t('family.back')}</Button>
     </ScrollView>
   );
 }

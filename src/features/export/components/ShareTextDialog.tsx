@@ -2,7 +2,7 @@
 // blocks the user picks, handed to the system share sheet.
 import { useMemo, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
-import { Button, HelperText, Text } from 'react-native-paper';
+import { Button, HelperText, Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeDetail } from '@/db/repositories/recipes';
@@ -84,6 +84,7 @@ export function ShareTextDialog({
   makePdf,
   makeDocx = shareDocx,
 }: Props) {
+  const theme = useTheme();
   const { t } = useTranslation('export');
   const { t: tc } = useTranslation();
   const { language: uiLanguage } = useLanguage();
@@ -363,14 +364,14 @@ export function ShareTextDialog({
             ) : null}
             <Text variant="labelMedium">{t('pdf.theme.label')}</Text>
             <View style={styles.chips}>
-              {PDF_THEMES.map((theme: PdfTheme) => (
+              {PDF_THEMES.map((look: PdfTheme) => (
                 <Chip
-                  key={theme}
-                  selected={pdfStyle.theme === theme}
-                  onPress={() => setPdfStyle((current) => ({ ...current, theme }))}
-                  testID={`pdf-theme-${theme}`}
+                  key={look}
+                  selected={pdfStyle.theme === look}
+                  onPress={() => setPdfStyle((current) => ({ ...current, theme: look }))}
+                  testID={`pdf-theme-${look}`}
                 >
-                  {t(`pdf.theme.${theme}`)}
+                  {t(`pdf.theme.${look}`)}
                 </Chip>
               ))}
             </View>
@@ -384,14 +385,30 @@ export function ShareTextDialog({
                     accent ? t('pdf.colorOption', { index }) : t('pdf.colorDefault')
                   }
                   accessibilityState={{ selected: pdfStyle.accent === accent }}
+                  hitSlop={4}
                   onPress={() => setPdfStyle((current) => ({ ...current, accent }))}
                   style={[
                     styles.swatch,
-                    { backgroundColor: accent ?? '#ffffff' },
+                    {
+                      backgroundColor: accent ?? theme.colors.surface,
+                      borderColor:
+                        pdfStyle.accent === accent ? theme.colors.onSurface : theme.colors.outline,
+                    },
                     pdfStyle.accent === accent && styles.swatchSelected,
                   ]}
                   testID={`pdf-color-${index}`}
-                />
+                >
+                  {pdfStyle.accent === accent ? (
+                    <Icon
+                      source="check"
+                      size={20}
+                      color={accent ? '#ffffff' : theme.colors.onSurface}
+                    />
+                  ) : accent ? null : (
+                    // The colour of the theme chosen above.
+                    <Icon source="palette-outline" size={20} color={theme.colors.onSurface} />
+                  )}
+                </Pressable>
               ))}
             </View>
             <Text variant="labelMedium">{t('pdf.font.label')}</Text>
@@ -418,8 +435,15 @@ export function ShareTextDialog({
 const styles = StyleSheet.create({
   top: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.xs },
   content: { gap: spacing.sm, padding: spacing.md },
-  swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: '#999' },
-  swatchSelected: { borderWidth: 3, borderColor: '#000' },
+  swatch: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swatchSelected: { borderWidth: 3 },
   gap: { gap: 4 },
   start: { alignSelf: 'flex-start' },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
