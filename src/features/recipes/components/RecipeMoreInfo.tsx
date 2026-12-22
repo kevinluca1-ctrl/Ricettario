@@ -1,12 +1,10 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useDbQuery } from '@/db/DatabaseProvider';
-import { titlesOf, type RecipeDetail } from '@/db/repositories/recipes';
-import { useTitleChoice } from '@/features/titles/useTitles';
+import type { RecipeDetail } from '@/db/repositories/recipes';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { spacing } from '@/theme';
 import { Card, Chip, ListRow } from '@/ui';
@@ -14,36 +12,21 @@ import { Card, Chip, ListRow } from '@/ui';
 const LINE_BREAK = '\n';
 
 /**
- * "More about this dish", one tap deeper than the recipe card: variant links,
- * origin, local name, themes and source (CLAUDE.md: the card stays simple).
+ * "More about this dish", one tap deeper than the recipe card: origin, local name, themes and source (CLAUDE.md: the card stays simple).
  */
 export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
   const { t } = useTranslation('recipes');
   const { t: tAtlas } = useTranslation('atlas');
   const { placePath, themeName } = useAtlas();
   const [open, setOpen] = useState(false);
-  const { recipe, parent, variants } = detail;
-  const choice = useTitleChoice();
-  const linked = useDbQuery(
-    useCallback(
-      (db) =>
-        titlesOf(
-          db,
-          [parent, ...variants].flatMap((link) => link?.id ?? []),
-          choice,
-        ),
-      [parent, variants, choice],
-    ),
-  );
+  const { recipe } = detail;
   const primaryOrigin = detail.origins.find((origin) => origin.role === 'primary');
   const popularIn = detail.origins.filter((origin) => origin.role === 'popular_in');
   const hasMore = !!(
     recipe.dishLocalName ||
     recipe.sourceAttribution ||
     detail.origins.length > 0 ||
-    detail.themeIds.length > 0 ||
-    detail.parent ||
-    detail.variants.length > 0
+    detail.themeIds.length > 0
   );
   if (!hasMore) return null;
 
@@ -99,32 +82,6 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
         />
         {open ? (
           <>
-            {detail.parent ? (
-              <ListRow
-                divider
-                icon="source-branch"
-                title={linked.get(detail.parent.id)?.title ?? detail.parent.title}
-                overline={linked.get(detail.parent.id)?.otherTitle}
-                description={
-                  recipe.variantSummary
-                    ? `${t('detail.variantOf')} · ${recipe.variantSummary}`
-                    : t('detail.variantOf')
-                }
-                onPress={() => detail.parent && openRecipe(detail.parent.id)}
-                testID="open-parent"
-              />
-            ) : null}
-            {detail.variants.map((variant) => (
-              <ListRow
-                key={variant.id}
-                divider
-                icon="source-fork"
-                title={linked.get(variant.id)?.title ?? variant.title}
-                overline={linked.get(variant.id)?.otherTitle}
-                description={t('detail.variants')}
-                onPress={() => openRecipe(variant.id)}
-              />
-            ))}
             {origins.map((row) => (
               <ListRow
                 key={row.key}
@@ -160,10 +117,6 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
       </Card>
     </View>
   );
-}
-
-function openRecipe(id: string) {
-  router.push({ pathname: '/recipe/[id]', params: { id } });
 }
 
 const styles = StyleSheet.create({

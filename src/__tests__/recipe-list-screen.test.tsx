@@ -230,4 +230,23 @@ describe('recipe list screen', () => {
       expect(screen.queryByText('Fast')).toBeNull();
     });
   });
+
+  // Found on the phone: a tap on "1 variant" only opened the original.
+  it('opens the original and its variants from the pill, and each of them from there', async () => {
+    const parent = createRecipe(db, { title: 'Tiramisu' });
+    const child = createVariant(db, parent, {
+      variantType: 'personal',
+      title: 'Tiramisu della tradizione',
+      variantSummary: 'with Marsala',
+    });
+    await renderList(db);
+    jest.mocked(router.push).mockClear();
+    await act(async () => fireEvent.press(screen.getByTestId(`variant-pill-${parent}`)));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByTestId(`variant-row-${parent}`)).toBeTruthy();
+    expect(screen.getByText('Personal · with Marsala')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId(`variant-row-${child}`)));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe/[id]', params: { id: child } });
+    expect(screen.queryByTestId('variant-sheet')).toBeNull();
+  });
 });

@@ -8,7 +8,7 @@ import {
   toRecipeInput,
   updateRecipe,
 } from '../repositories/recipes';
-import { createVariant } from '../repositories/variants';
+import { createVariant, getVariantGroup } from '../repositories/variants';
 import { runSeed } from '../seed';
 import { withoutStepIds } from '../testing/recipeInput';
 import { createTestDb } from '../testing/testDb';
@@ -130,6 +130,45 @@ describe('recipe variants', () => {
     expect(() =>
       createVariant(db, 'nope', { variantType: 'personal', title: 'x', variantSummary: null }),
     ).toThrow(/not found/);
+  });
+
+  it('lists the original and all variants, the same from every member', () => {
+    const make = (parent: string, title: string) =>
+      createVariant(db, parent, { variantType: 'personal', title, variantSummary: null });
+    const second = make(parentId, 'With spinach');
+    const first = make(parentId, 'With mint');
+    const nested = make(first, 'With mint and saffron');
+    const other = createRecipe(db, { title: 'Pane frattau' });
+    const choice = { language: 'en', first: 'translated' } as const;
+    const ids = (id: string) => getVariantGroup(db, id, choice).map((member) => member.id);
+    // A variant of a variant follows the one it was made from.
+    expect(ids(parentId)).toEqual([parentId, first, nested, second]);
+    expect(ids(nested)).toEqual(ids(parentId));
+    expect(ids(second)).toEqual(ids(parentId));
+    expect(ids(other)).toEqual([other]);
+    expect(ids('gone')).toEqual([]);
+    expect(getVariantGroup(db, nested, choice)[0]).toMatchObject({ variantType: null });
+  });
+
+  it('keeps an AI image of a step labelled in the copy', () => {
+    const attribution = {
+      source: 'ai_illustration' as const,
+      author: 'model',
+      license: null,
+      licenseUrl: null,
+      sourceUrl: null,
+    };
+    const photo = { path: 'photos/copy.jpg', width: 10, height: 10, attribution };
+    const id = createVariant(db, parentId, {
+      variantType: 'personal',
+      title: 'Copy',
+      variantSummary: null,
+      stepPhotos: [[photo]],
+    });
+    expect(getRecipe(db, id)?.steps[0]?.photos[0]).toMatchObject({
+      source: 'ai_illustration',
+      author: 'model',
+    });
   });
 });
 

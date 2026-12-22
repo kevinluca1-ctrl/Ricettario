@@ -33,6 +33,8 @@ import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterSheet } from '@/features/recipes/components/FilterSheet';
 import { RecipeCard } from '@/features/recipes/components/RecipeCard';
 import { groupVariants } from '@/features/recipes/groupVariants';
+import { VariantSheet } from '@/features/recipes/components/VariantSheet';
+import { getVariantGroup } from '@/db/repositories/variants';
 import { useTerms } from '@/features/recipes/useTerms';
 import {
   searchApp,
@@ -201,6 +203,14 @@ export default function RecipeListScreen() {
   }, [recipes, rank, effectiveQuick, sortKey, cook, profileOn, avoidAllergens, allergens]);
   const entries = useMemo(() => groupVariants(visible), [visible]);
   const listed = useMemo(() => entries.map((entry) => entry.recipe.id), [entries]);
+  // The dish whose original and variants are listed in the sheet.
+  const [variantsOf, setVariantsOf] = useState<string | null>(null);
+  const variantGroup = useDbQuery(
+    useCallback(
+      (db) => (variantsOf ? getVariantGroup(db, variantsOf, choice) : []),
+      [variantsOf, choice],
+    ),
+  );
   const selection = useSelection(listed);
   const [sharing, setSharing] = useState<readonly string[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -582,6 +592,7 @@ export default function RecipeListScreen() {
               router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
             )}
             marked={selection.active ? selection.has(item.recipe.id) : undefined}
+            onVariants={() => setVariantsOf(item.recipe.id)}
           />
         )}
         ListEmptyComponent={
@@ -622,6 +633,12 @@ export default function RecipeListScreen() {
             </EmptyState>
           )
         }
+      />
+
+      <VariantSheet
+        members={variantGroup}
+        onOpen={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
+        onDismiss={() => setVariantsOf(null)}
       />
 
       {editingRanges ? (

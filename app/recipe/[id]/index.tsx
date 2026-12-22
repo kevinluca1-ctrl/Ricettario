@@ -10,6 +10,7 @@ import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories
 import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
 import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
+import { getVariantGroup } from '@/db/repositories/variants';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
@@ -26,9 +27,10 @@ import { StepList } from '@/features/recipes/components/StepList';
 import { useMentions } from '@/features/recipes/useMentions';
 import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
+import { VariantStrip } from '@/features/recipes/components/VariantStrip';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { useRecipeView } from '@/features/translation/useRecipeView';
-import { useViewTitles } from '@/features/titles/useTitles';
+import { useTitleChoice, useViewTitles } from '@/features/titles/useTitles';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
 import { spacing } from '@/theme';
 import { emptyFields } from '@/features/recipes/fillWithAi';
@@ -44,12 +46,15 @@ const SOLID_BAR_AT = 220;
 
 const NO_LINES: never[] = [];
 
+type Params = { id: string; lang?: string; share?: string };
+
+/** Switching to a variant stays on this screen; a new key starts it fresh for that recipe. */
 export default function RecipeDetailScreen() {
-  const { id, lang, share } = useLocalSearchParams<{
-    id: string;
-    lang?: string;
-    share?: string;
-  }>();
+  const params = useLocalSearchParams<Params>();
+  return <RecipeDetail key={params.id} {...params} />;
+}
+
+function RecipeDetail({ id, lang, share }: Params) {
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
   const { t: tx } = useTranslation('export');
@@ -73,6 +78,10 @@ export default function RecipeDetailScreen() {
       },
       [id, language, readIn],
     ),
+  );
+  const titleChoice = useTitleChoice(readIn);
+  const variantGroup = useDbQuery(
+    useCallback((db) => getVariantGroup(db, id, titleChoice), [id, titleChoice]),
   );
   const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
@@ -111,6 +120,10 @@ export default function RecipeDetailScreen() {
   const inTop = topIds.includes(recipe.id);
   const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
     router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
+  const newVariant = () => {
+    setVariantFailed(false);
+    setVariantOpen(true);
+  };
   const openPantryCheck = () =>
     router.push({
       pathname: '/recipe/[id]/pantry',
@@ -245,10 +258,7 @@ export default function RecipeDetailScreen() {
               key: 'variant',
               icon: 'source-branch',
               title: t('variant.create'),
-              onPress: () => {
-                setVariantFailed(false);
-                setVariantOpen(true);
-              },
+              onPress: newVariant,
               testID: 'menu-variant',
             },
           ],
@@ -319,7 +329,21 @@ export default function RecipeDetailScreen() {
           topInset={insets.top + 56}
         />
 
-        <RecipeHeader recipe={shown.recipe} titles={titles} />
+        <RecipeHeader
+          recipe={shown.recipe}
+          titles={titles}
+          variants={
+            variantGroup.length > 1 ? (
+              <VariantStrip
+                members={variantGroup}
+                currentId={recipe.id}
+                summary={shown.recipe.variantSummary}
+                onSelect={(next) => router.setParams({ id: next, share: undefined })}
+                onCreate={newVariant}
+              />
+            ) : undefined
+          }
+        />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 

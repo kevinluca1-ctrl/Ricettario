@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,16 @@ const DIFFICULTY_ICONS = {
  * Top of the recipe card: cuisine and course as one line, the title, a compact
  * facts panel (time, difficulty, servings) and small tag pills.
  */
-export function RecipeHeader({ recipe, titles }: { recipe: RecipeRow; titles?: RecipeTitles }) {
+export function RecipeHeader({
+  recipe,
+  titles,
+  variants,
+}: {
+  recipe: RecipeRow;
+  titles?: RecipeTitles;
+  /** The strip with the original and its variants; it names the kind, so the badge goes. */
+  variants?: ReactNode;
+}) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
@@ -59,12 +68,13 @@ export function RecipeHeader({ recipe, titles }: { recipe: RecipeRow; titles?: R
   ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
   const totalMin = parts.reduce((sum, [, minutes]) => sum + minutes, 0);
 
+  const badge = variants ? null : recipe.variantType;
   const muted = theme.colors.onSurfaceVariant;
   const pillIcon = usePillIconColor();
 
   return (
     <View style={styles.header}>
-      {classification.length > 0 || recipe.variantType ? (
+      {classification.length > 0 || badge ? (
         <View style={styles.eyebrow}>
           {classification.map((id, index) => (
             <View key={id} style={styles.eyebrowItem}>
@@ -75,14 +85,14 @@ export function RecipeHeader({ recipe, titles }: { recipe: RecipeRow; titles?: R
               </Text>
             </View>
           ))}
-          {recipe.variantType ? (
+          {badge ? (
             <View style={styles.eyebrowItem}>
               {classification.length > 0 ? (
                 <Text style={[styles.dot, { color: muted }]}>·</Text>
               ) : null}
               <Icon source="source-branch" size={16} color={theme.colors.primary} />
               <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
-                {t('detail.variantBadge', { type: t(`variant.types.${recipe.variantType}`) })}
+                {t('detail.variantBadge', { type: t(`variant.types.${badge}`) })}
               </Text>
             </View>
           ) : null}
@@ -98,6 +108,8 @@ export function RecipeHeader({ recipe, titles }: { recipe: RecipeRow; titles?: R
           {recipe.description}
         </Text>
       ) : null}
+
+      {variants}
 
       <Surface
         mode="flat"
