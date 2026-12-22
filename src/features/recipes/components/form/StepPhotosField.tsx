@@ -12,6 +12,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useAiPaused } from '@/features/guide/store';
 import { illustrateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Illustration } from '@/features/import/ai/illustrate';
 import { CALL_COST } from '@/features/import/ai/quota';
@@ -59,6 +61,7 @@ export function StepPhotosField({
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { email } = useAccount();
+  const aiPaused = useAiPaused();
   const [viewing, setViewing] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);
   const [drawing, setDrawing] = useState(false);
@@ -184,35 +187,39 @@ export function StepPhotosField({
         </View>
       ) : (
         <View style={styles.buttons}>
-          <Button
-            mode="outlined"
-            compact
-            icon="camera-outline"
-            onPress={() => void fromCamera()}
-            testID="step-photo-camera"
-          >
-            {t('form.stepDialog.camera')}
-          </Button>
-          <Button
-            mode="outlined"
-            compact
-            icon="image-multiple-outline"
-            onPress={() => void fromGallery()}
-            testID="step-photo-gallery"
-          >
-            {t('form.stepDialog.gallery')}
-          </Button>
-          <Button
-            mode="outlined"
-            compact
-            icon="creation-outline"
-            loading={drawing}
-            disabled={drawing || draft !== null || step.length < MIN_STEP}
-            onPress={() => void draw()}
-            testID="step-photo-ai"
-          >
-            {drawing ? t('form.stepDialog.aiWorking') : t('form.stepDialog.ai')}
-          </Button>
+          <GuideTarget at="recipe.stepPhoto" shape="pill" style={styles.buttons}>
+            <Button
+              mode="outlined"
+              compact
+              icon="camera-outline"
+              onPress={() => void fromCamera()}
+              testID="step-photo-camera"
+            >
+              {t('form.stepDialog.camera')}
+            </Button>
+            <Button
+              mode="outlined"
+              compact
+              icon="image-multiple-outline"
+              onPress={() => void fromGallery()}
+              testID="step-photo-gallery"
+            >
+              {t('form.stepDialog.gallery')}
+            </Button>
+          </GuideTarget>
+          {aiPaused ? null : (
+            <Button
+              mode="outlined"
+              compact
+              icon="creation-outline"
+              loading={drawing}
+              disabled={drawing || draft !== null || step.length < MIN_STEP}
+              onPress={() => void draw()}
+              testID="step-photo-ai"
+            >
+              {drawing ? t('form.stepDialog.aiWorking') : t('form.stepDialog.ai')}
+            </Button>
+          )}
         </View>
       )}
       {drawing ? (

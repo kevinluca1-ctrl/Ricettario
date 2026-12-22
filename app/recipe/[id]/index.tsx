@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,9 @@ import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
 import { GoodToKnow } from '@/features/recipes/components/GoodToKnow';
+import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
@@ -94,6 +96,7 @@ function RecipeDetail({ id, lang, share }: Params) {
     setTopMessage(tc('profile.top.added')),
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  useGuideFact('menu', menuOpen ? 'recipe' : null);
   const [variantOpen, setVariantOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   // Back from translating for the share dialog: open it again, once.
@@ -210,6 +213,7 @@ function RecipeDetail({ id, lang, share }: Params) {
 
       <ActionSheet
         visible={menuOpen}
+        hint={<GuideHint inset={spacing.md} at="aiFill.fill" />}
         onDismiss={() => setMenuOpen(false)}
         groups={[
           [
@@ -276,6 +280,11 @@ function RecipeDetail({ id, lang, share }: Params) {
                         params: { id: recipe.id, ai: '1' },
                       }),
                     testID: 'menu-fill-ai',
+                    wrap: (row: ReactElement) => (
+                      <GuideTarget at="aiFill.fill" shape="row">
+                        {row}
+                      </GuideTarget>
+                    ),
                   },
                 ]
               : []),
@@ -418,7 +427,7 @@ function RecipeDetail({ id, lang, share }: Params) {
 
       {detail.steps.length > 0 ? (
         <BottomBar>
-          <GuideTarget chapter="cook" step="start" style={styles.cookButton}>
+          <GuideTarget at="cook.start" shape="pill" style={styles.cookButton}>
             <Button
               mode="contained"
               icon="chef-hat"

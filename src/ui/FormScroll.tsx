@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -11,6 +11,7 @@ import {
 import { spacing } from '@/theme';
 
 import { scrollToShow, useKeyboardSpace } from './keyboardSpace';
+import { RevealContext, useReveal } from './reveal';
 
 /**
  * The scrolling part of a page with text fields. It ends where the keyboard begins and brings
@@ -24,13 +25,14 @@ export function FormScroll({
   contentContainerStyle?: StyleProp<ViewStyle>;
 }) {
   const { space, focused, area } = useKeyboardSpace();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const offset = useRef(0);
+  const { scroll, offset, reveal: revealTarget, onScroll } = useReveal();
   const { ref } = area;
 
   const reveal = useCallback(() => {
+    if (space === 0 || !focused.current) return;
+    // Asked only with a keyboard on screen: the web has no such function.
     const input = TextInput.State.currentlyFocusedInput();
-    if (space === 0 || !focused.current || !input) return;
+    if (!input) return;
     ref.current?.measureInWindow((_x, areaTop, _width, areaHeight) => {
       input.measureInWindow((_left, top, _w, height) => {
         const by = scrollToShow(
@@ -40,7 +42,7 @@ export function FormScroll({
         if (by > 0) scroll.current?.scrollTo({ y: offset.current + by, animated: true });
       });
     });
-  }, [space, focused, ref]);
+  }, [space, focused, ref, scroll, offset]);
 
   useEffect(() => {
     // One frame later the smaller scroll area is on screen and can scroll that far.
@@ -56,21 +58,22 @@ export function FormScroll({
         requestAnimationFrame(reveal);
       }}
       onBlur={area.onBlur}
+      onLayout={area.onLayout}
       style={[styles.area, { paddingBottom: space }]}
       testID="form-scroll"
     >
-      <ScrollView
-        ref={scroll}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={contentContainerStyle}
-        onScroll={(event) => {
-          offset.current = event.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={16}
-        onContentSizeChange={reveal}
-      >
-        {children}
-      </ScrollView>
+      <RevealContext.Provider value={revealTarget}>
+        <ScrollView
+          ref={scroll}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={contentContainerStyle}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          onContentSizeChange={reveal}
+        >
+          {children}
+        </ScrollView>
+      </RevealContext.Provider>
     </View>
   );
 }

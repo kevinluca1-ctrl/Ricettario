@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { OpenedBackup } from '@/db/backup/backup';
 import { useDb, useDbRefresh } from '@/db/DatabaseProvider';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
@@ -88,20 +89,22 @@ export function BackupSection() {
 
   return (
     <>
-      <ListRow
-        plain
-        icon="archive-arrow-down-outline"
-        title={t('settings.backup.export')}
-        description={[
-          t('settings.backup.description'),
-          lastBackupAt
-            ? t('settings.backup.lastBackup', { date: formatDate(lastBackupAt) })
-            : t('settings.backup.never'),
-        ].join(LINE_BREAK)}
-        disabled={busy !== null}
-        onPress={() => void onExport()}
-        testID="backup-export"
-      />
+      <GuideTarget at="backup.make" shape="row">
+        <ListRow
+          plain
+          icon="archive-arrow-down-outline"
+          title={t('settings.backup.export')}
+          description={[
+            t('settings.backup.description'),
+            lastBackupAt
+              ? t('settings.backup.lastBackup', { date: formatDate(lastBackupAt) })
+              : t('settings.backup.never'),
+          ].join(LINE_BREAK)}
+          disabled={busy !== null}
+          onPress={() => void onExport()}
+          testID="backup-export"
+        />
+      </GuideTarget>
       <ListRow
         plain
         divider

@@ -13,6 +13,7 @@ import { foodResolver } from '@/db/repositories/spellings';
 import type { ShoppingRow } from '@/db/repositories/pantry';
 import type { StoreRow } from '@/db/repositories/prices';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
 import { formatMoney } from '@/features/prices/prices';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
@@ -77,6 +78,7 @@ export function ShoppingListView({
   const [suggesting, setSuggesting] = useState(true);
   // A new key replaces the field after an add: it empties and keeps the keyboard for the next.
   const [round, setRound] = useState(0);
+  useGuideFact('listed', round > 0);
 
   const amountText = (quantity: number | null, unit: string | null) =>
     quantity === null
@@ -85,6 +87,12 @@ export function ShoppingListView({
   const amountOf = (item: ShoppingRow) => amountText(item.quantity, item.unit);
 
   const shown = householdOn ? items : items.filter((item) => item.kind === 'food');
+  const open = shown.filter((item) => !item.checked);
+  // The guide asks to tick off what was just written down, not everything.
+  const newest = open.reduce<ShoppingRow | undefined>(
+    (latest, item) => (latest && latest.createdAt >= item.createdAt ? latest : item),
+    undefined,
+  );
   const food = shown.filter((item) => item.kind === 'food');
   const things = shown.filter((item) => item.kind === 'household');
   const done = shown.filter((item) => item.checked);
@@ -140,7 +148,7 @@ export function ShoppingListView({
         testID={`shopping-${item.id}`}
       >
         <View style={styles.row}>
-          <GuideTarget chapter="shopping" step="tick">
+          <GuideTarget at={item.id === newest?.id ? 'shopping.tick' : []} shape="pill">
             <Check
               label={item.name}
               checked={item.checked}
@@ -181,12 +189,10 @@ export function ShoppingListView({
     );
   };
 
-  const open = shown.filter((item) => !item.checked);
-
   return (
     <View style={styles.list}>
       <View style={styles.add}>
-        <GuideTarget chapter="shopping" step="add" style={styles.addInput}>
+        <GuideTarget at="shopping.add" shape="pill" style={styles.addInput}>
           <StableTextInput
             key={round}
             autoFocus={round > 0}

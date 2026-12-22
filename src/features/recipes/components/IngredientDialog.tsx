@@ -16,15 +16,18 @@ import { StableTextInput } from '@/components/StableTextInput';
 
 import { useCatalogQuery } from '@/db/DatabaseProvider';
 import { listIngredients, matchIngredients } from '@/db/repositories/ingredients';
+import { foodResolver } from '@/db/repositories/spellings';
 import {
   IngredientUsageHints,
   useIngredientUsage,
 } from '@/features/suggestions/components/IngredientUsageHints';
 import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
-import { Check, Chip, Segmented } from '@/ui';
+import { Check, Chip, RevealScroll, Segmented } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
@@ -67,7 +70,6 @@ function IngredientDialogContent({
   servings = null,
 }: Props & { item: IngredientFormItem | null }) {
   const { t } = useTranslation('recipes');
-  const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
   const [start] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
@@ -78,11 +80,18 @@ function IngredientDialogContent({
   const [altText, setAltText] = useState('');
 
   const allIngredients = useCatalogQuery('ingredients', listIngredients);
+  const resolve = useCatalogQuery('foodResolver', foodResolver);
   // Read here, not in the hints: Portal content is rendered outside DatabaseProvider.
   const usage = useIngredientUsage(draft.ingredientId);
-  const suggestions = showSuggestions
+  const matches = showSuggestions
     ? matchIngredients(allIngredients, draft.rawText, language, 6)
     : [];
+  // The resolver also knows other forms of a word: "Eier" is "Ei", not only "Eiernudeln".
+  const meantId = showSuggestions ? resolve(draft.rawText) : null;
+  const meant = matches.some((food) => food.id === meantId)
+    ? undefined
+    : allIngredients.find((food) => food.id === meantId);
+  const suggestions = meant ? [meant, ...matches].slice(0, 6) : matches;
 
   const altSuggestions = matchIngredients(allIngredients, altText, language, 5).filter(
     (candidate) =>
@@ -110,6 +119,11 @@ function IngredientDialogContent({
   const update = (patch: Partial<IngredientFormItem>) =>
     setDraft((current) => ({ ...current, ...patch }));
 
+  useGuideFact('dialog', 'ingredient');
+  useGuideFact('dialogText', draft.rawText);
+  useGuideFact('dialogAmount', draft.quantity);
+  useGuideFact('dialogPicked', draft.ingredientId !== null || suggestions.length === 0);
+
   // A tap beside the window or the back button keeps what was entered.
   const changed = altText.trim() !== '' || JSON.stringify(draft) !== JSON.stringify(start);
   const save = () => {
@@ -135,37 +149,53 @@ function IngredientDialogContent({
         <Dialog.Title>
           {item ? t('form.ingredientDialog.editTitle') : t('form.ingredientDialog.addTitle')}
         </Dialog.Title>
+        <GuideHint
+          inset={spacing.lg}
+          at={[
+            'recipe.ingredientName',
+            'recipe.ingredientPick',
+            'recipe.ingredientAmount',
+            'recipe.ingredientKeep',
+            'recipe.more',
+          ]}
+        />
         <Dialog.ScrollArea style={styles.scrollArea}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <GuideHint chapter="recipe" step="ingredient">
-              {tg('chapters.recipe.hints.ingredient')}
-            </GuideHint>
-            <StableTextInput
-              label={t('form.ingredientDialog.name')}
-              value={draft.rawText}
-              autoFocus={!item}
-              error={nameError}
-              testID="ingredient-name"
-              onChangeText={(rawText) => {
-                // Typing a different name drops the link to the canonical ingredient.
-                update({ rawText, ingredientId: null });
-                setShowSuggestions(true);
-              }}
-              right={draft.ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined}
-            />
+          <RevealScroll contentContainerStyle={styles.content}>
+            <GuideTarget at="recipe.ingredientName" shape="pill">
+              <StableTextInput
+                label={t('form.ingredientDialog.name')}
+                value={draft.rawText}
+                autoFocus={!item}
+                error={nameError}
+                testID="ingredient-name"
+                onChangeText={(rawText) => {
+                  // Typing a different name drops the link to the canonical ingredient.
+                  update({ rawText, ingredientId: null });
+                  setShowSuggestions(true);
+                }}
+                right={
+                  draft.ingredientId ? <StableTextInput.Icon icon="link-variant" /> : undefined
+                }
+              />
+            </GuideTarget>
             {nameError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
-            <FoodSuggestionList
-              foods={suggestions}
-              language={language}
-              onPick={(food, name) => {
-                update({
-                  rawText: name,
-                  ingredientId: food.id,
-                  unit: draft.unit ?? (food.defaultUnit as IngredientFormItem['unit']),
-                });
-                setShowSuggestions(false);
-              }}
-            />
+            {suggestions.length > 0 ? (
+              <GuideTarget at="recipe.ingredientPick" shape="card">
+                <FoodSuggestionList
+                  foods={suggestions}
+                  language={language}
+                  onPick={(food, name) => {
+                    update({
+                      // The form the user wrote stays: "3 Eier".
+                      rawText: food === meant ? draft.rawText : name,
+                      ingredientId: food.id,
+                      unit: draft.unit ?? (food.defaultUnit as IngredientFormItem['unit']),
+                    });
+                    setShowSuggestions(false);
+                  }}
+                />
+              </GuideTarget>
+            ) : null}
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {draft.ingredientId
                 ? t('form.ingredientDialog.linked')
@@ -188,16 +218,17 @@ function IngredientDialogContent({
             ) : null}
 
             <View style={styles.row}>
-              <StableTextInput
-                label={t('form.ingredientDialog.quantity')}
-                value={draft.quantity}
-                keyboardType="decimal-pad"
-                error={quantityError}
-                style={styles.quantity}
-                testID="ingredient-quantity"
-                onChangeText={(text) => update({ quantity: text })}
-                onFocus={() => setShowSuggestions(false)}
-              />
+              <GuideTarget at="recipe.ingredientAmount" shape="pill" style={styles.quantity}>
+                <StableTextInput
+                  label={t('form.ingredientDialog.quantity')}
+                  value={draft.quantity}
+                  keyboardType="decimal-pad"
+                  error={quantityError}
+                  testID="ingredient-quantity"
+                  onChangeText={(text) => update({ quantity: text })}
+                  onFocus={() => setShowSuggestions(false)}
+                />
+              </GuideTarget>
               <Menu
                 visible={unitMenuOpen}
                 onDismiss={() => setUnitMenuOpen(false)}
@@ -331,7 +362,7 @@ function IngredientDialogContent({
                 </Text>
               </View>
             ) : null}
-          </ScrollView>
+          </RevealScroll>
         </Dialog.ScrollArea>
         <EditDialogActions
           changed={changed}
@@ -339,6 +370,7 @@ function IngredientDialogContent({
           onDiscard={onDismiss}
           onKeep={save}
           keepTestID="ingredient-ok"
+          guide={['recipe.ingredientKeep']}
         />
       </Dialog>
     </Portal>

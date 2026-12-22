@@ -89,6 +89,16 @@ describe('smart ingredient rows', () => {
     expect(screen.queryByTestId('ingredient-usage')).toBeNull();
   });
 
+  // Seen in the lesson about scrambled eggs: "Eier" offered only egg noodles.
+  it('offers the food that is meant first, and keeps the form that was typed', async () => {
+    await openForm(db);
+    await press('add-ingredient');
+    await type('ingredient-name', 'Eier');
+    await act(async () => fireEvent.press(screen.getByText('Egg')));
+    expect(screen.getByTestId('ingredient-name').props.value).toBe('Eier');
+    expect(screen.getByText('Linked to the ingredient list')).toBeTruthy();
+  });
+
   it('follows the servings of the recipe', async () => {
     await openForm(db);
     await type('field-servings', '6');

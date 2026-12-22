@@ -1,5 +1,11 @@
 import { useCallback, useContext, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, Platform, useWindowDimensions, type View } from 'react-native';
+import {
+  Keyboard,
+  Platform,
+  useWindowDimensions,
+  type KeyboardMetrics,
+  type View,
+} from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 /** How much of an area the keyboard covers: from the top of the keyboard to the area's end. */
@@ -19,6 +25,35 @@ export function scrollToShow(
   return hidden <= 0 ? 0 : Math.max(0, Math.min(hidden, field.top - visible.top));
 }
 
+/** The open keyboard; the web knows none. */
+const openKeyboard = () => (Platform.OS === 'web' ? undefined : Keyboard.metrics());
+
+/** Android reports the height without the system bar below the keyboard. */
+function keyboardTop(keyboard: KeyboardMetrics, windowHeight: number, systemBar: number): number {
+  return Platform.OS === 'android'
+    ? Math.min(keyboard.screenY, windowHeight - keyboard.height - systemBar)
+    : keyboard.screenY;
+}
+
+/** How much of the window the open keyboard covers; 0 when it is closed. */
+export function useKeyboardHeight(): number {
+  const [covered, setCovered] = useState(0);
+  const { height } = useWindowDimensions();
+  const systemBar = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      const keyboard = openKeyboard();
+      if (keyboard) setCovered(coveredBy(height, keyboardTop(keyboard, height, systemBar)));
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setCovered(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, [height, systemBar]);
+  return covered;
+}
+
 /**
  * The space to keep free at the end of an area while the keyboard is open for one of its text
  * fields. Android draws apps from edge to edge and no longer shrinks them for the keyboard.
@@ -32,13 +67,9 @@ export function useKeyboardSpace() {
   const systemBar = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
 
   const update = useCallback(() => {
-    const keyboard = Keyboard.metrics();
+    const keyboard = openKeyboard();
     if (!keyboard || !focused.current) return;
-    // Android reports the height without the system bar below the keyboard.
-    const top =
-      Platform.OS === 'android'
-        ? Math.min(keyboard.screenY, windowHeight - keyboard.height - systemBar)
-        : keyboard.screenY;
+    const top = keyboardTop(keyboard, windowHeight, systemBar);
     ref.current?.measureInWindow((_x, y, _width, height) => setSpace(coveredBy(y + height, top)));
   }, [windowHeight, systemBar]);
 
@@ -60,5 +91,5 @@ export function useKeyboardSpace() {
     focused.current = false;
   }, []);
 
-  return { space, focused, area: { ref, onFocus, onBlur } };
+  return { space, focused, area: { ref, onFocus, onBlur, onLayout: update } };
 }

@@ -7,7 +7,7 @@ import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { spacing } from '@/theme';
 import { Card, ListRow } from '@/ui';
 
-import { CHAPTER_IDS } from './chapters';
+import { BASIC_IDS } from './chapters';
 import { useGuide } from './store';
 import { useGuideProgress } from './useGuideProgress';
 
@@ -19,8 +19,9 @@ export function GuideCard() {
   const { t } = useTranslation('guide');
   const { guideHidden, setPreference } = usePreferences();
   const { chapter } = useGuide();
-  const { counts, done } = useGuideProgress();
-  if (guideHidden || chapter || counts.recipes > NEW_USER || done.length === CHAPTER_IDS.length) {
+  const { counts, done: all } = useGuideProgress();
+  const done = all.filter((id) => BASIC_IDS.includes(id));
+  if (guideHidden || chapter || counts.recipes > NEW_USER || done.length === BASIC_IDS.length) {
     return null;
   }
   return (
@@ -32,7 +33,7 @@ export function GuideCard() {
               plain
               icon="school-outline"
               title={t('title')}
-              description={t('count', { done: done.length, count: CHAPTER_IDS.length })}
+              description={t('count', { done: done.length, count: BASIC_IDS.length })}
               onPress={() => router.push('/guide')}
               testID="guide-card-open"
             />

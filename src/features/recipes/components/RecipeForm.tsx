@@ -10,7 +10,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import { useGuideFact } from '@/features/guide/store';
+import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
 import { SuggestedField } from '@/features/suggestions/components/SuggestedField';
@@ -130,10 +130,12 @@ export function RecipeForm({
   );
 
   useGuideFact('form', {
-    title: title.trim().length > 2,
     ingredients: values.ingredients.filter((row) => row.kind === 'ingredient').length,
     steps: stepRows.length,
   });
+  useGuideFact('title', title);
+  useGuideFact('aiFilled', filler.state.status === 'done');
+  const aiPaused = useAiPaused();
 
   // The first look shows what every recipe needs. What is filled in, suggested or wrong is
   // never hidden behind the row that opens the rest.
@@ -215,7 +217,7 @@ export function RecipeForm({
           headerRight: () => (
             <View style={styles.actions}>
               <HelpButton topic="form" />
-              <GuideTarget chapter="recipe" step="save">
+              <GuideTarget at={['recipe.save', 'aiDraft.save', 'aiText.save']} shape="pill">
                 <Button mode="contained-tonal" onPress={() => void submit()} testID="save-recipe">
                   {t('form.save')}
                 </Button>
@@ -236,10 +238,10 @@ export function RecipeForm({
 
         {header}
         <Text variant="titleMedium">{t('form.sections.basics')}</Text>
-        <GuideTarget chapter="recipe" step="name">
+        <GuideTarget at="recipe.name" shape="pill">
           {textField('title', t('form.fields.title'))}
         </GuideTarget>
-        {titleTyped ? (
+        {titleTyped && !aiPaused ? (
           <TitleSuggestions
             title={title}
             onPick={(picked, values, source, wikidataId) => {
@@ -259,7 +261,11 @@ export function RecipeForm({
           onRemoveAll={suggestions.removeAll}
           fill={
             // Once the AI had nothing to add, asking again would only repeat that.
-            filler.signedIn && title.trim().length > 2 && missing.length > 0 && !nothingToAdd
+            filler.signedIn &&
+            !aiPaused &&
+            title.trim().length > 2 &&
+            missing.length > 0 &&
+            !nothingToAdd
               ? {
                   missing: missing.map((name) => fieldName(name)),
                   writes: needsWriting(values),
@@ -499,7 +505,8 @@ export function RecipeForm({
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', alignItems: 'center' },
+  // Room for the frame of the guide around the last button.
+  actions: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.sm },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   banner: { padding: spacing.md, borderRadius: radius.md },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

@@ -11,10 +11,13 @@ import { startChapter } from './store';
 /** Starts a chapter where it begins. */
 export function beginChapter(chapter: ChapterId) {
   startChapter(chapter);
-  const { start } = CHAPTERS[chapter];
+  goTo(CHAPTERS[chapter].start);
+}
+
+export function goTo(place: '/' | '/pantry' | '/settings/data' | '/settings/online') {
   // Back to the tab instead of a second copy of it on top.
-  if (start === '/settings/data') router.navigate(start);
-  else router.dismissTo(start);
+  if (place === '/' || place === '/pantry') router.dismissTo(place);
+  else router.navigate(place);
 }
 
 /** What the user has done already, with the guide or without it. */

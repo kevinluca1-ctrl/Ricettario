@@ -1,7 +1,7 @@
 {
   "title": "Primi passi",
   "entry": "L'app ti guida: prima ricetta, primo alimento in casa",
-  "intro": "Tocca un'attività. L'app ti mostra passo dopo passo dove toccare.",
+  "intro": "Tocca un'attività. La fai direttamente nell'app, con un esempio semplice. Una cornice ti mostra dove toccare.",
   "count": "{{done}} di {{count}} completati",
   "progress": "{{title}} · Passo {{step}} di {{count}}",
   "doneMark": "Fatto",
@@ -15,62 +15,115 @@
   "chapters": {
     "recipe": {
       "title": "La tua prima ricetta",
-      "about": "Aggiungi un piatto con ingredienti e passaggi",
+      "about": "Con le uova strapazzate: ingredienti, passaggi e foto",
       "steps": {
-        "plus": "Tocca il grande più in basso a destra.",
-        "write": "Tocca \"Scrivila tu\".",
-        "name": "Scrivi il nome del piatto nel campo \"Titolo\".",
-        "ingredient": "Tocca \"Aggiungi ingrediente\" e inserisci il primo.",
-        "step": "Tocca \"Aggiungi passaggio\" e scrivi cosa fare per primo.",
-        "save": "Altri ingredienti e passaggi si aggiungono allo stesso modo. Alla fine tocca \"Salva\" in alto a destra."
+        "plus": "Aggiungiamo insieme le uova strapazzate. Tocca il grande più in basso a destra.",
+        "write": "Tocca \"$t(recipes:start.write.title)\".",
+        "name": "Scrivi \"Uova strapazzate\" nel campo \"$t(recipes:form.fields.title)\".",
+        "ingredient": "Ora il primo ingrediente. Tocca \"$t(recipes:form.addIngredient)\".",
+        "ingredientName": "Scrivi \"Uova\" nel campo \"$t(recipes:form.ingredientDialog.name)\".",
+        "ingredientPick": "Tocca il suggerimento qui sotto. Così l'app conosce valori nutrizionali e scorte.",
+        "ingredientAmount": "Quante? Scrivi 3 nel campo \"$t(recipes:form.ingredientDialog.quantity)\".",
+        "ingredientKeep": "Tocca \"$t(recipes:form.keep)\" in basso. Tutto il resto qui è facoltativo.",
+        "more": "Manca un ingrediente: tocca \"$t(recipes:form.addIngredient)\", scrivi \"Burro\", tocca il suggerimento e inserisci 10 grammi.",
+        "step": "Ora il primo passaggio. Tocca \"$t(recipes:form.addStep)\".",
+        "stepText": "Scrivi cosa fare: \"Sbatti le uova e falle rapprendere nel burro.\"",
+        "stepPhoto": "Vuoi una foto per questo passaggio? Tocca \"$t(recipes:form.stepDialog.camera)\" o \"$t(recipes:form.stepDialog.gallery)\".",
+        "stepKeep": "Tocca \"$t(recipes:form.keep)\" in basso.",
+        "save": "Fatto. Tocca \"$t(recipes:form.save)\" in alto a destra."
       },
-      "done": "Questa è la tua prima ricetta. D'ora in poi la trovi in \"Ricette\".",
-      "hints": {
-        "ingredient": "Scrivi per esempio \"Farina\". La quantità è facoltativa. Poi tocca \"OK\" in basso.",
-        "step": "Basta una frase, per esempio \"Mescola farina e uova\". Poi tocca \"OK\" in basso."
-      }
+      "done": "Le uova strapazzate sono salvate. Le trovi in \"$t(common:tabs.recipes)\". Con le altre ricette si fa allo stesso modo."
     },
     "cook": {
       "title": "Cucina con l'app",
-      "about": "Testo grande, un passaggio alla volta",
+      "about": "Caratteri grandi, un passaggio alla volta",
       "steps": {
-        "open": "Tocca una delle tue ricette.",
-        "start": "Tocca \"Inizia a cucinare\" in basso. Se il pulsante manca, la ricetta non ha ancora passaggi: scegline un'altra.",
-        "next": "Leggi il passaggio e tocca \"Avanti\" quando hai finito. Lo schermo resta acceso."
+        "open": "Tocca una ricetta, per esempio le tue uova strapazzate.",
+        "start": "Tocca \"$t(recipes:cooking.start)\" in basso. Se il pulsante manca, la ricetta non ha ancora passaggi: scegline un'altra.",
+        "next": "Leggi il passaggio e tocca \"$t(recipes:cooking.next)\" quando hai finito. Lo schermo resta acceso."
       },
-      "done": "Così cucini ogni ricetta. L'elenco in alto a destra mostra gli ingredienti."
+      "done": "Così cucini con ogni ricetta. La lista in alto a destra mostra gli ingredienti."
     },
     "pantry": {
-      "title": "Il tuo primo alimento in casa",
-      "about": "Annota cosa c'è in frigo",
+      "title": "La tua prima scorta",
+      "about": "Con il latte: cosa c'è in frigorifero",
       "steps": {
-        "open": "Tocca \"Dispensa\" in basso.",
-        "add": "Tocca il grande più e poi \"Scrivilo tu\"."
+        "open": "Tocca \"$t(common:tabs.pantry)\" in basso.",
+        "add": "Aggiungiamo il latte. Tocca il grande più in basso a destra.",
+        "type": "Tocca \"$t(pantry:addMenu.type)\".",
+        "name": "Scrivi \"Latte\" nel campo \"$t(pantry:dialog.name)\".",
+        "amount": "Quanto ce n'è? Scrivi 1 nel campo \"$t(pantry:dialog.quantity)\".",
+        "keep": "Tocca \"$t(pantry:dialog.save)\" in basso. Scadenza e prezzo sono facoltativi."
       },
-      "done": "È nella dispensa. L'app ti dice cosa consumare presto e cosa puoi cucinarci.",
-      "hints": {
-        "menu": "Tocca la prima riga. Gli altri modi puoi provarli più tardi.",
-        "dialog": "Scrivi per esempio \"Latte\". Tutto il resto è facoltativo. Poi salva in basso."
-      }
+      "done": "Il latte è nella dispensa. L'app ti dice cosa consumare presto e cosa puoi cucinarci."
     },
     "shopping": {
       "title": "La tua lista della spesa",
-      "about": "Scrivi e spunta in negozio",
+      "about": "Con il pane: scrivi e spunta",
       "steps": {
-        "open": "Apri \"Dispensa\" in basso, poi tocca \"Spesa\" in alto.",
-        "add": "Scrivi nel campo cosa ti serve e tocca il più.",
-        "tick": "Immagina di essere in negozio: spunta la voce. Puoi saltare la domanda sul prezzo."
+        "open": "Apri \"$t(common:tabs.pantry)\" in basso e poi tocca la lista della spesa in alto.",
+        "add": "Scrivi \"Pane\" nel campo e tocca il più.",
+        "tick": "Immagina di essere al negozio: spunta il pane. Puoi saltare la domanda sul prezzo."
       },
-      "done": "Spuntato. Il pulsante in basso sposta gli acquisti nella dispensa."
+      "done": "Spuntato. Con il pulsante in basso ciò che hai comprato passa nella dispensa."
     },
     "backup": {
       "title": "Metti tutto al sicuro",
-      "about": "Così sul nuovo telefono non manca nulla",
+      "about": "Perché su un telefono nuovo non manchi nulla",
       "steps": {
-        "open": "Tocca \"Impostazioni\" in basso, poi \"Backup e ripristino\".",
-        "make": "Tocca \"Backup automatico\" e scegli un posto. Oppure tocca \"Crea backup\"."
+        "open": "Tocca \"$t(common:tabs.settings)\" in basso e poi \"$t(common:settings.sections.data.title)\".",
+        "make": "Tocca \"$t(common:settings.autoBackup.title)\" e scegli un posto. Oppure tocca \"$t(common:settings.backup.export)\"."
       },
-      "done": "Le tue ricette sono al sicuro. Su un nuovo telefono le recuperi da qui."
+      "done": "Le tue ricette sono al sicuro. Su un telefono nuovo le recuperi qui."
+    },
+    "aiDraft": {
+      "title": "Fatti scrivere una ricetta",
+      "about": "Con la zuppa di pomodoro: basta il nome",
+      "steps": {
+        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "plus": "L'IA ci scrive una zuppa di pomodoro. Tocca il grande più in basso a destra.",
+        "dish": "Scrivi \"Zuppa di pomodoro\" nel campo \"$t(recipes:start.name)\".",
+        "draft": "Tocca \"$t(recipes:start.draft.title)\".",
+        "compose": "Tocca \"$t(recipes:start.draft.button)\". Ci vuole fino a un minuto. Porzioni e desideri sono facoltativi.",
+        "save": "Questa è una bozza. Leggila, cambia ciò che non ti va e tocca \"$t(recipes:form.save)\" in alto a destra."
+      },
+      "done": "Salvata. L'IA scrive solo bozze, decidi tu."
+    },
+    "aiText": {
+      "title": "Fai leggere un testo",
+      "about": "Con l'insalata di cetrioli: dal testo alla ricetta",
+      "steps": {
+        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "plus": "Trasformiamo un testo copiato in una ricetta. Tocca il grande più in basso a destra.",
+        "link": "Tocca \"$t(recipes:start.link.title)\".",
+        "paste": "Qui di solito incolli un testo copiato. Per oggi ne abbiamo preparato uno.",
+        "read": "Tocca \"$t(recipes:import.link.readWithAi)\".",
+        "answer": "L'IA non era sicura di tutto. Rispondi alle domande e tocca \"$t(recipes:import.questions.continue)\" in basso.",
+        "save": "Confronta con il testo e poi tocca \"$t(recipes:form.save)\" in alto a destra."
+      },
+      "done": "Salvata. Con le foto delle pagine di un libro e con i PDF funziona allo stesso modo."
+    },
+    "aiFill": {
+      "title": "Fai completare i dettagli",
+      "about": "Con le uova strapazzate: cucina, portata e tempi",
+      "steps": {
+        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "open": "Tocca una ricetta a cui mancano dettagli, per esempio le tue uova strapazzate.",
+        "menu": "Tocca i tre puntini in alto a destra.",
+        "fill": "Tocca \"$t(recipes:fillAi.menu)\" e aspetta un momento. Se la riga manca, la ricetta è già completa: scegline un'altra."
+      },
+      "done": "In alto trovi le proposte dell'IA. Tienile o toglile e poi tocca \"$t(recipes:form.save)\"."
     }
+  },
+  "skip": "Salta",
+  "groups": {
+    "basics": "Le basi",
+    "basicsHint": "Senza account e senza IA. Durante queste attività l'app non fa proposte con l'IA.",
+    "ai": "Con l'IA",
+    "aiHint": "Per queste devi aver fatto l'accesso. Ogni attività usa un po' del tuo limite giornaliero per l'IA."
+  },
+  "example": {
+    "insert": "Inserisci l'esempio",
+    "text": "Insalata di cetrioli per 2 persone. 1 cetriolo, 3 cucchiai di yogurt, 1 cucchiaio di succo di limone, 1 pizzico di sale. Lava il cetriolo e taglialo a fette sottili. Mescola lo yogurt, il succo di limone e il sale. Unisci tutto e lascia riposare per 10 minuti."
   }
 }

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { PaperProvider } from 'react-native-paper';
 
@@ -10,8 +10,15 @@ import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { GuideBar } from '@/features/guide/GuideBar';
 import { GuideCard } from '@/features/guide/GuideCard';
+import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import { resetGuide, startChapter, useGuideFact } from '@/features/guide/store';
+import {
+  resetGuide,
+  startChapter,
+  stopGuide,
+  useAiPaused,
+  useGuideFact,
+} from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
 import { initI18n } from '@/i18n';
@@ -71,7 +78,7 @@ beforeEach(async () => {
 it('says what to do, marks the control, and goes on with the user', async () => {
   const screens = (
     <>
-      <GuideTarget chapter="recipe" step="plus">
+      <GuideTarget at="recipe.plus" shape="fab">
         <></>
       </GuideTarget>
       <GuideBar />
@@ -146,4 +153,41 @@ it('a question mark explains the screen and can start the guide', async () => {
   expect(screen.getByText(/use-by date/)).toBeTruthy();
   await press('help-show');
   expect(mockGo).toHaveBeenLastCalledWith('/pantry');
+});
+
+// Seen on the phone: signed in, the lesson about writing a recipe was full of AI offers.
+it('keeps the AI quiet during a lesson about the basics, and only then', async () => {
+  const seen: boolean[] = [];
+  const Offer = () => {
+    seen.push(useAiPaused());
+    return null;
+  };
+  await render(tree(<Offer />));
+  await act(async () => startChapter('recipe'));
+  await act(async () => startChapter('aiDraft'));
+  await act(async () => startChapter('pantry'));
+  await act(async () => stopGuide());
+  expect(seen).toEqual([false, true, false, true, false]);
+});
+
+it('says in an open window what to do, and an optional step can be skipped', async () => {
+  const Window = () => {
+    useGuideFact('form', { ingredients: 1, steps: 0 });
+    useGuideFact('title', 'Scrambled eggs');
+    return <GuideHint at="recipe.more" />;
+  };
+  await render(
+    tree(
+      <>
+        <Window />
+        <GuideBar />
+      </>,
+    ),
+  );
+  await act(async () => startChapter('recipe'));
+  await waitFor(() => expect(screen.getByTestId('guide-hint')).toBeTruthy());
+  expect(screen.getByTestId('guide-hint')).toHaveTextContent(/type "Butter".* 10 grams/);
+  expect(screen.getByTestId('guide-now')).toHaveTextContent(/"Add ingredient"/);
+  await act(async () => fireEvent.press(screen.getAllByTestId('guide-skip')[0]!));
+  expect(screen.getByTestId('guide-now')).toHaveTextContent(/"Add step"/);
 });

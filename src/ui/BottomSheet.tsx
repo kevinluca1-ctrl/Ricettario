@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Fragment, type ReactElement, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Modal, Portal, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/theme';
 
 import { ListRow } from './ListRow';
+import { RevealScroll } from './RevealScroll';
 
 type SheetProps = {
   visible: boolean;
@@ -46,9 +47,7 @@ export function BottomSheet({ visible, onDismiss, title, children, footer, testI
               {title}
             </Text>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll}>
-            {children}
-          </ScrollView>
+          <RevealScroll style={styles.scroll}>{children}</RevealScroll>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
       </Modal>
@@ -65,6 +64,8 @@ export type SheetAction = {
   destructive?: boolean;
   disabled?: boolean;
   testID?: string;
+  /** Puts something around the row, for example the frame of the guide. */
+  wrap?: (row: ReactElement) => ReactElement;
 };
 
 type ActionProps = {
@@ -86,23 +87,25 @@ export function ActionSheet({ visible, onDismiss, title, hint, groups, testID }:
       {groups
         .filter((group) => group.length > 0)
         .map((group, index) =>
-          group.map((action, position) => (
-            <ListRow
-              key={action.key}
-              title={action.title}
-              description={action.description}
-              icon={action.icon}
-              destructive={action.destructive}
-              disabled={action.disabled}
-              divider={index > 0 && position === 0}
-              plain
-              onPress={() => {
-                onDismiss();
-                action.onPress();
-              }}
-              testID={action.testID}
-            />
-          )),
+          group.map((action, position) => {
+            const row = (
+              <ListRow
+                title={action.title}
+                description={action.description}
+                icon={action.icon}
+                destructive={action.destructive}
+                disabled={action.disabled}
+                divider={index > 0 && position === 0}
+                plain
+                onPress={() => {
+                  onDismiss();
+                  action.onPress();
+                }}
+                testID={action.testID}
+              />
+            );
+            return <Fragment key={action.key}>{action.wrap ? action.wrap(row) : row}</Fragment>;
+          }),
         )}
     </BottomSheet>
   );

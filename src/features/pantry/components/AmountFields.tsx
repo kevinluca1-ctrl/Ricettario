@@ -6,6 +6,8 @@ import { Button, Menu } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
+import type { StepId } from '@/features/guide/chapters';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { UNIT_GROUPS } from '@/features/recipes/units';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
@@ -27,6 +29,8 @@ type Props = {
   allowNone?: boolean;
   error?: boolean;
   testID: string;
+  /** Step of the guide that asks for the amount. */
+  guide?: StepId;
 };
 
 export function AmountFields({
@@ -38,6 +42,7 @@ export function AmountFields({
   allowNone = false,
   error = false,
   testID,
+  guide,
 }: Props) {
   const { t } = useTranslation('pantry');
   const { unitLabel } = useRecipeFormat();
@@ -47,15 +52,16 @@ export function AmountFields({
   const [opening, setOpening] = useState(0);
   return (
     <View style={styles.row}>
-      <StableTextInput
-        label={label}
-        value={quantity}
-        keyboardType="decimal-pad"
-        error={error}
-        style={styles.quantity}
-        testID={`${testID}-quantity`}
-        onChangeText={onQuantity}
-      />
+      <GuideTarget at={guide ?? []} shape="pill" style={styles.quantity}>
+        <StableTextInput
+          label={label}
+          value={quantity}
+          keyboardType="decimal-pad"
+          error={error}
+          testID={`${testID}-quantity`}
+          onChangeText={onQuantity}
+        />
+      </GuideTarget>
       <Menu
         key={opening}
         visible={open}

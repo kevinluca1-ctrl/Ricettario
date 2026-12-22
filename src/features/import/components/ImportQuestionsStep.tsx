@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import { localizedName } from '@/db/repositories/ingredients';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
 import { FormScroll, Chip } from '@/ui';
@@ -156,9 +157,11 @@ export function ImportQuestionsStep({ draft, catalog, questions, onDone }: Props
         {t('import.questions.intro', { count: questions.length })}
       </Text>
       {questions.map(card)}
-      <Button mode="contained" onPress={() => onDone(answers)} testID="import-continue">
-        {t('import.questions.continue')}
-      </Button>
+      <GuideTarget at="aiText.answer" shape="pill">
+        <Button mode="contained" onPress={() => onDone(answers)} testID="import-continue">
+          {t('import.questions.continue')}
+        </Button>
+      </GuideTarget>
     </FormScroll>
   );
 }

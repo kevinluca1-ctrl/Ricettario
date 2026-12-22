@@ -1,7 +1,7 @@
 {
   "title": "Erste Schritte",
   "entry": "Die App führt dich: erstes Rezept, erster Vorrat",
-  "intro": "Tippe auf eine Aufgabe. Die App zeigt dir dann Schritt für Schritt, wo du tippen musst.",
+  "intro": "Tippe auf eine Aufgabe. Du machst sie direkt in der App, an einem einfachen Beispiel. Ein Rahmen zeigt dir, wo du tippen musst.",
   "count": "{{done}} von {{count}} geschafft",
   "progress": "{{title}} · Schritt {{step}} von {{count}}",
   "doneMark": "Geschafft",
@@ -15,51 +15,55 @@
   "chapters": {
     "recipe": {
       "title": "Dein erstes Rezept",
-      "about": "Ein Gericht mit Zutaten und Schritten anlegen",
+      "about": "Am Beispiel Rührei: Zutaten, Schritte und Fotos",
       "steps": {
-        "plus": "Tippe unten rechts auf das große Plus.",
-        "write": "Tippe auf „Selbst schreiben“.",
-        "name": "Schreib in das Feld „Titel“, wie dein Gericht heißt.",
-        "ingredient": "Tippe auf „Zutat hinzufügen“ und gib die erste Zutat ein.",
-        "step": "Tippe auf „Schritt hinzufügen“ und schreib, was zuerst zu tun ist.",
-        "save": "Mehr Zutaten und Schritte gehen genauso. Tippe zum Schluss oben rechts auf „Speichern“."
+        "plus": "Wir legen zusammen Rührei an. Tippe unten rechts auf das große Plus.",
+        "write": "Tippe auf „$t(recipes:start.write.title)“.",
+        "name": "Schreib „Rührei“ in das Feld „$t(recipes:form.fields.title)“.",
+        "ingredient": "Jetzt die erste Zutat. Tippe auf „$t(recipes:form.addIngredient)“.",
+        "ingredientName": "Schreib „Eier“ in das Feld „$t(recipes:form.ingredientDialog.name)“.",
+        "ingredientPick": "Tippe auf den Vorschlag darunter. So kennt die App Nährwerte und Vorrat.",
+        "ingredientAmount": "Wie viele? Schreib 3 in das Feld „$t(recipes:form.ingredientDialog.quantity)“.",
+        "ingredientKeep": "Tippe unten auf „$t(recipes:form.keep)“. Alles andere hier ist freiwillig.",
+        "more": "Eine Zutat fehlt noch: Tippe auf „$t(recipes:form.addIngredient)“, schreib „Butter“, tippe auf den Vorschlag und trag 10 Gramm ein.",
+        "step": "Nun der erste Schritt. Tippe auf „$t(recipes:form.addStep)“.",
+        "stepText": "Schreib, was zu tun ist: „Eier verquirlen und in der Butter stocken lassen.“",
+        "stepPhoto": "Möchtest du ein Foto zum Schritt? Tippe auf „$t(recipes:form.stepDialog.camera)“ oder „$t(recipes:form.stepDialog.gallery)“.",
+        "stepKeep": "Tippe unten auf „$t(recipes:form.keep)“.",
+        "save": "Fertig. Tippe oben rechts auf „$t(recipes:form.save)“."
       },
-      "done": "Das ist dein erstes Rezept. Du findest es ab jetzt unter „Rezepte“.",
-      "hints": {
-        "ingredient": "Schreib zum Beispiel „Mehl“. Die Menge ist freiwillig. Tippe dann unten auf „OK“.",
-        "step": "Ein Satz reicht, zum Beispiel „Mehl und Eier verrühren“. Tippe dann unten auf „OK“."
-      }
+      "done": "Dein Rührei ist gespeichert. Du findest es unter „$t(common:tabs.recipes)“. Weitere Rezepte gehen genauso."
     },
     "cook": {
       "title": "Mit der App kochen",
       "about": "Große Schrift, ein Schritt nach dem anderen",
       "steps": {
-        "open": "Tippe auf eines deiner Rezepte.",
-        "start": "Tippe unten auf „Kochen starten“. Fehlt der Knopf, hat das Rezept noch keine Schritte: Nimm ein anderes.",
-        "next": "Lies den Schritt und tippe auf „Weiter“, wenn du fertig bist. Der Bildschirm bleibt an."
+        "open": "Tippe auf ein Rezept, zum Beispiel auf dein Rührei.",
+        "start": "Tippe unten auf „$t(recipes:cooking.start)“. Fehlt der Knopf, hat das Rezept noch keine Schritte: Nimm ein anderes.",
+        "next": "Lies den Schritt und tippe auf „$t(recipes:cooking.next)“, wenn du fertig bist. Der Bildschirm bleibt an."
       },
       "done": "So kochst du mit jedem Rezept. Die Liste oben rechts zeigt die Zutaten."
     },
     "pantry": {
       "title": "Dein erster Vorrat",
-      "about": "Aufschreiben, was im Kühlschrank liegt",
+      "about": "Am Beispiel Milch: was im Kühlschrank steht",
       "steps": {
-        "open": "Tippe unten auf „Vorrat“.",
-        "add": "Tippe auf das große Plus und dann auf „Selbst eintragen“."
+        "open": "Tippe unten auf „$t(common:tabs.pantry)“.",
+        "add": "Wir tragen Milch ein. Tippe unten rechts auf das große Plus.",
+        "type": "Tippe auf „$t(pantry:addMenu.type)“.",
+        "name": "Schreib „Milch“ in das Feld „$t(pantry:dialog.name)“.",
+        "amount": "Wie viel ist da? Schreib 1 in das Feld „$t(pantry:dialog.quantity)“.",
+        "keep": "Tippe unten auf „$t(pantry:dialog.save)“. Ablaufdatum und Preis sind freiwillig."
       },
-      "done": "Steht im Vorrat. Die App sagt dir, was bald weg muss und was du damit kochen kannst.",
-      "hints": {
-        "menu": "Tippe hier auf die erste Zeile. Die anderen Wege kannst du später ausprobieren.",
-        "dialog": "Schreib zum Beispiel „Milch“. Alles andere ist freiwillig. Dann unten speichern."
-      }
+      "done": "Die Milch steht im Vorrat. Die App sagt dir, was bald weg muss und was du damit kochen kannst."
     },
     "shopping": {
       "title": "Deine Einkaufsliste",
-      "about": "Aufschreiben und im Laden abhaken",
+      "about": "Am Beispiel Brot: aufschreiben und abhaken",
       "steps": {
-        "open": "Öffne unten „Vorrat“ und tippe dann oben auf „Einkaufen“.",
-        "add": "Schreib in das Feld, was du brauchst, und tippe auf das Plus.",
-        "tick": "Stell dir vor, du bist im Laden: Hake den Eintrag ab. Die Frage nach dem Preis kannst du überspringen."
+        "open": "Öffne unten „$t(common:tabs.pantry)“ und tippe dann oben auf die Einkaufsliste.",
+        "add": "Schreib „Brot“ in das Feld und tippe auf das Plus.",
+        "tick": "Stell dir vor, du bist im Laden: Hake das Brot ab. Die Frage nach dem Preis kannst du überspringen."
       },
       "done": "Abgehakt. Mit dem Knopf unten wandert Gekauftes in deinen Vorrat."
     },
@@ -67,10 +71,59 @@
       "title": "Alles sichern",
       "about": "Damit bei einem neuen Handy nichts fehlt",
       "steps": {
-        "open": "Tippe unten auf „Einstellungen“ und dann auf „Sichern und wiederherstellen“.",
-        "make": "Tippe auf „Automatische Sicherung“ und wähle einen Ort. Oder tippe auf „Sicherung erstellen“."
+        "open": "Tippe unten auf „$t(common:tabs.settings)“ und dann auf „$t(common:settings.sections.data.title)“.",
+        "make": "Tippe auf „$t(common:settings.autoBackup.title)“ und wähle einen Ort. Oder tippe auf „$t(common:settings.backup.export)“."
       },
       "done": "Deine Rezepte sind gesichert. Auf einem neuen Handy holst du sie hier zurück."
+    },
+    "aiDraft": {
+      "title": "Rezept schreiben lassen",
+      "about": "Am Beispiel Tomatensuppe: Name genügt",
+      "steps": {
+        "signIn": "Für die KI brauchst du ein kostenloses Konto. Öffne „$t(common:tabs.settings)“, dann „$t(common:settings.sections.online.title)“, und melde dich an.",
+        "plus": "Die KI schreibt uns eine Tomatensuppe. Tippe unten rechts auf das große Plus.",
+        "dish": "Schreib „Tomatensuppe“ in das Feld „$t(recipes:start.name)“.",
+        "draft": "Tippe auf „$t(recipes:start.draft.title)“.",
+        "compose": "Tippe auf „$t(recipes:start.draft.button)“. Das dauert bis zu einer Minute. Portionen und Wünsche sind freiwillig.",
+        "save": "Das ist ein Entwurf. Lies ihn durch, ändere, was dir nicht passt, und tippe oben rechts auf „$t(recipes:form.save)“."
+      },
+      "done": "Gespeichert. Die KI schreibt nur Entwürfe, du entscheidest."
+    },
+    "aiText": {
+      "title": "Text einlesen lassen",
+      "about": "Am Beispiel Gurkensalat: aus Text wird ein Rezept",
+      "steps": {
+        "signIn": "Für die KI brauchst du ein kostenloses Konto. Öffne „$t(common:tabs.settings)“, dann „$t(common:settings.sections.online.title)“, und melde dich an.",
+        "plus": "Wir machen aus einem kopierten Text ein Rezept. Tippe unten rechts auf das große Plus.",
+        "link": "Tippe auf „$t(recipes:start.link.title)“.",
+        "paste": "Hier fügst du sonst einen kopierten Text ein. Für heute haben wir einen vorbereitet.",
+        "read": "Tippe auf „$t(recipes:import.link.readWithAi)“.",
+        "answer": "Die KI war sich nicht überall sicher. Beantworte die Fragen und tippe unten auf „$t(recipes:import.questions.continue)“.",
+        "save": "Vergleiche kurz mit dem Text und tippe dann oben rechts auf „$t(recipes:form.save)“."
+      },
+      "done": "Gespeichert. Mit Fotos von Kochbuchseiten und mit PDFs geht es genauso."
+    },
+    "aiFill": {
+      "title": "Angaben ergänzen lassen",
+      "about": "Am Beispiel Rührei: Küche, Gang und Zeiten",
+      "steps": {
+        "signIn": "Für die KI brauchst du ein kostenloses Konto. Öffne „$t(common:tabs.settings)“, dann „$t(common:settings.sections.online.title)“, und melde dich an.",
+        "open": "Tippe auf ein Rezept, dem noch Angaben fehlen, zum Beispiel auf dein Rührei.",
+        "menu": "Tippe oben rechts auf die drei Punkte.",
+        "fill": "Tippe auf „$t(recipes:fillAi.menu)“ und warte kurz. Fehlt die Zeile, ist das Rezept schon vollständig: Nimm ein anderes."
+      },
+      "done": "Oben stehen die Vorschläge der KI. Behalte oder entferne sie und tippe dann auf „$t(recipes:form.save)“."
     }
+  },
+  "skip": "Überspringen",
+  "groups": {
+    "basics": "Grundlagen",
+    "basicsHint": "Ohne Konto und ohne KI. Solange eine dieser Aufgaben läuft, macht die App keine KI-Vorschläge.",
+    "ai": "Mit KI",
+    "aiHint": "Dafür musst du angemeldet sein. Jede Aufgabe verbraucht etwas von deinem Tageslimit für die KI."
+  },
+  "example": {
+    "insert": "Beispiel einfügen",
+    "text": "Gurkensalat für 2 Personen. 1 Salatgurke, 3 EL Joghurt, 1 EL Zitronensaft, 1 Prise Salz. Die Gurke waschen und in dünne Scheiben schneiden. Joghurt, Zitronensaft und Salz verrühren. Alles mischen und 10 Minuten ziehen lassen."
   }
 }

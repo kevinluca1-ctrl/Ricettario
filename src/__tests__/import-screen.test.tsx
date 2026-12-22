@@ -10,6 +10,7 @@ import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { draftEnvelopeSchema } from '@/features/import/draft';
+import { setStep, startChapter, stopGuide } from '@/features/guide/store';
 import { setPendingShare } from '@/features/import/shared';
 import { pendingTranslation } from '@/features/translation/sourceTexts';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
@@ -214,6 +215,36 @@ describe('website import screen', () => {
       rawText: 'Speck',
       preparation: 'durchwachsen',
     });
+  });
+
+  it('brings a text along for the lesson about reading a text', async () => {
+    mockEmail = 'me@example.com';
+    await open(db);
+    await act(async () => {
+      startChapter('aiText');
+      setStep('link');
+    });
+    expect(screen.getByTestId('guide-ring')).toBeTruthy();
+    await press('start-link');
+    await act(async () => setStep('paste'));
+    await press('guide-example');
+    expect(screen.getByTestId('import-url').props.value).toMatch(/^Cucumber salad/);
+    await act(async () => setStep('read'));
+    expect(screen.getByTestId('import-read-ai')).toBeTruthy();
+    await act(async () => stopGuide());
+  });
+
+  it('offers only what works without the AI in a lesson about the basics', async () => {
+    mockEmail = 'me@example.com';
+    await open(db);
+    expect(screen.getByTestId('start-draft')).toBeTruthy();
+    await act(async () => startChapter('recipe'));
+    for (const id of ['draft', 'find', 'dictate', 'files', 'recognize']) {
+      expect(screen.queryByTestId(`start-${id}`)).toBeNull();
+    }
+    expect(screen.getByTestId('add-recipe')).toBeTruthy();
+    await act(async () => stopGuide());
+    expect(screen.getByTestId('start-draft')).toBeTruthy();
   });
 
   // F60: a link shared from the browser or WhatsApp opens the import screen already reading it.

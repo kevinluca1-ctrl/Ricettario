@@ -1,7 +1,7 @@
 // Adds or edits one item at home. The name finds a known food while typing; a name that
 // matches nothing is kept exactly as typed.
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +16,9 @@ import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
 import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { RevealScroll } from '@/ui';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
@@ -83,7 +86,6 @@ function Content({
   stores: readonly StoreRow[];
 }) {
   const { t } = useTranslation('pantry');
-  const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { language } = useRecipeFormat();
   const [name, setName] = useState(item?.name ?? '');
@@ -104,6 +106,10 @@ function Content({
   const [isHousehold, setIsHousehold] = useState(item?.kind === 'household');
   const [suggest, setSuggest] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useGuideFact('dialog', 'stock');
+  useGuideFact('dialogText', name);
+  useGuideFact('dialogAmount', quantity);
 
   const parsed = parseOptionalNumber(quantity);
   const dateBad = expires.trim() !== '' && !isIsoDate(expires.trim());
@@ -137,26 +143,28 @@ function Content({
     <Portal>
       <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
         <Dialog.Title>{item ? t('dialog.editTitle') : t('dialog.addTitle')}</Dialog.Title>
+        <GuideHint inset={spacing.md} at={['pantry.name', 'pantry.amount', 'pantry.keep']} />
         <Dialog.ScrollArea style={styles.scroll}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <GuideHint chapter="pantry" step="add">
-              {tg('chapters.pantry.hints.dialog')}
-            </GuideHint>
-            <StableTextInput
-              label={t('dialog.name')}
-              value={name}
-              autoFocus={!item}
-              error={nameBad}
-              testID="pantry-name"
-              onChangeText={(text) => {
-                setName(text);
-                setIngredientId(null);
-                setSuggest(true);
-              }}
-              right={
-                linkedId && !isHousehold ? <StableTextInput.Icon icon="link-variant" /> : undefined
-              }
-            />
+          <RevealScroll contentContainerStyle={styles.content}>
+            <GuideTarget at="pantry.name" shape="pill">
+              <StableTextInput
+                label={t('dialog.name')}
+                value={name}
+                autoFocus={!item}
+                error={nameBad}
+                testID="pantry-name"
+                onChangeText={(text) => {
+                  setName(text);
+                  setIngredientId(null);
+                  setSuggest(true);
+                }}
+                right={
+                  linkedId && !isHousehold ? (
+                    <StableTextInput.Icon icon="link-variant" />
+                  ) : undefined
+                }
+              />
+            </GuideTarget>
             {nameBad ? <HelperText type="error">{t('dialog.name')}</HelperText> : null}
             <FoodSuggestionList
               foods={suggestions}
@@ -193,6 +201,7 @@ function Content({
               onUnit={setUnit}
               allowNone
               error={!parsed.ok}
+              guide="pantry.amount"
               testID="pantry"
             />
 
@@ -222,7 +231,7 @@ function Content({
             {priceBad ? <HelperText type="error">{t('bought.invalidPrice')}</HelperText> : null}
 
             <StorePicker stores={stores} value={store} onChange={setStore} testID="pantry-store" />
-          </ScrollView>
+          </RevealScroll>
         </Dialog.ScrollArea>
         <Dialog.Actions>
           {item && onDelete ? (
@@ -231,9 +240,11 @@ function Content({
             </Button>
           ) : null}
           <Button onPress={onDismiss}>{t('dialog.cancel')}</Button>
-          <Button onPress={save} testID="pantry-save">
-            {t('dialog.save')}
-          </Button>
+          <GuideTarget at="pantry.keep" shape="pill" style={styles.save}>
+            <Button onPress={save} testID="pantry-save">
+              {t('dialog.save')}
+            </Button>
+          </GuideTarget>
         </Dialog.Actions>
       </Dialog>
     </Portal>
@@ -243,6 +254,7 @@ function Content({
 const styles = StyleSheet.create({
   dialog: { maxHeight: '90%' },
   scroll: { paddingHorizontal: 0 },
+  save: { marginLeft: spacing.sm },
   content: { padding: spacing.md, gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   quantity: { flex: 1 },

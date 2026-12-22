@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
 import { listArchiveDishes, listDishes } from '@/db/repositories/dishes';
+import type { StepId } from '@/features/guide/chapters';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { archiveCandidates, dishCandidates } from '@/features/suggestions/candidates';
 import { matchDishes, normalizeName } from '@/features/suggestions/match';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -16,6 +18,12 @@ import { FormScroll, CardGroup, Chip, ListRow, StableTextInput } from '@/ui';
 const DISH_METHODS = ['draft', 'find'] as const;
 const SOURCE_METHODS = ['dictate', 'link', 'files', 'apps'] as const;
 export type StartMethod = (typeof DISH_METHODS)[number] | (typeof SOURCE_METHODS)[number];
+
+const NEEDS_AI: readonly StartMethod[] = ['draft', 'find', 'dictate', 'files'];
+const METHOD_STEPS: Partial<Record<StartMethod, StepId>> = {
+  draft: 'aiDraft.draft',
+  link: 'aiText.link',
+};
 
 const DISH_CHIPS = 4;
 /** A match this good means "that is the dish" (starts with the typed text). */
@@ -84,35 +92,45 @@ export function StartStep({
   // A translation needs the recipe itself in the other language, not just a dish.
   const translating = target.kind === 'translation';
 
+  useGuideFact('startName', name);
+  // A lesson about the basics shows only what works without the AI.
+  const aiPaused = useAiPaused();
+  const offered = (keys: readonly StartMethod[]) =>
+    keys.filter((key) => !(aiPaused && NEEDS_AI.includes(key)));
+
   const method = (key: StartMethod, divider: boolean) => (
     <View key={key}>
-      <ListRow
-        divider={divider}
-        icon={ICONS[key]}
-        title={t(`start.${key}.title`)}
-        description={t(`start.${key}.hint`)}
-        expanded={open === key}
-        disabled={busy && open !== key}
-        onPress={() => (busy ? undefined : onOpen(open === key ? null : key))}
-        testID={`start-${key}`}
-      />
+      <GuideTarget at={METHOD_STEPS[key] ?? []} shape="row">
+        <ListRow
+          divider={divider}
+          icon={ICONS[key]}
+          title={t(`start.${key}.title`)}
+          description={t(`start.${key}.hint`)}
+          expanded={open === key}
+          disabled={busy && open !== key}
+          onPress={() => (busy ? undefined : onOpen(open === key ? null : key))}
+          testID={`start-${key}`}
+        />
+      </GuideTarget>
       {open === key ? <View style={styles.open}>{children}</View> : null}
     </View>
   );
 
   return (
     <FormScroll contentContainerStyle={styles.content}>
-      {header}
+      {aiPaused ? null : header}
       {translating ? null : (
         <CardGroup title={t('start.dishTitle')}>
           <View style={styles.name}>
-            <StableTextInput
-              label={t('start.name')}
-              value={name}
-              onChangeText={onNameChange}
-              disabled={busy}
-              testID="start-name"
-            />
+            <GuideTarget at="aiDraft.dish" shape="pill">
+              <StableTextInput
+                label={t('start.name')}
+                value={name}
+                onChangeText={onNameChange}
+                disabled={busy}
+                testID="start-name"
+              />
+            </GuideTarget>
             {chips.length > 0 ? (
               <View style={styles.chips} testID="start-dishes">
                 {chips.map((match) => (
@@ -138,8 +156,8 @@ export function StartStep({
               testID="start-own"
             />
           ) : null}
-          {DISH_METHODS.map((key) => method(key, true))}
-          <GuideTarget chapter="recipe" step="write" inside>
+          {offered(DISH_METHODS).map((key) => method(key, true))}
+          <GuideTarget at="recipe.write" shape="row">
             <ListRow
               divider
               icon="pencil-outline"
@@ -153,7 +171,7 @@ export function StartStep({
         </CardGroup>
       )}
       <CardGroup title={translating ? t('target.source') : t('start.haveTitle')}>
-        {SOURCE_METHODS.map((key, index) => method(key, index > 0))}
+        {offered(SOURCE_METHODS).map((key, index) => method(key, index > 0))}
         {translating ? (
           <ListRow
             divider
@@ -164,7 +182,7 @@ export function StartStep({
             onPress={onWrite}
             testID="start-translate"
           />
-        ) : (
+        ) : aiPaused ? null : (
           <ListRow
             divider
             icon="camera-iris"

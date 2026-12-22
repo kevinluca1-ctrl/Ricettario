@@ -223,7 +223,7 @@ export default function CookingModeScreen() {
         >
           {t('cooking.previous')}
         </Button>
-        <GuideTarget chapter="cook" step="next" style={styles.navButton}>
+        <GuideTarget at="cook.next" shape="pill" style={styles.navButton}>
           <Button
             mode="contained"
             icon={isLast ? 'check' : 'chevron-right'}

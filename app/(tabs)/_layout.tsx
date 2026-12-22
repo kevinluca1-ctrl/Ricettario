@@ -5,22 +5,34 @@ import { useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { StepId } from '@/features/guide/chapters';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+
+const SETTINGS_STEPS: readonly StepId[] = [
+  'backup.open',
+  'aiDraft.signIn',
+  'aiText.signIn',
+  'aiFill.signIn',
+];
+
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 /** Filled icon in a pill for the current tab, outline for the others. */
-function tabIcon(name: IconName, activeName: IconName) {
+function tabIcon(name: IconName, activeName: IconName, guide: readonly StepId[] = []) {
   return function TabIcon({ focused }: { focused: boolean }) {
     const theme = useTheme();
     return (
-      <View
-        style={[styles.indicator, focused && { backgroundColor: theme.colors.primaryContainer }]}
-      >
-        <MaterialCommunityIcons
-          name={focused ? activeName : name}
-          color={focused ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant}
-          size={24}
-        />
-      </View>
+      <GuideTarget at={guide} shape="pill">
+        <View
+          style={[styles.indicator, focused && { backgroundColor: theme.colors.primaryContainer }]}
+        >
+          <MaterialCommunityIcons
+            name={focused ? activeName : name}
+            color={focused ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant}
+            size={24}
+          />
+        </View>
+      </GuideTarget>
     );
   };
 }
@@ -67,11 +79,17 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="pantry"
-        options={{ title: t('tabs.pantry'), tabBarIcon: tabIcon('fridge-outline', 'fridge') }}
+        options={{
+          title: t('tabs.pantry'),
+          tabBarIcon: tabIcon('fridge-outline', 'fridge', ['pantry.open']),
+        }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: t('tabs.settings'), tabBarIcon: tabIcon('cog-outline', 'cog') }}
+        options={{
+          title: t('tabs.settings'),
+          tabBarIcon: tabIcon('cog-outline', 'cog', SETTINGS_STEPS),
+        }}
       />
     </Tabs>
   );

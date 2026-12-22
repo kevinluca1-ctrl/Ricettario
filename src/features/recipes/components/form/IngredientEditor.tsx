@@ -13,6 +13,7 @@ import { IngredientDialog } from '../IngredientDialog';
 import { ReorderSheet } from '../ReorderSheet';
 import { SuggestIngredientsDialog } from '../SuggestIngredientsDialog';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useAiPaused } from '@/features/guide/store';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 type IngredientEditing =
@@ -85,6 +86,7 @@ export function IngredientEditor({
   const label = useIngredientLabel();
   const [editing, setEditing] = useState<IngredientEditing>(null);
   const [reordering, setReordering] = useState(false);
+  const aiPaused = useAiPaused();
   const [suggesting, setSuggesting] = useState(false);
 
   const saveRow = (row: IngredientFormRow) => {
@@ -130,7 +132,7 @@ export function IngredientEditor({
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={formStyles.chips}>
-        <GuideTarget chapter="recipe" step="ingredient">
+        <GuideTarget at={['recipe.ingredient', 'recipe.more']} shape="pill">
           <Button
             mode="outlined"
             icon="plus"
@@ -148,7 +150,7 @@ export function IngredientEditor({
         >
           {t('form.addGroup')}
         </Button>
-        {rows.length > 0 ? (
+        {rows.length > 0 && !aiPaused ? (
           <Button
             mode="outlined"
             icon="creation-outline"

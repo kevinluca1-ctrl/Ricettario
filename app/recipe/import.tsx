@@ -67,6 +67,7 @@ import {
 import type { DictatedRecipe } from '@/features/import/ai/dictateRecipe';
 import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { DraftSection } from '@/features/import/components/DraftSection';
+import { useGuideFact } from '@/features/guide/store';
 import { ImportTargetCard } from '@/features/import/components/ImportTargetCard';
 import {
   targetFrom,
@@ -372,6 +373,8 @@ export default function ImportRecipeScreen() {
       pieces: recipePieces(result.data, transcript),
     });
   };
+
+  useGuideFact('start', stage.step === 'questions' ? 'questions' : open);
 
   const openMethod = (method: StartMethod | null) => {
     setOpen(method);

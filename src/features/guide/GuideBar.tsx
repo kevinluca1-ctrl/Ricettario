@@ -7,9 +7,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/theme';
 
-import { CHAPTERS, currentStep, nextChapter, onRecipe, type ChapterId } from './chapters';
-import { setBase, setFinished, setStep, startChapter, stopGuide, useGuide } from './store';
-import { beginChapter, useGuideProgress } from './useGuideProgress';
+import { useAccount } from '@/features/account/useAccount';
+import { useKeyboardHeight } from '@/ui';
+
+import { AI_IDS, chapterOf, currentStep, nextChapter, onRecipe, type ChapterId } from './chapters';
+import {
+  setBase,
+  setFinished,
+  setStep,
+  skipStep,
+  startChapter,
+  stopGuide,
+  useGuide,
+} from './store';
+import { beginChapter, goTo, useGuideProgress } from './useGuideProgress';
 
 /** Says what to do now, below every screen, until the chapter is done or closed. */
 export function GuideBar() {
@@ -24,16 +35,28 @@ function Bar({ chapter }: { chapter: ChapterId }) {
   const path = usePathname();
   const guide = useGuide();
   const { counts, done, finish } = useGuideProgress();
-  const steps = CHAPTERS[chapter].steps;
+  const { configured, email } = useAccount();
+  const { icon, steps } = chapterOf(chapter);
+  // Behind an open window the bar is not seen: the hint stands in the window then.
+  const keyboard = useKeyboardHeight();
+  const raised = keyboard > 0 && guide.screen.dialog === null;
 
   const base = guide.base;
   useEffect(() => {
     if (!base) setBase(counts);
   }, [base, counts]);
 
-  const index = currentStep(chapter, { ...guide.screen, ...counts, base: base ?? counts, path });
+  const index = currentStep(chapter, {
+    ...guide.screen,
+    ...counts,
+    base: base ?? counts,
+    skipped: guide.skipped,
+    signedIn: email !== null,
+    path,
+  });
   const finished = guide.finished || (base !== null && index === steps.length);
-  const step = finished ? null : (steps[index]?.key ?? null);
+  const now = finished ? null : (steps[index] ?? null);
+  const step = now?.key ?? null;
   useEffect(() => setStep(step), [step]);
   useEffect(() => {
     if (!finished) return;
@@ -41,17 +64,19 @@ function Bar({ chapter }: { chapter: ChapterId }) {
     finish(chapter);
   }, [finished, guide.finished, finish, chapter]);
 
-  const next = finished ? nextChapter(chapter, [...done, chapter]) : null;
+  const next = finished
+    ? nextChapter(chapter, [...done, chapter, ...(configured ? [] : AI_IDS)])
+    : null;
   const ink = { color: theme.colors.onTertiaryContainer };
-  // The first step is where the chapter starts: from anywhere else there is a way back to it.
-  const away = !finished && index === 0 && path !== CHAPTERS[chapter].start;
+  // A step that is done on another screen: there is a way to get there.
+  const place = now?.at && path !== now.at ? now.at : null;
   return (
     <View
       style={[
         styles.bar,
         {
           backgroundColor: theme.colors.tertiaryContainer,
-          paddingBottom: insets.bottom + 12,
+          paddingBottom: (raised ? keyboard : insets.bottom) + 12,
         },
       ]}
       accessibilityLiveRegion="polite"
@@ -59,7 +84,7 @@ function Bar({ chapter }: { chapter: ChapterId }) {
     >
       <View style={styles.row}>
         <Icon
-          source={finished ? 'check-circle' : CHAPTERS[chapter].icon}
+          source={finished ? 'check-circle' : icon}
           size={28}
           color={theme.colors.onTertiaryContainer}
         />
@@ -90,9 +115,20 @@ function Bar({ chapter }: { chapter: ChapterId }) {
           testID="guide-close"
         />
       </View>
-      {away ? (
-        <Button mode="contained" onPress={() => beginChapter(chapter)} testID="guide-take-me">
+      {place && !raised ? (
+        <Button mode="contained" onPress={() => goTo(place)} testID="guide-take-me">
           {t('takeMe')}
+        </Button>
+      ) : null}
+      {now?.optional ? (
+        <Button
+          compact
+          textColor={theme.colors.onTertiaryContainer}
+          style={styles.skip}
+          onPress={skipStep}
+          testID="guide-skip"
+        >
+          {t('skip')}
         </Button>
       ) : null}
       {finished ? (
@@ -133,4 +169,5 @@ const styles = StyleSheet.create({
   close: { margin: -6, width: 48, height: 48 },
   buttons: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   next: { flex: 1 },
+  skip: { alignSelf: 'flex-end' },
 });

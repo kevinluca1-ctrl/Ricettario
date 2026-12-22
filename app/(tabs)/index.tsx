@@ -17,6 +17,7 @@ import {
 } from '@/db/repositories/recipes';
 import { GuideCard } from '@/features/guide/GuideCard';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import type { StepId } from '@/features/guide/chapters';
 import { beginChapter } from '@/features/guide/useGuideProgress';
 import { HelpButton } from '@/features/help/HelpButton';
 import { useTitleChoice } from '@/features/titles/useTitles';
@@ -704,7 +705,7 @@ export default function RecipeListScreen() {
       </Snackbar>
 
       {selection.active ? null : (
-        <GuideTarget chapter="recipe" step="plus" style={styles.fab}>
+        <GuideTarget at={PLUS_STEPS} shape="fab" style={styles.fab}>
           <FAB
             icon="plus"
             color={theme.colors.onPrimary}
@@ -718,6 +719,8 @@ export default function RecipeListScreen() {
     </View>
   );
 }
+
+const PLUS_STEPS: readonly StepId[] = ['recipe.plus', 'aiDraft.plus', 'aiText.plus'];
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row' },

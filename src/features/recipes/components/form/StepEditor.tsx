@@ -90,7 +90,7 @@ export function StepEditor({
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={formStyles.chips}>
-        <GuideTarget chapter="recipe" step="step">
+        <GuideTarget at="recipe.step" shape="pill">
           <Button
             mode="outlined"
             icon="plus"

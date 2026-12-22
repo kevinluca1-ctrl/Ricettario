@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Dialog, HelperText, Portal, Switch, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
 import { tidyText } from '@/lib/tidyText';
 import { spacing } from '@/theme';
+import { RevealScroll } from '@/ui';
 import { parseOptionalNumber } from '../format';
 import { emptyStep, type StepFormRow } from '../form';
 import { EditDialogActions } from './form/EditDialogActions';
@@ -38,11 +41,14 @@ function StepDialogContent({
   onPhotosStored,
 }: Props & { step: StepFormRow | null }) {
   const { t } = useTranslation('recipes');
-  const { t: tg } = useTranslation('guide');
   const [start] = useState<StepFormRow>(() => step ?? emptyStep());
   const [draft, setDraft] = useState(start);
   const [image, setImage] = useState<AiImageState>('none');
   const [submitted, setSubmitted] = useState(false);
+
+  useGuideFact('dialog', 'step');
+  useGuideFact('dialogText', draft.text);
+  useGuideFact('dialogPhotos', draft.photos.length);
 
   const temperature = parseOptionalNumber(draft.temperature);
   const minutes = parseOptionalNumber(draft.minutes);
@@ -69,21 +75,24 @@ function StepDialogContent({
         <Dialog.Title>
           {step ? t('form.stepDialog.editTitle') : t('form.stepDialog.addTitle')}
         </Dialog.Title>
+        <GuideHint
+          inset={spacing.lg}
+          at={['recipe.stepText', 'recipe.stepPhoto', 'recipe.stepKeep']}
+        />
         <Dialog.ScrollArea style={styles.scrollArea}>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-            <GuideHint chapter="recipe" step="step">
-              {tg('chapters.recipe.hints.step')}
-            </GuideHint>
-            <StableTextInput
-              label={t('form.stepDialog.text')}
-              value={draft.text}
-              multiline
-              autoFocus={!step}
-              error={textError}
-              style={styles.text}
-              testID="step-text"
-              onChangeText={(text) => setDraft((d) => ({ ...d, text }))}
-            />
+          <RevealScroll contentContainerStyle={styles.content}>
+            <GuideTarget at="recipe.stepText" shape="box">
+              <StableTextInput
+                label={t('form.stepDialog.text')}
+                value={draft.text}
+                multiline
+                autoFocus={!step}
+                error={textError}
+                style={styles.text}
+                testID="step-text"
+                onChangeText={(text) => setDraft((d) => ({ ...d, text }))}
+              />
+            </GuideTarget>
             {textError ? <HelperText type="error">{t('validation.required')}</HelperText> : null}
             <View style={styles.row}>
               <StableTextInput
@@ -123,7 +132,7 @@ function StepDialogContent({
               onChange={(photos) => setDraft((d) => ({ ...d, photos }))}
               onStored={onPhotosStored}
             />
-          </ScrollView>
+          </RevealScroll>
         </Dialog.ScrollArea>
         <EditDialogActions
           changed={changed}
@@ -132,6 +141,7 @@ function StepDialogContent({
           onKeep={save}
           keepDisabled={image === 'undecided'}
           keepTestID="step-ok"
+          guide={['recipe.stepKeep']}
         />
       </Dialog>
     </Portal>

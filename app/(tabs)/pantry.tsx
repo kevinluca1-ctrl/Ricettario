@@ -32,7 +32,7 @@ import {
 import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
-import { useGuideFact } from '@/features/guide/store';
+import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import { HomeSwitcher } from '@/features/pantry/components/HomeSwitcher';
 import { PLACE_ICONS } from '@/features/pantry/placeIcons';
@@ -67,7 +67,6 @@ import {
 export default function PantryScreen() {
   const { t } = useTranslation('pantry');
   const { t: tc } = useTranslation();
-  const { t: tg } = useTranslation('guide');
   const { unitLabel } = useRecipeFormat();
   const theme = useTheme();
   const db = useDb();
@@ -141,6 +140,8 @@ export default function PantryScreen() {
   const listed = (segment === 'stock' ? items : shopping).map((row) => row.id);
   const selection = useSelection(listed);
   useGuideFact('shoppingOpen', segment === 'shopping');
+  useGuideFact('menu', adding ? 'stock' : null);
+  const aiPaused = useAiPaused();
   const chosenItems = items.filter((item) => selection.has(item.id));
   const chosenLines = shopping.filter((row) => selection.has(row.id));
   const amountOf = (row: { quantity: number | null; unit: string | null }) =>
@@ -266,7 +267,7 @@ export default function PantryScreen() {
             setPlaceId(null);
           }}
         />
-        <GuideTarget chapter="shopping" step="open">
+        <GuideTarget at="shopping.open" shape="pill">
           <Segmented
             value={segment}
             onChange={(next) => {
@@ -409,7 +410,7 @@ export default function PantryScreen() {
         </BottomBar>
       ) : null}
       {segment === 'stock' && !selection.active ? (
-        <GuideTarget chapter="pantry" step="add" style={styles.fab}>
+        <GuideTarget at="pantry.add" shape="fab" style={styles.fab}>
           <FAB
             icon="plus"
             color={theme.colors.onPrimary}
@@ -428,11 +429,7 @@ export default function PantryScreen() {
         visible={adding}
         onDismiss={() => setAdding(false)}
         title={t('addMenu.title')}
-        hint={
-          <GuideHint chapter="pantry" step="add">
-            {tg('chapters.pantry.hints.menu')}
-          </GuideHint>
-        }
+        hint={<GuideHint inset={spacing.md} at="pantry.type" />}
         groups={[
           [
             {
@@ -442,6 +439,11 @@ export default function PantryScreen() {
               description: t('addMenu.typeHint'),
               onPress: () => setEditing(null),
               testID: 'stock-add',
+              wrap: (row) => (
+                <GuideTarget at="pantry.type" shape="row">
+                  {row}
+                </GuideTarget>
+              ),
             },
             {
               key: 'scan',
@@ -451,30 +453,34 @@ export default function PantryScreen() {
               onPress: () => scan('stock'),
               testID: 'stock-scan',
             },
-            {
-              key: 'dictate',
-              icon: 'microphone-outline',
-              title: t('dictate.title'),
-              description: t('addMenu.dictateHint'),
-              onPress: () => router.push('/pantry/dictate'),
-              testID: 'stock-dictate',
-            },
-            {
-              key: 'shelf',
-              icon: 'fridge-outline',
-              title: t('shelf.title'),
-              description: t('addMenu.shelfHint'),
-              onPress: () => router.push('/pantry/shelf'),
-              testID: 'stock-shelf',
-            },
-            {
-              key: 'receipt',
-              icon: 'receipt-text-outline',
-              title: t('receipt.title'),
-              description: t('addMenu.receiptHint'),
-              onPress: openReceipt,
-              testID: 'stock-receipt',
-            },
+            ...(aiPaused
+              ? []
+              : [
+                  {
+                    key: 'dictate',
+                    icon: 'microphone-outline',
+                    title: t('dictate.title'),
+                    description: t('addMenu.dictateHint'),
+                    onPress: () => router.push('/pantry/dictate'),
+                    testID: 'stock-dictate',
+                  },
+                  {
+                    key: 'shelf',
+                    icon: 'fridge-outline',
+                    title: t('shelf.title'),
+                    description: t('addMenu.shelfHint'),
+                    onPress: () => router.push('/pantry/shelf'),
+                    testID: 'stock-shelf',
+                  },
+                  {
+                    key: 'receipt',
+                    icon: 'receipt-text-outline',
+                    title: t('receipt.title'),
+                    description: t('addMenu.receiptHint'),
+                    onPress: openReceipt,
+                    testID: 'stock-receipt',
+                  },
+                ]),
           ],
         ]}
       />
