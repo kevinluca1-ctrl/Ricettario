@@ -15,7 +15,7 @@ import type { RecipeInput } from '@/features/recipes/schema';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
 import { useReplaceRecipe } from '@/features/recipes/useReplaceRecipe';
 import { spacing } from '@/theme';
-import { Card, ConfirmDialog, ListRow, Section } from '@/ui';
+import { Card, ConfirmDialog, ListRow } from '@/ui';
 
 /** Where the accepted steps go. The first one is chosen at the start: it changes nothing. */
 const SAVE_AS = ['variant', 'keepOld', 'replace'] as const;
@@ -213,24 +213,25 @@ export default function OptimizeScreen() {
               </Card>
             );
           })}
-          <Section title={t('optimize.saveAs')}>
-            <Card>
-              {SAVE_AS.map((option, index) => (
-                <ListRow
-                  key={option}
-                  plain
-                  divider={index > 0}
-                  selected={saveAs === option}
-                  icon={saveAs === option ? ON : OFF}
-                  title={t(`optimize.saveOptions.${option}.title`)}
-                  description={t(`optimize.saveOptions.${option}.body`)}
-                  disabled={saving}
-                  onPress={() => setSaveAs(option)}
-                  testID={`optimize-as-${option}`}
-                />
-              ))}
-            </Card>
-          </Section>
+          <Text variant="titleLarge" accessibilityRole="header">
+            {t('optimize.saveAs')}
+          </Text>
+          <Card>
+            {SAVE_AS.map((option, index) => (
+              <ListRow
+                key={option}
+                plain
+                divider={index > 0}
+                selected={saveAs === option}
+                icon={saveAs === option ? ON : OFF}
+                title={t(`optimize.saveOptions.${option}.title`)}
+                description={t(`optimize.saveOptions.${option}.body`)}
+                disabled={saving}
+                onPress={() => setSaveAs(option)}
+                testID={`optimize-as-${option}`}
+              />
+            ))}
+          </Card>
           {saveFailed ? (
             <HelperText type="error" testID="optimize-save-failed">
               {t('optimize.saveFailed')}
