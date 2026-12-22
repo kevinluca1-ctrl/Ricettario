@@ -12,7 +12,8 @@ Last updated: 2026-12-22 (Phase 11: recycle bin, selecting, homes, dictation)
 - Phase 2.5 Foundation is approved and listed in docs/PLAN.md. Workflow from now on: topic
   branch from `main`, pull request, `/code-review`, CI green, phone check for visible changes,
   merge. CI runs on pull requests and on pushes to `main`.
-- Branches (local, not pushed yet; Claude cannot push). Each is stacked on the previous one:
+- Since 2026-12-22 everything is merged into `main`, the default branch, and the old topic branches
+  are gone. New work: one branch from `main`, one pull request. What each old branch brought:
   - `main`: Phase 2 tick + Phase 2.5 in the plan (= `v0.3-phase2`).
   - `foundation/2.5.1-workflow`: `babel-preset-expo` in devDependencies, CI triggers.
   - `foundation/2.5.2-scoped-queries`: `ChangeTracker` in `src/db/changes.ts` reads every
@@ -543,7 +544,12 @@ themselves on the phone.
   `dictate_recipe`, screen `/pantry/dictate`, "Tell the recipe" in the start screen.
 - **Found on the way:** deleting a shop that a stock or list line used crashed; fixed with a test.
 - **Not measured:** how well the free model quotes. See ADR-0020 for the switch.
-- Phone checks 63 to 72.
+- **Shops:** added from the shop list, and the shop can be noted when typing in stock.
+- **Fixed:** the unit list could stay shut after a quick tap (Paper's menu hides itself at the end of
+  its first animation).
+- Phone checks 63 to 75.
+- Next: Phase 12 (profile) waits for approval in `docs/PLAN.md`. Phase 13 (groups, feed) is an idea for
+  much later.
 
 ## Waiting for the user
 
@@ -556,8 +562,7 @@ themselves on the phone.
    (version 4) and the `ai_usage` table exists.
 1. Phone checks of 2.5.2 to 2.5.4, the cheeses and the first part of 2.5.5 passed
    (2026-12-04). All branches up to `foundation/2.5.8-dev-build` are pushed.
-2. Set `main` as the default branch on GitHub and open PRs in order (or one PR from the
-   last branch).
+2. Done on 2026-12-22: `main` is the default branch, all pull requests are merged or closed.
 3. Phone check of the last 2.5.5 commits: ingredient search, tag picker search and groups,
    theme picker, place search, cooking mode steps, diet and nutrition panels.
 4. Phone check of 2.5.6 (not done yet; the user asked to continue without manual tests for

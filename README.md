@@ -7,20 +7,21 @@
 Collect recipes, cook step by step and always know what is at home.<br />
 A recipe archive, pantry and culinary atlas for Android, in German, English and Italian.
 
+[![CI](https://github.com/kevinluca1-ctrl/Ricettario/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kevinluca1-ctrl/Ricettario/actions/workflows/ci.yml)
 ![Android](https://img.shields.io/badge/Android-A8472E?style=flat-square&logo=android&logoColor=white)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-13100E?style=flat-square&logo=expo&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Offline first](https://img.shields.io/badge/offline-first-5E6B3A?style=flat-square)
 ![Languages](https://img.shields.io/badge/DE_%C2%B7_EN_%C2%B7_IT-A8472E?style=flat-square)
 
-[Features](#features) · [How it works](#how-it-works) · [Get started](#get-started) · [Privacy](#privacy) · [Documentation](#documentation)
+[Features](#features) · [How it works](#how-it-works) · [Get started](#get-started) · [Privacy](#privacy) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
 <br />
 
 <img src="docs/screenshots/welcome.webp" alt="Welcome screen with moving recipe photos behind the logo" width="24%" />
 <img src="docs/screenshots/recipes.webp" alt="Recipe overview with photo cards" width="24%" />
 <img src="docs/screenshots/recipe.webp" alt="Recipe page of a Pizza Margherita" width="24%" />
-<img src="docs/screenshots/shopping.webp" alt="Shopping list sorted by aisle" width="24%" />
+<img src="docs/screenshots/dictated.webp" alt="A told recipe: what was said, and what the AI added, coloured and unticked" width="24%" />
 
 </div>
 
@@ -46,7 +47,6 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
 - **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
-- **Just tell it.** Speak the recipe and the AI writes it down. What it adds is coloured and only goes in if you tick it.
 - **Coming from another app?** Import from Paprika or Mealie.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
@@ -63,6 +63,28 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 </td>
 <td width="38%" align="center" valign="top">
 <img src="docs/screenshots/new-recipe.webp" alt="New recipe screen with all ways to start" width="260" />
+</td>
+</tr>
+</table>
+
+### Just say it
+
+<table>
+<tr>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/dictated.webp" alt="Review of a told recipe with your own words under each value" width="260" />
+</td>
+<td width="62%" valign="top">
+
+**Tell a recipe** the way you would explain it to a friend. The AI fills in the fields, and you see two things kept apart:
+
+- **What you said,** with your own words quoted under each value
+- **What the AI added,** coloured and unticked. It only goes into the recipe if you tick it: one by one, by section, or all at once
+
+**Read out your pantry.** Stand in front of the shelf and say what is there: "Fridge: two litres of milk until Friday, basement freezer: a kilo of peas." Foods, amounts, dates and places are sorted for you. What you did not say stays empty.
+
+The app itself checks your words against each value, so the AI cannot pass off a guess as something you said. Speech is recognized on the phone where Android has the language installed. Otherwise the app asks before it uses the phone's speech service.
+
 </td>
 </tr>
 </table>
@@ -132,7 +154,6 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **At home**
 
 - Fridge, freezer and pantry, with what to use soon at the top
-- Several homes and storage places, such as the freezer in the basement
 - Read out what is there, and amounts, dates and places are sorted for you
 - Scan a barcode from any country and the product is filled in
 - Photograph a shelf and confirm what the AI sees
@@ -149,7 +170,30 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 - Read a receipt: food and prices go to the pantry
 - Compare prices between shops and see what a recipe costs
 - Household items if you want them, kept in their own section
+- Your own shops next to the ready-made list of German and Italian chains
 
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="62%" valign="top">
+
+**More than one kitchen**
+
+- As many homes as you have, each with its own stock and shopping list
+- Storage places with a spot: the freezer in the basement, the shelf in the garage
+- The pantry check and "what can I cook" follow the home you are in, or look at all of them
+
+**Many things at once**
+
+- Press and hold to select recipes, stock, list items or photos, then share, move or delete them together
+- What you delete waits in the recycle bin for 30 days and comes back complete, with photos and translations
+
+</td>
+<td width="38%" align="center" valign="top">
+<img src="docs/screenshots/homes.webp" alt="Two homes with their storage places, one freezer in the basement" width="260" />
 </td>
 </tr>
 </table>
@@ -194,8 +238,6 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 
 - **Share** as text for WhatsApp, as a PDF in three looks, or as a Word file, in any language the recipe has
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
-- **Recycle bin:** what you delete can be brought back for 30 days
-- **Press and hold** to select several recipes, items or photos, and share, move or delete them together
 - **Manual backup and restore** as one ZIP with recipes and photos
 - **Guided tour** through all features in twelve short steps, available again in the settings
 - **Light and dark** look, large text and screen reader support
@@ -278,9 +320,18 @@ npm run bench
 
 Recipes, photos, stock and prices stay on the phone. Something is sent only when a feature needs it, such as an AI request, a barcode lookup or a dish name for suggestions. The app has a page that lists every case, and so does [docs/PRIVACY.md](docs/PRIVACY.md).
 
-## Status
+## Roadmap
 
-In active development for private use, and not in the Play Store. Syncing between devices is planned but not built. What is done and what is next: [docs/STATUS.md](docs/STATUS.md).
+In active development for private use, and not in the Play Store.
+
+|                     |                                                                    |
+| ------------------- | ------------------------------------------------------------------ |
+| ✅ **Built**        | Everything described above                                         |
+| 📝 **Planned next** | Your own profile with a top ten of recipes                         |
+| 💭 **Later**        | Syncing between devices                                            |
+| 💭 **Much later**   | Groups for family and friends to share recipes, private by default |
+
+Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentation
 

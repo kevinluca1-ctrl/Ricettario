@@ -58,7 +58,7 @@ Rule of thumb: **never ask Claude Code to build two phases at once.** Small, ver
 
 **Parked ideas (from the Norish review, 2026-12-21, not scheduled):** links from a step to
 the ingredient lines it uses (with a share, "half the water"); cookbooks as user-made
-collections (Phase 9 has themed collections first); household sharing (see D15);
+collections (Phase 9 has themed collections first); household sharing (see D15, and Phase 13);
 cooking-timer widgets; AI-drawn ingredient icons.
 
 ---
@@ -892,6 +892,105 @@ Acceptance: a recipe spoken in German has all said values right and every additi
 stock items spoken in one go land in the right places with amounts and dates; an upgrade keeps
 all stock; a deleted recipe comes back with photos, steps and translations.
 
+### Phase 12: Your profile
+
+- [ ] Proposed 2026-12-22, waits for approval.
+
+A page about the user, stored on the phone like everything else. It needs no account and nothing
+is sent anywhere; Phase 13 can later show parts of it to others, each only when switched on.
+
+**12.1 The profile.** One row in a new table `user_profile`, one screen to read and one to edit.
+Opens from a card at the top of Settings with photo and name. Every field is optional:
+
+| Field | How it is entered | What the app does with it |
+|---|---|---|
+| Photo | camera or gallery, round crop | card in Settings |
+| Name, short text about me | text | card, and the author line on shared PDFs if switched on |
+| Country of residence | list of countries in the app language | suggests the barcode region |
+| Country of origin, and a region if wanted | places the app already knows | "From home" row in Discover |
+| Languages I cook in | list | first suggestion when translating |
+| Favourite cuisines | the existing cuisine list | ranked higher in Discover |
+| Cooking experience | beginner, regular, very experienced | shown only |
+| Diet and allergens | the existing diet profile, linked, not stored twice | as today |
+
+**12.2 Top 10 recipes.** Up to ten recipes in an order the user sets by dragging. Separate from the
+heart, which has no limit. Added from the profile or the recipe menu; at ten the app asks which one
+to replace. A recipe in the recycle bin leaves the list and returns with a restore.
+
+**12.3 Fitting in.** Backup and restore contain the profile. Search finds it. Privacy page and
+`docs/PRIVACY.md` name it. Existing stock, recipes and settings are not touched by the migration.
+
+Acceptance: all fields survive a restart and a restore on another phone; the eleventh recipe cannot
+be added silently; without any profile the app behaves as before; German, English and Italian.
+Needs no new APK, no function deploy and no Supabase migration.
+
+### Phase 13: Friends, groups and a feed (very late, do not start)
+
+- [ ] Idea recorded 2026-12-22. Not to be worked on until the user names this phase.
+
+Following people, posting recipes, liking and commenting, and closed groups such as family or close
+friends that share all or some recipes.
+
+**Why late.** Today the app is private and offline. This phase puts content of people on a server and
+makes the owner of the app responsible for it. It needs first: Phase 12, a tested cloud sync (Phase
+10, ADR-0007), and decisions D18 to D22.
+
+**Order.** Groups come before the public feed: people there know each other, it is useful with three
+members, and it carries far less risk.
+
+- **13.1 Account and public profile.** Unique name, chosen parts of the profile, invitation links.
+  Delete the account and everything posted from inside the app; download all own data.
+- **13.2 Groups.** Create, invite by link or code, leave. Roles: owner, admin, member. Each member
+  shares nothing, chosen recipes, a tag, or everything; "everything" says clearly that new recipes
+  are included. Members read and copy a recipe into their own archive as a linked copy with the
+  author's name; the original belongs to its author. Leaving or unsharing withdraws the recipe;
+  copies already made stay, and the app says so before sharing.
+- **13.3 Following and feed.** Follow, with approval for private profiles. New recipes from people I
+  follow, newest first, no ranking by engagement. A saved recipe is never posted by itself.
+- **13.4 Likes and comments.** On posts and in groups. Edit and delete own comments; the author can
+  delete comments on their post or switch them off. Quiet notifications, off by default.
+- **13.5 Safety.** Report, block and mute from the first day; limits against spam; a place to handle
+  reports, and a record of decisions with a way to object.
+
+**Privacy settings** (strictest choice is the default everywhere):
+
+| Setting | Choices | Default |
+|---|---|---|
+| Who sees my profile | only me, groups, followers, everyone | only me |
+| Each profile field | the same, per field | only me |
+| Who can follow me | nobody, on request, everyone | on request |
+| Who can comment | nobody, groups, followers, everyone | groups |
+| Findable by name | yes, no | no |
+| New recipes | private, or shared with chosen groups | private |
+
+Never shared: stock, shopping lists, prices, receipts, homes, notes marked private. Diet and
+allergens can reveal health or religion, so they are never part of a public profile. Place data is
+removed from photos before upload.
+
+**How it is built.** Local SQLite stays the source of truth for the own archive; shared recipes are
+copies on the server. Access is decided by row level security in Supabase, with tests that try to
+read as a stranger, a follower, a former member and a blocked person. Photos sit in private storage
+with links that expire. Everything works offline as today; the feed shows what was loaded last.
+
+**Rules to check before building** (with a lawyer before any public release):
+
+- Copyright: recipes and photos imported from websites, books and TheMealDB may not simply be posted.
+  Imported recipes are blocked for the public feed unless rewritten with own photos; the source stays
+  visible.
+- GDPR: legal basis, processing agreements, deletion, a minimum age (16 in Germany without consent
+  of the parents).
+- EU Digital Services Act: a way to report illegal content, reasons for removals, a contact point.
+- Google Play rules for content of users: terms accepted before posting, reporting, blocking,
+  moderation, and account deletion also from the web.
+- AI images and AI texts stay labelled in posts.
+
+**Cost and work.** Storage and traffic for photos exceed the free Supabase plan once more than a few
+families use it. Someone has to answer reports. If neither is wanted, stop after 13.2.
+
+Acceptance: a stranger, a blocked person and a former member can read nothing that is not meant for
+them, proven by tests; deleting an account leaves no recipe, photo or comment on the server; without
+an account the app is unchanged.
+
 ---
 
 ## 10. What you need to know (and what you can ignore)
@@ -938,6 +1037,11 @@ all stock; a deleted recipe comes back with photos, steps and translations.
 | D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? Raised by the Norish review | Phase 10 | One person; household sharing stays a parked idea |
 | D16 | Which other recipe apps to import from first (Mealie, Tandoor, Paprika, Mela)? | Phase 7 | Paprika and Mealie exports, the ones with open formats |
 | D17 | Allow a paid fallback (Anthropic) when the free provider fails or is used up? | Phase 4c | No: free only, a clear message instead; switch with `AI_FALLBACK_TO_ANTHROPIC=1` |
+| D18 | Stay private (groups by invitation only), or a public network? | Phase 13 | Groups only |
+| D19 | Who answers reports and is named as responsible for the content? | Phase 13.3 | Nobody yet, so no public feed |
+| D20 | May members of a group edit each other's recipes, or only read and copy? | Phase 13.2 | Read and copy; the author's original is never changed |
+| D21 | May the group also share a home (stock and shopping list)? Replaces D15 when decided | Phase 13.2 | No |
+| D22 | Where are photos stored, and what may it cost per month? | Phase 13 | Supabase, spending cap on |
 
 ---
 
