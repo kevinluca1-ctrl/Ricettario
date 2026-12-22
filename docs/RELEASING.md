@@ -5,18 +5,11 @@ so does Obtainium. Why it is done this way: ADR-0031.
 
 ## Once, before the first release
 
-1. **Give the builds the address of the server.** It is public and ends up inside the app; without it
-   nobody can sign in. From the project folder, with the two `EXPO_PUBLIC_` lines in `.env`:
-
-   ```bash
-   npx eas-cli env:push production --path .env
-   ```
-
-2. **Let GitHub build with your Expo account.** Create an access token at
+1. **Let GitHub build with your Expo account.** Create an access token at
    <https://expo.dev/settings/access-tokens> and save it in the repository under Settings, Secrets and
    variables, Actions, as `EXPO_TOKEN`. It goes only there: not into a file, a chat or an issue.
 
-3. **Save the signing key.** It lives at Expo. Whoever loses it can never update an installed app again,
+2. **Save the signing key.** It lives at Expo. Whoever loses it can never update an installed app again,
    so keep a copy in a safe place:
 
    ```bash
@@ -25,6 +18,10 @@ so does Obtainium. Why it is done this way: ADR-0031.
 
    Choose the profile `release`, then the entry for `credentials.json`, then the download. It writes
    `credentials.json` and a key file into the project folder: move both to a safe place outside it.
+
+The address of the server and its publishable key come from `.env`, which is in the repository on purpose:
+both are public and end up inside the app. A secret key never goes there. Without the address nobody could
+sign in, so the workflow looks for it in the finished file.
 
 ## Every release
 

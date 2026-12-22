@@ -22,19 +22,16 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      },
-      "environment": "production"
+      }
     },
     "production": {
       "extends": "base",
-      "autoIncrement": true,
-      "environment": "production"
+      "autoIncrement": true
     },
     "release": {
       "extends": "base",
       "distribution": "internal",
       "autoIncrement": true,
-      "environment": "production",
       "android": {
         "buildType": "apk"
       },

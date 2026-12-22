@@ -40,7 +40,7 @@ export function apkProblems(path) {
     bundle.length > 1_000_000 ? null : 'The app in the file is empty.',
     /https:\/\/[a-z0-9]{20}\.supabase\.co/.test(bundle.toString('latin1'))
       ? null
-      : 'The address of the server is missing: set EXPO_PUBLIC_SUPABASE_URL and _KEY (docs/RELEASING.md).',
+      : 'The address of the server is missing: EXPO_PUBLIC_SUPABASE_URL was not set in .env (docs/RELEASING.md).',
   ].filter(Boolean);
 }
 
