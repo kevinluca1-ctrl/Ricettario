@@ -179,7 +179,7 @@
     },
     "lookups": {
       "title": "Ricerche online",
-      "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
+      "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Wikimedia Commons e Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
     },
     "crash": {
       "title": "Segnalazioni di errori",

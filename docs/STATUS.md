@@ -329,7 +329,8 @@ Last updated: 2026-12-22 (creating, translating, own ingredients)
     fields (cuisine, course, tags, themes incl. history and seasonal, times, difficulty,
     origin, local name), using the library's own names; the database's ingredients, method
     and source are never touched; a failed AI step still imports the plain recipe.
-  - "Browse web" photo option: Openverse search by the recipe title (CC0, public domain,
+  - "Browse web" photo option (since 2026-12-22 Wikimedia Commons first, Openverse as
+    backup because of its limit of 10 searches a day): search by the recipe title (CC0, public domain,
     CC BY, CC BY-SA), credit saved, only after a tap, only with online suggestions on.
   - Narrow "Suggested from" note wraps by words.
   - F60 share into the app (see the entry above).

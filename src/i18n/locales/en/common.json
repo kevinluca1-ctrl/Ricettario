@@ -179,7 +179,7 @@
     },
     "lookups": {
       "title": "Looking things up online",
-      "body": "Wikidata and Wikimedia Commons get the dish name you type, Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
+      "body": "Wikidata and Wikimedia Commons get the dish name you type, Wikimedia Commons and Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
     },
     "crash": {
       "title": "Crash reports",

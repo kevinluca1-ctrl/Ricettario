@@ -4,9 +4,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Dialog, HelperText, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useDb } from '@/db/DatabaseProvider';
+import { userAgent } from '@/features/suggestions/online/wikidataClient';
 import { radius, spacing } from '@/theme';
 
-import { searchWebPhotos } from './webPhotosClient';
+import { savedWebPhotos, saveWebPhotos, searchWebPhotos } from './webPhotosClient';
 import type { WebPhoto } from './webPhotos';
 
 type Props = {
@@ -24,13 +26,22 @@ type State = { status: 'loading' } | { status: 'done'; photos: WebPhoto[] } | { 
 export function WebPhotoDialog({ visible, title, onChoose, onDismiss }: Props) {
   const { t } = useTranslation('recipes');
   const [state, setState] = useState<State>({ status: 'loading' });
+  const db = useDb();
+  const [attempt, setAttempt] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
     let active = true;
-    searchWebPhotos(title)
+    const load = async () => {
+      const saved = savedWebPhotos(db, title);
+      if (saved) return saved;
+      const photos = await searchWebPhotos(title);
+      saveWebPhotos(db, title, photos);
+      return photos;
+    };
+    load()
       .then((photos) => active && setState({ status: 'done', photos }))
       .catch(() => active && setState({ status: 'error' }));
     return () => {
@@ -38,7 +49,7 @@ export function WebPhotoDialog({ visible, title, onChoose, onDismiss }: Props) {
       setState({ status: 'loading' });
       setFailed(false);
     };
-  }, [visible, title]);
+  }, [visible, title, db, attempt]);
 
   const choose = async (photo: WebPhoto) => {
     setBusyId(photo.id);
@@ -61,9 +72,14 @@ export function WebPhotoDialog({ visible, title, onChoose, onDismiss }: Props) {
             {state.status === 'loading' ? (
               <ActivityIndicator testID="web-photo-loading" />
             ) : state.status === 'error' ? (
-              <HelperText type="error" testID="web-photo-error">
-                {t('photos.web.error')}
-              </HelperText>
+              <View>
+                <HelperText type="error" testID="web-photo-error">
+                  {t('photos.web.error')}
+                </HelperText>
+                <Button onPress={() => setAttempt((n) => n + 1)} testID="web-photo-retry">
+                  {t('photos.web.retry')}
+                </Button>
+              </View>
             ) : state.photos.length === 0 ? (
               <Text testID="web-photo-empty">{t('photos.web.empty')}</Text>
             ) : (
@@ -77,7 +93,13 @@ export function WebPhotoDialog({ visible, title, onChoose, onDismiss }: Props) {
                   testID={`web-photo-${photo.id}`}
                 >
                   <Image
-                    source={{ uri: photo.thumbUrl }}
+                    source={{
+                      uri: photo.thumbUrl,
+                      // Wikimedia asks for a contact, also for previews.
+                      ...(photo.attribution.source === 'wikimedia' && {
+                        headers: { 'User-Agent': userAgent(), 'Api-User-Agent': userAgent() },
+                      }),
+                    }}
                     style={[styles.thumb, busyId === photo.id && styles.busy]}
                     contentFit="cover"
                   />

@@ -179,7 +179,7 @@
     },
     "lookups": {
       "title": "Nachschlagen im Internet",
-      "body": "Wikidata und Wikimedia Commons bekommen den getippten Gerichtnamen, Openverse den Suchbegriff für Fotos, Open Food Facts die Nummer eines Strichcodes, TheMealDB das Suchwort. Beim Import wird die Rezeptseite direkt geladen. Diese Dienste sehen dabei deine IP-Adresse, TheMealDB nicht, weil unser Server fragt; Bilder von dort lädt dein Handy selbst."
+      "body": "Wikidata und Wikimedia Commons bekommen den getippten Gerichtnamen, Wikimedia Commons und Openverse die Suchwörter für Fotos, Open Food Facts die Nummer eines Strichcodes, TheMealDB das Suchwort. Beim Import wird die Rezeptseite direkt geladen. Diese Dienste sehen dabei deine IP-Adresse, TheMealDB nicht, weil unser Server fragt; Bilder von dort lädt dein Handy selbst."
     },
     "crash": {
       "title": "Fehlerberichte",

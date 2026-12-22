@@ -1,5 +1,7 @@
 /** @jest-environment node */
-import { searchWebPhotos } from '../webPhotosClient';
+import { createTestDb } from '@/db/testing/testDb';
+
+import { savedWebPhotos, saveWebPhotos, searchWebPhotos } from '../webPhotosClient';
 import {
   licenseLabel,
   mergeWebPhotos,
@@ -100,32 +102,112 @@ describe('browse web photos', () => {
     expect(licenseLabel('by', '2.0')).toBe('CC BY 2.0');
   });
 
-  it('runs every search and merges the answers', async () => {
-    const other = { ...good, id: 'a2', url: 'https://example.org/other.jpg' };
-    const seen: string[] = [];
-    const fetcher = jest.fn(async (url: string) => {
-      seen.push(new URL(url).searchParams.get('q') ?? '');
-      return new Response(JSON.stringify({ results: seen.length === 1 ? [good] : [good, other] }));
+  /** A Commons search answer as served on 2026-12-22, shortened. */
+  const page = (index: number, name: string, license = 'CC BY-SA 4.0') => ({
+    title: `File:${name}.jpg`,
+    index,
+    imageinfo: [
+      {
+        width: 4000,
+        height: 3000,
+        mime: 'image/jpeg',
+        url: `https://upload.wikimedia.org/wikipedia/commons/0/0d/${name}.jpg`,
+        thumburl: `https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/${name}.jpg/330px-${name}.jpg`,
+        descriptionurl: `https://commons.wikimedia.org/wiki/File:${name}.jpg`,
+        extmetadata: {
+          LicenseShortName: { value: license },
+          Artist: { value: '<a href="//x">Anna</a>' },
+        },
+      },
+    ],
+  });
+  const pages = (count: number, name = 'Dish') => ({
+    query: { pages: Array.from({ length: count }, (_, i) => page(i + 1, `${name}${i}`)) },
+  });
+  const busy = { error: { code: 'cirrussearch-too-busy-error', info: 'Search is too busy' } };
+  const json = (body: unknown) => new Response(JSON.stringify(body));
+  const isCommons = (url: string) => new URL(url).host === 'commons.wikimedia.org';
+  /** Answers per service, in order; the last one repeats. Records the addresses asked. */
+  function service(commons: (() => Response)[], openverse: (() => Response)[]) {
+    const asked: string[] = [];
+    let c = 0;
+    let o = 0;
+    const fetcher = (async (url: string) => {
+      asked.push(url);
+      const next = isCommons(url)
+        ? commons[Math.min(c++, commons.length - 1)]
+        : openverse[Math.min(o++, openverse.length - 1)];
+      return next!();
+    }) as unknown as typeof fetch;
+    return { fetcher, asked, commons: () => c, openverse: () => o };
+  }
+  const throttled = () => new Response('{"detail":"Request was throttled."}', { status: 429 });
+  const wait = async () => undefined;
+
+  it('still finds photos when Openverse allows no more searches today (found on the phone)', async () => {
+    const net = service([() => json(pages(3))], [throttled]);
+    const photos = await searchWebPhotos('Culurgiones', net.fetcher, { wait });
+    expect(photos).toHaveLength(3);
+    expect(photos[0]).toEqual({
+      id: 'commons:Dish0.jpg',
+      thumbUrl: expect.stringContaining('/330px-'),
+      downloadUrl: expect.stringContaining('/1920px-'),
+      attribution: {
+        source: 'wikimedia',
+        license: 'CC BY-SA 4.0',
+        licenseUrl: null,
+        author: 'Anna',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dish0.jpg',
+      },
     });
-    const photos = await searchWebPhotos(
-      'Pork Belly (Hong Shao Rou)',
-      fetcher as unknown as typeof fetch,
-    );
-    expect(photos.map((photo) => photo.id)).toEqual(['a1', 'a2']);
-    expect(seen.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('keeps going when one search fails, and fails loudly only when all do', async () => {
-    let n = 0;
-    const half = jest.fn(async () =>
-      ++n === 1
-        ? new Response('x', { status: 429 })
-        : new Response(JSON.stringify({ results: [good] })),
-    );
-    expect(await searchWebPhotos('Carbonara', half as unknown as typeof fetch)).toHaveLength(1);
-    const bad = jest.fn(async () => new Response('x', { status: 429 }));
-    await expect(searchWebPhotos('Carbonara', bad as unknown as typeof fetch)).rejects.toThrow(
-      '429',
-    );
+  it('asks Openverse not at all when Commons has enough, else only once', async () => {
+    const plenty = service([() => json(pages(20))], [() => json({ results: [good] })]);
+    await searchWebPhotos('Pork Belly (Hong Shao Rou)', plenty.fetcher, { wait });
+    expect(plenty.commons()).toBe(1);
+    expect(plenty.openverse()).toBe(0);
+
+    const few = service([() => json(pages(1))], [() => json({ results: [good] })]);
+    const photos = await searchWebPhotos('Pork Belly (Hong Shao Rou)', few.fetcher, { wait });
+    expect(few.openverse()).toBe(1);
+    expect(photos.map((photo) => photo.id)).toEqual(['commons:Dish0.jpg', 'a1']);
+  });
+
+  it('lists files by name when the Commons search is busy, which it says with status 200', async () => {
+    const net = service([() => json(busy), () => json(pages(20))], [throttled]);
+    expect(await searchWebPhotos('Carbonara', net.fetcher, { wait })).toHaveLength(20);
+    expect(net.commons()).toBe(2);
+    expect(new URL(net.asked[1]!).searchParams.get('gaiprefix')).toBe('Carbonara');
+  });
+
+  it('takes a busy Commons for a failure, never for "nothing found"', async () => {
+    const down = service([() => json(busy)], [throttled]);
+    await expect(searchWebPhotos('Carbonara', down.fetcher, { wait })).rejects.toThrow();
+    expect(down.commons()).toBe(3);
+
+    const noName = service([() => json(busy), () => json({}), () => json(busy)], [throttled]);
+    await expect(searchWebPhotos('Carbonara', noName.fetcher, { wait })).rejects.toThrow();
+
+    const backup = service([() => json(busy)], [() => json({ results: [good] })]);
+    expect(await searchWebPhotos('Carbonara', backup.fetcher, { wait })).toHaveLength(1);
+  });
+
+  it('says nothing was found when Commons answered without photos', async () => {
+    const net = service([() => json({ batchcomplete: true })], [throttled]);
+    expect(await searchWebPhotos('Xyzzy', net.fetcher, { wait })).toEqual([]);
+  });
+
+  it('keeps a full result per title, but not a short one found while a service was busy', async () => {
+    const db = await createTestDb();
+    const photos = parseWebPhotos({
+      results: Array.from({ length: 12 }, (_, i) => ({ ...good, id: `a${i}` })),
+    });
+    expect(savedWebPhotos(db, 'Carbonara')).toBeNull();
+    saveWebPhotos(db, 'Carbonara', photos.slice(0, 2));
+    expect(savedWebPhotos(db, 'Carbonara')).toBeNull();
+    saveWebPhotos(db, 'Carbonara', photos);
+    expect(savedWebPhotos(db, ' carbonara ')).toEqual(photos);
+    expect(savedWebPhotos(db, 'Lasagne')).toBeNull();
   });
 });

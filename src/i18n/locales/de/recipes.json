@@ -327,10 +327,11 @@
       "title": "Fotos aus dem Web",
       "note": "Freie Fotos, gefunden über den Rezepttitel. Die Quellenangabe wird mit dem Foto gespeichert.",
       "empty": "Für diesen Titel wurde kein freies Foto gefunden.",
-      "error": "Die Fotosuche ist gerade nicht erreichbar.",
+      "error": "Die Fotosuche ist gerade überlastet oder nicht erreichbar.",
       "failed": "Dieses Foto konnte nicht gespeichert werden. Probiere ein anderes.",
       "use": "Dieses Foto verwenden",
-      "close": "Schließen"
+      "close": "Schließen",
+      "retry": "Erneut versuchen"
     },
     "reorder": "Fotos anordnen",
     "reorderHint": "Das erste Foto ist das Titelbild.",

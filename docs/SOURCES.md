@@ -95,9 +95,13 @@ Build order: Wikidata lookup behind the switch, then Commons photo suggestions, 
 TheMealDB, then AI fallback and illustrations once the Phase 3 backend exists. Photo
 attribution fields are done (3b.5).
 
-## Openverse (Browse web photos)
+## Browse web photos (Wikimedia Commons, then Openverse)
 
-Source of the third photo option "Browse web". API: `https://api.openverse.org/v1/images/`, no key. Only the recipe title (plus the word "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA photographs, https only. A photo is downloaded only after a tap and saved with license, author and source link (photo source `import`). Google image search is not used: its results carry no reliable license.
+Source of the third photo option "Browse web". Only the recipe title (as search words, some with "food") is sent, and only when online suggestions are on. Results are limited to public domain, CC0, CC BY and CC BY-SA, https only. A photo is downloaded only after a tap and saved with license, author and source link. Google image search is not used: its results carry no reliable license.
+
+- **Wikimedia Commons** is asked first (`commons.wikimedia.org/w/api.php`, no key). It refuses bursts (429) and sometimes says "too busy" with status 200 and an `error` field, so searches run one after the other and stop at 12 photos. When the search is refused, files are listed by name (`allimages`, which does not use the search engine) and the search is tried once more after a pause.
+- **Openverse** (`https://api.openverse.org/v1/images/`, no key) is asked once, only when Commons has fewer than 12. Without an account it allows 10 searches a day (seen on 2026-12-22, header `x-ratelimit-limit-anon_search`); the app used up to 5 per opened dialog before, which took the feature down.
+- Full results (12 or more) are kept per title for 90 days in `online_lookups`, so opening the dialog again asks nobody.
 
 ## Open Food Facts (barcode scan)
 
