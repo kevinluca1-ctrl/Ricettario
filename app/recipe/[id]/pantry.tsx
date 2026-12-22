@@ -35,7 +35,7 @@ import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { RecipeTitle } from '@/features/titles/RecipeTitle';
 import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { spacing } from '@/theme';
+import { PAIRED_LABEL, spacing } from '@/theme';
 import { usePlaces } from '@/features/pantry/usePlaces';
 import { BottomBar, CardGroup, Chip, Message } from '@/ui';
 
@@ -276,6 +276,7 @@ export default function RecipePantryScreen() {
           icon="pot-steam-outline"
           onPress={cooked}
           style={styles.action}
+          maxFontSizeMultiplier={PAIRED_LABEL}
           contentStyle={styles.actionContent}
           testID="pantry-cooked"
         >
@@ -287,6 +288,7 @@ export default function RecipePantryScreen() {
           disabled={buy.length === 0}
           onPress={addMissing}
           style={styles.action}
+          maxFontSizeMultiplier={PAIRED_LABEL}
           contentStyle={styles.actionContent}
           testID="pantry-add-missing"
         >

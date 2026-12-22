@@ -12,7 +12,7 @@ import { parsePriceCents } from '@/features/pantry/components/BoughtDialog';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
-import { spacing } from '@/theme';
+import { PAIRED_LABEL, spacing } from '@/theme';
 import { Chip, StableTextInput } from '@/ui';
 
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
@@ -150,6 +150,7 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
                 keyboardType="decimal-pad"
                 error={countBad}
                 style={styles.half}
+                maxFontSizeMultiplier={PAIRED_LABEL}
                 onChangeText={setCount}
                 testID="receipt-line-count"
               />
@@ -159,6 +160,7 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
                 keyboardType="decimal-pad"
                 error={priceBad}
                 style={styles.half}
+                maxFontSizeMultiplier={PAIRED_LABEL}
                 onChangeText={setPrice}
                 testID="receipt-line-price"
               />

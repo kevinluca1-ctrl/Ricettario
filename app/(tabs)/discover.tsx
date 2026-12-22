@@ -23,7 +23,7 @@ import { useCookability } from '@/features/pantry/useCookability';
 import { HelpButton } from '@/features/help/HelpButton';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fromHome } from '@/features/profile/home';
-import { spacing } from '@/theme';
+import { PAIRED_LABEL, spacing } from '@/theme';
 import { Card, Chip, ListRow, Message, Section } from '@/ui';
 
 const COUNTRIES_SHOWN = 6;
@@ -177,6 +177,7 @@ export default function DiscoverScreen() {
               mode="outlined"
               icon="dice-5-outline"
               style={styles.half}
+              maxFontSizeMultiplier={PAIRED_LABEL}
               onPress={() => random('own')}
               testID="random-own"
             >
@@ -186,6 +187,7 @@ export default function DiscoverScreen() {
               mode="outlined"
               icon="compass-outline"
               style={styles.half}
+              maxFontSizeMultiplier={PAIRED_LABEL}
               onPress={() => random('new')}
               testID="random-new"
             >

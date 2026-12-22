@@ -43,3 +43,9 @@ export const radius = {
   /** Fully round ends (chips, pills, search). */
   full: 999,
 } as const;
+
+/**
+ * How far the labels of two buttons side by side grow with the system font (`maxFontSizeMultiplier`).
+ * They share one row; beyond this the words would be cut.
+ */
+export const PAIRED_LABEL = 1.15;

@@ -5,7 +5,7 @@ import { navigationTheme } from '../navigation';
 // and flashed between two screens.
 it('puts the app colours behind the screens, in light and dark', () => {
   for (const theme of [lightTheme, darkTheme]) {
-    const { dark, colors } = navigationTheme(theme);
+    const { dark, colors } = navigationTheme(theme)!;
     expect(dark).toBe(theme.dark);
     expect(colors.background).toBe(theme.colors.background);
     expect(colors.card).toBe(theme.colors.background);
