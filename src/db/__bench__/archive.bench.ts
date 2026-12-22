@@ -4,9 +4,13 @@
  * Timings for a realistic archive and the budgets of docs/ENGINEERING.md section 5.
  * Not part of `npm test` (timings vary); run with `npm run bench`, CI runs it too.
  * Node with sql.js is slower than a phone with native SQLite for queries, but faster
- * for JS: use the numbers for relative cost. Budgets are set for a Mac; slower
- * machines scale them with BENCH_BUDGET_FACTOR (CI uses 2).
+ * for JS: use the numbers for relative cost. Budgets are set for a Mac. A slower machine
+ * is measured first with work that has nothing to do with the app (`referenceWork`) and
+ * gets budgets scaled by the same factor, so only slower app code fails the check.
+ * BENCH_BUDGET_FACTOR is the least factor used (CI uses 2).
  */
+import { sql } from 'drizzle-orm';
+
 import { listIngredients } from '../repositories/ingredients';
 import { listPlaces, listThemes } from '../repositories/atlas';
 import { listAllNutritionInputs, listDietDefinitions } from '../repositories/nutrition';
@@ -31,7 +35,11 @@ const LINES = 12;
 
 /** Budgets in ms (docs/ENGINEERING.md section 5). */
 const BUDGET = { listQuery: 3, detail: 3, save: 10 } as const;
-const FACTOR = Number(process.env.BENCH_BUDGET_FACTOR ?? 1) || 1;
+const LEAST_FACTOR = Number(process.env.BENCH_BUDGET_FACTOR ?? 1) || 1;
+/** `referenceWork` on the Mac the budgets were set on, in ms. */
+const REFERENCE_MS = 1.1;
+/** A machine this much slower says nothing useful; the check must not pass on anything. */
+const MOST_FACTOR = 4;
 
 /**
  * Median of five batch averages after one warm-up call: timer resolution here is about
@@ -49,6 +57,15 @@ function time(label: string, fn: () => unknown, runs = 20): number {
   const ms = batches[2] ?? 0;
   process.stdout.write(`${`${label.padEnd(46)} ${ms.toFixed(2).padStart(8)} ms`}\n`);
   return ms;
+}
+
+/** Fixed SQL and JS work like that of a list query, using no table and no code of the app. */
+function referenceWork(db: Awaited<ReturnType<typeof createTestDb>>) {
+  const rows = db.all<{ g: number; n: number }>(sql`
+    with recursive c(x) as (select 1 union all select x + 1 from c where x < 3000)
+    select x % 500 as g, count(*) as n from c group by g order by n, g desc`);
+  const byKey = new Map(rows.map((row) => [`key-${row.g}`, { ...row, name: `Name ${row.g}` }]));
+  return JSON.stringify([...byKey.values()].sort((a, b) => a.name.localeCompare(b.name)));
 }
 
 it('measures what one write makes the app recompute', async () => {
@@ -71,6 +88,7 @@ it('measures what one write makes the app recompute', async () => {
     );
   }
 
+  const referenceBefore = time('reference work (no app code)', () => referenceWork(db));
   const rules = listDietDefinitions(db);
   const results = {
     listRecipes: time('listRecipes (no filter)', () => listRecipes(db)),
@@ -125,10 +143,17 @@ it('measures what one write makes the app recompute', async () => {
     ['getRecipe', results.detail, BUDGET.detail],
     ['updateRecipe incl. stored facts', results.save, BUDGET.save],
   ];
+  // Measured on both sides of the app's work, because a shared machine changes speed.
+  const reference = Math.max(
+    referenceBefore,
+    time('reference work, again', () => referenceWork(db)),
+  );
+  const factor = Math.min(MOST_FACTOR, Math.max(LEAST_FACTOR, reference / REFERENCE_MS));
+  process.stdout.write(`budgets are scaled by ${factor.toFixed(2)}\n`);
   const over = checks
-    .filter(([, ms, budget]) => ms > budget * FACTOR)
+    .filter(([, ms, budget]) => ms > budget * factor)
     .map(
-      ([label, ms, budget]) => `${label}: ${ms.toFixed(2)} ms > ${(budget * FACTOR).toFixed(1)} ms`,
+      ([label, ms, budget]) => `${label}: ${ms.toFixed(2)} ms > ${(budget * factor).toFixed(1)} ms`,
     );
   expect(over).toEqual([]);
 }, 120_000);
