@@ -523,6 +523,10 @@ Cloud sync was decided against for now. Phone check 48.
 - Migration 0018 runs by itself on the phone. Needs a function redeploy for `compose` and for Good
   to know in "Fill empty fields with AI". No new SQL, no new APK. Phone checks 49 to 56.
 
+- `brand/logo-and-icons` (on `main`): new Ricettario icons (Android adaptive and themed, iOS
+  light, dark and tinted, favicon) and `expo-splash-screen` with a light and a dark splash.
+  Colours come from `src/theme`. Needs a new native build; not checked on the phone yet.
+
 ## Waiting for the user
 
 0. The audit in `docs/AUDIT.md` is under way (since 2026-12-19). Passed on the phone:
