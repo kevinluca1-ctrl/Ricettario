@@ -23,7 +23,7 @@ import { spacing } from '@/theme';
 import { Card, Chip } from '@/ui';
 
 /**
- * Dish family (docs/PLAN.md 6.4): see the family of this recipe, ask the AI for one, or
+ * Dish family (docs/PLAN.md 6.9): see the family of this recipe, ask the AI for one, or
  * join a family the archive already has. The AI's answer is a draft shown for review;
  * nothing is saved before the user taps Save.
  */

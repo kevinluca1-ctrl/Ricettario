@@ -1,4 +1,4 @@
-# Supplied data wins enrichment fills gaps
+# Supplied data wins, enrichment fills gaps
 
 Status: Accepted. Date: 2026-12 (Phase 4).
 
@@ -17,5 +17,5 @@ what the user asks it to.
 ## Consequences
 
 - The review screen is the confirmation step; nothing is saved before Save.
-- Known gap: values added by enrichment in the TheMealDB import are not yet marked as
-  suggestions in the review (open).
+- Values added by enrichment in the TheMealDB import are marked as suggestions in the review
+  (added in Phase 4b).

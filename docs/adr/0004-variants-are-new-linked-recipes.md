@@ -15,3 +15,4 @@ If changing the copy fails, the copy is deleted so no half-made recipe is left b
 
 - The original is untouched by every variant flow (optimize, diet, personal).
 - Step photos follow their step by index when a method is rewritten.
+- Since ADR-0028 a variant can also come from an import instead of a copy.

@@ -1,5 +1,5 @@
 // GENERATED from src/features/optimize/foodSafety.ts by scripts/sync-functions.mjs. Do not edit here.
-// Food-safety table and validator for the AI method optimizer (docs/PLAN.md 6.8). The AI
+// Food-safety table and validator for the AI method optimizer (docs/PLAN.md 6.4). The AI
 // may reorder steps and suggest temperatures and times, but its answer is only offered when
 // this deterministic check passes: no stated core temperature below the minimum for what is
 // in the recipe, no "rare" advice for poultry or minced meat, and no less heating than the

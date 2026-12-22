@@ -1,6 +1,6 @@
 # 25. The guide watches what is true instead of counting taps
 
-Date: 2026-12-22
+Date: 2026-12-22. Extended by ADR-0029 (one example per chapter, chapters about the AI).
 
 ## Context
 

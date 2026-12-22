@@ -1,5 +1,5 @@
 // GENERATED from src/features/import/ai/optimize.ts by scripts/sync-functions.mjs. Do not edit here.
-// "Optimize method" (docs/PLAN.md 6.8): the AI suggests a better order, temperatures and
+// "Optimize method" (docs/PLAN.md 6.4): the AI suggests a better order, temperatures and
 // times with a short reason per step. Nothing is applied automatically: the app checks the
 // answer against the food-safety table (../../optimize/foodSafety), the user accepts each
 // step, and the original recipe is never changed (the result becomes a linked variant).

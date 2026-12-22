@@ -16,7 +16,7 @@ import { spacing } from '@/theme';
 import { Card } from '@/ui';
 
 /**
- * AI method optimizer (docs/PLAN.md 6.8): shows the original next to the suggestion, step
+ * AI method optimizer (docs/PLAN.md 6.4): shows the original next to the suggestion, step
  * by step. The suggestion already passed the food-safety table; the user accepts steps
  * one by one and the result is saved as a new linked variant. The original stays as it is.
  */

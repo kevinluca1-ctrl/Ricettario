@@ -1,4 +1,4 @@
-# Ai never produces final numbers
+# AI never produces final numbers
 
 Status: Accepted. Date: 2026-11 (rule in CLAUDE.md).
 

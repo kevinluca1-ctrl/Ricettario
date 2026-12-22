@@ -1,23 +1,21 @@
 # Recipe App: Product & Development Plan
 
-> Working title: **Ricettario** (placeholder, rename anytime)
-> Purpose of this file: single source of truth for building the app step by step in Claude Code.
-> Status: Phase 0 and Phase 1 done, Phase 2 in progress. Revision 4 (adds smart entry: suggested and prefilled fields, dish dictionary, open recipe and image sources; details the import feature for multi-page handwritten scans and sharing into the app). Revision 3 added the culinary atlas, nutrition/macros, diets, diet variants and dish families, and replaced automatic supermarket price lookup with in-store shopping mode, own prices, price history and an editable store pick list.
-> Date: 2026-11-27, revised 2026-11-30
+> Name: **Ricettario**
+> Purpose of this file: what the app should do and why, phase by phase. Where the work stands is in
+> `docs/STATUS.md`, decisions are in `docs/adr/`.
+> First written 2026-11-27, last full revision 2026-12-22. Sections 1 to 8 describe the idea; where the
+> app was built differently, the text says so.
 
 ---
 
 ## 0. How to use this document with Claude Code
 
-1. Create an empty repo, put this file in `/docs/PLAN.md`.
-2. Create a `CLAUDE.md` in the repo root from the template in Appendix A.
-3. Work **one phase at a time** (Section 9). Each phase has:
-   - a goal
-   - tasks
-   - acceptance criteria (the "done" test)
-   - a ready-to-paste prompt for Claude Code
-4. At the start of each phase, ask Claude Code to **plan first** (plan mode), review the plan, then let it implement.
-5. After each phase: run tests, commit, tag (`v0.1-phase1`, etc.), update the checklist in Section 9.
+1. Read `docs/STATUS.md` first, then the phase to work on (Section 9).
+2. Work **one phase at a time**. Each phase has a goal, tasks and acceptance criteria (the "done" test).
+   Older phases also keep the prompt they were started with.
+3. Plan first, get the plan approved, then implement in small commits.
+4. After each phase: run the checks, update `docs/STATUS.md`, and tick the phase here once the phone
+   checks (`docs/AUDIT.md`) are confirmed.
 
 Rule of thumb: **never ask Claude Code to build two phases at once.** Small, verifiable steps beat big ones.
 
@@ -41,7 +39,6 @@ Rule of thumb: **never ask Claude Code to build two phases at once.** Small, ver
 | P8 | **Discover** | Random button, trending recipes, filters (cuisine, "use what I have" vs. "something new") |
 | P9 | **Multilingual** | DE / EN / IT from day one, system language by default, switchable in-app, extensible |
 | P10 | **Culinary atlas (educational)** | Recipes classified on a micro scale (country > region > province/area > city/town), plus historical and seasonal themes. Used both for labeling your archive and for discovery, with short educational context ("why this dish exists here") |
-
 | P11 | **Nutrition & diets** | Macros always shown per portion and per recipe; filter and categorize by diet (vegetarian, vegan, carnivore, keto, low carb, sugar-free, low sugar, ...); create diet variants of existing recipes |
 | P12 | **Dish families** | Soft links between the same dish across regions and names (e.g. Turkish *börek* and Bosnian *burek*), with key differences and disputed origins stated openly |
 
@@ -56,10 +53,9 @@ Rule of thumb: **never ask Claude Code to build two phases at once.** Small, ver
 - Medical diet guidance (e.g. for diabetes or kidney disease); the app shows data, not advice
 - Online grocery ordering / checkout
 
-**Parked ideas (from the Norish review, 2026-12-21, not scheduled):** links from a step to
-the ingredient lines it uses (with a share, "half the water"); cookbooks as user-made
-collections (Phase 9 has themed collections first); household sharing (see D15, and Phase 13);
-cooking-timer widgets; AI-drawn ingredient icons.
+**Parked ideas (not scheduled):** links from a step to the ingredient lines it uses (with a share,
+"half the water"; the ingredients are already marked in the text, ADR-0024); household sharing (D15,
+Phase 13); widgets for cooking timers; drawn ingredient icons.
 
 ---
 
@@ -99,7 +95,7 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F24 | Discover | Trending / new recipes with filters | C | Needs a content source |
 | F25 | Discover | "Only with what I have" toggle | S | Uses F12 |
 | F26 | i18n | DE/EN/IT UI, system default, in-app switch | M | Set up in Phase 1, not retrofitted |
-| F27 | i18n | Translate a recipe's content into another language | C | AI, nice fit for your translation background |
+| F27 | i18n | Translate a recipe's content into another language | C | Built 2026-12-22 (ADR-0016) |
 | F28 | Safety | Backup/export full archive (JSON + images), restore | M | "Safely archive" is a core promise |
 | F29 | Sync | Cloud sync across devices | S | |
 | F30 | Atlas | Hierarchical origin tag: country > region > province/area > city/town (e.g. Italy > Sardinia > Gallura > Tempio Pausania) | M | Stored in Phase 1, so it never has to be retrofitted |
@@ -131,8 +127,8 @@ Priority: **M** = Must (MVP), **S** = Should (v1.0), **C** = Could (v1.x), **L**
 | F60 | Capture | Share into the app: share a web page, PDF, DOCX or photo from another app (browser, WhatsApp, Files) straight into the import flow | S | Needs a development build (Expo Go cannot register share targets) |
 | F61 | Capture | "Fill in details with AI" on a saved recipe: only empty fields, shown as marked suggestions | S | Phase 4b; ADR-0009; same enrich mode, no import-time cost |
 | F64 | Capture | Free AI providers: basic modes run on a free provider chosen per mode; paid fallback only if switched on | S | Phase 4c; ADR-0010 |
-| F65 | Capture | Step illustrations: one labelled "Drawn by AI" image per step, per step or for all steps, kept only on a tap | S | Phase 4c; ADR-0011; extends F55 and D14 |
-| F62 | Capture | Import from other recipe apps (Mealie, Tandoor, Paprika, Mela exports) into the normal review flow | C | Phase 7; ideas from the Norish review |
+| F65 | Capture | Step illustrations: one labelled AI image per step, for one step or all, kept only on a tap | S | Phase 4c; ADR-0011 and ADR-0017; extends F55 and D14 |
+| F62 | Capture | Import from the export files of other recipe apps into the normal review flow | C | Phase 7; D16 |
 | F63 | Ingredients | Ingredient identity: many spellings point at one ingredient, with parent foods ("onion" of "red onion") | M | Phase 5 starts with it; ADR-0008 |
 
 ---
@@ -170,54 +166,47 @@ What "web first" would cost you: you would build the camera, file and share flow
 
 ```
 ┌──────────────────────────────┐
-│  Expo App (Android / Web)    │
-│  - UI (React Native)         │
-│  - Local DB (SQLite, Drizzle)│  <- offline-first, source of truth on device
+│  Expo app (Android)          │
+│  - UI (React Native, Paper)  │
+│  - SQLite with Drizzle       │  <- offline-first, source of truth
+│  - Tested logic for numbers  │
 │  - i18n (i18next)            │
-│  - Image capture / compress  │
-└──────────────┬───────────────┘
-               │ HTTPS (auth token)
-┌──────────────▼───────────────┐
-│  Backend (Supabase)          │
-│  - Auth                      │
-│  - Postgres (sync copy)      │
-│  - Storage (photos)          │
-│  - Edge Functions:           │
-│     • ai-extract-recipe      │  <- holds the AI API key, never in the app
-│     • ai-recognize-dish      │
-│     • ai-recognize-inventory │
-│     • ai-optimize-method     │
-│     • discover-trending      │
-└──────────────┬───────────────┘
-               │
-   ┌───────────┼────────────────┬──────────────────┐
-   ▼           ▼                ▼                  ▼
- Claude API  Open Food Facts  Nutrition DBs (USDA)  Recipe source(s)
- (vision +   (barcodes)       (Section 7)         (Section 7)
-  text)
+└───────┬──────────────┬───────┘
+        │ AI, sign-in  │ lookups without a key
+┌───────▼───────────┐  ▼
+│  Supabase         │  Wikidata, Wikimedia Commons,
+│  - Auth (email)   │  Openverse, Open Food Facts
+│  - `ai_usage`     │
+│  - one Edge       │
+│    Function with  │
+│    all AI modes   │  <- holds the keys, never in the app
+└───────┬───────────┘
+        ▼
+  Cloudflare Workers AI, Anthropic Claude, TheMealDB
 ```
+
+There is no copy of the recipes on the server: sync is not built (ADR-0007).
 
 ### 4.2 Stack
 
 | Layer | Choice | Reason |
 |---|---|---|
 | Language | TypeScript (strict) | One language end to end |
-| App framework | Expo (latest SDK), Expo Router | File-based navigation, Android + Web |
-| UI kit | Tamagui or React Native Paper | Themeable, works on web |
-| State | Zustand + TanStack Query | Simple local state + server cache |
+| App framework | Expo SDK 58, Expo Router, React Compiler | File-based navigation, Android; web only for design checks |
+| UI kit | React Native Paper (Material 3), own parts in `src/ui` | Themeable, one look |
+| Movement | Reanimated, Gesture Handler | Reordering, drag, welcome screen |
+| State | React state and small stores; `useDbQuery` re-runs when its tables change | No second copy of the data |
 | Local DB | expo-sqlite + Drizzle ORM | Typed schema, migrations |
-| Forms / validation | react-hook-form + Zod | Zod schemas shared with backend |
-| i18n | i18next + react-i18next + expo-localization | System language detection, pluralization |
-| Camera / images | expo-camera, expo-image-picker, expo-image-manipulator | Capture + compress before upload |
-| Barcode | expo-camera barcode scanning | Built in |
-| Documents in | expo-document-picker; PDF text via backend; DOCX via `mammoth` in backend | |
-| PDF out | expo-print (HTML template to PDF) | Themes = CSS |
-| DOCX out | `docx` npm library (backend or app) | Same theme tokens as PDF |
-| Share | expo-sharing, React Native `Share` | WhatsApp via system share sheet |
-| Backend | Supabase (Auth, Postgres, Storage, Edge Functions) | EU region available, free tier enough for personal use |
-| AI | Claude API (vision + structured JSON output) | Called only from Edge Functions |
-| Testing | Vitest/Jest (logic), React Native Testing Library, Maestro (E2E on Android) | |
-| CI | GitHub Actions + EAS Build | Builds the APK/AAB in the cloud |
+| Forms / validation | react-hook-form + Zod | Schemas shared with the function |
+| i18n | i18next + react-i18next + expo-localization | System language, plurals |
+| Camera / images | expo-camera (also barcodes), expo-image-picker, expo-image-manipulator | Capture, crop, shrink |
+| Speech | expo-speech-recognition | On the phone where the language is installed |
+| Documents in | expo-document-picker, expo-share-intent; PDF and Word are read in the function | |
+| Documents out | expo-print (HTML to PDF), Word files built with jszip | Same style choices for both |
+| Backend | Supabase in the EU: sign-in and one Edge Function | Free plan is enough for personal use |
+| AI | Cloudflare Workers AI (free) and Anthropic Claude, chosen per mode (ADR-0010) | Called only from the Edge Function |
+| Testing | Jest, React Native Testing Library, Maestro flows, speed budgets | |
+| CI | GitHub Actions; APKs with EAS Build | |
 
 ### 4.3 Key architectural rules
 1. **Offline-first:** every recipe and inventory item lives in local SQLite. Sync is a layer on top, never a requirement to view or cook.
@@ -232,6 +221,9 @@ What "web first" would cost you: you would build the camera, file and share flow
 ---
 
 ## 5. Data model (first draft)
+
+The schema as built is `src/db/schema/tables.ts`. This draft shows the idea behind it; names and details
+have changed since.
 
 ```
 Recipe
@@ -496,10 +488,10 @@ Considered and not planned for prefill: **Spoonacular** (large, paid tiers, term
 | Historical & educational content | 🟡 Medium | Food history is full of myths (popular origin stories are often unverified) | Label AI text as "draft", store sources, show "reviewed" badge once you checked it. Keep cards short |
 | Seasonal themes & produce calendar | ✅ High | Seasonality differs by region (Heidelberg vs. Sardinia) | Seasonality stored per place, not globally |
 | Dish families & disputed origins | 🟡 Medium | Boundaries are fuzzy (is Bosnian pita the same as burek?), nationally sensitive topics | Families are soft links, "disputed" is a valid state, multiple OriginClaims side by side, neutral wording, sources |
-| Macros per recipe | ✅ High (calculation) / 🟡 Medium (data) | Needs a good nutrition database in DE/EN/IT; cooked vs. raw weights; ingredient matching | Use open datasets: **USDA FoodData Central** (public domain, very complete), **Open Food Facts** (packaged goods, open license with share-alike terms), national tables such as the German BLS or Italian CREA tables (check license before use). Completeness indicator, user overrides |
+| Macros per recipe | ✅ High (calculation) / 🟡 Medium (data) | Needs a good nutrition database in DE/EN/IT; cooked vs. raw weights; ingredient matching | Decided (D9): German **BLS** with French **CIQUAL** for the gaps, **Open Food Facts** for packaged goods. Completeness indicator, user overrides |
 | Diet badges & filters | ✅ High | Keto/low carb not formally defined; hidden ingredients (gelatin, anchovy in Worcestershire sauce) | Editable thresholds, ingredient flags, "unknown" state, user override |
 | Diet variants | 🟡 Medium | Substitutions can ruin texture (baking with sugar replacements, gluten-free doughs) | AI suggestion + deterministic macro check + user review; keep original; let user rate variants |
-| DE/EN/IT i18n | ✅ High | Retrofitting later is painful | Set up in Phase 1, lint rule: no hardcoded strings |
+| DE/EN/IT i18n | ✅ High | Retrofitting later is painful | Set up in Phase 0, lint rule: no hardcoded strings |
 | Play Store release | 🟡 Medium | New personal developer accounts must run a **closed test with at least 12 testers for 14 consecutive days** before production access. Organization accounts are exempt, but need business verification (D-U-N-S) | For personal use: sideload the APK, no store needed. For public release: recruit testers early (Phase 10) |
 
 ---
@@ -508,10 +500,10 @@ Considered and not planned for prefill: **Spoonacular** (large, paid tiers, term
 
 ### 8.1 Legal
 - **Recipe copyright:** a plain list of ingredients is generally not protected, but descriptive text, photos and layout are. For URL imports: store the source URL and attribution, keep imports for **personal archive use**, do not republish imported photos or texts in "Trending". (Not legal advice; check before any commercial launch.)
-- **Impressum + privacy policy** required in Germany as soon as the app is public (Play Store needs a privacy policy URL anyway). Your Limba site could host it.
+- **Impressum + privacy policy** required in Germany as soon as the app is public (Play Store needs a privacy policy URL anyway). Neither is in the repository, because both need a personal address.
 
 ### 8.2 Privacy (GDPR)
-- Fridge and kitchen photos are personal data. Process via EU region backend, do not keep images on the AI side, delete scan photos after confirmation unless the user keeps them.
+- Fridge and kitchen photos are personal data. They go through the EU backend, which stores nothing, and scan photos are deleted after confirmation unless the user keeps them (`docs/PRIVACY.md`).
 - Data export + delete account feature (also covers F28).
 
 ### 8.3 Running costs (personal use scale)
@@ -519,7 +511,8 @@ Considered and not planned for prefill: **Spoonacular** (large, paid tiers, term
 | Item | Cost |
 |---|---|
 | Supabase | Free tier is enough for personal use |
-| Claude API | Pay per use; a few cents per image scan range, depends on model and image size (check current pricing). Compress images before upload |
+| Cloudflare Workers AI | 10,000 Neurons a day are free and cover all basic AI modes |
+| Claude API | Only for reading recipes from pages, scans and PDFs. Pay per use; a few cents per image scan range, depends on model and image size (check current pricing). Compress images before upload |
 | Expo EAS Build | Free tier has limited builds per month; local builds are free |
 | Google Play developer account | One-time USD 25 (only if publishing) |
 | Recipe data APIs (optional, Discover) | Free tiers exist for some; check license and limits |
@@ -607,7 +600,7 @@ data, show me the source, its license and the mapping approach for my approval.
 ---
 
 ### Phase 3: Backend + AI recipe capture (text sources)
-- [ ] Done
+- [ ] Done (Built 2026-12-19 and in daily use. Open: the acceptance run with ten inputs, among them two handwritten family recipes.)
 
 **Goal:** Import from URL, PDF, DOCX, photo of written recipe.
 **Tasks:**
@@ -637,7 +630,7 @@ prompts. AI output is always a draft that the user confirms.
 ---
 
 ### Phase 2.5: Foundation
-- [ ] Done
+- [ ] Done (Built 2026-12-07; 2.5.8 with the development build in use. Open: Sentry has no project yet, and the Maestro flows have never run on a device.)
 
 **Goal:** A fast, maintainable base before smart entry and import. Details and reasons in
 docs/ENGINEERING.md (sections 4 and 5).
@@ -659,7 +652,7 @@ works on the phone; the development build is installed and reports crashes.
 ---
 
 ### Phase 3b: Smart entry and suggestions
-- [ ] Done
+- [ ] Done (Built 2026-12-19 and in daily use. Not yet confirmed check by check: docs/AUDIT.md 8 and 9.)
 
 **Goal:** Typing a dish name fills most of the form with clearly marked suggestions (Section 6.10).
 **Tasks:**
@@ -714,7 +707,7 @@ Function at a time.
 - Provider table: one place maps each mode to a provider; `callModel` takes the provider (ADR-0010); Cloudflare Workers AI first (secrets `CF_ACCOUNT_ID`, `CF_API_TOKEN`, set by the owner in the dashboard)
 - The comparison is a phone check (AUDIT 21 to 23): one secret per mode (`AI_PROVIDER_<MODE>`) flips it between the free and the paid provider without a deploy of new code, so the same input can be tried on both; the result decides which modes stay free
 - Move the basic modes first (`dish`, `translate`, `enrich`, `family`, `optimize`, `variant`); `recognize` after a vision comparison; reading pages and handwriting stays on Anthropic unless the comparison says otherwise
-- Per-mode share of the free daily allowance in the usage table; the "AI is used up for now" message for an exhausted free allowance; paid fallback only with `AI_FALLBACK_TO_ANTHROPIC=1`
+- Per-mode share of the free daily allowance in the usage table; the "AI is used up for now" message for an exhausted free allowance; no paid fallback (D17)
 - New mode `illustrate` (ADR-0011): request and answer schema, fixed prompt parts, cost and daily cap, handler test
 - UI: illustrate per step and for all steps with the cost shown first; review each image, keep or discard; saved as step photo with source `ai_illustration`, model credit and the "Drawn by AI" label in the viewer and in PDF, DOCX and WhatsApp exports
 - Regression: a failed or refused image never leaves a half-saved photo; an image never becomes the cover on its own
@@ -730,7 +723,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 
 ---
 
-### Phase 4b: AI after saving (from the Norish review)
+### Phase 4b: AI after saving
 - [x] Done (2026-12-21, phone check 29 open)
 
 **Goal:** Fill the gaps of a saved recipe on demand, so imports stay cheap and fast.
@@ -778,7 +771,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 ---
 
 ### Phase 7: Export & sharing
-- [ ] Done (Built 2026-12-21, phone checks 33, 34, 43 open. Tandoor and Mela imports left out (D16).)
+- [ ] Done (Built 2026-12-21, phone checks 33, 34, 43 open. Two app exports are read, further ones were left out (D16).)
 
 **Goal:** Beautiful sharing.
 **Tasks:**
@@ -787,7 +780,7 @@ provider table and the comparison run, plan first, then implement one mode at a 
 - DOCX export with the same theme tokens
 - Export in any of the 3 UI languages
 - Optional blocks in every export: macros per portion, diet badges, origin line, "also known as"
-- Import from other recipe apps (F62): Mealie, Tandoor, Paprika and Mela exports read into the normal review flow (nothing saved before confirmation); our own backup keeps its `formatVersion`
+- Import from other recipe apps (F62): their export files are read into the normal review flow (nothing saved before confirmation); our own backup keeps its `formatVersion`
 - Photo credit in every export for photos that are not the user's own (author, license, source; `photoCredit` in `src/features/photos/credit.ts`), as decided in docs/SOURCES.md (Q2)
 
 **Acceptance:** Same recipe exports to all 3 formats; PDF includes cover photo and looks good on print preview.
@@ -1088,7 +1081,7 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 
 ---
 
-### Phase 16: Easier to use (built 2026-12-22, phone check open)
+### Phase 16: Easier to use (built 2026-12-22, phone checks 91 to 112 open)
 
 - [x] 16.1 Two names per dish, both shown, both searchable, the large one is a setting (ADR-0023)
 - [x] 16.2 Ingredients marked in the steps, can be switched off (ADR-0024)
@@ -1109,17 +1102,17 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - **Where secrets live:** only in Supabase Edge Function secrets, never in the app bundle.
 - **Offline-first mindset:** local DB is the truth, sync is secondary.
 - **AI outputs are drafts.** Always validate (Zod) and always let the user confirm.
-- **i18n discipline:** every string through `t()`, every recipe field language-aware. You will catch translation quality issues better than most developers; use that.
+- **i18n discipline:** every string through `t()`, every recipe field language-aware.
 - **Git hygiene with Claude Code:** commit after every working step, small branches, review diffs.
 - **Nutrition values are estimates.** Show the source and completeness; the app informs, it does not give medical or dietary advice.
-- **Data licenses matter.** Nutrition and geography datasets each have their own license (public domain, share-alike, attribution). Record them in `docs/data-sources.md` from the first import.
+- **Data licenses matter.** Nutrition and geography datasets each have their own license (public domain, share-alike, attribution). They are recorded in `docs/SOURCES.md`.
 - **Neutral wording for origins.** Dish families touch national identity; "disputed" and "shared" are valid, honest answers.
 
 ### Can safely ignore (for now)
 - iOS specifics, App Store
 - Kubernetes, microservices, custom servers: Supabase covers it
-- Writing your own ML models: use the Claude API
-- Perfect sync conflict resolution: last-write-wins is fine for one user
+- Writing your own ML models: the providers in ADR-0010 are enough
+- Sync conflicts: nothing is synced today; if it comes, ADR-0007 says how
 - Monetization, subscriptions, ads
 - Performance tuning before you have 500+ recipes
 
@@ -1143,46 +1136,22 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |
 | D13 | TheMealDB: become a supporter for a production key, or use it only during development? | Phase 3b | **Decided 2026-12-07:** become a supporter before daily use, after reading their terms page |
 | D14 | Allow AI-generated step illustrations (labeled, never shown as real photos)? | Phase 3b | **Decided 2026-12-07:** yes, labelled as drawn, through the Phase 3 backend; to be built in Phase 4c on a free provider |
-| D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? Raised by the Norish review | Phase 10 | One person; household sharing stays a parked idea |
-| D16 | Which other recipe apps to import from first (Mealie, Tandoor, Paprika, Mela)? | Phase 7 | Paprika and Mealie exports, the ones with open formats |
-| D17 | Allow a paid fallback (Anthropic) when the free provider fails or is used up? | Phase 4c | No: free only, a clear message instead; switch with `AI_FALLBACK_TO_ANTHROPIC=1` |
+| D15 | Is Ricettario for one person, or shared by a household (shared recipes, one shopping list)? | Phase 10 | One person; household sharing stays a parked idea |
+| D16 | From which other recipe apps can recipes be brought along? | Phase 7 | The two whose export files have an open format; the import screen names them |
+| D17 | Allow a paid fallback (Anthropic) when the free provider fails or is used up? | Phase 4c | **Decided 2026-12-21:** no. Free only, with a clear message; a fallback was not built (ADR-0010) |
 | D18 | Stay private (groups by invitation only), or a public network? | Phase 13 | Groups only |
 | D19 | Who answers reports and is named as responsible for the content? | Phase 13.3 | Nobody yet, so no public feed |
 | D20 | May members of a group edit each other's recipes, or only read and copy? | Phase 13.2 | Read and copy; the author's original is never changed |
 | D21 | May the group also share a home (stock and shopping list)? Replaces D15 when decided | Phase 13.2 | No |
 | D22 | Where are photos stored, and what may it cost per month? | Phase 13 | Supabase, spending cap on |
-| D23 | Which countries get a season calendar first? | Phase 14 | The ten named in 14.3 |
+| D23 | Which countries get a season calendar first? | Phase 14 | **Decided 2026-12-22:** the ten named in 14.3; Poland has no usable source |
 | D24 | `docs/SUGGESTIONS.md` is public with the repository: commit it, or keep it on the Mac only? | Phase 15 | Mac only, not committed |
 
 ---
 
-## Appendix A: `CLAUDE.md` starter
+## Appendix A: Working rules
 
-```markdown
-# CLAUDE.md
-
-## Project
-Recipe archive + home kitchen ERP. Expo (React Native) + TypeScript + Supabase.
-Full plan: docs/PLAN.md. Work only on the phase I name.
-
-## Rules
-- TypeScript strict, no `any`.
-- No hardcoded UI strings. All text via i18next (de, en, it). Add keys to all three files.
-- Never put API keys in the app. AI calls only via Supabase Edge Functions.
-- AI results are drafts validated with Zod and confirmed by the user before saving.
-- Scaling, units, nutrition, diet classification, inventory diff, costs: pure functions with unit tests. AI never produces final numbers.
-- Variants (regional, dietary, personal) are new linked recipes; never modify the original.
-- Recipe card stays simple; educational content (origin, history, dish family) goes one tap deeper.
-- Local SQLite is the source of truth (offline-first).
-- Plan first, wait for approval, then implement. Small commits.
-- Run lint + tests before saying a task is done.
-- Do not use the em dash character in UI copy or docs.
-
-## Commands
-- npm run dev / npm run android / npm run web
-- npm test
-- npm run lint
-```
+The rules for working on this repository are in `CLAUDE.md` in the root folder.
 
 ## Appendix B: WhatsApp export template
 
@@ -1206,8 +1175,8 @@ _Erstellt mit Ricettario_
 (Labels come from i18n, so the same template exports in DE, EN or IT.)
 
 ## Appendix C: i18n conventions
-- Files: `src/i18n/locales/{de,en,it}/{common,recipes,inventory,export}.json`
+- Files: `src/i18n/locales/{de,en,it}/`, one file per area (common, recipes, pantry, discover, atlas, export, guide, help, welcome)
 - Keys in English, dot-separated: `recipes.detail.servings`
 - Use i18next plurals (`_one`, `_other`); Italian and German differ from English in places
 - Units and numbers via `Intl.NumberFormat` (decimal comma in DE/IT)
-- Adding a language later = add one folder + one entry in the language picker
+- Adding a language later: a folder of texts, an entry in the language picker, and names for the library (foods, dishes, places)

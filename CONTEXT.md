@@ -173,12 +173,13 @@ A dictated recipe's value that was not Said. Left out until the user ticks it.
 _Avoid_: Suggestion (those fill fields and are then marked).
 
 **Mode**:
-One kind of request to the single Edge Function (read, compose, translate, dish, themealdb, enrich,
-recognize, optimize, variant, family, dictate_stock, dictate_recipe). Each has a cost in the usage limits.
+One kind of request to the single Edge Function (such as read, compose, translate or receipt; the full
+list is in `src/features/import/ai/quota.ts`). Each has a cost in the usage limits.
 _Avoid_: Endpoint, Function (there is one function).
 
 **Usage cost**:
-The weight a Mode adds to the hourly and daily limits (40 per hour, 150 per day).
+The weight a Mode adds to the hourly and daily limits. Reading recipes, all other AI modes and TheMealDB
+have separate limits (docs/SUPABASE.md).
 _Avoid_: Tokens, Credits.
 
 **AI boundary**:

@@ -1,7 +1,8 @@
 # Maestro flows
 
 End-to-end flows for touch, keyboard and scrolling behaviour that Jest cannot see.
-They target the app id `app.ricettario` and the German UI (the test phone's language).
+They target the app id `app.ricettario` and the German UI (the test phone's language). They have not run on
+a device yet; a Jest test makes sure that the ids they use exist.
 
 Run them against a preview build (bundled JavaScript, no dev launcher):
 
@@ -22,5 +23,6 @@ https://maestro.mobile.dev.
 | `typing.yaml`            | long text in the form fields keeps every character |
 | `shopping-to-stock.yaml` | add to the list, check off, move to the stock      |
 | `discover.yaml`          | atlas, dish page, prefilled new recipe             |
+| `title-suggestions.yaml` | a known dish fills the form as suggestions         |
 
 Flows use `testID`s; when a screen changes, keep its ids or update the flows.

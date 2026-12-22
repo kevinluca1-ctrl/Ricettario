@@ -18,7 +18,7 @@ import { spacing } from '@/theme';
 import { Card, Chip, EmptyState } from '@/ui';
 
 /**
- * Recognise a dish from a photo (docs/PLAN.md 6.4): up to three candidates, the likely
+ * Recognise a dish from a photo (docs/PLAN.md 6.1): up to three candidates, the likely
  * ingredients and only the questions that matter. The user chooses; the result goes to the
  * normal import review or to a TheMealDB search. The photo is sent for this one call and
  * is not kept.

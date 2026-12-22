@@ -47,7 +47,8 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
 - **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
-- **Coming from another app?** Import from Paprika or Mealie.
+- **Coming from another app?** Bring your recipes along from its export file; the screen names the kinds it can read.
+- **As a variant or a translation:** the same ways also fill a variant or a translation of a recipe you already have.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
 - **Write it yourself** with suggestions from 423 known dishes, your own habits and Wikidata.
@@ -55,10 +56,10 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **Everything a recipe needs**
 
 - Ingredients with groups, preparations, optional lines and alternatives, matched to 460 known ingredients
-- Steps with temperature, time, timer and their own photos
+- Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
 - Cuisine, course, tags, difficulty, times, yield, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
-- Variants as linked copies, so the original never changes
+- Variants as linked recipes at the top of the page, so the original never changes
 
 </td>
 <td width="38%" align="center" valign="top">
@@ -248,7 +249,7 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 - **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
 - **Manual backup and restore** as one ZIP with recipes and photos
-- **A guide that takes you by the hand** through your first recipe, your first stock item, shopping and backup, in the real app
+- **A guide that takes you by the hand** in the real app, one small example per chapter, with chapters of their own for the AI
 - **A "?" on every important screen** that explains it in three lines
 - **Guided tour** through all features in twelve short steps, available again in the settings
 - **Light and dark** look, large text and screen reader support
@@ -355,6 +356,7 @@ Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 | [Decision records](docs/adr/README.md) | Why things are the way they are        |
 | [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
 | [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
+| [PRIVACY](docs/PRIVACY.md)             | What leaves the phone, and when        |
 | [CONTEXT](CONTEXT.md)                  | The words used in the project          |
 
 ## Credits

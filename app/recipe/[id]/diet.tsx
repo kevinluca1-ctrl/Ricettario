@@ -22,7 +22,7 @@ import { Card, Chip } from '@/ui';
 const MACROS = ['kcal', 'proteinG', 'carbsG', 'fatG', 'sugarG'] as const;
 
 /**
- * Diet variant (docs/PLAN.md 6.9). The AI proposes substitutions; the app recomputes the
+ * Diet variant (docs/PLAN.md 6.8). The AI proposes substitutions; the app recomputes the
  * nutrition and the diet rule itself and shows before and after. The result is saved as a
  * new linked variant of kind "dietary"; the original is never changed.
  */
