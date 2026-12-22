@@ -2,6 +2,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 
 import type { Language } from '@/i18n/languages';
+import { tidyText } from '@/lib/tidyText';
 
 import { recipes, recipeTranslations } from '../schema/tables';
 import type { AppDb } from '../types';
@@ -62,7 +63,7 @@ export function setOriginalLanguage(db: AppDb, recipeId: string, language: Langu
 /** After an edit the list title follows the new original title; the texts stay as they are. */
 export function refreshTranslatedTitles(db: AppDb, recipeId: string, title: string): void {
   for (const row of listTranslations(db, recipeId)) {
-    const next = row.texts[title] ?? null;
+    const next = row.texts[tidyText(title)] ?? null;
     if (next === row.title) continue;
     db.update(recipeTranslations)
       .set({ title: next })
@@ -84,7 +85,7 @@ export function copyTranslations(
 ): void {
   for (const row of listTranslations(db, fromId)) {
     db.insert(recipeTranslations)
-      .values({ ...row, recipeId: to.id, title: row.texts[to.title] ?? null })
+      .values({ ...row, recipeId: to.id, title: row.texts[tidyText(to.title)] ?? null })
       .run();
   }
 }

@@ -5,6 +5,7 @@ import type { RecipeDetail } from '@/db/repositories/recipes';
 import type { I18nText } from '@/db/schema/types';
 import { normalizeName } from '@/features/suggestions/match';
 import type { Language } from '@/i18n/languages';
+import { tidyText } from '@/lib/tidyText';
 
 export const TEXT_KINDS = [
   'title',
@@ -22,8 +23,17 @@ export type TextKind = (typeof TEXT_KINDS)[number];
 export type RecipeText = { text: string; kind: TextKind };
 export type Translation = Readonly<Record<string, string>>;
 
-const has = (texts: Translation, text: string): boolean =>
-  Object.prototype.hasOwnProperty.call(texts, text) && texts[text]?.trim() !== '';
+/**
+ * Finds the translation of a text. Spaces do not count: a recipe or a translation saved before
+ * extra spaces were taken out still fits its other half.
+ */
+function finder(texts: Translation): (text: string) => string | undefined {
+  const byTidy = new Map(Object.entries(texts).map(([text, value]) => [tidyText(text), value]));
+  return (text) => {
+    const found = byTidy.get(tidyText(text));
+    return found?.trim() ? found : undefined;
+  };
+}
 
 /** Runs `change` over every text of the recipe that can be translated. */
 function mapTexts(
@@ -72,12 +82,14 @@ export function recipeTexts(detail: RecipeDetail): RecipeText[] {
 
 /** Texts the translation does not have yet, e.g. a step added after it was made. */
 export function missingTexts(detail: RecipeDetail, texts: Translation): RecipeText[] {
-  return recipeTexts(detail).filter((item) => !has(texts, item.text));
+  const find = finder(texts);
+  return recipeTexts(detail).filter((item) => find(item.text) === undefined);
 }
 
 /** The recipe as it reads in the other language; a text without a translation stays as it is. */
 export function translateDetail(detail: RecipeDetail, texts: Translation): RecipeDetail {
-  return mapTexts(detail, (text) => (has(texts, text) ? (texts[text] ?? text) : text));
+  const find = finder(texts);
+  return mapTexts(detail, (text) => find(text) ?? text);
 }
 
 type Food = { id: string; names: I18nText };

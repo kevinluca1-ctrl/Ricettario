@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`knows for every text column named like a text whether it is tidied 1`] = `
+[
+  "diet_definitions.names",
+  "diet_definitions.description_i18n",
+  "dishes.names",
+  "places.names",
+  "places.description_i18n",
+  "recipe_steps.science_note",
+  "themes.names",
+  "themes.description_i18n",
+  "trash_items.title",
+]
+`;
