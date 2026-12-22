@@ -294,6 +294,7 @@
     }
   },
   "stores": {
+    "add": "Add a shop",
     "edit": "Edit shop",
     "name": "Name",
     "taken": "There is already a shop with this name.",

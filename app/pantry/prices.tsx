@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
+  addStore,
   listPriceRecords,
   listStores,
   moveStore,
@@ -42,6 +43,7 @@ export default function PricesScreen() {
   const { unitLabel } = useRecipeFormat();
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [addingStore, setAddingStore] = useState(false);
   const editingStore = stores.find((store) => store.id === editing);
   const muted = { color: theme.colors.onSurfaceVariant };
 
@@ -194,10 +196,28 @@ export default function PricesScreen() {
               testID={`prices-store-${store.id}`}
             />
           ))}
+          <ListRow
+            divider={stores.length > 0}
+            icon="plus"
+            title={t('stores.add')}
+            onPress={() => setAddingStore(true)}
+            testID="store-add"
+          />
         </CardGroup>
         <Text variant="bodySmall" style={muted}>
           {t('prices.storesHint')}
         </Text>
+        {addingStore ? (
+          <StoreDialog
+            store={null}
+            all={stores}
+            onCancel={() => setAddingStore(false)}
+            onSave={({ name, kind, isFavorite }) => {
+              updateStore(db, addStore(db, name, kind), { isFavorite });
+              setAddingStore(false);
+            }}
+          />
+        ) : null}
         {editingStore ? (
           <StoreDialog
             key={editingStore.id}

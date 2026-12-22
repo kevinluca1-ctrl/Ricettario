@@ -82,6 +82,33 @@ describe('prices screen', () => {
     expect(listInventory(db)[0]?.storeId).toBeNull();
   });
 
+  it('adds a shop of the user from the list, and refuses a name twice', async () => {
+    await open(db);
+    await press('store-add');
+    expect(screen.queryByTestId('store-delete')).toBeNull();
+    const [known] = listStores(db);
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('store-name'), known!.name.toLowerCase());
+    });
+    await press('store-save');
+    expect(screen.getByTestId('store-dialog')).toBeTruthy();
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('store-name'), 'Hofladen Weber');
+    });
+    await press('store-kind-market');
+    await act(async () => {
+      fireEvent(screen.getByTestId('store-favorite'), 'valueChange', true);
+    });
+    await press('store-save');
+    expect(screen.queryByTestId('store-dialog')).toBeNull();
+    expect(listStores(db).find((store) => store.name === 'Hofladen Weber')).toMatchObject({
+      kind: 'market',
+      isFavorite: true,
+      isHidden: false,
+      isSeeded: false,
+    });
+  });
+
   it('hides a store so it is no longer offered', async () => {
     await open(db);
     const first = listStores(db)[0]!;

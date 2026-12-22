@@ -294,6 +294,7 @@
     }
   },
   "stores": {
+    "add": "Aggiungi un negozio",
     "edit": "Modifica negozio",
     "name": "Nome",
     "taken": "Esiste già un negozio con questo nome.",

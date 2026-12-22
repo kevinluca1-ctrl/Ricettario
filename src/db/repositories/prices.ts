@@ -152,7 +152,7 @@ export function moveStore(db: AppDb, id: string, by: -1 | 1): void {
 }
 
 /** True when another store already has this name. */
-export function storeNameTaken(all: readonly StoreRow[], id: string, name: string): boolean {
+export function storeNameTaken(all: readonly StoreRow[], id: string | null, name: string): boolean {
   return all.some((store) => store.id !== id && fold(store.name) === fold(name.trim()));
 }
 

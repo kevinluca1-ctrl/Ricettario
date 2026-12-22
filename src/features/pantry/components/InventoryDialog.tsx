@@ -6,11 +6,12 @@ import { Button, Dialog, HelperText, Portal, Switch, Text, useTheme } from 'reac
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
-import { useCatalogQuery } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients, matchIngredients } from '@/db/repositories/ingredients';
 import { foodResolver } from '@/db/repositories/spellings';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import type { InventoryInput, InventoryRow } from '@/db/repositories/pantry';
+import { listStores, type StoreRow } from '@/db/repositories/prices';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
@@ -18,6 +19,7 @@ import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
+import { StorePicker, type StoreChoice } from '@/features/pantry/components/StorePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
 import { usePlaces, type Places } from '@/features/pantry/usePlaces';
 
@@ -36,7 +38,8 @@ type Props = {
   /** Household items (not food) are tracked: offers the switch to mark an item as one. */
   householdOn?: boolean;
   onDismiss: () => void;
-  onSave: (input: InventoryInput) => void;
+  /** The shop comes separately: a typed name becomes a new shop only on saving. */
+  onSave: (input: InventoryInput, store: StoreChoice) => void;
   onDelete?: () => void;
 };
 
@@ -44,6 +47,7 @@ export function InventoryDialog(props: Props) {
   const all = useCatalogQuery('ingredients', listIngredients);
   const resolve = useCatalogQuery('foodResolver', foodResolver);
   const places = usePlaces();
+  const stores = useDbQuery((db) => listStores(db, { includeHidden: true }));
   const { item } = props;
   if (item === undefined) return null;
   return (
@@ -54,6 +58,7 @@ export function InventoryDialog(props: Props) {
       all={all}
       resolve={resolve}
       places={places}
+      stores={stores.filter((store) => !store.isHidden || store.id === item?.storeId)}
     />
   );
 }
@@ -68,11 +73,13 @@ function Content({
   all,
   resolve,
   places,
+  stores,
 }: Props & {
   item: InventoryRow | null;
   all: ReturnType<typeof listIngredients>;
   resolve: FoodResolver;
   places: Places;
+  stores: readonly StoreRow[];
 }) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
@@ -88,6 +95,10 @@ function Content({
   const [price, setPrice] = useState(
     item?.priceCents == null ? '' : numberToInput(item.priceCents / 100, language),
   );
+  const [store, setStore] = useState<StoreChoice>({
+    storeId: item?.storeId ?? null,
+    newName: null,
+  });
   const [isHousehold, setIsHousehold] = useState(item?.kind === 'household');
   const [suggest, setSuggest] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -104,17 +115,20 @@ function Content({
   const save = () => {
     setSubmitted(true);
     if (name.trim() === '' || !parsed.ok || dateBad || priceBad) return;
-    onSave({
-      name,
-      ingredientId: isHousehold ? null : linkedId,
-      quantity: parsed.value,
-      unit: parsed.value === null ? null : unit,
-      location: where.location,
-      placeId: where.placeId,
-      expiresOn: expires.trim() === '' ? null : expires.trim(),
-      priceCents: priceCents ?? null,
-      kind: isHousehold ? 'household' : 'food',
-    });
+    onSave(
+      {
+        name,
+        ingredientId: isHousehold ? null : linkedId,
+        quantity: parsed.value,
+        unit: parsed.value === null ? null : unit,
+        location: where.location,
+        placeId: where.placeId,
+        expiresOn: expires.trim() === '' ? null : expires.trim(),
+        priceCents: priceCents ?? null,
+        kind: isHousehold ? 'household' : 'food',
+      },
+      store,
+    );
   };
 
   return (
@@ -201,6 +215,8 @@ function Content({
               onChangeText={setPrice}
             />
             {priceBad ? <HelperText type="error">{t('bought.invalidPrice')}</HelperText> : null}
+
+            <StorePicker stores={stores} value={store} onChange={setStore} testID="pantry-store" />
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>

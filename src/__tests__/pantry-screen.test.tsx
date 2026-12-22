@@ -91,6 +91,29 @@ describe('pantry screens', () => {
     expect(screen.getByTestId('stock-section-pantry')).toBeTruthy();
   });
 
+  it('notes the shop of something typed in, also a new one, and shows it when editing', async () => {
+    await wrap(db, <PantryScreen />);
+    await press('stock-add-menu');
+    await press('stock-add');
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('pantry-name'), 'Honey');
+    });
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('pantry-store-text'), 'Hofladen Weber');
+    });
+    await press('pantry-save');
+    const shop = listStores(db).find((store) => store.name === 'Hofladen Weber');
+    const [item] = listInventory(db);
+    expect(shop).toBeTruthy();
+    expect(item?.storeId).toBe(shop!.id);
+
+    await press(`stock-${item!.id}`);
+    expect(screen.getByTestId('pantry-store-text').props.value).toBe('Hofladen Weber');
+    await press(`pantry-store-chip-${shop!.id}`);
+    await press('pantry-save');
+    expect(listInventory(db)[0]?.storeId).toBeNull();
+  });
+
   it('refuses a date that is not yyyy-mm-dd', async () => {
     await wrap(db, <PantryScreen />);
     await press('stock-add-menu');

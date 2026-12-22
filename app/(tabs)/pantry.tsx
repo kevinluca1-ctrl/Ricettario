@@ -462,7 +462,9 @@ export default function PantryScreen() {
         defaultPlaceId={placeId}
         householdOn={householdOn}
         onDismiss={() => setEditing(undefined)}
-        onSave={(entered) => {
+        onSave={(typed, store) => {
+          const storeId = store.newName ? addStore(db, store.newName) : store.storeId;
+          const entered = { ...typed, storeId };
           // A food the list does not have becomes an ingredient of the user's own (ADR-0016).
           const input =
             entered.kind === 'household' || entered.ingredientId

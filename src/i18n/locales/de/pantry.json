@@ -294,6 +294,7 @@
     }
   },
   "stores": {
+    "add": "Laden hinzufügen",
     "edit": "Laden bearbeiten",
     "name": "Name",
     "taken": "Diesen Laden gibt es schon.",
