@@ -37,5 +37,8 @@ it('switches the UI language and persists the choice', async () => {
   expect(await AsyncStorage.getItem(SETTING_KEYS.uiLanguage)).toBe('it');
   // At the very bottom, in the chosen language.
   expect(screen.getByTestId('settings-dedication')).toHaveTextContent(/Per mia madre Sabrina/);
+  expect(screen.getByTestId('settings-copyright')).toHaveTextContent(
+    '© KEVIN L. FULKS-ANGIUS · 2026',
+  );
   expect(screen.getByTestId('settings-tour')).toBeTruthy();
 });

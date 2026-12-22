@@ -239,6 +239,13 @@ export default function SettingsScreen() {
             {t('settings.about.dedicationBody')}
           </Text>
         </View>
+        <Text
+          variant="bodySmall"
+          style={[styles.center, { color: theme.colors.onSurfaceVariant }]}
+          testID="settings-copyright"
+        >
+          {COPYRIGHT}
+        </Text>
       </ScrollView>
       <ChoiceSheet
         visible={sheet === 'language'}
@@ -267,6 +274,9 @@ export default function SettingsScreen() {
     </>
   );
 }
+
+/** A name and a year: the same in every language. */
+const COPYRIGHT = '© KEVIN L. FULKS-ANGIUS · 2026';
 
 const styles = StyleSheet.create({
   container: { padding: spacing.md, gap: 20, paddingBottom: spacing.xl },
