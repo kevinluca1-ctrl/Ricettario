@@ -4,11 +4,11 @@ What only a real phone can show. Everything else is covered by the automatic che
 change, because other documents and the code point to them. Settings and buttons are partly named in German,
 the language of the test phone.
 
-## State on 2026-12-22
+## State on 2026-12-23
 
 | Checks                  | State                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 132               | **Open.** Start with 118 to 124                                                     |
+| 88 to 137               | **Open.** Start with 118 to 124                                                     |
 | 63 to 87                | Passed                                                                              |
 | 1, 2, 12, 30            | Passed                                                                              |
 | the others from 3 to 62 | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
@@ -215,6 +215,18 @@ A bug found here gets a regression test before the fix.
 | 131 | Back gesture             | Go back from every kind of page and sheet with the gesture: always one step, never out of the app by surprise.                                                                 |
 | 132 | Other recipe apps        | Import a real export file with photos. A file that is no export gives a clear message.                                                                                         |
 
+## Who may use the AI (Phase 18)
+
+These need the new table, your own account in it, and the new function (docs/SUPABASE.md, steps 3, 4 and 6).
+
+| #   | Check                    | Steps and expected result                                                                                                                                                                                             |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 133 | Your account             | Settings, Account and AI: "KI freigeschaltet". Read a receipt and write a recipe with the AI: both work.                                                                                                              |
+| 134 | A new account            | Sign in on another phone with an address that is not approved: "KI nur mit Einladung" in the settings, in "Neues Rezept" and in "Kassenbon importieren", the buttons are grey. The guide has no lessons about the AI. |
+| 135 | TheMealDB without the AI | With the same account, "Erprobtes Rezept suchen": it finds recipes and saves one.                                                                                                                                     |
+| 136 | Approve it               | Add the account in Supabase, then open a page with the AI again: it works, without signing in again.                                                                                                                  |
+| 137 | The old app              | The app from before this change, with an address that is not approved: the AI says that it is busy, nothing crashes.                                                                                                  |
+
 ## Still to judge
 
 - Handwriting: two family recipes, one German and one Italian, and the ten inputs of Phase 3 (a link, a PDF, a
@@ -222,6 +234,5 @@ A bug found here gets a regression test before the fix.
   meal). The questions must only show real uncertainties.
 - Step images: are they useful, or only for some kinds of step? Is the label "AI image, not a real photo" clear?
 - Free provider: which modes are clearly worse than on Anthropic (checks 21 to 23)?
-- Limits: are they right for the family (docs/SUPABASE.md, Costs and limits)?
 - Food safety: the table (`src/features/optimize/foodSafety.ts`) works by keywords in three languages and
   will not know every dish. Which foods are missing?

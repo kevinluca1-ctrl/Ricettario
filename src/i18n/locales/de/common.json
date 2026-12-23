@@ -66,7 +66,7 @@
       "suggestions": "Online-Vorschläge",
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts.",
       "aiOnImport": "KI-Angaben beim Import",
-      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Das nutzt einen Teil deines KI-Kontingents.",
+      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Nur, wenn die KI für dich offen ist.",
       "speechService": "Sprachdienst des Handys",
       "speechServiceDescription": "Beim Diktieren, wenn das Handy die Sprache nicht selbst erkennen kann. Der Dienst kann den Ton an seinen Anbieter senden."
     },

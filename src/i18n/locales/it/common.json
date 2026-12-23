@@ -66,7 +66,7 @@
       "suggestions": "Suggerimenti online",
       "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
       "aiOnImport": "Dettagli IA all'importazione",
-      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Usa parte della tua quota IA.",
+      "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Solo se l'IA è aperta per te.",
       "speechService": "Servizio vocale del telefono",
       "speechServiceDescription": "Per dettare quando il telefono non riconosce la lingua da solo. Il servizio può inviare l'audio al suo fornitore."
     },

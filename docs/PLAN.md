@@ -1108,6 +1108,12 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 17.6 Stress test with 3,300 recipes; backups photo by photo (ADR-0032); limits for sharing very many
 - [ ] 17.7 The first release, v1.0.0 (docs/RELEASING.md)
 
+### Phase 18: Who may use the AI (18.1 built 2026-12-23, phone checks 133 to 137 open)
+
+- [x] 18.1 The AI is open to accounts the owner approves, without limits; everybody else reads that it comes
+      later (ADR-0033)
+- [ ] 18.2 A way to open the AI for the public without the owner paying for it (not approved, needs its own plan)
+
 ## 10. What you need to know (and what you can ignore)
 
 ### Need to know
@@ -1126,7 +1132,7 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - Kubernetes, microservices, custom servers: Supabase covers it
 - Writing your own ML models: the providers in ADR-0010 are enough
 - Sync conflicts: nothing is synced today; if it comes, ADR-0007 says how
-- Monetization, subscriptions, ads
+- Ads
 - Performance tuning before you have 500+ recipes
 
 ---

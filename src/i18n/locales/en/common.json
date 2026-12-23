@@ -66,7 +66,7 @@
       "suggestions": "Online suggestions",
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
       "aiOnImport": "AI details on import",
-      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance.",
+      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. Only if the AI is open for you.",
       "speechService": "The phone's speech service",
       "speechServiceDescription": "For dictating when the phone cannot recognize the language itself. The service may send the audio to its provider."
     },

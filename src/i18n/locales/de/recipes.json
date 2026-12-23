@@ -590,7 +590,7 @@
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
       "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
       "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
-      "ai_limit": "Dein KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
+      "ai_limit": "Das KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
       "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
       "ai_nothing_seen": "Auf den Fotos ist kein Essen zu erkennen. Versuche es mit mehr Licht oder näher dran.",
       "ai_not_known": "Dazu weiß die KI nichts Verlässliches.",

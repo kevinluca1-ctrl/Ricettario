@@ -590,7 +590,7 @@
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
       "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
       "ai_not_a_dish": "Non sembra il nome di un piatto.",
-      "ai_limit": "Hai esaurito per ora la quota IA. Torna disponibile al più tardi entro un giorno.",
+      "ai_limit": "Per ora la quota IA è esaurita. Torna disponibile al più tardi entro un giorno.",
       "ai_not_a_receipt": "Non sembra uno scontrino.",
       "ai_nothing_seen": "Nelle foto non si riconosce cibo. Prova con più luce o più da vicino.",
       "ai_not_known": "L'IA non ha informazioni affidabili su questo.",
