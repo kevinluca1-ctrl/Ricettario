@@ -6,8 +6,8 @@ import { StyleSheet } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useAccount } from '@/features/account/useAccount';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { useAiAccess } from '@/features/account/useAiAccess';
+import { AiHint } from '@/features/import/components/AiHint';
 import { suggestIdeasWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Ideas } from '@/features/import/ai/ideas';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -28,7 +28,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
   const { t: tr } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [ideas, setIdeas] = useState<Idea[]>([]);
@@ -53,10 +53,10 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
     setSeen((before) => [...answer.data.map((idea) => idea.name), ...before]);
   };
 
-  if (email === null) {
+  if (blocked !== null) {
     return (
       <Card testID="ideas-card">
-        <SignInHint inCard testID="ideas-sign-in" />
+        <AiHint inCard blocked={blocked} testID="ideas-sign-in" />
       </Card>
     );
   }

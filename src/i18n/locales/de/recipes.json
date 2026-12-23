@@ -594,7 +594,8 @@
       "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
       "ai_nothing_seen": "Auf den Fotos ist kein Essen zu erkennen. Versuche es mit mehr Licht oder näher dran.",
       "ai_not_known": "Dazu weiß die KI nichts Verlässliches.",
-      "ai_writing": "Diesmal kein sauberes Bild: In allen war Schrift. Versuche es noch einmal."
+      "ai_writing": "Diesmal kein sauberes Bild: In allen war Schrift. Versuche es noch einmal.",
+      "ai_no_access": "Die KI ist im Moment nur für eingeladene Konten offen."
     },
     "questions": {
       "intro_one": "Eine Sache zu prüfen. Du kannst sie auch überspringen und später ändern.",
@@ -793,7 +794,7 @@
     "menu": "Schrittbilder mit KI",
     "title": "Schrittbilder",
     "body": "Die KI erstellt pro Schritt ein Bild. Jedes Bild wird zuerst auf Buchstaben und Zahlen geprüft und ist ein Entwurf: Du behältst es oder verwirfst es. Behaltene Bilder sind immer als KI-Bild gekennzeichnet.",
-    "costNote": "Jedes Bild zählt {{cost}} auf dein KI-Limit und nutzt ein kostenloses Tageskontingent.",
+    "costNote": "Die Bilder nutzen ein kostenloses Tageskontingent, das sich alle teilen.",
     "drawAll": "Bilder für alle Schritte erstellen ({{count}})",
     "draw": "Bild erstellen",
     "drawAgain": "Neu erstellen",

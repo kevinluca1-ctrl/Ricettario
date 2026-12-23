@@ -264,7 +264,7 @@ export function RecipeForm({
           onRemoveAll={suggestions.removeAll}
           fill={
             // Once the AI had nothing to add, asking again would only repeat that.
-            filler.signedIn &&
+            filler.open &&
             !aiPaused &&
             title.trim().length > 2 &&
             missing.length > 0 &&

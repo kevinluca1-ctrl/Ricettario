@@ -12,7 +12,7 @@
     "newRecipe": {
       "title": "New recipe",
       "a": "\"Write it yourself\" opens an empty page. That always works, even offline.",
-      "b": "Enter a name and let the AI write a draft. You need to be signed in for that.",
+      "b": "Enter a name and let the AI write a draft. You need an invited account for that.",
       "c": "Already have the recipe? Use a link, a photo, a file or say it."
     },
     "form": {
@@ -179,7 +179,7 @@
     },
     "online": {
       "title": "Account and AI",
-      "a": "Almost everything works without an account. It is only needed for the AI and TheMealDB.",
+      "a": "Almost everything works without an account. It is only needed for TheMealDB and the AI. The AI is only open to invited accounts for now.",
       "b": "Enter your email address. You get a link and need no password.",
       "c": "You always check what the AI suggests before it is saved."
     },

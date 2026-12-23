@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { useCatalogQuery, useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listDishes, listHabitRows } from '@/db/repositories/dishes';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
@@ -150,6 +151,7 @@ export default function ImportRecipeScreen() {
   const db = useDb();
   const mutate = useDbMutation();
   const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { aiOnImport } = usePreferences();
   const [useCover, setUseCover] = useState(false);
   const [useStepPhotos, setUseStepPhotos] = useState(false);
@@ -300,7 +302,7 @@ export default function ImportRecipeScreen() {
     // TheMealDB is the source; the AI only fills what it leaves empty (themes, history, times).
     // The setting can switch this off: the plain recipe then goes on, and the recipe menu can
     // fill the gaps later.
-    if (!aiOnImport) {
+    if (!aiOnImport || blocked !== null) {
       proceed(mapped);
       return;
     }
@@ -668,7 +670,6 @@ export default function ImportRecipeScreen() {
     );
   }
   if (stage.step === 'link') {
-    const signedIn = email !== null;
     const openSettings = () => router.push('/settings/online');
     /** By hand: the empty form, or the translation screen with its empty fields. */
     const write = () =>
@@ -693,7 +694,7 @@ export default function ImportRecipeScreen() {
           wishes={wishes}
           onWishesChange={setWishes}
           profile={profile}
-          signedIn={signedIn}
+          blocked={blocked}
           busy={writing.busy}
           error={writing.error}
           onWrite={() => void writeDraft()}
@@ -708,7 +709,7 @@ export default function ImportRecipeScreen() {
         <ImportMealSection
           initialQuery={mealQuery}
           loading={mealState.loading}
-          signedIn={signedIn}
+          signedIn={email !== null}
           results={meals?.map(summaryOf) ?? null}
           error={mealState.error}
           onSearch={(query) => void findMeals(query)}
@@ -721,7 +722,7 @@ export default function ImportRecipeScreen() {
         <DictateSection
           text={spoken}
           onTextChange={setSpoken}
-          signedIn={signedIn}
+          blocked={blocked}
           busy={writing.busy}
           error={writing.error}
           onRead={() => void readSpoken()}
@@ -737,7 +738,7 @@ export default function ImportRecipeScreen() {
           loading={stage.loading}
           error={stage.error}
           pageText={stage.pageText}
-          signedIn={signedIn}
+          blocked={blocked}
           onRead={(text) => void read(text)}
           onReadWithAi={(text, pasted) => void readAi(text, pasted)}
           onOpenSettings={openSettings}
@@ -750,7 +751,7 @@ export default function ImportRecipeScreen() {
           documentName={document?.name ?? null}
           busy={picker.importing > 0}
           loading={stage.loading}
-          signedIn={signedIn}
+          blocked={blocked}
           problem={fileProblem ?? picker.error}
           error={stage.error}
           onCamera={() => void picker.fromCamera()}

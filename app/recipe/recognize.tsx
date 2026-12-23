@@ -4,8 +4,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { SignInHint } from '@/features/import/components/SignInHint';
-import { useAccount } from '@/features/account/useAccount';
+import { AiHint } from '@/features/import/components/AiHint';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { recognizeDishWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Recognition } from '@/features/import/ai/recognize';
 import { parseDraft } from '@/features/import/draft';
@@ -28,7 +28,7 @@ export default function RecognizeScreen() {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   // A variant that starts from a photo stays one on the way back.
   const target = useLocalSearchParams<TargetParams>();
   const [busy, setBusy] = useState(false);
@@ -103,11 +103,11 @@ export default function RecognizeScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       {result ? null : (
         <EmptyState icon="camera-iris" title={t('recognize.entry')} body={t('recognize.body')}>
-          {email === null ? <SignInHint testID="recognize-sign-in" /> : null}
+          <AiHint blocked={blocked} testID="recognize-sign-in" />
           <Button
             mode="contained"
             icon="camera-outline"
-            disabled={busy || email === null}
+            disabled={busy || blocked !== null}
             onPress={() => void picker.fromCamera()}
             testID="recognize-camera"
           >
@@ -116,7 +116,7 @@ export default function RecognizeScreen() {
           <Button
             mode="outlined"
             icon="image-multiple-outline"
-            disabled={busy || email === null}
+            disabled={busy || blocked !== null}
             onPress={() => void picker.fromGallery()}
             testID="recognize-gallery"
           >

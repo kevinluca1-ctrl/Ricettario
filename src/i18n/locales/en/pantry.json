@@ -327,7 +327,7 @@
     "unnamed_other": "{{count}} new names are missing in other languages",
     "translateNow": "Add them",
     "intro": "Ingredients the app's list did not have. The AI translates missing names by itself; tap an ingredient to change it.",
-    "introByHand": "Ingredients the app's list did not have. Tap an ingredient to add its name in the other languages. With an account the AI does this for you.",
+    "introByHand": "Ingredients the app's list did not have. Tap an ingredient to add its name in the other languages. If the AI is open for you, it does this for you.",
     "missing": "Still missing: {{list}}",
     "emptyTitle": "No own ingredients yet",
     "emptyBody": "When a recipe names an ingredient the app does not know, it appears here.",

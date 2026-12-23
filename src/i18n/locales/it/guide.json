@@ -80,7 +80,7 @@
       "title": "Fatti scrivere una ricetta",
       "about": "Con la zuppa di pomodoro: basta il nome",
       "steps": {
-        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "signIn": "Per l'IA serve un account invitato. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
         "plus": "L'IA ci scrive una zuppa di pomodoro. Tocca il grande più in basso a destra.",
         "dish": "Scrivi \"Zuppa di pomodoro\" nel campo \"$t(recipes:start.name)\".",
         "draft": "Tocca \"$t(recipes:start.draft.title)\".",
@@ -93,7 +93,7 @@
       "title": "Fai leggere un testo",
       "about": "Con l'insalata di cetrioli: dal testo alla ricetta",
       "steps": {
-        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "signIn": "Per l'IA serve un account invitato. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
         "plus": "Trasformiamo un testo copiato in una ricetta. Tocca il grande più in basso a destra.",
         "link": "Tocca \"$t(recipes:start.link.title)\".",
         "paste": "Qui di solito incolli un testo copiato. Per oggi ne abbiamo preparato uno.",
@@ -107,7 +107,7 @@
       "title": "Fai completare i dettagli",
       "about": "Con le uova strapazzate: cucina, portata e tempi",
       "steps": {
-        "signIn": "Per l'IA serve un account gratuito. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
+        "signIn": "Per l'IA serve un account invitato. Apri \"$t(common:tabs.settings)\", poi \"$t(common:settings.sections.online.title)\", e accedi.",
         "open": "Tocca una ricetta a cui mancano dettagli, per esempio le tue uova strapazzate.",
         "menu": "Tocca i tre puntini in alto a destra.",
         "fill": "Tocca \"$t(recipes:fillAi.menu)\" e aspetta un momento. Se la riga manca, la ricetta è già completa: scegline un'altra."
@@ -120,7 +120,7 @@
     "basics": "Le basi",
     "basicsHint": "Senza account e senza IA. Durante queste attività l'app non fa proposte con l'IA.",
     "ai": "Con l'IA",
-    "aiHint": "Per queste devi aver fatto l'accesso. Ogni attività usa un po' del tuo limite giornaliero per l'IA."
+    "aiHint": "Per queste devi accedere con un account invitato."
   },
   "example": {
     "insert": "Inserisci l'esempio",

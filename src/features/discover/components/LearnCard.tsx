@@ -12,7 +12,7 @@ import {
   learnCardId,
   saveLearnCard,
 } from '@/db/repositories/discover';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { openAccount } from '@/features/import/components/SignInHint';
 import { writeLearnCardWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { LearnSubject } from '@/features/import/ai/learn';
@@ -37,7 +37,7 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const id = learnCardId(subject, refId, language);
   const card = useDbQuery(useCallback((d) => getLearnCard(d, id), [id]));
   const [busy, setBusy] = useState(false);
@@ -99,7 +99,7 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
             {t('learn.empty')}
           </Text>
           <View style={styles.buttons}>
-            {email === null ? (
+            {blocked === 'ai_sign_in' ? (
               <Button
                 mode="contained-tonal"
                 icon="account-circle-outline"
@@ -108,7 +108,7 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
               >
                 {tc('signIn.title')}
               </Button>
-            ) : (
+            ) : blocked === null ? (
               <Button
                 mode="contained-tonal"
                 icon="creation-outline"
@@ -119,7 +119,7 @@ export function LearnCard({ subject, refId, name, context = '' }: Props) {
               >
                 {busy ? t('learn.working') : t('learn.write')}
               </Button>
-            )}
+            ) : null}
             <Button
               icon="pencil-outline"
               onPress={() => setDraft({ text: '', sources: '', reviewed: false, fromAi: false })}

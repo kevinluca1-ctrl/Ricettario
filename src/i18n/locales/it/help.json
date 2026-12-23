@@ -12,7 +12,7 @@
     "newRecipe": {
       "title": "Nuova ricetta",
       "a": "\"Scrivila tu\" apre una pagina vuota. Funziona sempre, anche offline.",
-      "b": "Inserisci un nome e lascia che l'IA scriva una bozza. Serve l'accesso.",
+      "b": "Inserisci un nome e lascia che l'IA scriva una bozza. Serve un account invitato.",
       "c": "Hai già la ricetta? Usa un link, una foto, un file o dettala."
     },
     "form": {
@@ -179,7 +179,7 @@
     },
     "online": {
       "title": "Account e IA",
-      "a": "Quasi tutto funziona senza account. Serve solo per l'IA e TheMealDB.",
+      "a": "Quasi tutto funziona senza account. Serve solo per TheMealDB e l'IA. Per ora l'IA è aperta solo agli account invitati.",
       "b": "Inserisci la tua email. Ricevi un link e non serve password.",
       "c": "Controlli sempre tu ciò che propone l'IA prima di salvarlo."
     },

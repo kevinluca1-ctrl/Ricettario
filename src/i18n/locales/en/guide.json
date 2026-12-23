@@ -80,7 +80,7 @@
       "title": "Have a recipe written",
       "about": "With tomato soup: the name is enough",
       "steps": {
-        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "signIn": "The AI needs an invited account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
         "plus": "The AI will write us a tomato soup. Tap the big plus at the bottom right.",
         "dish": "Type \"Tomato soup\" into the field \"$t(recipes:start.name)\".",
         "draft": "Tap \"$t(recipes:start.draft.title)\".",
@@ -93,7 +93,7 @@
       "title": "Have a text read",
       "about": "With cucumber salad: text becomes a recipe",
       "steps": {
-        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "signIn": "The AI needs an invited account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
         "plus": "Let's turn a copied text into a recipe. Tap the big plus at the bottom right.",
         "link": "Tap \"$t(recipes:start.link.title)\".",
         "paste": "This is where you paste a text you copied. For today we have prepared one.",
@@ -107,7 +107,7 @@
       "title": "Have details filled in",
       "about": "With scrambled eggs: cuisine, course and times",
       "steps": {
-        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "signIn": "The AI needs an invited account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
         "open": "Tap a recipe that still lacks details, for example your scrambled eggs.",
         "menu": "Tap the three dots at the top right.",
         "fill": "Tap \"$t(recipes:fillAi.menu)\" and wait a moment. If the line is missing, the recipe is complete already: pick another one."
@@ -120,7 +120,7 @@
     "basics": "The basics",
     "basicsHint": "No account and no AI needed. While one of these tasks is running, the app makes no AI suggestions.",
     "ai": "With AI",
-    "aiHint": "You need to be signed in for these. Each task uses a little of your daily AI limit."
+    "aiHint": "You need to be signed in with an invited account for these."
   },
   "example": {
     "insert": "Insert the example",

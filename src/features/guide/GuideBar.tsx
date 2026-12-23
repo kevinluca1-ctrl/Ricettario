@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/theme';
 
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { useKeyboardHeight } from '@/ui';
 
 import { AI_IDS, chapterOf, currentStep, nextChapter, onRecipe, type ChapterId } from './chapters';
@@ -35,7 +35,7 @@ function Bar({ chapter }: { chapter: ChapterId }) {
   const path = usePathname();
   const guide = useGuide();
   const { counts, done, finish } = useGuideProgress();
-  const { configured, email } = useAccount();
+  const { configured, blocked } = useAiAccess();
   const { icon, steps } = chapterOf(chapter);
   // Behind an open window the bar is not seen: the hint stands in the window then.
   const keyboard = useKeyboardHeight();
@@ -51,7 +51,7 @@ function Bar({ chapter }: { chapter: ChapterId }) {
     ...counts,
     base: base ?? counts,
     skipped: guide.skipped,
-    signedIn: email !== null,
+    signedIn: blocked !== 'ai_sign_in',
     path,
   });
   const finished = guide.finished || (base !== null && index === steps.length);
@@ -65,7 +65,11 @@ function Bar({ chapter }: { chapter: ChapterId }) {
   }, [finished, guide.finished, finish, chapter]);
 
   const next = finished
-    ? nextChapter(chapter, [...done, chapter, ...(configured ? [] : AI_IDS)])
+    ? nextChapter(chapter, [
+        ...done,
+        chapter,
+        ...(configured && blocked !== 'ai_no_access' ? [] : AI_IDS),
+      ])
     : null;
   const ink = { color: theme.colors.onTertiaryContainer };
   // A step that is done on another screen: there is a way to get there.

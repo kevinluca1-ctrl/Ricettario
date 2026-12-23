@@ -72,7 +72,7 @@
     },
     "account": {
       "title": "Account (facoltativo)",
-      "description": "Serve solo per leggere le ricette con l'IA e per TheMealDB. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password. Un nuovo indirizzo ottiene automaticamente un account.",
+      "description": "Serve solo per TheMealDB e per l'IA, che per ora è aperta solo agli account invitati. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password. Un nuovo indirizzo ottiene automaticamente un account.",
       "email": "Indirizzo email",
       "send": "Invia il link di accesso",
       "sent": "Link inviato. Aprilo su questo telefono oppure scrivi qui sotto il codice dell'email.",
@@ -88,7 +88,9 @@
       },
       "code": "Codice dell'email",
       "codeWrong": "Il codice è errato o scaduto. Richiedine uno nuovo.",
-      "verify": "Accedi con il codice"
+      "verify": "Accedi con il codice",
+      "aiOpen": "IA attiva per te",
+      "aiOpenHint": "Puoi usare tutte le funzioni IA."
     },
     "photos": {
       "summary": "{{total}} foto. In attesa dell'anteprima per l'elenco: {{pending}}. File anteprima mancante: {{thumbs}}. File foto mancante: {{photos}}.",
@@ -224,11 +226,11 @@
     },
     "account": {
       "title": "Accesso (facoltativo)",
-      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email e un conteggio delle chiamate IA (tipo e ora, nessun contenuto)."
+      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email, un conteggio delle chiamate IA (tipo e ora, nessun contenuto) e se l'IA è aperta per te."
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso e l'IA è aperta per te, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
     },
     "speech": {
       "title": "Dettatura",
@@ -400,7 +402,7 @@
   },
   "signIn": {
     "title": "Accedi gratis",
-    "body": "Serve per l'IA e la ricerca in TheMealDB. Solo il tuo indirizzo e-mail, senza password."
+    "body": "Serve per la ricerca in TheMealDB e per l'IA, per ora solo su invito. Solo il tuo indirizzo e-mail, senza password."
   },
   "update": {
     "available": "È arrivata la versione {{version}}",
@@ -423,5 +425,9 @@
     "loading": "Download: {{percent}} %",
     "cancel": "Annulla",
     "failed": "Non ha funzionato. Riprova o scarica il file da GitHub."
+  },
+  "aiAccess": {
+    "title": "IA solo su invito",
+    "body": "Per ora l'IA è aperta solo agli account invitati, per tutti gli altri arriverà più avanti. Ricette, dispensa e spesa funzionano anche senza."
   }
 }

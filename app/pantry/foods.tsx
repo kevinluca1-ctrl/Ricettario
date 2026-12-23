@@ -11,7 +11,7 @@ import {
   updateOwnFood,
   type OwnFood,
 } from '@/db/repositories/ownFoods';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { missingLanguages } from '@/features/ingredients/ownFoods';
 import { foodIcon } from '@/features/pantry/foodIcons';
 import { SUPPORTED_LANGUAGES, type Language } from '@/i18n/languages';
@@ -61,7 +61,7 @@ export default function OwnFoodsScreen() {
   const { t: tc } = useTranslation();
   const theme = useTheme();
   const { language } = useLanguage();
-  const { email, ready } = useAccount();
+  const { blocked, ready } = useAiAccess();
   const mutate = useDbMutation();
   const foods = useDbQuery(listOwnFoods);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -102,7 +102,7 @@ export default function OwnFoodsScreen() {
     <>
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={muted}>
-          {ready && email === null ? t('foods.introByHand') : t('foods.intro')}
+          {ready && blocked !== null ? t('foods.introByHand') : t('foods.intro')}
         </Text>
         <Card>
           {sorted.map((food, index) => (

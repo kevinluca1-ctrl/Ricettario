@@ -3,7 +3,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { useDietProfile } from '@/features/diets/useDietProfile';
 import { composeWithAi, enrichWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { composedToDraft, composeRequestFor } from '@/features/import/composed';
@@ -40,7 +40,7 @@ export function useGapFiller(
 ) {
   const { t } = useTranslation('recipes');
   const db = useDb();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { language } = useLanguage();
   const profile = useDietProfile();
   const [state, setState] = useState<GapFillerState>({ status: 'idle' });
@@ -54,8 +54,8 @@ export function useGapFiller(
 
   const run = async () => {
     if (state.status === 'busy') return;
-    if (email === null) {
-      setState({ status: 'error', error: 'ai_sign_in' });
+    if (blocked !== null) {
+      setState({ status: 'error', error: blocked });
       return;
     }
     const values = form.getValues();
@@ -116,5 +116,5 @@ export function useGapFiller(
     void start.current();
   }, [auto]);
 
-  return { state, run: () => void run(), signedIn: email !== null };
+  return { state, run: () => void run(), open: blocked === null };
 }

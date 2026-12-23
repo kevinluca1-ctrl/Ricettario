@@ -7,7 +7,7 @@ import { useDb } from '@/db/DatabaseProvider';
 import { listPlaces, listThemes } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { suggestIngredientsWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Catalog } from '@/features/import/mapDraft';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -46,7 +46,7 @@ type State =
  */
 export function SuggestIngredientsDialog(props: Props) {
   const db = useDb();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { language, unitLabel } = useRecipeFormat();
   const { language: uiLanguage } = useLanguage();
   const { t } = useTranslation('recipes');
@@ -117,9 +117,9 @@ export function SuggestIngredientsDialog(props: Props) {
                 {t('suggestIngredients.needsTitle')}
               </HelperText>
             ) : null}
-            {email === null ? (
+            {blocked !== null ? (
               <HelperText type="info" testID="suggest-sign-in">
-                {t('import.errors.ai_sign_in')}
+                {t(`import.errors.${blocked}`)}
               </HelperText>
             ) : null}
             {state.status === 'error' ? (
@@ -180,7 +180,7 @@ export function SuggestIngredientsDialog(props: Props) {
             <Button
               mode="contained"
               loading={state.status === 'loading'}
-              disabled={state.status === 'loading' || email === null || noTitle}
+              disabled={state.status === 'loading' || blocked !== null || noTitle}
               onPress={() => void run()}
               testID="suggest-run"
             >

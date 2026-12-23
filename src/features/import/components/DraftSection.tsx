@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import type { AiBlock } from '@/features/account/useAiAccess';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { spacing } from '@/theme';
 import { Chip, StableTextInput, SwitchRow } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import type { ComposeWishes, DietWords } from '../composed';
-import { SignInHint } from './SignInHint';
+import { AiHint } from './AiHint';
 
 const SERVINGS = [1, 2, 4, 6, 8];
 const TIMES = [null, 30, 60, 120];
@@ -19,7 +20,8 @@ type Props = {
   wishes: ComposeWishes;
   onWishesChange: (wishes: ComposeWishes) => void;
   profile: DietWords;
-  signedIn: boolean;
+  /** Why the AI is not open, or null. */
+  blocked: AiBlock | null;
   busy: boolean;
   error: AiError | null;
   onWrite: () => void;
@@ -33,7 +35,7 @@ export function DraftSection({
   wishes,
   onWishesChange,
   profile,
-  signedIn,
+  blocked,
   busy,
   error,
   onWrite,
@@ -51,7 +53,9 @@ export function DraftSection({
       : []),
   ].join(', ');
 
-  if (!signedIn) return <SignInHint onOpenSettings={onOpenSettings} testID="draft-sign-in" />;
+  if (blocked !== null) {
+    return <AiHint blocked={blocked} onOpenSettings={onOpenSettings} testID="draft-sign-in" />;
+  }
   if (busy) {
     return (
       <View style={styles.busy} testID="draft-busy">

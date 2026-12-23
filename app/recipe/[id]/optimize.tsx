@@ -5,10 +5,10 @@ import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper'
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipe } from '@/db/repositories/recipes';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { optimizeWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { OptimizedMethod } from '@/features/import/ai/optimize';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -34,7 +34,7 @@ export default function OptimizeScreen() {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const { createModified, busy: creating } = useModifiedVariant();
   const { replace, busy: replacing } = useReplaceRecipe();
@@ -131,7 +131,7 @@ export default function OptimizeScreen() {
       <Text variant="bodyMedium" style={muted}>
         {t('optimize.body')}
       </Text>
-      {email === null ? <SignInHint testID="optimize-sign-in" /> : null}
+      <AiHint blocked={blocked} testID="optimize-sign-in" />
       {detail.steps.length === 0 ? (
         <Text testID="optimize-no-steps">{t('optimize.noSteps')}</Text>
       ) : (
@@ -139,7 +139,7 @@ export default function OptimizeScreen() {
           mode="contained"
           icon="creation-outline"
           loading={busy}
-          disabled={busy || email === null}
+          disabled={busy || blocked !== null}
           onPress={() => void suggest()}
           testID="optimize-run"
         >

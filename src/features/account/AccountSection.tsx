@@ -6,12 +6,14 @@ import { CardGroup, ListRow, StableTextInput } from '@/ui';
 
 import { sendLoginLink, signOut, verifyLoginCode, type LoginError } from './account';
 import { useAccount } from './useAccount';
+import { useAiAccess } from './useAiAccess';
 
 /** Settings block: optional sign-in for the features that need an account. */
 export function AccountSection() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { configured, email: signedIn, ready } = useAccount();
+  const { open, blocked } = useAiAccess();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -47,6 +49,23 @@ export function AccountSection() {
           title={t('settings.account.signedIn', { email: signedIn })}
           testID="account-email"
         />
+        {open ? (
+          <ListRow
+            divider
+            icon="creation-outline"
+            title={t('settings.account.aiOpen')}
+            description={t('settings.account.aiOpenHint')}
+            testID="account-ai-open"
+          />
+        ) : blocked === 'ai_no_access' ? (
+          <ListRow
+            divider
+            icon="email-lock-outline"
+            title={t('aiAccess.title')}
+            description={t('aiAccess.body')}
+            testID="account-ai-closed"
+          />
+        ) : null}
         <ListRow
           plain
           divider

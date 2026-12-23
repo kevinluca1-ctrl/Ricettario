@@ -11,14 +11,14 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { usualPlace } from '@/db/repositories/pantry';
 import { addStore, listStores } from '@/db/repositories/prices';
 import { importReceipt } from '@/db/repositories/receipts';
 import { foodResolver } from '@/db/repositories/spellings';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { readReceiptWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Receipt } from '@/features/import/ai/receipt';
 import { scanToFile } from '@/features/import/filePrep';
@@ -54,7 +54,7 @@ export default function ReceiptScreen() {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { householdItems, setPreference } = usePreferences();
   const known = useCatalogQuery('ingredients', listIngredients);
   const resolve = useCatalogQuery('foodResolver', foodResolver);
@@ -236,11 +236,11 @@ export default function ReceiptScreen() {
             title={t('receipt.intro')}
             body={t('receipt.body')}
           >
-            {email === null ? <SignInHint testID="receipt-sign-in" /> : null}
+            <AiHint blocked={blocked} testID="receipt-sign-in" />
             <Button
               mode="contained"
               icon="camera-outline"
-              disabled={email === null}
+              disabled={blocked !== null}
               onPress={() => void picker.fromCamera()}
               testID="receipt-camera"
             >
@@ -249,7 +249,7 @@ export default function ReceiptScreen() {
             <Button
               mode="outlined"
               icon="image-multiple-outline"
-              disabled={email === null}
+              disabled={blocked !== null}
               onPress={() => void picker.fromGallery()}
               testID="receipt-gallery"
             >

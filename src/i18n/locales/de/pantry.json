@@ -327,7 +327,7 @@
     "unnamed_other": "{{count}} neue Namen fehlen noch in anderen Sprachen",
     "translateNow": "Eintragen",
     "intro": "Zutaten, die nicht in der Liste der App waren. Fehlende Namen übersetzt die KI von selbst; tippe auf eine Zutat, um sie zu ändern.",
-    "introByHand": "Zutaten, die nicht in der Liste der App waren. Tippe auf eine Zutat, um ihren Namen in den anderen Sprachen einzutragen. Mit einem Konto übernimmt das die KI.",
+    "introByHand": "Zutaten, die nicht in der Liste der App waren. Tippe auf eine Zutat, um ihren Namen in den anderen Sprachen einzutragen. Ist die KI für dich offen, übernimmt sie das.",
     "missing": "Fehlt noch: {{list}}",
     "emptyTitle": "Noch keine eigenen Zutaten",
     "emptyBody": "Steht in einem Rezept eine Zutat, die die App nicht kennt, erscheint sie hier.",

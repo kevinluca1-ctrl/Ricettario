@@ -17,11 +17,11 @@ import { foodPlacer } from '@/db/repositories/ownFoods';
 import { listStock, usualPlace } from '@/db/repositories/pantry';
 import { saveShelf } from '@/db/repositories/shelf';
 import { foodResolver } from '@/db/repositories/spellings';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { dictatedRows, notedAs, type DictatedRow } from '@/features/dictation/stockRows';
 import { dictateStockWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { MAX_STOCK_TRANSCRIPT } from '@/features/import/ai/dictateStock';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { usePlaces } from '@/features/pantry/usePlaces';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
@@ -41,7 +41,7 @@ export default function DictateStockScreen() {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { householdItems, setPreference } = usePreferences();
   const { unitLabel } = useRecipeFormat();
   const foods = useCatalogQuery('ingredients', listIngredients);
@@ -230,12 +230,7 @@ export default function DictateStockScreen() {
                   : t(`import.errors.${error}`, { ns: 'recipes' })}
               </HelperText>
             ) : null}
-            {email === null ? (
-              <SignInHint
-                onOpenSettings={() => router.push('/settings/online')}
-                testID="dictate-sign-in"
-              />
-            ) : null}
+            <AiHint blocked={blocked} testID="dictate-sign-in" />
             {busy ? (
               <View style={styles.busy} testID="dictate-busy">
                 <ActivityIndicator />
@@ -288,7 +283,7 @@ export default function DictateStockScreen() {
             icon="creation-outline"
             style={styles.save}
             contentStyle={styles.saveContent}
-            disabled={busy || listening || email === null || transcript.trim().length < 3}
+            disabled={busy || listening || blocked !== null || transcript.trim().length < 3}
             onPress={() => void read()}
             testID="dictate-read"
           >
