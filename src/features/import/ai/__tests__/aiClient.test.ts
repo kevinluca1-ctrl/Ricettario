@@ -58,6 +58,7 @@ describe('AI client', () => {
 
   it.each([
     [status(401), 'ai_sign_in'],
+    [status(403), 'ai_no_access'],
     [status(404), 'ai_unavailable'],
     [status(422, { error: 'not_a_recipe' }), 'ai_not_a_recipe'],
     [status(422, { error: 'invalid' }), 'ai_invalid'],

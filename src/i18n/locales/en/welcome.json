@@ -48,7 +48,7 @@
       },
       "ai": {
         "title": "Let the AI help",
-        "body": "Sign in under Settings to use it. Nothing is saved without your OK.",
+        "body": "Only for invited accounts for now. Nothing is saved without your OK.",
         "a": "Improve the method, or fill in missing ingredients.",
         "b": "Make a diet or regional variant. The original stays as it is.",
         "c": "Get an image for every step."

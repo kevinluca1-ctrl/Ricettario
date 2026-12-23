@@ -590,11 +590,12 @@
       "ai_offline": "No connection to the AI reader. Check your connection and try again.",
       "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
       "ai_not_a_dish": "That does not look like the name of a dish.",
-      "ai_limit": "You have used up your AI allowance for now. It becomes available again within a day at the latest.",
+      "ai_limit": "The AI allowance is used up for now. It becomes available again within a day at the latest.",
       "ai_not_a_receipt": "That does not look like a receipt.",
       "ai_nothing_seen": "No food could be made out in the photos. Try more light or a closer shot.",
       "ai_not_known": "The AI has nothing reliable on this.",
-      "ai_writing": "No clean image this time: there was writing in all of them. Try again."
+      "ai_writing": "No clean image this time: there was writing in all of them. Try again.",
+      "ai_no_access": "The AI is only open to invited accounts for now."
     },
     "questions": {
       "intro_one": "One thing to check. You can also skip it and change it later.",
@@ -793,7 +794,7 @@
     "menu": "Step images with AI",
     "title": "Step images",
     "body": "The AI makes one image per step. Every image is checked for letters and numbers first and is a draft: you keep it or discard it. Kept images are always marked as AI images.",
-    "costNote": "Each image counts {{cost}} against your AI limit and uses a free daily allowance.",
+    "costNote": "The images use a free daily allowance that everyone shares.",
     "drawAll": "Make images for all steps ({{count}})",
     "draw": "Make image",
     "drawAgain": "Make a new one",

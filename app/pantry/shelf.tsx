@@ -12,7 +12,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listStock } from '@/db/repositories/pantry';
@@ -21,7 +21,7 @@ import { foodResolver } from '@/db/repositories/spellings';
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
 import { usePlaces } from '@/features/pantry/usePlaces';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { readInventoryWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Confidence } from '@/features/import/ai/inventory';
 import { scanToFile } from '@/features/import/filePrep';
@@ -48,7 +48,7 @@ export default function ShelfScreen() {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const { unitLabel } = useRecipeFormat();
   const foods = useCatalogQuery('ingredients', listIngredients);
   const resolve = useCatalogQuery('foodResolver', foodResolver);
@@ -174,11 +174,11 @@ export default function ShelfScreen() {
         {!rows && !busy ? (
           <EmptyState icon="fridge-outline" title={t('shelf.intro')} body={t('shelf.body')}>
             <PlacePicker from={places} value={where} onChange={setWhere} testID="shelf-place" />
-            {email === null ? <SignInHint testID="shelf-sign-in" /> : null}
+            <AiHint blocked={blocked} testID="shelf-sign-in" />
             <Button
               mode="contained"
               icon="camera-outline"
-              disabled={email === null}
+              disabled={blocked !== null}
               onPress={() => void picker.fromCamera()}
               testID="shelf-camera"
             >
@@ -187,7 +187,7 @@ export default function ShelfScreen() {
             <Button
               mode="outlined"
               icon="image-multiple-outline"
-              disabled={email === null}
+              disabled={blocked !== null}
               onPress={() => void picker.fromGallery()}
               testID="shelf-gallery"
             >

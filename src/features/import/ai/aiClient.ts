@@ -32,6 +32,8 @@ export type AiError =
   /** No project in this build, or the function is not deployed. */
   | 'ai_unavailable'
   | 'ai_sign_in'
+  /** Signed in, but the owner has not opened the AI for this account (docs/adr/0033). */
+  | 'ai_no_access'
   | 'ai_not_a_recipe'
   | 'ai_not_a_dish'
   | 'ai_not_a_receipt'
@@ -61,6 +63,7 @@ export async function aiErrorFrom(error: FunctionError): Promise<AiError> {
   const status = error.context?.status;
   if (status === undefined) return 'ai_offline';
   if (status === 401) return 'ai_sign_in';
+  if (status === 403) return 'ai_no_access';
   // The app only sends requests that fit the schema: a 400 means the function on the server is
   // older than the app and does not know the mode yet.
   if (status === 404 || status === 400) return 'ai_unavailable';

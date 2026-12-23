@@ -5,12 +5,11 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipe } from '@/db/repositories/recipes';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { illustrateWithAi, type AiError } from '@/features/import/ai/aiClient';
-import { CALL_COST } from '@/features/import/ai/quota';
 import type { Illustration } from '@/features/import/ai/illustrate';
 import { saveIllustration } from '@/features/photos/illustrations';
 import { radius, spacing } from '@/theme';
@@ -24,7 +23,7 @@ export default function IllustrateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const mutate = useDbMutation();
   const detail = useDbQuery(useCallback((db) => getRecipe(db, id), [id]));
   const [drafts, setDrafts] = useState<Record<string, Illustration>>({});
@@ -79,10 +78,8 @@ export default function IllustrateScreen() {
       <Text variant="bodyMedium" style={muted}>
         {t('illustrate.body')}
       </Text>
-      <HelperText type="info">
-        {t('illustrate.costNote', { cost: CALL_COST.illustrate })}
-      </HelperText>
-      {email === null ? <SignInHint testID="illustrate-sign-in" /> : null}
+      <HelperText type="info">{t('illustrate.costNote')}</HelperText>
+      <AiHint blocked={blocked} testID="illustrate-sign-in" />
       {steps.length === 0 ? (
         <Text testID="illustrate-no-steps">{t('illustrate.noSteps')}</Text>
       ) : (
@@ -90,7 +87,7 @@ export default function IllustrateScreen() {
           mode="contained"
           icon="palette-outline"
           loading={busy !== null}
-          disabled={busy !== null || email === null}
+          disabled={busy !== null || blocked !== null}
           onPress={() => void drawAll()}
           testID="illustrate-all"
         >
@@ -150,7 +147,7 @@ export default function IllustrateScreen() {
               <Button
                 mode="outlined"
                 loading={busy === step.id}
-                disabled={busy !== null || email === null}
+                disabled={busy !== null || blocked !== null}
                 onPress={() => void draw(step.id, step.text)}
                 testID={`illustrate-draw-${index}`}
               >

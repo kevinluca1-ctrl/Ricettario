@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ProgressBar, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { AI_IDS, BASIC_IDS, CHAPTERS } from '@/features/guide/chapters';
 import { beginChapter, useGuideProgress } from '@/features/guide/useGuideProgress';
 import { spacing } from '@/theme';
@@ -14,7 +14,8 @@ export default function GuideScreen() {
   const { t } = useTranslation('guide');
   const { t: tc } = useTranslation();
   const theme = useTheme();
-  const { configured } = useAccount();
+  const { configured, blocked } = useAiAccess();
+  const withAi = configured && blocked !== 'ai_no_access';
   const { done } = useGuideProgress();
   const basics = done.filter((id) => BASIC_IDS.includes(id)).length;
   return (
@@ -26,7 +27,7 @@ export default function GuideScreen() {
       <View style={styles.progress}>
         <ProgressBar progress={basics / BASIC_IDS.length} style={styles.progress} />
       </View>
-      {[BASIC_IDS, ...(configured ? [AI_IDS] : [])].map((ids) => (
+      {[BASIC_IDS, ...(withAi ? [AI_IDS] : [])].map((ids) => (
         <View key={ids[0]} style={styles.group}>
           <CardGroup title={ids === AI_IDS ? t('groups.ai') : t('groups.basics')}>
             {ids.map((id, index) => (

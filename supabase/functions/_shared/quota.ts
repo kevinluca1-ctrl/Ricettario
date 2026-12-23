@@ -68,6 +68,19 @@ const NAMED_MODES = [
   'dictate_recipe',
 ] as const;
 
+/**
+ * TheMealDB is a plain database, open to everybody who signs in. Everything else is the AI and
+ * needs a row in the table `ai_access` (docs/adr/0033).
+ */
+export function needsAiAccess(mode: UsageMode): boolean {
+  return mode !== 'themealdb';
+}
+
+/** `plan` is the kind of access in that table. The family's calls are counted, never refused. */
+export function hasNoLimit(plan: string | null): boolean {
+  return plan === 'family';
+}
+
 /** Which kind of call a request body is (the function counts it against the user's limit). */
 export function usageModeOf(body: { mode?: unknown; files?: unknown }): UsageMode {
   const named = NAMED_MODES.find((mode) => mode === body.mode);

@@ -12,7 +12,7 @@
     "newRecipe": {
       "title": "Neues Rezept",
       "a": "„Selbst schreiben“ öffnet ein leeres Blatt. Das geht immer, auch ohne Internet.",
-      "b": "Gib einen Namen ein und lass die KI einen Vorschlag schreiben. Dafür musst du angemeldet sein.",
+      "b": "Gib einen Namen ein und lass die KI einen Vorschlag schreiben. Dafür brauchst du ein eingeladenes Konto.",
       "c": "Hast du das Rezept schon? Nimm einen Link, ein Foto, eine Datei oder sprich es ein."
     },
     "form": {
@@ -179,7 +179,7 @@
     },
     "online": {
       "title": "Konto und KI",
-      "a": "Ohne Konto geht fast alles. Es ist nur für die KI und TheMealDB nötig.",
+      "a": "Ohne Konto geht fast alles. Es ist nur für TheMealDB und die KI nötig. Die KI ist im Moment nur für eingeladene Konten offen.",
       "b": "Gib deine E-Mail-Adresse ein. Du bekommst einen Link und brauchst kein Passwort.",
       "c": "Was die KI vorschlägt, prüfst immer du, bevor es gespeichert wird."
     },

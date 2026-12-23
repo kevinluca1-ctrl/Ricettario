@@ -28,7 +28,14 @@ import {
   providerFailure,
   providerFor,
 } from '../_shared/providers.ts';
-import { checkQuota, usageModeOf, type UsageMode } from '../_shared/quota.ts';
+import {
+  CALL_COST,
+  checkQuota,
+  hasNoLimit,
+  needsAiAccess,
+  usageModeOf,
+  type UsageMode,
+} from '../_shared/quota.ts';
 import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
 import { translateTexts } from '../_shared/translate.ts';
 
@@ -142,30 +149,44 @@ Deno.serve(async (request) => {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return json({ error: 'bad_request' }, 400);
   }
-  // Anyone may register, so every call counts against the user's own limit (table ai_usage).
   const usageMode: UsageMode = usageModeOf(body);
   const asUser = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
     Deno.env.get('SUPABASE_ANON_KEY') ?? '',
     { global: { headers: { Authorization: `Bearer ${token}` } } },
   );
-  const { data: usage, error: usageError } = await asUser
-    .from('ai_usage')
-    .select('cost, created_at, mode')
-    .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
-  if (usageError) return json({ error: 'quota_unavailable' }, 503);
-  const quota = checkQuota(
-    (usage ?? []).map((row: { cost: number; created_at: string; mode?: string }) => ({
-      cost: row.cost,
-      createdAt: row.created_at,
-      mode: row.mode,
-    })),
-    usageMode,
-  );
-  if (!quota.ok) return json({ error: 'rate_limited', window: quota.window }, 429);
+  // Anyone may register, so the AI needs a row the owner added (table ai_access, docs/adr/0033).
+  let plan: string | null = null;
+  if (needsAiAccess(usageMode)) {
+    const { data: access, error: accessError } = await asUser
+      .from('ai_access')
+      .select('plan')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
+    if (accessError) return json({ error: 'quota_unavailable' }, 503);
+    if (!access) return json({ error: 'no_access' }, 403);
+    plan = (access as { plan: string }).plan;
+  }
+  // Every other call counts against the user's own limit (table ai_usage).
+  if (!hasNoLimit(plan)) {
+    const { data: usage, error: usageError } = await asUser
+      .from('ai_usage')
+      .select('cost, created_at, mode')
+      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+    if (usageError) return json({ error: 'quota_unavailable' }, 503);
+    const quota = checkQuota(
+      (usage ?? []).map((row: { cost: number; created_at: string; mode?: string }) => ({
+        cost: row.cost,
+        createdAt: row.created_at,
+        mode: row.mode,
+      })),
+      usageMode,
+    );
+    if (!quota.ok) return json({ error: 'rate_limited', window: quota.window }, 429);
+  }
   const { error: spendError } = await asUser
     .from('ai_usage')
-    .insert({ mode: usageMode, cost: quota.cost });
+    .insert({ mode: usageMode, cost: CALL_COST[usageMode] });
   if (spendError) return json({ error: 'quota_unavailable' }, 503);
 
   // Which service answers this mode (docs/adr/0010). An exhausted allowance ends as the same

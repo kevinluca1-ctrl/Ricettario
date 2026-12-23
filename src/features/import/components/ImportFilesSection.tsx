@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import type { AiBlock } from '@/features/account/useAiAccess';
 import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { radius, spacing } from '@/theme';
 import { Chip } from '@/ui';
@@ -11,7 +12,7 @@ import type { AiError } from '../ai/aiClient';
 import { MAX_FILES } from '../ai/extract';
 import type { DocumentError } from '../filePrep';
 import type { UrlImportError } from '../urlImport';
-import { SignInHint } from './SignInHint';
+import { AiHint } from './AiHint';
 
 type Props = {
   /** Scans of one recipe in page order. */
@@ -20,7 +21,8 @@ type Props = {
   documentName: string | null;
   busy: boolean;
   loading: boolean;
-  signedIn: boolean;
+  /** Why the AI is not open, or null. */
+  blocked: AiBlock | null;
   problem: 'cameraDenied' | 'importFailed' | DocumentError | null;
   /** Why reading failed, from the server or the AI. */
   error: UrlImportError | AiError | null;
@@ -43,7 +45,7 @@ export function ImportFilesSection({
   documentName,
   busy,
   loading,
-  signedIn,
+  blocked,
   problem,
   error,
   onCamera,
@@ -158,7 +160,7 @@ export function ImportFilesSection({
         </Chip>
       ) : null}
       {hasInput ? (
-        signedIn ? (
+        blocked === null ? (
           <Button
             mode="contained"
             icon="creation-outline"
@@ -170,7 +172,11 @@ export function ImportFilesSection({
             {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
           </Button>
         ) : (
-          <SignInHint onOpenSettings={onOpenSettings} testID="import-files-sign-in-hint" />
+          <AiHint
+            blocked={blocked}
+            onOpenSettings={onOpenSettings}
+            testID="import-files-sign-in-hint"
+          />
         )
       ) : null}
     </View>

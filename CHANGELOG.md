@@ -34,5 +34,6 @@ German, English and Italian.
 **Good to know**
 
 - No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
+- For now the AI is only open to invited accounts. Everything else works for everybody.
 - The app looks for new versions once a day and can install them itself. You can switch that off under
   Settings, About the app.

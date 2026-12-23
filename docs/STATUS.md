@@ -4,14 +4,22 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-22 (ready for the first release, phone checks open)
+Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks open)
 
 ## Where we are
 
 - Everything up to Phase 14 is merged into `main`. **Phase 16 (easier to use) and Phase 17 (first release)
   are on the branch `phase16/easier-to-use`**, pull request 5. They need a new APK (`expo-intent-launcher` and the
   permission to install), no function deploy and no SQL; migrations 0023 and 0024 run by themselves.
-- **There is no release yet.** docs/RELEASING.md has the steps. The workflow has never run: it needs the
+- **Phase 18, step 1 (who may use the AI, ADR-0033)** is on the branch `phase18/ai-access`, which builds on Phase
+  17 and belongs into the first release. The SQL file `20261223000000_ai_access.sql` has run, the owner's account
+  is approved and the function is deployed (version 22, 2026-12-23). The app on the phone reads its own access.
+  Reading a receipt through the new function worked. One attempt before it lost its connection while the AI was
+  reading and never finished on the server; the cause is not known, the next one worked. If it comes back: the
+  receipt page says "no connection" for every error, also for one after the answer (`app/pantry/receipt.tsx`).
+  Still open: the rest of checks 133 to 137 and a new APK.
+- **There is no release yet.** The tag `v1.0.0` on GitHub was set too early, on the old `main`; it built nothing
+  and must be removed before the real release. docs/RELEASING.md has the steps. The workflow has never run: it needs the
   secret `EXPO_TOKEN`. Until then the app finds no new version, which is right.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
@@ -21,12 +29,11 @@ Last updated: 2026-12-22 (ready for the first release, phone checks open)
 
 ## What is open
 
-1. **Phone checks 88 to 132** in docs/AUDIT.md (shared files, Phases 16 and 17). Both phases were only
+1. **Phone checks 88 to 137** in docs/AUDIT.md (shared files, Phases 16 to 18). They were only
    looked at in the browser, and the AI chapters of the guide only up to signing in. The browser has no
    files, so **backup, restore and the installer have only been tested with stand-ins** (checks 118 to 124).
-2. Before the first public release, the owner decides: a licence for the repository; whether anybody may
-   sign up (the AI runs at the owner's cost, with limits per person); a legal notice and a contact for
-   the privacy page.
+2. Before the first public release, the owner decides: a licence for the repository; a legal notice
+   and a contact for the privacy page.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
    release, because the installed ones are proven on the phone. Update them first thing afterwards.
 4. The acceptance run of Phase 3: ten inputs, among them a handwritten recipe in German and one in
@@ -41,6 +48,7 @@ Last updated: 2026-12-22 (ready for the first release, phone checks open)
 | ----------------------- | ------------------------------------------------------------------------------- | -------------------- |
 | Database, repositories  | `src/db/`                                                                       | ADR-0001             |
 | AI: requests and rules  | `src/features/import/ai/`, function in `supabase/functions/ai-extract-recipe/`  | ADR-0002, 0003, 0010 |
+| Who may use the AI      | `src/features/account/useAiAccess.ts`, `AiHint.tsx`, table `ai_access`          | ADR-0033             |
 | Variants, main recipe   | `src/db/repositories/variants.ts`, `src/features/recipes/`                      | ADR-0004, 0030       |
 | Import, all sources     | `src/features/import/`, start screen `app/recipe/import.tsx`                    | ADR-0015, 0028       |
 | Step photos of websites | `src/features/import/stepImages.ts`                                             | ADR-0026             |
@@ -90,10 +98,15 @@ Last updated: 2026-12-22 (ready for the first release, phone checks open)
 - The windows for a step, an ingredient and a group keep the edits when closed by a tap beside them. The
   other windows of the app do not.
 - The web version is only for design checks. It has no keyboard functions, no camera and no share target.
+- **The web preview talks to the real Supabase project.** Expo reads the address from `.env` itself, whatever is
+  passed at the start, so a test sign-in there creates a real account. To try signing in, copy the project to a
+  temporary folder, give the copy an `.env` with a local address, and look into the built file before typing.
 
 **Import and AI**
 
 - Shared files of the function are copied by `scripts/sync-functions.mjs`; a test fails when they are old.
+- A screen that uses the AI asks `useAiAccess`, not `useAccount`: `blocked` says why it is closed (`AiHint` shows
+  it), and whatever runs without a tap waits for `ready`. `useAccount` is only for TheMealDB and the settings.
 - Several large recipe sites refuse automatic readers. The app says so and offers to paste the text.
 - Pages without machine-readable recipe data are read by the AI and get no step photos.
 - `description` of a website is advertising copy and is never filled in.

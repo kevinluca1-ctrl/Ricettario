@@ -36,3 +36,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0030 | [The user chooses the main recipe, and may overwrite it](0030-the-user-chooses-the-main-recipe.md)                                             | Accepted |
 | 0031 | [Releases come from GitHub, and the app installs them itself](0031-releases-come-from-github.md)                                               | Accepted |
 | 0032 | [Backups are written and read photo by photo](0032-backups-are-written-photo-by-photo.md)                                                      | Accepted |
+| 0033 | [The AI is open to approved accounts](0033-the-ai-is-open-to-approved-accounts.md)                                                             | Accepted |

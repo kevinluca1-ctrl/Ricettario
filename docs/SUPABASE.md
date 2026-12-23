@@ -9,7 +9,8 @@ minutes. Everything else in the app works without it and without an account (dec
   no key is ever in the app.
 - **Sign-in** by email. Only these features need it: the app carries the project's public key, so without a
   sign-in anyone who found it could use the AI at the owner's cost.
-- **One table,** `ai_usage`, that counts calls (user, kind, weight, time; no content).
+- **Two tables:** `ai_usage` counts calls (user, kind, weight, time; no content), `ai_access` says which
+  accounts may use the AI.
 - **Not on the server:** recipes, photos, or anything that is imported. The function reads what it is sent,
   answers and forgets it. It must not log content.
 
@@ -28,11 +29,15 @@ minutes. Everything else in the app works without it and without an account (dec
 
 1. Authentication, Providers: **Email** on.
 2. Authentication, URL configuration: add `ricettario://auth/callback` to the redirect URLs.
-3. Authentication, sign-ups: leave **Allow new users to sign up** on. A new address gets an account when its
-   code is entered. What protects against misuse are the limits below, not a list of people.
+3. Authentication, sign-ups: leave **Allow new users to sign up** on. A new address gets an account as soon as
+   it asks for a code, and can use it once the code is entered. An account alone opens only TheMealDB; the AI
+   needs your approval (step 4).
 4. Authentication, Emails, Templates: paste the two templates from `docs/email-templates/` (**Magic Link** and
    **Confirm signup**). They show a one-time code, which is typed into the app under Settings, Account.
-5. The built-in mailer sends only a few emails an hour. For more people, add an SMTP service of your own.
+5. The built-in mailer sends only a few emails an hour, and only to members of the project's Supabase team.
+   For anybody else, add an SMTP service of your own (Authentication, Emails, SMTP Settings). Without it the
+   app may say that signing in is not possible for the address. Do not add people to the team for this: it
+   would open the project itself to them.
 
 ### 3. Tables
 
@@ -42,11 +47,36 @@ Run these files once, in this order, in the SQL Editor (or `npx supabase db push
 2. `supabase/migrations/20261220000000_ai_usage_modes.sql`
 3. `supabase/migrations/20261221000000_ai_usage_illustrate.sql`
 4. `supabase/migrations/20261222000000_ai_usage_free_mode_names.sql`
+5. `supabase/migrations/20261223000000_ai_access.sql`
 
-After the last one, new kinds of AI call need no further SQL. If the table or its rights are missing, the
+After the last one, new kinds of AI call need no further SQL. If a table or its rights are missing, the
 function answers 503 and calls no AI, so nothing is spent uncounted; the app then says the AI reader is busy.
 
-### 4. Secrets
+### 4. Who may use the AI
+
+Only accounts with a row in `ai_access` (ADR-0033). They have no hourly or daily limit. To add somebody:
+
+1. The person signs in once in the app (Settings, Account and AI), or you add the account in the dashboard
+   (Authentication, Users, Add user).
+2. In the SQL Editor, with their address in place of the example:
+
+   ```sql
+   insert into public.ai_access (user_id)
+   select id from auth.users where email = 'name@example.com'
+   on conflict (user_id) do nothing
+   returning user_id;
+   ```
+
+   One row comes back when it worked. No row means that the address has no account yet, or that it was
+   approved before.
+
+To take it back, delete the row in the Table Editor. Addresses stay in the dashboard: never write one into a
+file of this repository.
+
+The app notices a new approval within seconds, on the next page that uses the AI. A withdrawn one is refused by
+the server at once; the app may show the AI for up to five more minutes.
+
+### 5. Secrets
 
 Edge Functions, Secrets. Never put a key into a chat, a file of the repository or the app. If one lands there,
 delete it at the provider and make a new one.
@@ -61,7 +91,10 @@ delete it at the provider and make a new one.
   provider without a code change. There is no automatic paid fallback: when the free allowance is gone, the
   app says so.
 
-### 5. Deploy the function
+### 6. Deploy the function
+
+On the first deploy with `ai_access` (step 3, file 5), add your own account before you deploy. Otherwise the AI
+is closed for you too until you do.
 
 ```bash
 npx supabase functions deploy ai-extract-recipe --project-ref <project-ref> --use-api
@@ -99,7 +132,12 @@ once more if they do not fit.
 
 ### Spending limit per user
 
-Every call has a weight, and there are three separate budgets (`src/features/import/ai/quota.ts`):
+Accounts of the kind `family` in `ai_access` have no limit of their own, and today there is no other kind. Their
+calls are still counted in `ai_usage`. What stops them is the spending limit of the Anthropic key and the free
+allowance at Cloudflare.
+
+The limits below apply to TheMealDB, and to any further kind of access. Every call has a weight, and there are
+three separate budgets (`src/features/import/ai/quota.ts`):
 
 | Budget                                   | Per hour | Per day |
 | ---------------------------------------- | -------- | ------- |

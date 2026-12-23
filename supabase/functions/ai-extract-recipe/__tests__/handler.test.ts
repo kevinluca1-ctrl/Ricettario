@@ -17,6 +17,10 @@ let handler: Handler;
 let mockUsageRows: { cost: number; created_at: string; mode?: string }[] = [];
 let mockUsageError: unknown = null;
 let mockSpendError: unknown = null;
+/** The user's row in ai_access. 'limited' stands for a kind of access that has limits. */
+let mockAccess: { plan: string } | null = null;
+let mockAccessError: unknown = null;
+const mockAccessAsked: string[] = [];
 const mockSpent: { mode: string; cost: number }[] = [];
 let modelAnswers: string[] = [];
 let modelStatus = 200;
@@ -35,9 +39,15 @@ jest.mock('@supabase/supabase-js', () => ({
   createClient: (_url: string, _key: string, options?: { global?: { headers?: object } }) =>
     options?.global
       ? {
-          from: () => ({
+          from: (table: string) => ({
             select: () => ({
               gte: async () => ({ data: mockUsageRows, error: mockUsageError }),
+              eq: (_column: string, user: string) => ({
+                maybeSingle: async () => {
+                  mockAccessAsked.push(`${table}:${user}`);
+                  return { data: mockAccess, error: mockAccessError };
+                },
+              }),
             }),
             insert: async (row: { mode: string; cost: number }) => {
               if (!mockSpendError) mockSpent.push(row);
@@ -115,6 +125,9 @@ beforeEach(() => {
   mockUsageRows = [];
   mockUsageError = null;
   mockSpendError = null;
+  mockAccess = { plan: 'limited' };
+  mockAccessError = null;
+  mockAccessAsked.length = 0;
   mockSpent.length = 0;
   modelAnswers = [];
   modelStatus = 200;
@@ -201,6 +214,52 @@ describe('Edge Function: access and spending limit', () => {
       { mode: 'themealdb', cost: 1 },
       { mode: 'read_files', cost: 8 },
     ]);
+  });
+});
+
+describe('Edge Function: who may use the AI', () => {
+  const FULL = [{ cost: 400, created_at: new Date().toISOString() }];
+
+  it('refuses the AI to an account the owner has not approved, and spends nothing', async () => {
+    mockAccess = null;
+    for (const body of [READ, { mode: 'dish', name: 'creme brulee' }, { files: [] }]) {
+      const response = await call(body);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: 'no_access' });
+    }
+    expect(mockAccessAsked[0]).toBe('ai_access:u1');
+    expect(modelBodies).toHaveLength(0);
+    expect(mockSpent).toHaveLength(0);
+  });
+
+  it('refuses an unknown kind of call too, so a new one is never open by mistake', async () => {
+    mockAccess = null;
+    expect((await call({ mode: 'something_new' })).status).toBe(403);
+  });
+
+  it('leaves TheMealDB open to everybody who signed in, with its daily limit', async () => {
+    mockAccess = null;
+    expect((await call({ mode: 'themealdb', query: 'pie' })).status).toBe(200);
+    expect(mockAccessAsked).toHaveLength(0);
+    mockUsageRows = [{ cost: 150, created_at: new Date().toISOString(), mode: 'themealdb' }];
+    expect((await call({ mode: 'themealdb', query: 'pie' })).status).toBe(429);
+  });
+
+  it('calls no AI when the table is missing or cannot be read', async () => {
+    mockAccessError = { code: 'PGRST205' };
+    expect((await call(READ)).status).toBe(503);
+    expect(modelBodies).toHaveLength(0);
+    expect(mockSpent).toHaveLength(0);
+  });
+
+  it('never refuses the family, but counts what it uses', async () => {
+    mockUsageRows = FULL;
+    expect((await call(READ)).status).toBe(429);
+
+    mockAccess = { plan: 'family' };
+    modelAnswers = [JSON.stringify(DRAFT)];
+    expect((await call(READ)).status).toBe(200);
+    expect(mockSpent).toEqual([{ mode: 'read', cost: 5 }]);
   });
 });
 

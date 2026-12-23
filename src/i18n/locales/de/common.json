@@ -66,13 +66,13 @@
       "suggestions": "Online-Vorschläge",
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts.",
       "aiOnImport": "KI-Angaben beim Import",
-      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Das nutzt einen Teil deines KI-Kontingents.",
+      "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Nur, wenn die KI für dich offen ist.",
       "speechService": "Sprachdienst des Handys",
       "speechServiceDescription": "Beim Diktieren, wenn das Handy die Sprache nicht selbst erkennen kann. Der Dienst kann den Ton an seinen Anbieter senden."
     },
     "account": {
       "title": "Konto (optional)",
-      "description": "Nur nötig, um Rezepte mit KI zu lesen und für TheMealDB. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort. Eine neue Adresse bekommt automatisch ein Konto.",
+      "description": "Nur nötig für TheMealDB und für die KI, die im Moment nur für eingeladene Konten offen ist. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort. Eine neue Adresse bekommt automatisch ein Konto.",
       "email": "E-Mail-Adresse",
       "send": "Anmeldelink senden",
       "sent": "Link gesendet. Öffne ihn auf diesem Handy oder gib unten den Code aus der E-Mail ein.",
@@ -88,7 +88,9 @@
       },
       "code": "Code aus der E-Mail",
       "codeWrong": "Der Code ist falsch oder abgelaufen. Fordere einen neuen an.",
-      "verify": "Mit dem Code anmelden"
+      "verify": "Mit dem Code anmelden",
+      "aiOpen": "KI freigeschaltet",
+      "aiOpenHint": "Du kannst alle KI-Funktionen nutzen."
     },
     "photos": {
       "summary": "{{total}} Fotos. Warten auf Listenvorschau: {{pending}}. Vorschaudatei fehlt: {{thumbs}}. Fotodatei fehlt: {{photos}}.",
@@ -224,11 +226,11 @@
     },
     "account": {
       "title": "Anmeldung (freiwillig)",
-      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt liegen dann deine E-Mail-Adresse und eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt)."
+      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt ist dann gespeichert: deine E-Mail-Adresse, eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt) und ob die KI für dich offen ist."
     },
     "ai": {
       "title": "KI-Funktionen",
-      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist und die KI für dich offen ist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
     },
     "speech": {
       "title": "Diktieren",
@@ -400,7 +402,7 @@
   },
   "signIn": {
     "title": "Kostenlos anmelden",
-    "body": "Nötig für die KI und die Suche in TheMealDB. Nur deine E-Mail-Adresse, kein Passwort."
+    "body": "Nötig für die Suche in TheMealDB und für die KI, die im Moment nur mit Einladung geht. Nur deine E-Mail-Adresse, kein Passwort."
   },
   "update": {
     "available": "Version {{version}} ist da",
@@ -423,5 +425,9 @@
     "loading": "Wird geladen: {{percent}} %",
     "cancel": "Abbrechen",
     "failed": "Das hat nicht geklappt. Versuch es noch einmal oder lade die Datei auf GitHub."
+  },
+  "aiAccess": {
+    "title": "KI nur mit Einladung",
+    "body": "Im Moment ist die KI nur für eingeladene Konten offen, für alle anderen kommt sie später. Rezepte, Vorrat und Einkauf funktionieren auch ohne sie."
   }
 }

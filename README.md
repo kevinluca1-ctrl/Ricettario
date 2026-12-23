@@ -316,7 +316,7 @@ To look at the app in a browser (local use, for design checks):
 node scripts/web-preview.mjs
 ```
 
-**Optional: AI and sign-in.** Without a backend the app runs with everything except the AI features and TheMealDB. To connect your own Supabase project, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key) and follow [docs/SUPABASE.md](docs/SUPABASE.md). Provider keys belong in the Supabase secrets, never in the app.
+**Optional: AI and sign-in.** Without a backend the app runs with everything except the AI features and TheMealDB. To connect your own Supabase project, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key) and follow [docs/SUPABASE.md](docs/SUPABASE.md). The AI is open only to accounts you approve there; TheMealDB to everybody who signs in. Provider keys belong in the Supabase secrets, never in the app.
 
 ### Checks
 

@@ -192,6 +192,11 @@ The weight a Mode adds to the hourly and daily limits. Reading recipes, all othe
 have separate limits (docs/SUPABASE.md).
 _Avoid_: Tokens, Credits.
 
+**AI access**:
+Whether an account may use the AI. The owner gives it, the server checks it on every call (ADR-0033).
+Without it the app says "AI by invitation only"; TheMealDB stays open.
+_Avoid_: Premium, Licence, Role.
+
 **AI boundary**:
 Everything that talks to a model: the Edge Function, the shared pure logic under
 `src/features/import/ai/`, and `aiClient.ts` as the only client. Nothing else in the app

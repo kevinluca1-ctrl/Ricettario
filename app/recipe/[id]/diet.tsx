@@ -5,12 +5,12 @@ import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper'
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { lineNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { getRecipe, toRecipeInput } from '@/db/repositories/recipes';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { proposeVariantWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { buildDietVariant, type DietVariantOutcome } from '@/features/diets/dietVariant';
 import { useReasonText } from '@/features/diets/useReasonText';
@@ -34,7 +34,7 @@ export default function DietVariantScreen() {
   const theme = useTheme();
   const db = useDb();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const reasonText = useReasonText();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
   const rules = useCatalogQuery('dietDefinitions', listDietDefinitions);
@@ -125,7 +125,7 @@ export default function DietVariantScreen() {
       <Text variant="bodyMedium" style={muted}>
         {t('dietVariant.body')}
       </Text>
-      {email === null ? <SignInHint testID="diet-sign-in" /> : null}
+      <AiHint blocked={blocked} testID="diet-sign-in" />
       <View style={styles.chips}>
         {rules.map((item) => (
           <Chip
@@ -145,7 +145,7 @@ export default function DietVariantScreen() {
         mode="contained"
         icon="creation-outline"
         loading={busy}
-        disabled={busy || !rule || email === null || detail.ingredients.length === 0}
+        disabled={busy || !rule || blocked !== null || detail.ingredients.length === 0}
         onPress={() => void run()}
         testID="diet-run"
       >

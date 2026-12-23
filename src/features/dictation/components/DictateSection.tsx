@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import type { AiBlock } from '@/features/account/useAiAccess';
 import type { AiError } from '@/features/import/ai/aiClient';
 import { MAX_RECIPE_TRANSCRIPT } from '@/features/import/ai/dictateRecipe';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { DictationField } from '@/features/speech/DictationField';
 import { spacing } from '@/theme';
 
@@ -15,7 +16,8 @@ const MIN_TEXT = 20;
 type Props = {
   text: string;
   onTextChange: (text: string) => void;
-  signedIn: boolean;
+  /** Why the AI is not open, or null. */
+  blocked: AiBlock | null;
   busy: boolean;
   error: AiError | null;
   onRead: () => void;
@@ -27,7 +29,7 @@ type Props = {
 export function DictateSection({
   text,
   onTextChange,
-  signedIn,
+  blocked,
   busy,
   error,
   onRead,
@@ -57,8 +59,8 @@ export function DictateSection({
           {t(`import.errors.${error}`)}
         </HelperText>
       ) : null}
-      {!signedIn ? (
-        <SignInHint onOpenSettings={onOpenSettings} testID="dictate-sign-in" />
+      {blocked !== null ? (
+        <AiHint blocked={blocked} onOpenSettings={onOpenSettings} testID="dictate-sign-in" />
       ) : busy ? (
         <View style={styles.busy} testID="dictate-busy">
           <ActivityIndicator />

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import type { AiBlock } from '@/features/account/useAiAccess';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
@@ -11,7 +12,7 @@ import { StableTextInput } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
 import { findUrl, type UrlImportError } from '../urlImport';
-import { SignInHint } from './SignInHint';
+import { AiHint } from './AiHint';
 
 /** Shortest pasted text the AI reader is offered for; anything shorter is a typo or a link. */
 const MIN_AI_TEXT = 40;
@@ -21,7 +22,8 @@ type Props = {
   error: UrlImportError | AiError | null;
   /** Visible text of the page that had no recipe data, when there is one. */
   pageText: string | null;
-  signedIn: boolean;
+  /** Why the AI is not open, or null. */
+  blocked: AiBlock | null;
   onRead: (text: string) => void;
   /** `text` is what the AI reads; `pasted` is the field's content (for the source address). */
   onReadWithAi: (text: string, pasted: string) => void;
@@ -34,7 +36,7 @@ export function ImportLinkSection({
   loading,
   error,
   pageText,
-  signedIn,
+  blocked,
   onRead,
   onReadWithAi,
   onOpenSettings,
@@ -82,7 +84,7 @@ export function ImportLinkSection({
         </HelperText>
       ) : null}
       {aiText !== null ? (
-        signedIn ? (
+        blocked === null ? (
           <GuideTarget at="aiText.read" shape="pill">
             <Button
               mode={error ? 'contained' : 'outlined'}
@@ -96,7 +98,7 @@ export function ImportLinkSection({
             </Button>
           </GuideTarget>
         ) : (
-          <SignInHint onOpenSettings={onOpenSettings} testID="import-sign-in-hint" />
+          <AiHint blocked={blocked} onOpenSettings={onOpenSettings} testID="import-sign-in-hint" />
         )
       ) : null}
       <Button

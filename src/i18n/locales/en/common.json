@@ -66,13 +66,13 @@
       "suggestions": "Online suggestions",
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
       "aiOnImport": "AI details on import",
-      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. This uses part of your AI allowance.",
+      "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. Only if the AI is open for you.",
       "speechService": "The phone's speech service",
       "speechServiceDescription": "For dictating when the phone cannot recognize the language itself. The service may send the audio to its provider."
     },
     "account": {
       "title": "Account (optional)",
-      "description": "Only needed for reading recipes with AI and for TheMealDB. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
+      "description": "Only needed for TheMealDB and for the AI, which is only open to invited accounts for now. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
       "email": "Email address",
       "send": "Send sign-in link",
       "sent": "Link sent. Open it on this phone, or type the code from the email below.",
@@ -88,7 +88,9 @@
       },
       "code": "Code from the email",
       "codeWrong": "The code is wrong or has expired. Ask for a new one.",
-      "verify": "Sign in with the code"
+      "verify": "Sign in with the code",
+      "aiOpen": "AI is open for you",
+      "aiOpenHint": "You can use all AI features."
     },
     "photos": {
       "summary": "{{total}} photos. Waiting for a list thumbnail: {{pending}}. Thumbnail file missing: {{thumbs}}. Photo file missing: {{photos}}.",
@@ -224,11 +226,11 @@
     },
     "account": {
       "title": "Sign-in (optional)",
-      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address and a count of AI calls (kind and time, no content)."
+      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address, a count of AI calls (kind and time, no content) and whether the AI is open for you."
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in and the AI is open for you, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
     },
     "speech": {
       "title": "Dictating",
@@ -400,7 +402,7 @@
   },
   "signIn": {
     "title": "Sign in for free",
-    "body": "Needed for AI and the TheMealDB search. Only your email address, no password."
+    "body": "Needed for the TheMealDB search and for the AI, which is by invitation for now. Only your email address, no password."
   },
   "update": {
     "available": "Version {{version}} is here",
@@ -423,5 +425,9 @@
     "loading": "Downloading: {{percent}}%",
     "cancel": "Cancel",
     "failed": "That did not work. Try again, or get the file on GitHub."
+  },
+  "aiAccess": {
+    "title": "AI by invitation only",
+    "body": "For now the AI is only open to invited accounts. It comes for everyone else later. Recipes, pantry and shopping work without it too."
   }
 }

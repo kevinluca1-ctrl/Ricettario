@@ -5,7 +5,7 @@ import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper'
 import { useTranslation } from 'react-i18next';
 
 import { MissingPage } from '@/components/MissingPage';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import {
   getRecipeFamily,
@@ -15,7 +15,7 @@ import {
 } from '@/db/repositories/families';
 import { listPlaces } from '@/db/repositories/atlas';
 import { getRecipe, titlesOf } from '@/db/repositories/recipes';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { suggestFamilyWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { FamilySuggestion } from '@/features/import/ai/family';
 import { matchPlace } from '@/features/import/mapDraft';
@@ -36,7 +36,7 @@ export default function FamilyScreen() {
   const db = useDb();
   const mutate = useDbMutation();
   const { language } = useLanguage();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
   const family = useDbQuery(useCallback((d) => getRecipeFamily(d, id), [id]));
   const families = useDbQuery(useCallback((d) => listFamilies(d), []));
@@ -196,12 +196,12 @@ export default function FamilyScreen() {
         </Text>
       )}
 
-      {email === null ? <SignInHint testID="family-sign-in" /> : null}
+      <AiHint blocked={blocked} testID="family-sign-in" />
       <Button
         mode="contained"
         icon="creation-outline"
         loading={busy}
-        disabled={busy || email === null}
+        disabled={busy || blocked !== null}
         onPress={() => void ask()}
         testID="family-run"
       >

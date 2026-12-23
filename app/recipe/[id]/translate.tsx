@@ -13,9 +13,9 @@ import {
   listTranslations,
   saveTranslation,
 } from '@/db/repositories/translations';
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { translateWithAi, type AiError } from '@/features/import/ai/aiClient';
-import { SignInHint } from '@/features/import/components/SignInHint';
+import { AiHint } from '@/features/import/components/AiHint';
 import { useLeaveGuard } from '@/features/recipes/components/form/useLeaveGuard';
 import { targetParams } from '@/features/import/target';
 import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
@@ -56,7 +56,7 @@ function Translate({ detail, to, share }: Props) {
   const theme = useTheme();
   const db = useDb();
   const mutate = useDbMutation();
-  const { email, ready } = useAccount();
+  const { blocked, ready } = useAiAccess();
   const id = detail.recipe.id;
   const texts = recipeTexts(detail);
   const [saved] = useState(
@@ -121,10 +121,10 @@ function Translate({ detail, to, share }: Props) {
   });
   const started = useRef(false);
   useEffect(() => {
-    if (!ready || email === null || started.current) return;
+    if (!ready || blocked !== null || started.current) return;
     started.current = true;
     void start.current();
-  }, [ready, email]);
+  }, [ready, blocked]);
 
   // Leaves in an effect, when the leave guard is off.
   const done = useCallback(
@@ -184,7 +184,7 @@ function Translate({ detail, to, share }: Props) {
               </Text>
             </View>
           ) : null}
-          {!busy && empty.length > 0 && email !== null ? (
+          {!busy && empty.length > 0 && blocked === null ? (
             <Button
               mode="contained-tonal"
               icon="creation-outline"
@@ -194,15 +194,12 @@ function Translate({ detail, to, share }: Props) {
               {t('translate.fill', { count: empty.length })}
             </Button>
           ) : null}
-          {ready && email === null && empty.length > 0 ? (
+          {ready && blocked !== null && empty.length > 0 ? (
             <>
               <Text variant="bodySmall" style={muted}>
                 {t('translate.byHand')}
               </Text>
-              <SignInHint
-                onOpenSettings={() => router.push('/settings/online')}
-                testID="translate-sign-in"
-              />
+              <AiHint blocked={blocked} testID="translate-sign-in" />
             </>
           ) : null}
           {!busy && taken === 0 ? (

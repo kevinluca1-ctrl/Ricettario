@@ -11,12 +11,11 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { useAccount } from '@/features/account/useAccount';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useAiPaused } from '@/features/guide/store';
 import { illustrateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Illustration } from '@/features/import/ai/illustrate';
-import { CALL_COST } from '@/features/import/ai/quota';
 import { aiAttribution } from '@/features/photos/illustrations';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
@@ -60,7 +59,7 @@ export function StepPhotosField({
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { email } = useAccount();
+  const { blocked } = useAiAccess();
   const aiPaused = useAiPaused();
   const [viewing, setViewing] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);
@@ -88,8 +87,8 @@ export function StepPhotosField({
 
   const draw = async () => {
     setKeepFailed(false);
-    if (email === null) {
-      setAiError('ai_sign_in');
+    if (blocked !== null) {
+      setAiError(blocked);
       return;
     }
     setAiError(null);
@@ -224,7 +223,7 @@ export function StepPhotosField({
       )}
       {drawing ? (
         <Text variant="bodySmall" style={muted}>
-          {t('illustrate.costNote', { cost: CALL_COST.illustrate })}
+          {t('illustrate.costNote')}
         </Text>
       ) : null}
       {draft ? (
