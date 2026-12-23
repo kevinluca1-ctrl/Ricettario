@@ -2,10 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
-import SettingsScreen from '../../app/(tabs)/settings';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { createTestDb } from '@/db/testing/testDb';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
+import { DisplaySettings } from '@/features/settings/DisplaySettings';
+import { OnlineSettings } from '@/features/settings/OnlineSettings';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { SETTING_KEYS } from '@/lib/storage';
@@ -19,7 +20,7 @@ it('remembers the WW points switch', async () => {
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={await createTestDb()}>
-            <SettingsScreen />
+            <DisplaySettings />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>
@@ -40,7 +41,7 @@ it('turns online suggestions off and counts that as the notice answered', async 
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={await createTestDb()}>
-            <SettingsScreen />
+            <OnlineSettings />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>

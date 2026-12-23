@@ -1,4 +1,4 @@
-// Diet variant, the deterministic half (docs/PLAN.md 6.9). The AI proposes substitutions;
+// Diet variant, the deterministic half (docs/PLAN.md 6.8). The AI proposes substitutions;
 // everything that decides the outcome is calculated here: the new ingredient lines, the
 // nutrition before and after, and whether the diet's rule is met. If the first proposal
 // does not meet the rule, the AI gets one retry with the reasons. A result that still does

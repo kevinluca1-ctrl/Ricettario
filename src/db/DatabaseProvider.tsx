@@ -10,11 +10,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@/theme';
+import { ErrorScreen } from '@/components/ErrorScreen';
 import { trackerFor, type ChangeTracker } from './changes';
 import { openAppDatabase } from './client';
 import migrations from './migrations/migrations';
@@ -71,13 +69,11 @@ function trySeed(db: AppDb): { error: Error | null } {
 function DatabaseError({ error }: { error: Error }) {
   const { t } = useTranslation();
   return (
-    <ScrollView contentContainerStyle={styles.error}>
-      <Text variant="titleMedium">{t('database.errorTitle')}</Text>
-      <Text variant="bodyMedium">{t('database.errorBody')}</Text>
-      <Text variant="bodySmall" selectable>
-        {error.message}
-      </Text>
-    </ScrollView>
+    <ErrorScreen
+      title={t('database.errorTitle')}
+      body={t('database.errorBody')}
+      message={error.message}
+    />
   );
 }
 
@@ -205,7 +201,3 @@ export function useDbMutation() {
     [db, tracker],
   );
 }
-
-const styles = StyleSheet.create({
-  error: { padding: spacing.md, gap: spacing.sm },
-});

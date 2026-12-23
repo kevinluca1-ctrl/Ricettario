@@ -1,4 +1,4 @@
-# Ai only through one edge function and one client
+# AI only through one Edge Function and one client
 
 Status: Accepted. Date: 2026-12 (Phase 3, widened in Phase 4).
 

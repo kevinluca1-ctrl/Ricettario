@@ -6,11 +6,14 @@ import type { Language } from '@/i18n/languages';
 import { computeNutrition, type NutritionInput } from '@/features/nutrition/computeNutrition';
 import { ingredientLineParts } from '@/features/recipes/format';
 import { scaleRecipe } from '@/features/scaling/scale';
+import type { RecipeTitles } from '@/features/titles/titles';
 import type { UnitSystem } from '@/features/scaling/units';
 
 import type { RecipeExport } from './recipeText';
 
 export type ExportOptions = {
+  /** Both names in the export language, the preferred one first. */
+  titles?: RecipeTitles;
   language: Language;
   servings: number;
   unitSystem: UnitSystem;
@@ -66,7 +69,8 @@ export function buildRecipeExport(detail: RecipeDetail, options: ExportOptions):
     : null;
   const total = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0) + (recipe.restMin ?? 0);
   return {
-    title: recipe.title,
+    title: options.titles?.title ?? recipe.title,
+    otherTitle: options.titles?.otherTitle ?? null,
     servings: options.servings,
     totalMin: total > 0 ? total : null,
     origin: options.origin ? options.originName : null,

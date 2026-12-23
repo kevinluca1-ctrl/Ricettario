@@ -1,4 +1,4 @@
-# Local sqlite is the source of truth
+# Local SQLite is the source of truth
 
 Status: Accepted. Date: 2026-11 (Phase 0).
 

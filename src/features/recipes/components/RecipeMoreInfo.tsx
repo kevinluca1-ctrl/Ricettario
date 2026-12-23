@@ -12,8 +12,7 @@ import { Card, Chip, ListRow } from '@/ui';
 const LINE_BREAK = '\n';
 
 /**
- * "More about this dish", one tap deeper than the recipe card: variant links,
- * origin, local name, themes and source (CLAUDE.md: the card stays simple).
+ * "More about this dish", one tap deeper than the recipe card: origin, local name, themes and source (CLAUDE.md: the card stays simple).
  */
 export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
   const { t } = useTranslation('recipes');
@@ -27,9 +26,7 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
     recipe.dishLocalName ||
     recipe.sourceAttribution ||
     detail.origins.length > 0 ||
-    detail.themeIds.length > 0 ||
-    detail.parent ||
-    detail.variants.length > 0
+    detail.themeIds.length > 0
   );
   if (!hasMore) return null;
 
@@ -85,30 +82,6 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
         />
         {open ? (
           <>
-            {detail.parent ? (
-              <ListRow
-                divider
-                icon="source-branch"
-                title={detail.parent.title}
-                description={
-                  recipe.variantSummary
-                    ? `${t('detail.variantOf')} · ${recipe.variantSummary}`
-                    : t('detail.variantOf')
-                }
-                onPress={() => detail.parent && openRecipe(detail.parent.id)}
-                testID="open-parent"
-              />
-            ) : null}
-            {detail.variants.map((variant) => (
-              <ListRow
-                key={variant.id}
-                divider
-                icon="source-fork"
-                title={variant.title}
-                description={t('detail.variants')}
-                onPress={() => openRecipe(variant.id)}
-              />
-            ))}
             {origins.map((row) => (
               <ListRow
                 key={row.key}
@@ -144,10 +117,6 @@ export function RecipeMoreInfo({ detail }: { detail: RecipeDetail }) {
       </Card>
     </View>
   );
-}
-
-function openRecipe(id: string) {
-  router.push({ pathname: '/recipe/[id]', params: { id } });
 }
 
 const styles = StyleSheet.create({

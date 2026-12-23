@@ -101,4 +101,4 @@ export const darkTheme: MD3Theme = {
   },
 };
 
-export { palette, radius, spacing } from './tokens';
+export { PAIRED_LABEL, palette, radius, spacing } from './tokens';

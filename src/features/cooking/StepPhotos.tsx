@@ -6,19 +6,14 @@ import { useTranslation } from 'react-i18next';
 import type { PhotoRow } from '@/db/repositories/recipes';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { resolvePhotoUri } from '@/lib/photoFiles';
+import { isWide, rowWidth } from '@/lib/photoSize';
 import { radius, spacing } from '@/theme';
 
 const HEIGHT = 200;
 
-/** Width of a strip tile for the photo's aspect, within sensible bounds. */
-function tileWidth(photo: PhotoRow): number {
-  const aspect = photo.width && photo.height ? photo.width / photo.height : 4 / 3;
-  return Math.round(Math.min(Math.max(aspect, 0.75), 1.6) * HEIGHT);
-}
-
 /**
- * The photos of the current step in cooking mode: large list thumbnails in a strip;
- * tapping one opens the full photo.
+ * The photos of the current step in cooking mode: whole and large in a row that scrolls
+ * sideways; tapping one opens it on the full screen.
  */
 export function StepPhotos({ photos }: { photos: PhotoRow[] }) {
   const { t } = useTranslation('recipes');
@@ -38,16 +33,26 @@ export function StepPhotos({ photos }: { photos: PhotoRow[] }) {
               testID={`cook-step-photo-${index}`}
             >
               <Image
-                source={{ uri: resolvePhotoUri(photo.thumbUri ?? photo.uriLocal) }}
-                style={[styles.tile, { width: tileWidth(photo) }]}
+                // The small copy of a wide photo has too few lines for this height.
+                source={{
+                  uri: resolvePhotoUri(
+                    isWide(photo) ? photo.uriLocal : (photo.thumbUri ?? photo.uriLocal),
+                  ),
+                }}
+                style={[styles.tile, { width: rowWidth(photo, HEIGHT) }]}
                 contentFit="cover"
+                testID={`cook-step-image-${index}`}
               />
             </Pressable>
           ))}
         </View>
       </ScrollView>
       <PhotoViewer
-        photos={photos.map((photo) => ({ key: photo.id, uri: resolvePhotoUri(photo.uriLocal) }))}
+        photos={photos.map((photo) => ({
+          key: photo.id,
+          uri: resolvePhotoUri(photo.uriLocal),
+          wide: isWide(photo),
+        }))}
         index={viewing}
         onClose={() => setViewing(null)}
       />

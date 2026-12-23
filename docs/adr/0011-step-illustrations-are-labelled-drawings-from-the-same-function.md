@@ -1,6 +1,6 @@
 # Step illustrations are labelled drawings from the same function
 
-Status: Accepted. Date: 2026-12-21.
+Status: Accepted; prompt, model, look and label replaced by ADR-0017. Date: 2026-12-21.
 
 ## Context
 

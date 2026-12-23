@@ -5,6 +5,7 @@ const labels: ExportLabels = {
   servings: (n) => `${n} servings`,
   minutes: (m) => `${m} min`,
   difficulty: 'Easy',
+  spice: 'Spice 3 of 5 (Hot)',
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',
@@ -47,7 +48,7 @@ describe('recipe as text', () => {
     expect(recipeToText(base, labels)).toBe(
       [
         '*🍽 Carbonara*',
-        '_4 servings · 25 min · Easy_',
+        '_4 servings · 25 min · Easy · Spice 3 of 5 (Hot)_',
         '_Rome, Italy_',
         '',
         '*Ingredients*',
@@ -99,7 +100,7 @@ describe('recipe as text', () => {
 
   it('leaves out the time and steps when there are none', () => {
     const text = recipeToText({ ...base, totalMin: null, steps: [] }, labels);
-    expect(text).toContain('_4 servings · Easy_');
+    expect(text).toContain('_4 servings · Easy · Spice 3 of 5 (Hot)_');
     expect(text).not.toContain('*Method*');
   });
 

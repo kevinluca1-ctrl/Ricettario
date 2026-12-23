@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, IconButton, Text, useTheme } from 'react-native-paper';
@@ -63,7 +62,6 @@ export default function HomesScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: t('homes.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           {t('homes.intro')}

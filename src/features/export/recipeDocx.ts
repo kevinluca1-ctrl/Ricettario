@@ -9,6 +9,8 @@ import {
   type StepPictures,
   DEFAULT_PDF_STYLE,
 } from './recipeHtml';
+import { isWide } from '@/lib/photoSize';
+
 import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './recipeText';
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -73,11 +75,38 @@ type Placed = {
   id: number;
 };
 
-function picture({ size, relation, id }: Placed, maxHeight: number, keepNext = false): string {
-  const scale = Math.min(MAX_WIDTH_MM / size.width, maxHeight / size.height);
+function drawing({ size, relation, id }: Placed, maxHeight: number, maxWidth: number): string {
+  const scale = Math.min(maxWidth / size.width, maxHeight / size.height);
   const cx = Math.round(size.width * scale * EMU_PER_MM);
   const cy = Math.round(size.height * scale * EMU_PER_MM);
-  return `<w:p>${keepNext ? '<w:pPr><w:keepNext/></w:pPr>' : ''}<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Photo ${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="photo${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relation}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Photo ${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="photo${id}.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relation}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+}
+
+/** Photos in one paragraph: as many side by side as fit the width of the page. */
+function pictures(
+  photos: readonly Placed[],
+  maxHeight: number,
+  { keepNext = false, maxWidth = MAX_WIDTH_MM } = {},
+): string {
+  const runs = photos.map((photo) =>
+    drawing(photo, maxHeight, isWide(photo.size) ? MAX_WIDTH_MM : maxWidth),
+  );
+  return `<w:p>${keepNext ? '<w:pPr><w:keepNext/></w:pPr>' : ''}${runs.join(SPACE_RUN)}</w:p>`;
+}
+
+/** A small gap between two photos in a row. */
+const SPACE_RUN = '<w:r><w:t xml:space="preserve"> </w:t></w:r>';
+/** Widest step photo by the number of photos of the step, so that they share a row. */
+const stepWidth = (count: number) => (count > 2 ? 54 : count === 2 ? 82 : MAX_WIDTH_MM);
+
+/** The photos of a step up to and including the one that names their credit. */
+function byCredit(photos: readonly Placed[]): Placed[][] {
+  const groups: Placed[][] = [[]];
+  for (const photo of photos) {
+    groups.at(-1)?.push(photo);
+    if (photo.credit) groups.push([]);
+  }
+  return groups.filter((group) => group.length > 0);
 }
 
 const MUTED = '666666';
@@ -107,16 +136,26 @@ function recipeParts(
     );
   const quiet = (text: string, size = 20) => paragraph([{ text, color: MUTED, size }]);
 
+  const newPage = index > 0 ? '<w:pageBreakBefore/>' : '';
   const parts: string[] = [
+    ...(recipe.otherTitle
+      ? [
+          paragraph(
+            [{ text: recipe.otherTitle.toUpperCase(), color: MUTED, size: 18 }],
+            `<w:keepNext/>${newPage}`,
+          ),
+        ]
+      : []),
     paragraph(
       [{ text: recipe.title }],
-      `<w:pStyle w:val="Title"/>${index > 0 ? '<w:pageBreakBefore/>' : ''}`,
+      `<w:pStyle w:val="Title"/>${recipe.otherTitle ? '' : newPage}`,
     ),
     quiet(
       [
         labels.servings(recipe.servings),
         recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
         labels.difficulty,
+        labels.spice,
         recipe.origin,
       ]
         .filter(Boolean)
@@ -130,7 +169,7 @@ function recipeParts(
   if (recipe.diets.length > 0) parts.push(quiet(recipe.diets.join(' · ')));
   if (recipe.macros) parts.push(quiet(macroLine(recipe.macros, labels)));
   if (cover) {
-    parts.push(picture(cover, MAX_HEIGHT_MM, !!cover.credit));
+    parts.push(pictures([cover], MAX_HEIGHT_MM, { keepNext: !!cover.credit }));
     if (cover.credit) parts.push(quiet(cover.credit, 16));
   }
 
@@ -168,9 +207,12 @@ function recipeParts(
           `${steps[index]?.length ? '<w:keepNext/>' : ''}<w:ind w:left="360" w:hanging="360"/>`,
         ),
       );
-      for (const photo of steps[index] ?? []) {
-        parts.push(picture(photo, STEP_HEIGHT_MM, !!photo.credit));
-        if (photo.credit) parts.push(quiet(photo.credit, 16));
+      const photos = steps[index] ?? [];
+      for (const group of byCredit(photos)) {
+        const credit = group.at(-1)?.credit;
+        const maxWidth = stepWidth(photos.length);
+        parts.push(pictures(group, STEP_HEIGHT_MM, { keepNext: !!credit, maxWidth }));
+        if (credit) parts.push(quiet(credit, 16));
       }
     });
   }

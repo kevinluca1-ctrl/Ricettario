@@ -1,49 +1,65 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactElement } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useCatalogQuery, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { getRecipeNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
 import { getRecipe, setFavorite, toRecipeInput } from '@/db/repositories/recipes';
 import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
+import { differenceOf, getVariantGroup, makeMainRecipe } from '@/db/repositories/variants';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
 import { EquipmentList } from '@/features/recipes/components/Equipment';
 import { GoodToKnow } from '@/features/recipes/components/GoodToKnow';
+import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
 import { RecipeHeader } from '@/features/recipes/components/RecipeHeader';
 import { RecipeMoreInfo } from '@/features/recipes/components/RecipeMoreInfo';
 import { ServingsStepper } from '@/features/recipes/components/ServingsStepper';
 import { StepList } from '@/features/recipes/components/StepList';
+import { useMentions } from '@/features/recipes/useMentions';
 import { ShareTextDialog } from '@/features/export/components/ShareTextDialog';
 import { VariantDialog } from '@/features/recipes/components/VariantDialog';
+import { VariantStrip } from '@/features/recipes/components/VariantStrip';
 import { RecipeLanguages } from '@/features/translation/components/RecipeLanguages';
 import { useRecipeView } from '@/features/translation/useRecipeView';
+import { useTitleChoice, useViewTitles } from '@/features/titles/useTitles';
 import { useCreateVariant } from '@/features/recipes/useCreateVariant';
+import { useVariantLabel } from '@/features/recipes/useVariantLabel';
 import { spacing } from '@/theme';
+import { targetParams } from '@/features/import/target';
 import { emptyFields } from '@/features/recipes/fillWithAi';
 import { toFormValues } from '@/features/recipes/form';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { listTopRecipeIds, removeTopRecipe } from '@/db/repositories/profile';
 import { useAddToTopTen } from '@/features/profile/useTopTen';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { ActionSheet, BottomBar, Section } from '@/ui';
+import { ActionSheet, BottomBar, ChoiceSheet, Message, Section } from '@/ui';
 
 /** Scroll distance after which the photo no longer sits behind the bar. */
 const SOLID_BAR_AT = 220;
 
+const NO_LINES: never[] = [];
+
+type Params = { id: string; lang?: string; share?: string };
+
+/** Switching to a variant stays on this screen; a new key starts it fresh for that recipe. */
 export default function RecipeDetailScreen() {
-  const { id, lang, share } = useLocalSearchParams<{
-    id: string;
-    lang?: string;
-    share?: string;
-  }>();
+  const params = useLocalSearchParams<Params>();
+  return <RecipeDetail key={params.id} {...params} />;
+}
+
+function RecipeDetail({ id, lang, share }: Params) {
   const { t } = useTranslation('recipes');
   const { t: tp } = useTranslation('pantry');
   const { t: tx } = useTranslation('export');
@@ -55,6 +71,8 @@ export default function RecipeDetailScreen() {
   const mutate = useDbMutation();
   const view = useRecipeView(id, lang);
   const { detail, shown } = view;
+  const titles = useViewTitles(view);
+  const mentions = useMentions(shown?.ingredients ?? NO_LINES, view.language);
   const readIn = view.language ?? undefined;
   // A text saved about the dish in Discover shows in its recipes too.
   const dishText = useDbQuery(
@@ -66,6 +84,10 @@ export default function RecipeDetailScreen() {
       [id, language, readIn],
     ),
   );
+  const titleChoice = useTitleChoice(readIn);
+  const variantGroup = useDbQuery(
+    useCallback((db) => getVariantGroup(db, id, titleChoice), [id, titleChoice]),
+  );
   const family = useDbQuery(useCallback((db) => getRecipeFamily(db, id), [id]));
   const dietRules = useCatalogQuery('dietDefinitions', listDietDefinitions);
   const nutritionInputs = useDbQuery(useCallback((db) => getRecipeNutritionInputs(db, id), [id]));
@@ -76,7 +98,13 @@ export default function RecipeDetailScreen() {
     setTopMessage(tc('profile.top.added')),
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  useGuideFact('menu', menuOpen ? 'recipe' : null);
   const [variantOpen, setVariantOpen] = useState(false);
+  const kindOf = useVariantLabel();
+  const [choosingMain, setChoosingMain] = useState(false);
+  // The new main recipe and the one before it, for the message with its way back.
+  const [mainChange, setMainChange] = useState<{ name: string; before: string } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   // Back from translating for the share dialog: open it again, once.
   const [reopened, setReopened] = useState<string | null>(null);
@@ -91,18 +119,24 @@ export default function RecipeDetailScreen() {
   const { create: createVariant, busy: creatingVariant } = useCreateVariant();
 
   if (!detail || !shown) {
-    return (
-      <View style={styles.center}>
-        <Stack.Screen options={{ title: '' }} />
-        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
-      </View>
-    );
+    // Just deleted here: nothing to say while the screen slides away.
+    return leaving ? null : <MissingPage kind="recipe" />;
   }
 
   const { recipe } = detail;
   const inTop = topIds.includes(recipe.id);
   const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
     router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
+  const newVariant = () => {
+    setVariantFailed(false);
+    setVariantOpen(true);
+  };
+  const mainId = variantGroup[0]?.id ?? recipe.id;
+  const makeMain = (next: string) => {
+    if (next === mainId) return;
+    const before = mutate((db) => makeMainRecipe(db, next));
+    setMainChange({ name: variantGroup.find((row) => row.id === next)?.title ?? '', before });
+  };
   const openPantryCheck = () =>
     router.push({
       pathname: '/recipe/[id]/pantry',
@@ -123,14 +157,17 @@ export default function RecipeDetailScreen() {
         detail.variants.length > 0
           ? t('detail.deleteVariantsNote', { count: detail.variants.length })
           : undefined,
-      onDone: () => router.back(),
+      onDone: () => {
+        setLeaving(true);
+        router.back();
+      },
     });
 
   return (
     <>
       <Stack.Screen
         options={{
-          title: scrolled ? shown.recipe.title : '',
+          title: scrolled ? titles.title : '',
           headerTransparent: true,
           headerShadowVisible: false,
           headerStyle: {
@@ -152,6 +189,11 @@ export default function RecipeDetailScreen() {
           ),
           headerRight: () => (
             <View style={styles.headerActions}>
+              <HelpButton
+                topic="recipe"
+                containerColor={buttonGround}
+                style={styles.headerButton}
+              />
               <IconButton
                 icon={recipe.isFavorite ? 'star' : 'star-outline'}
                 mode="contained"
@@ -183,6 +225,7 @@ export default function RecipeDetailScreen() {
 
       <ActionSheet
         visible={menuOpen}
+        hint={<GuideHint inset={spacing.md} at="aiFill.fill" />}
         onDismiss={() => setMenuOpen(false)}
         groups={[
           [
@@ -232,12 +275,28 @@ export default function RecipeDetailScreen() {
               key: 'variant',
               icon: 'source-branch',
               title: t('variant.create'),
-              onPress: () => {
-                setVariantFailed(false);
-                setVariantOpen(true);
-              },
+              onPress: newVariant,
               testID: 'menu-variant',
             },
+            ...(variantGroup.length > 1
+              ? [
+                  recipe.id === mainId
+                    ? {
+                        key: 'main',
+                        icon: 'swap-vertical',
+                        title: t('variant.chooseMain'),
+                        onPress: () => setChoosingMain(true),
+                        testID: 'menu-choose-main',
+                      }
+                    : {
+                        key: 'main',
+                        icon: 'arrow-up-bold-circle-outline',
+                        title: t('variant.makeMain'),
+                        onPress: () => makeMain(recipe.id),
+                        testID: 'menu-make-main',
+                      },
+                ]
+              : []),
           ],
           [
             ...(hasGaps
@@ -252,6 +311,11 @@ export default function RecipeDetailScreen() {
                         params: { id: recipe.id, ai: '1' },
                       }),
                     testID: 'menu-fill-ai',
+                    wrap: (row: ReactElement) => (
+                      <GuideTarget at="aiFill.fill" shape="row">
+                        {row}
+                      </GuideTarget>
+                    ),
                   },
                 ]
               : []),
@@ -306,7 +370,21 @@ export default function RecipeDetailScreen() {
           topInset={insets.top + 56}
         />
 
-        <RecipeHeader recipe={shown.recipe} />
+        <RecipeHeader
+          recipe={shown.recipe}
+          titles={titles}
+          variants={
+            variantGroup.length > 1 ? (
+              <VariantStrip
+                members={variantGroup}
+                currentId={recipe.id}
+                summary={differenceOf(shown.recipe)}
+                onSelect={(next) => router.setParams({ id: next, share: undefined })}
+                onCreate={newVariant}
+              />
+            ) : undefined
+          }
+        />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 
@@ -353,7 +431,7 @@ export default function RecipeDetailScreen() {
 
         <Section title={t('detail.steps')}>
           {detail.steps.length > 0 ? (
-            <StepList steps={shown.steps} />
+            <StepList steps={shown.steps} mentions={mentions} />
           ) : (
             <Text variant="bodyMedium">{t('detail.noSteps')}</Text>
           )}
@@ -366,7 +444,7 @@ export default function RecipeDetailScreen() {
         ) : null}
         <GoodToKnow text={shown.recipe.goodToKnow ?? dishText} />
 
-        <Section title={t('nutrition.title')}>
+        <Section title={t('nutrition.title')} action={<HelpButton topic="nutrition" />}>
           <NutritionPanel
             inputs={nutritionInputs}
             baseServings={recipe.servingsBase}
@@ -380,36 +458,58 @@ export default function RecipeDetailScreen() {
 
       {detail.steps.length > 0 ? (
         <BottomBar>
-          <Button
-            mode="contained"
-            icon="chef-hat"
-            style={styles.cookButton}
-            contentStyle={styles.cookContent}
-            onPress={() =>
-              router.push({
-                pathname: '/recipe/[id]/cook',
-                params: {
-                  id: recipe.id,
-                  servings: String(servings),
-                  ...(readIn ? { lang: readIn } : {}),
-                },
-              })
-            }
-            testID="start-cooking"
-          >
-            {t('cooking.start')}
-          </Button>
+          <GuideTarget at="cook.start" shape="pill" style={styles.cookButton}>
+            <Button
+              mode="contained"
+              icon="chef-hat"
+              contentStyle={styles.cookContent}
+              onPress={() =>
+                router.push({
+                  pathname: '/recipe/[id]/cook',
+                  params: {
+                    id: recipe.id,
+                    servings: String(servings),
+                    ...(readIn ? { lang: readIn } : {}),
+                  },
+                })
+              }
+              testID="start-cooking"
+            >
+              {t('cooking.start')}
+            </Button>
+          </GuideTarget>
         </BottomBar>
       ) : null}
 
-      <Snackbar
-        visible={topMessage !== null}
+      <Message
+        text={topMessage}
         onDismiss={() => setTopMessage(null)}
-        duration={3000}
         wrapperStyle={styles.aboveBar}
-      >
-        {topMessage ?? ''}
-      </Snackbar>
+      />
+
+      <Message
+        text={mainChange && t('variant.isMain', { title: mainChange.name })}
+        onDismiss={() => setMainChange(null)}
+        wrapperStyle={styles.aboveBar}
+        action={{
+          label: tc('trash.undo'),
+          onPress: () => {
+            if (mainChange) mutate((db) => makeMainRecipe(db, mainChange.before));
+          },
+        }}
+      />
+      <ChoiceSheet
+        visible={choosingMain}
+        title={t('variant.chooseMain')}
+        value={mainId}
+        options={variantGroup.map((row) => ({
+          value: row.id,
+          label: t('variant.choice', { title: row.title, kind: kindOf(row) }),
+          testID: `main-${row.id}`,
+        }))}
+        onChange={makeMain}
+        onDismiss={() => setChoosingMain(false)}
+      />
 
       {shareOpen ? (
         <ShareTextDialog
@@ -439,6 +539,13 @@ export default function RecipeDetailScreen() {
           busy={creatingVariant}
           failed={variantFailed}
           onDismiss={() => setVariantOpen(false)}
+          onImport={(options) => {
+            setVariantOpen(false);
+            router.push({
+              pathname: '/recipe/import',
+              params: targetParams({ kind: 'variant', of: recipe.id, ...options }),
+            });
+          }}
           onCreate={(options) => {
             setVariantFailed(false);
             createVariant(recipe.id, options).then(
@@ -458,7 +565,6 @@ export default function RecipeDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   aboveBar: { bottom: 80 + spacing.md },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },

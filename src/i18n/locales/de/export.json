@@ -26,7 +26,8 @@
     "shoppingTitle": "Einkaufsliste",
     "minutes": "{{count}} Min.",
     "goodToKnow": "Gut zu wissen",
-    "sharedBy": "Geteilt von {{name}}"
+    "sharedBy": "Geteilt von {{name}}",
+    "spice": "Schärfe {{level}} von 5 ({{name}})"
   },
   "pdf": {
     "theme": {
@@ -75,6 +76,20 @@
     "title_other": "{{count}} Rezepte teilen",
     "fileName_one": "Rezept",
     "fileName_other": "{{count}} Rezepte",
-    "fileHint": "Eine Datei, jedes Rezept auf einer eigenen Seite."
+    "fileHint": "Eine Datei, jedes Rezept auf einer eigenen Seite.",
+    "withoutPhotos": "Bei mehr als {{count}} Rezepten ohne Fotos.",
+    "tooLong": "Der Text ist zu lang zum Teilen. Nimm PDF oder Word, oder wähle weniger Rezepte."
+  },
+  "preview": {
+    "title": "Vorschau",
+    "open": "Vorschau groß anzeigen",
+    "close": "Vorschau schließen",
+    "larger": "Größer",
+    "smaller": "Ganze Breite",
+    "pages_one": "Etwa {{count}} Seite.",
+    "pages_other": "Etwa {{count}} Seiten.",
+    "hint": "So ungefähr sieht die Datei aus, kleine Abweichungen sind möglich.",
+    "textHint": "So ungefähr sieht die Nachricht in einem Chat aus.",
+    "first": "Vorschau: 1. Rezept"
   }
 }

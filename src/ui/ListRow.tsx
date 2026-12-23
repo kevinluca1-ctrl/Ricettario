@@ -4,13 +4,20 @@ import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { spacing } from '@/theme';
 
+import { Overline } from './Overline';
 import type { RowProps } from './useSelection';
 
 const MARKED = 'checkbox-marked-circle';
 const UNMARKED = 'checkbox-blank-circle-outline';
+const CHOICE = {
+  one: { on: 'radiobox-marked', off: 'radiobox-blank' },
+  many: { on: 'checkbox-marked', off: 'checkbox-blank-outline' },
+} as const;
 
 type Props = {
   title: string;
+  /** Small capitals above the title: the other name of a recipe. */
+  overline?: string | null;
   description?: string;
   icon?: string;
   /** In place of the icon: a picture or a number. */
@@ -34,6 +41,10 @@ type Props = {
   expanded?: boolean;
   /** One of several choices: read out as chosen or not. */
   selected?: boolean;
+  /** A choice with its box or circle in place of the icon: one of several, or any number. */
+  choice?: 'one' | 'many';
+  /** Inside a dialog or a padded card, which bring their own margin at the sides. */
+  flush?: boolean;
   /** Draws a line above; off for the first row of a card. */
   divider?: boolean;
   testID?: string;
@@ -42,6 +53,7 @@ type Props = {
 /** One line of a card: icon, title, explanation, and what is at the end. */
 export function ListRow({
   title,
+  overline,
   description,
   icon,
   start,
@@ -57,22 +69,45 @@ export function ListRow({
   disabled = false,
   expanded,
   selected,
+  choice,
+  flush = false,
   divider = false,
   testID,
 }: Props) {
   const theme = useTheme();
   const muted = theme.colors.onSurfaceVariant;
+  const shownIcon =
+    marked !== undefined
+      ? marked
+        ? MARKED
+        : UNMARKED
+      : choice
+        ? CHOICE[choice][selected ? 'on' : 'off']
+        : icon;
+  const role =
+    marked !== undefined || choice === 'many'
+      ? 'checkbox'
+      : selected === undefined
+        ? 'button'
+        : 'radio';
   const row = (
-    <View style={styles.row}>
+    <View style={[styles.row, flush && styles.flush]}>
       {start}
-      {icon || marked !== undefined ? (
+      {shownIcon ? (
         <Icon
-          source={marked === undefined ? icon : marked ? MARKED : UNMARKED}
+          source={shownIcon}
           size={22}
-          color={destructive ? theme.colors.error : marked ? theme.colors.primary : muted}
+          color={
+            destructive
+              ? theme.colors.error
+              : marked || (choice && selected)
+                ? theme.colors.primary
+                : muted
+          }
         />
       ) : null}
       <View style={styles.text}>
+        {overline ? <Overline>{overline}</Overline> : null}
         <Text
           variant="bodyLarge"
           style={destructive ? { color: theme.colors.error } : styles.rowTitle}
@@ -94,7 +129,7 @@ export function ListRow({
       {expanded !== undefined ? (
         <Icon source={expanded ? 'chevron-up' : 'chevron-down'} size={22} color={muted} />
       ) : null}
-      {onPress && !plain && expanded === undefined ? (
+      {onPress && !plain && !choice && expanded === undefined ? (
         <Icon source="chevron-right" size={22} color={muted} />
       ) : null}
     </View>
@@ -115,9 +150,7 @@ export function ListRow({
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={onAccessibilityAction}
           disabled={disabled}
-          accessibilityRole={
-            marked !== undefined ? 'checkbox' : selected === undefined ? 'button' : 'radio'
-          }
+          accessibilityRole={role}
           accessibilityState={
             marked !== undefined
               ? { checked: marked }
@@ -145,6 +178,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 12,
   },
+  flush: { minHeight: 48, paddingHorizontal: 0, paddingVertical: spacing.sm },
   rowTitle: { fontWeight: '500' },
   text: { flex: 1, gap: 2 },
   value: { flexShrink: 1, maxWidth: '45%' },

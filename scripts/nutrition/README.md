@@ -1,4 +1,4 @@
-# Nutrition data (Phase 2, decision D9)
+# Nutrition data (decision D9)
 
 The app ships nutrition values per 100 g for its canonical ingredients in
 `src/db/seed/nutrition/values.json`. They come from two open European databases:

@@ -84,8 +84,8 @@ export function Chip({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      // 36 px high, 48 px to touch.
-      hitSlop={{ top: 6, bottom: 6 }}
+      // 36 or 28 px high, 48 px to touch.
+      hitSlop={compact ? { top: 10, bottom: 10 } : { top: 6, bottom: 6 }}
       android_ripple={{ color: theme.colors.outlineVariant, foreground: true }}
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}

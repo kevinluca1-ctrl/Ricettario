@@ -1,6 +1,6 @@
-# Ai after saving fills gaps on a saved recipe
+# AI after saving fills gaps on a saved recipe
 
-Status: Accepted (built 2026-12-21). Date: 2026-12-21 (from the Norish review, Phase 4b).
+Status: Accepted (built 2026-12-21). Date: 2026-12-21 (Phase 4b).
 
 ## Context
 

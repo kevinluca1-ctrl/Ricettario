@@ -66,7 +66,12 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export type PdfCover = { dataUri: string; credit: string | null };
+export type PdfCover = {
+  dataUri: string;
+  credit: string | null;
+  /** Much wider than high: takes the full width of the page. */
+  wide?: boolean;
+};
 /** The photos of each step, in the order of the steps. */
 export type StepPictures = readonly (readonly PdfCover[])[];
 
@@ -74,6 +79,8 @@ const PRINT_CSS = `
 ul { column-count: 2; column-gap: 18pt; }
 .cover img { max-height: 90mm; }
 .steps figure { display: inline-block; vertical-align: top; max-width: 48%; margin: 6pt 6pt 0 0; }
+.steps .row3 figure { max-width: 31%; }
+.steps figure.wide { max-width: 100%; }
 .steps img { max-height: 45mm; }`;
 
 const PHONE_CSS = `
@@ -122,6 +129,7 @@ export function recipeToHtml(
     labels.servings(recipe.servings),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
+    labels.spice,
     recipe.origin,
   ].filter((part): part is string => !!part);
 
@@ -147,9 +155,14 @@ export function recipeToHtml(
   const steps = recipe.steps.map((step, index) => {
     const extras = stepExtras(step, labels);
     const tail = extras.length > 0 ? ` <span class="note">(${e(extras.join(', '))})</span>` : '';
-    const pictures = (stepPictures[index] ?? []).map((picture) => figure(picture)).join('');
+    const photos = stepPictures[index] ?? [];
+    const pictures = photos
+      .map((picture) => figure(picture, picture.wide ? ' class="wide"' : ''))
+      .join('');
     // A block of its own: next to the text, a picture would cover the last line.
-    const block = pictures ? `<div>${pictures}</div>` : '';
+    const block = pictures
+      ? `<div${photos.length > 2 ? ' class="row3"' : ''}>${pictures}</div>`
+      : '';
     return `<li>${e(step.text)}${tail}${block}</li>`;
   });
   // The heading and the first step stay together, so no page ends with a bare heading.
@@ -174,6 +187,7 @@ h2 { color: ${accent}; font-size: 13pt; border-bottom: 1.5pt solid ${base.rule};
 figure { margin: 10pt 0; } img { border-radius: 4pt; max-width: 100%; }
 .cover img { width: 100%; object-fit: cover; }
 .steps li { break-inside: avoid-page; } figure, .tip, .keep { break-inside: avoid; } h2 { break-after: avoid; }
+.over { color: #555; text-transform: uppercase; letter-spacing: 0.06em; font-size: 9pt; margin: 0; }
 figcaption { font-size: 8pt; color: #777; margin-top: 2pt; }
 ul { list-style: none; padding: 0; margin: 0; }
 ul li { break-inside: avoid; margin: 0 0 3pt; }
@@ -185,6 +199,7 @@ ol { padding-left: 18pt; margin: 0; } ol li { margin: 0 0 6pt; padding-left: 2pt
 footer { margin-top: 20pt; font-size: 8pt; color: #888; }${phone ? PHONE_CSS : PRINT_CSS}
 </style></head>
 <body>
+${recipe.otherTitle ? `<p class="over">${e(recipe.otherTitle)}</p>` : ''}
 <h1>${e(recipe.title)}</h1>
 <p class="facts">${e(facts.join(' · '))}</p>
 ${recipe.author ? `<p class="aka">${e(labels.sharedBy(recipe.author))}</p>` : ''}

@@ -1,9 +1,10 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Icon, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import {
   addToShopping,
@@ -19,7 +20,7 @@ import {
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { swapsAtHome } from '@/features/pantry/substitutes';
 import { priceStatsByIngredient } from '@/db/repositories/prices';
-import { getRecipe } from '@/db/repositories/recipes';
+import { getRecipe, titlesOf } from '@/db/repositories/recipes';
 import { estimateCost, formatMoney, type PriceMode } from '@/features/prices/prices';
 import {
   checkNeeds,
@@ -31,10 +32,12 @@ import {
 } from '@/features/pantry/stock';
 import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { spacing } from '@/theme';
+import { PAIRED_LABEL, spacing } from '@/theme';
 import { usePlaces } from '@/features/pantry/usePlaces';
-import { BottomBar, CardGroup, Chip } from '@/ui';
+import { BottomBar, CardGroup, Chip, Message } from '@/ui';
 
 const PRICE_MODES: readonly PriceMode[] = ['latest', 'average', 'lowest'];
 
@@ -58,6 +61,8 @@ export default function RecipePantryScreen() {
   const db = useDb();
   const { language, unitLabel } = useRecipeFormat();
   const detail = useDbQuery(useCallback((d) => getRecipe(d, id), [id]));
+  const choice = useTitleChoice();
+  const titles = useDbQuery(useCallback((d) => titlesOf(d, [id], choice).get(id), [id, choice]));
   const stock = useDbQuery(listStock);
   const places = usePlaces();
   const foods = useCatalogQuery('ingredients', listIngredients);
@@ -98,7 +103,7 @@ export default function RecipePantryScreen() {
       estimateCost(needs, (key) => priceStats.get(key) ?? null, factsOf, servingsNow, priceMode),
     [needs, priceStats, factsOf, servingsNow, priceMode],
   );
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
 
   const buy = toBuy(checks);
   const amountText = (quantity: number | null, unit: string | null) =>
@@ -181,10 +186,9 @@ export default function RecipePantryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
-      <Stack.Screen options={{ title: t('check.title') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View>
-          <Text variant="titleLarge">{detail.recipe.title}</Text>
+          <RecipeTitle titles={titles ?? { title: detail.recipe.title, otherTitle: null }} />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {t('check.forServings', { count: servingsNow })}
           </Text>
@@ -272,6 +276,7 @@ export default function RecipePantryScreen() {
           icon="pot-steam-outline"
           onPress={cooked}
           style={styles.action}
+          maxFontSizeMultiplier={PAIRED_LABEL}
           contentStyle={styles.actionContent}
           testID="pantry-cooked"
         >
@@ -283,16 +288,16 @@ export default function RecipePantryScreen() {
           disabled={buy.length === 0}
           onPress={addMissing}
           style={styles.action}
+          maxFontSizeMultiplier={PAIRED_LABEL}
           contentStyle={styles.actionContent}
           testID="pantry-add-missing"
         >
           {t('check.addMissing')}
         </Button>
       </BottomBar>
-      <Snackbar
-        visible={message !== null}
+      <Message
+        text={message?.text ?? null}
         onDismiss={() => setMessage(null)}
-        duration={6000}
         action={
           message?.undo
             ? {
@@ -303,9 +308,7 @@ export default function RecipePantryScreen() {
               }
             : undefined
         }
-      >
-        {message?.text ?? ''}
-      </Snackbar>
+      />
     </View>
   );
 }

@@ -33,7 +33,9 @@
         "unknown": "Something went wrong. Nothing was changed."
       },
       "dataTitle": "Your data",
-      "restoreHint": "Replaces everything now in the app. You are asked first."
+      "restoreHint": "Replaces everything now in the app. You are asked first.",
+      "photoOf": "Photo {{done}} of {{total}}",
+      "opening": "Opening backup…"
     },
     "about": {
       "title": "About and sources",
@@ -44,7 +46,12 @@
       "tourDescription": "All features in twelve short steps",
       "dedication": "For my mother Sabrina",
       "dedicationBody": "I vibe-coded this app with love for her.",
-      "photos": "Welcome photos: Unsplash. Logo based on Oleo Script (SIL Open Font License)."
+      "photos": "Welcome photos: Unsplash. Logo based on Oleo Script (SIL Open Font License).",
+      "contact": "Questions and ideas",
+      "report": "Report a problem or an idea",
+      "reportDescription": "On GitHub, in public and with your own account there",
+      "source": "Source code",
+      "sourceDescription": "How the app is built"
     },
     "display": {
       "title": "Display",
@@ -94,13 +101,13 @@
     "shopping": {
       "title": "Shopping",
       "askPrice": "Ask for the price when checking off",
-      "askPriceDescription": "When you check something off you can note price and store, or skip it. This gives you the cost of your recipes.",
+      "askPriceDescription": "When you check something off you can note price and shop, or skip it. This gives you the cost of your recipes.",
       "region": "Barcode region",
       "regionDescription": "Which product names the scanner prefers. A barcode is the same in every country, so any pack can be scanned.",
       "household": "Track household items",
       "householdDescription": "Cleaning products, toilet paper and other non-food things you use up. Shown in their own section. Lasting goods like tools are always ignored.",
-      "prices": "Prices and stores",
-      "pricesDescription": "Everything noted so far, and which stores are offered"
+      "prices": "Prices and shops",
+      "pricesDescription": "Everything noted so far, and which shops are offered"
     },
     "diet": {
       "title": "Your diet",
@@ -151,6 +158,45 @@
       },
       "failedNotice": "The automatic backup did not work.",
       "look": "Look"
+    },
+    "sections": {
+      "help": "Help",
+      "title": "Settings",
+      "display": {
+        "title": "Language and display",
+        "hint": "Language, recipe names, units"
+      },
+      "food": {
+        "title": "Diet and allergies",
+        "hint": "What you eat and what you avoid"
+      },
+      "shopping": {
+        "title": "Shopping and pantry",
+        "hint": "Prices, shops, your own ingredients"
+      },
+      "online": {
+        "title": "Account and AI",
+        "hint": "Signing in and what the app looks up online"
+      },
+      "data": {
+        "title": "Back up and restore",
+        "hint": "So nothing gets lost, and the recycle bin"
+      },
+      "about": {
+        "title": "About the app",
+        "hint": "Version, updates and sources"
+      }
+    },
+    "titles": {
+      "title": "Recipe names",
+      "body": "Which name is large. The other one stands small above it, and the search finds both.",
+      "translated": "In my language",
+      "local": "Original name",
+      "example": "This is how it looks"
+    },
+    "pills": {
+      "title": "Mark ingredients in the steps",
+      "description": "Ingredients stand out in color in the text of the steps."
     }
   },
   "language": {
@@ -160,7 +206,7 @@
   },
   "database": {
     "errorTitle": "The database could not be opened",
-    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, send this message to the developer:"
+    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message."
   },
   "tabs": {
     "recipes": "Recipes",
@@ -182,7 +228,7 @@
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
     },
     "speech": {
       "title": "Dictating",
@@ -191,6 +237,10 @@
     "lookups": {
       "title": "Looking things up online",
       "body": "Wikidata and Wikimedia Commons get the dish name you type, Wikimedia Commons and Openverse the search words for photos, Open Food Facts the number of a barcode, TheMealDB the search word. An import loads the recipe page directly. These services see your IP address, except TheMealDB searches, which our server makes; pictures from there are loaded by your phone."
+    },
+    "updates": {
+      "title": "New versions",
+      "body": "Once a day the app asks GitHub whether there is a new version. GitHub sees your IP address, nothing else. You can switch this off under \"About the app\"."
     },
     "crash": {
       "title": "Crash reports",
@@ -328,5 +378,50 @@
       "fullTitle": "Which recipe makes room?",
       "fullBody": "Your top 10 is full. “{{title}}” takes the place of the recipe you tap."
     }
+  },
+  "error": {
+    "title": "Something went wrong here",
+    "body": "Your recipes are safely stored on this phone. Please try again.",
+    "retry": "Try again",
+    "home": "Go to recipes",
+    "report": "Report a problem",
+    "details": "Technical message"
+  },
+  "missing": {
+    "page": {
+      "title": "This page does not exist",
+      "body": "The link is old or incomplete."
+    },
+    "recipe": {
+      "title": "This recipe no longer exists",
+      "body": "Deleted recipes stay in the recycle bin for 30 days.",
+      "trash": "Open recycle bin"
+    }
+  },
+  "signIn": {
+    "title": "Sign in for free",
+    "body": "Needed for AI and the TheMealDB search. Only your email address, no password."
+  },
+  "update": {
+    "available": "Version {{version}} is here",
+    "look": "Show",
+    "check": "Look for a new version",
+    "checking": "Looking ...",
+    "never": "Not checked yet",
+    "current": "You have the newest version. Checked: {{time}}",
+    "unreachable": "GitHub cannot be reached. Are you online?",
+    "automatic": "Look automatically",
+    "automaticDescription": "Once a day on GitHub. Nothing is downloaded unless you want it.",
+    "history": "All versions",
+    "historyDescription": "What is new in each version, on GitHub",
+    "body": "Your recipes stay. Android asks once more before it installs.",
+    "bodyBrowser": "You get the file on GitHub. Your recipes stay.",
+    "download": "Download and install ({{size}} MB)",
+    "install": "Install",
+    "news": "What is new?",
+    "openPage": "Show on GitHub",
+    "loading": "Downloading: {{percent}}%",
+    "cancel": "Cancel",
+    "failed": "That did not work. Try again, or get the file on GitHub."
   }
 }

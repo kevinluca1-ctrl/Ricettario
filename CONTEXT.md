@@ -17,9 +17,19 @@ shown in the review screen and becomes a Recipe only when the user taps Save.
 _Avoid_: Preview, Import (an import is the process, a Draft is its result).
 
 **Variant**:
-A new Recipe linked to a parent (regional, dietary or personal). Made by copying, then
-changing the copy. The parent is never edited.
+A new Recipe linked to a parent (regional, dietary or personal). Made by copying the parent
+and changing the copy, or imported from any source. The parent is never edited.
 _Avoid_: Version (suggests an edit history), Fork.
+
+**Main recipe**:
+The recipe of a group that has no parent. The overview shows it, its Variants are folded into it. The
+user can hand the role to any Variant (ADR-0030).
+_Avoid_: Original, Base version.
+
+**Spice level**:
+How hot a Recipe is, 1 to 5: lots of pepper or paprika, some chilli, clearly chilli, habanero,
+Carolina Reaper. Set by the user only. Empty means nothing is said, not that the dish is mild.
+_Avoid_: Heat (that is the stove), Scoville value.
 
 **Supplied data**:
 What the user typed, what the source page or file said, or what an open database holds.
@@ -143,6 +153,25 @@ _Avoid_: Room, Place.
 Where everything deleted stays for 30 days, whole, until it is restored or removed.
 _Avoid_: Archive, Trash (only in code).
 
+## Help
+
+**Guide**:
+The bar that leads through a Chapter in the real app, step by step.
+_Avoid_: Tutorial, Tour (the tour is the overview on pictures).
+
+**Chapter**:
+One of the first steps the guide leads through, such as the first recipe, with one example. Done when
+the thing exists. Either about the basics (the AI keeps quiet) or about the AI. In the app: "task".
+_Avoid_: Lesson.
+
+**Mention**:
+A place in a step where an ingredient of the recipe is named; shown as a coloured word.
+_Avoid_: Tag, Link.
+
+**Name at home**:
+What a dish is called where it comes from. The other name is the one in the app's language.
+_Avoid_: Subtitle.
+
 ## AI
 
 **Said**:
@@ -154,12 +183,13 @@ A dictated recipe's value that was not Said. Left out until the user ticks it.
 _Avoid_: Suggestion (those fill fields and are then marked).
 
 **Mode**:
-One kind of request to the single Edge Function (read, compose, translate, dish, themealdb, enrich,
-recognize, optimize, variant, family, dictate_stock, dictate_recipe). Each has a cost in the usage limits.
+One kind of request to the single Edge Function (such as read, compose, translate or receipt; the full
+list is in `src/features/import/ai/quota.ts`). Each has a cost in the usage limits.
 _Avoid_: Endpoint, Function (there is one function).
 
 **Usage cost**:
-The weight a Mode adds to the hourly and daily limits (40 per hour, 150 per day).
+The weight a Mode adds to the hourly and daily limits. Reading recipes, all other AI modes and TheMealDB
+have separate limits (docs/SUPABASE.md).
 _Avoid_: Tokens, Credits.
 
 **AI boundary**:
@@ -177,6 +207,10 @@ _Avoid_: Model (a provider offers several).
 An image made by an image model for one step, labelled "AI image, not a real photo" and kept
 only on a tap. Never a cover, never contains numbers or text (ADR-0011, ADR-0017).
 _Avoid_: Step photo (that is the user's own photo or one from an import).
+
+**Release**:
+One numbered version of the whole app (v1.2.3) with its APK on GitHub (ADR-0031).
+_Avoid_: Version for anything about a recipe (see Variant).
 
 **Final number**:
 A scaled amount, unit conversion, nutrition value, diet verdict, inventory difference or

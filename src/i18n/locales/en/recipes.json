@@ -22,7 +22,8 @@
       "show": "Show {{count}} recipes",
       "more": "Show more",
       "choose": "Choose",
-      "profile": "My diet"
+      "profile": "My diet",
+      "spice": "Spice level"
     },
     "random": "Random recipe",
     "randomEmpty": "There is no recipe to pick from.",
@@ -45,7 +46,8 @@
     "addTitle": "New recipe",
     "addedMissing_one": "{{count}} missing ingredient added to the shopping list",
     "addedMissing_other": "{{count}} missing ingredients added to the shopping list",
-    "nothingMissing": "Everything for this is already at home."
+    "nothingMissing": "Everything for this is already at home.",
+    "showMe": "Show me how"
   },
   "detail": {
     "servings_one": "{{value}} serving",
@@ -66,14 +68,11 @@
     "deleteVariantsNote_one": "Its variant stays in your archive.",
     "deleteVariantsNote_other": "Its {{count}} variants stay in your archive.",
     "cancel": "Cancel",
-    "notFound": "This recipe does not exist anymore.",
     "optional": "optional",
     "noIngredients": "No ingredients yet.",
     "noSteps": "No steps yet.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variant of",
-    "variants": "Variants",
     "variantBadge": "{{type}} variant",
     "short": {
       "prep": "Prep",
@@ -117,21 +116,24 @@
       "title": "Title",
       "description": "Short description",
       "servings": "Servings",
-      "yieldNote": "Yield note (e.g. one 26 cm tart)",
+      "yieldNote": "Makes, e.g. 1 tart",
       "cuisine": "Cuisine",
       "course": "Course",
       "tags": "Tags",
       "difficulty": "Difficulty",
-      "prepMin": "Prep (min)",
-      "cookMin": "Cook (min)",
-      "restMin": "Rest (min)",
+      "times": "Times in minutes",
+      "prepMin": "Prep",
+      "cookMin": "Cook",
+      "restMin": "Rest",
       "notes": "Notes",
       "sourceAttribution": "Source (book, person, website)",
-      "dishLocalName": "Local name of the dish"
+      "dishLocalName": "Local name of the dish",
+      "origins": "Origin",
+      "spiceLevel": "Spice level"
     },
-    "addIngredient": "Ingredient",
+    "addIngredient": "Add ingredient",
     "addGroup": "Group",
-    "addStep": "Step",
+    "addStep": "Add step",
     "emptyIngredients": "No ingredients yet.",
     "emptySteps": "No steps yet.",
     "dragHint": "Drag the handle to reorder.",
@@ -176,7 +178,10 @@
       "photosHint": "Shown large with this step while cooking.",
       "camera": "Camera",
       "gallery": "Gallery",
-      "removePhoto": "Remove photo {{index}}"
+      "removePhoto": "Remove photo {{index}}",
+      "ai": "Generate with AI",
+      "aiWorking": "Generating image",
+      "aiBadge": "AI"
     },
     "ok": "OK",
     "cancel": "Cancel",
@@ -203,7 +208,12 @@
     "stepPhotoCount_one": "{{count}} photo",
     "stepPhotoCount_other": "{{count}} photos",
     "goodToKnowHint": "About the dish: origin, occasion, what sets it apart. One tap deeper in the recipe.",
-    "goodToKnowWrite": "Let the AI write it"
+    "goodToKnowWrite": "Let the AI write it",
+    "more": {
+      "title": "More details (optional)",
+      "hint": "Times, difficulty, spice level, cuisine, origin, equipment, notes"
+    },
+    "keep": "Keep changes"
   },
   "difficulty": {
     "easy": "Easy",
@@ -286,7 +296,7 @@
     "add": "Add photo",
     "addFirst": "Add a photo",
     "camera": "Take photo",
-    "gallery": "Choose from gallery",
+    "gallery": "From gallery",
     "setCover": "Use as cover",
     "isCover": "Cover photo",
     "delete": "Delete photo",
@@ -351,7 +361,21 @@
     "confirm": "Create",
     "cancel": "Cancel",
     "creating": "Creating variant…",
-    "failed": "The variant could not be created."
+    "failed": "The variant could not be created.",
+    "group": "Main recipe and variants",
+    "difference": "Different here: {{text}}",
+    "start": "What to start from?",
+    "starts": {
+      "copy": "Copy",
+      "import": "Import"
+    },
+    "explainImport": "Next you choose the source: link, text, photo, file, dictation or AI. The result is linked to this recipe. The original stays as it is.",
+    "next": "Continue",
+    "main": "Main recipe",
+    "makeMain": "Make this the main recipe",
+    "chooseMain": "Choose the main recipe",
+    "isMain": "{{title}} is now the main recipe.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Fewer servings",
@@ -548,9 +572,7 @@
       "typeInstead": "Type the recipe in instead",
       "readWithAi": "Read with AI",
       "readingWithAi": "Reading with AI",
-      "aiHint": "Paste the recipe text above to have the AI read it.",
-      "signInHint": "AI features need a free account. Sign in under Settings.",
-      "openSettings": "Open settings"
+      "aiHint": "Paste the recipe text above to have the AI read it."
     },
     "errors": {
       "invalid_url": "That is not a web address. It should start with https://",
@@ -595,7 +617,7 @@
       "coverTitle": "Use the website photo as cover",
       "coverCredit": "Photo from {{site}}. Saved with the recipe only if this is on.",
       "stepPhotosTitle": "Also use the step photos ({{count}})",
-      "stepPhotosNote": "Each photo is saved on its step with the site as credit. Steps you changed get none. Needs internet.",
+      "stepPhotosNote": "The photos are then saved on their steps, with the site as credit. Needs internet.",
       "translate": "Translate to {{language}} with AI",
       "translating": "Translating",
       "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
@@ -649,12 +671,20 @@
       "rewrite": "Write it again",
       "rewriteTitle": "Drop this draft?",
       "rewriteBody": "You go back to your wishes and can change them. This draft is lost."
+    },
+    "photos": {
+      "title": "Loading step photos",
+      "progress": "{{loaded}} of {{total}} photos. Your recipe is already saved.",
+      "skip": "Skip the rest",
+      "failed_one": "{{count}} photo could not be loaded. Your recipe is saved.",
+      "failed_other": "{{count}} photos could not be loaded. Your recipe is saved.",
+      "continue": "Open the recipe"
     }
   },
   "optimize": {
     "menu": "Optimize method with AI",
     "title": "Optimize method",
-    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own. Your recipe stays untouched: the result is saved as a new linked variant.",
+    "body": "The AI suggests a better order, temperatures and times with a short reason. You accept each step on its own and decide at the end whether this becomes a variant or changes this recipe.",
     "run": "Suggest improvements",
     "working": "Thinking...",
     "noSteps": "This recipe has no steps to optimize.",
@@ -666,11 +696,31 @@
     "accept": "Use the suggestion",
     "minutes_one": "{{count}} minute",
     "minutes_other": "{{count}} minutes",
-    "save": "Save as variant",
+    "save": "Save",
     "saveNote": "Steps you do not accept keep their original text.",
-    "saveFailed": "The variant could not be saved. Try again.",
+    "saveFailed": "That did not work, and your recipe is unchanged. Try again.",
     "variantTitle": "{{title}} (optimized)",
-    "variantSummary": "Method optimized with AI; every change accepted by hand."
+    "variantSummary": "Method optimized with AI; every change accepted by hand.",
+    "saveAs": "Where should it go?",
+    "oldTitle": "{{title}} (before)",
+    "oldSummary": "The method before it was optimized with AI.",
+    "replaceTitle": "Overwrite the recipe?",
+    "replaceBody": "The current method of “{{title}}” will be lost. Ingredients, photos and everything else stay.",
+    "replaceConfirm": "Overwrite",
+    "saveOptions": {
+      "variant": {
+        "title": "As a new variant",
+        "body": "This recipe stays as it is."
+      },
+      "keepOld": {
+        "title": "Change the recipe, keep the old one",
+        "body": "The recipe as it is now becomes a variant."
+      },
+      "replace": {
+        "title": "Overwrite the recipe",
+        "body": "The current method is replaced."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Make a diet variant with AI",
@@ -777,8 +827,7 @@
     "nothing": "The AI found nothing to add.",
     "button": "Fill empty fields with AI",
     "writes": "Writes missing ingredients, steps and details. What you entered stays.",
-    "details_one": "{{count}} detail is missing. What you entered stays.",
-    "details_other": "{{count}} details are missing. What you entered stays."
+    "details": "Still empty: {{fields}}. What you entered stays."
   },
   "search": {
     "placeholder": "Search recipes, ingredients, settings",
@@ -834,7 +883,7 @@
       "shopping": "Shopping list",
       "scanBarcode": "Scan a barcode",
       "importReceipt": "Import a receipt",
-      "prices": "Prices and stores",
+      "prices": "Prices and shops",
       "dietProfile": "Diet and allergens",
       "discover": "Discover: season, ideas, atlas",
       "shelfPhoto": "Stock from a photo",
@@ -847,7 +896,10 @@
       "dictateRecipe": "Tell a recipe",
       "profile": "Your profile and top 10",
       "discoverArrange": "Customize Discover",
-      "discoverCollections": "All collections"
+      "discoverCollections": "All collections",
+      "titleFirst": "Which recipe name first",
+      "ingredientPills": "Mark ingredients in the steps",
+      "guide": "First steps and help"
     },
     "hint": "Try fewer words, or check the spelling."
   },
@@ -929,7 +981,11 @@
       "notes": "Notes",
       "goodToKnow": "Good to know",
       "variantSummary": "About the variant"
-    }
+    },
+    "import": "Take it from a source",
+    "importHint": "Link, text, photo or file in the other language",
+    "fromSource_one": "{{count}} text comes from your source. Check it before you save.",
+    "fromSource_other": "{{count}} texts come from your source. Check them before you save."
   },
   "dictate": {
     "body": "Tell the recipe the way you would explain it to a friend: ingredients, amounts, steps. The AI suggests what is missing, and you decide.",
@@ -982,5 +1038,42 @@
       "duration": "Time of step {{step}}",
       "temperature": "Temperature of step {{step}}"
     }
+  },
+  "target": {
+    "title": "What will it become?",
+    "recipe": "New recipe",
+    "variant": "Variant",
+    "translation": "Translation",
+    "variantOf": "Variant of {{title}}",
+    "translationOf": "Translation of {{title}}",
+    "variantFrom": "The recipe it is a variant of",
+    "translationFrom": "The recipe to translate",
+    "pick": "Choose a recipe",
+    "source": "The recipe in the other language",
+    "byHand": "Translate yourself or with AI",
+    "byHandHint": "Without a source, text by text",
+    "sameLanguage": "This source is in the same language as the original. A translation needs the recipe in another language."
+  },
+  "spice": {
+    "names": {
+      "1": "Mild",
+      "2": "Spicy",
+      "3": "Hot",
+      "4": "Very hot",
+      "5": "Brutal"
+    },
+    "examples": {
+      "1": "Lots of pepper or paprika, you notice something.",
+      "2": "Some chilli or jalapeño.",
+      "3": "Clearly chilli, such as cayenne or Thai chillies.",
+      "4": "Habanero or Scotch bonnet.",
+      "5": "Carolina Reaper. Only for the hardcore."
+    },
+    "none": "Not set. Tap a chilli to set how hot it is.",
+    "clear": "Remove",
+    "caption": "Spice {{level}} of 5",
+    "spoken": "Spice {{level}} of 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

@@ -7,7 +7,6 @@ import {
   Icon,
   IconButton,
   Portal,
-  Snackbar,
   Text,
   useTheme,
 } from 'react-native-paper';
@@ -36,7 +35,7 @@ import { useCommonsSuggestion } from '@/features/suggestions/online/useCommonsSu
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
-import { ActionSheet, SelectionBar, useSelection } from '@/ui';
+import { ActionSheet, Message, SelectionBar, useSelection } from '@/ui';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { usePhotoImport } from '../usePhotoImport';
 
@@ -371,9 +370,7 @@ export function RecipePhotos({
         onDismiss={() => setWebOpen(false)}
       />
       <Portal>
-        <Snackbar visible={error !== null} onDismiss={clearError} duration={5000}>
-          {error ? t(`photos.${error}`) : ''}
-        </Snackbar>
+        <Message text={error ? t(`photos.${error}`) : null} onDismiss={clearError} />
       </Portal>
     </View>
   );

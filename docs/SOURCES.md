@@ -1,18 +1,23 @@
-# Online sources for smart entry: review before anything goes online
+# Data sources and their licences
 
-Phase 3b levels 3 to 6 (docs/PLAN.md 6.10) use services on the internet. Nothing of this
-is built yet. This page lists each source, its license and terms as checked on
-2026-12-05, exactly what the app would send, and the decisions that are needed first.
-Not legal advice.
+Everything the app takes from outside: what it is, its licence, and exactly what leaves the phone.
+Terms were read on the dates given; read them again before a public release. Not legal advice.
+What users see about this is in the app under Settings, Privacy, and in `docs/PRIVACY.md`.
 
 ## Summary
 
-| Level | Source                        | License of what we keep                              | What leaves the phone                | Key or account   | Open point                  |
-| ----- | ----------------------------- | ---------------------------------------------------- | ------------------------------------ | ---------------- | --------------------------- |
-| 3     | Wikidata                      | Data CC0 1.0 (public domain)                         | The typed dish name, nothing else    | None             | Decided 2026-12-07          |
-| 4     | Wikimedia Commons             | Per file: mostly CC BY, CC BY-SA, some public domain | File names found on Wikidata         | None             | Decided 2026-12-07          |
-| 5     | TheMealDB                     | No stated terms for data or images on the API page   | A search word or a meal id           | Test key "1"     | Supporter (D13), terms (Q3) |
-| 6     | AI via Supabase Edge Function | Our own drafts                                       | Dish name and the fields still empty | Server side only | Phase 3 backend first       |
+| Source                           | Used for                             | Licence of what we keep                       | What is sent                      |
+| -------------------------------- | ------------------------------------ | --------------------------------------------- | --------------------------------- |
+| BLS 4.0, CIQUAL 2020             | Nutrition per 100 g, part of the app | CC BY 4.0 (`scripts/nutrition/README.md`)     | Nothing                           |
+| Wikidata                         | Dish names, country, picture name    | CC0 1.0                                       | The typed dish name               |
+| Wikimedia Commons                | Photos                               | Per file: public domain, CC0, CC BY, CC BY-SA | File names, search words          |
+| Openverse                        | Photos when Commons has too few      | Per file, as above                            | Search words                      |
+| TheMealDB                        | Complete recipes to start from       | Terms of the site, named as source            | A search word or a meal id        |
+| Open Food Facts                  | Products behind a barcode            | Open Database License                         | The barcode, region, language     |
+| Recipe websites                  | Import of a page the user chooses    | The author's; for the personal archive        | A normal page request             |
+| Cloudflare Workers AI, Anthropic | AI features                          | Our own drafts                                | What the feature needs, see below |
+| Public season calendars          | Months in Discover, part of the app  | Facts only                                    | Nothing                           |
+| Unsplash, Oleo Script, CLDR      | Welcome photos, logo, country names  | See the last two sections                     | Nothing                           |
 
 ## 3. Wikidata
 
@@ -38,10 +43,8 @@ Not legal advice.
 - **What is sent:** the file name from the Wikidata item (property "image"), to read the
   file's license and author and to download a thumbnail. Nothing about the user.
 - **What we store with the photo:** `source` = wikimedia, `license` (short name),
-  `license_url`, `author` (HTML stripped), `source_url` (the file page). The
-  `imageinfo` API returns these as `extmetadata`; the exact field names
-  (`LicenseShortName`, `LicenseUrl`, `Artist`, `AttributionRequired`) must be confirmed
-  against a live response before coding. Source: https://www.mediawiki.org/wiki/API:Imageinfo
+  `license_url`, `author` (HTML stripped), `source_url` (the file page). They come
+  from the `extmetadata` of the `imageinfo` API. Source: https://www.mediawiki.org/wiki/API:Imageinfo
 - **Shown to the user:** author and license under the photo in the viewer, and in PDF,
   DOCX and WhatsApp exports. Photos are offered, never added automatically.
 - **Built (3b.7, 2026-12-07):** fields confirmed on live answers: `LicenseShortName`,
@@ -55,8 +58,6 @@ Not legal advice.
 - **Terms on the API page:** the test key "1" is for development or educational use;
   releasing publicly on an app store requires becoming a supporter (price not stated
   on the page). Source: https://www.themealdb.com/api.php
-- **Not answered there:** whether recipes and images may be stored in a personal archive.
-  The site's terms page (`/terms_of_use.php`) has not been read yet.
 - **Terms page (read 2026-12-07, dated 2025-07-01):** content returned by the official API
   may be copied and modified; the website itself may not be scraped; copyright notices
   stay. Storing results locally is not forbidden, and no retention limit is stated.
@@ -68,32 +69,25 @@ Not legal advice.
 - **For the app:** recipes keep "TheMealDB" plus the meal URL as source; images are saved
   only with their license flag, otherwise the recipe is imported without the photo.
 - **What is sent:** a search word or a meal id. Nothing about the user.
-- **Use in the app:** only as a draft that goes through the Phase 3 review screen, never
+- **Use in the app:** only as a draft that goes through the import review, never
   as silent prefill; source URL kept with the recipe.
 
-## 6. AI fallback
+## 6. AI
 
-Runs only through the Phase 3 Supabase Edge Function (no API key in the app), returns a
-draft validated with Zod, shown with confidence badges. Sends the dish name and which
-fields are still empty. Waits for the Phase 3 backend; nothing to decide here now.
+Every AI call goes through the one Supabase Edge Function (ADR-0002); there is no key in the app. What
+each kind of call sends is listed in `docs/SUPABASE.md`. Answers are drafts, checked with Zod.
 
-## Decisions (answered 2026-12-07)
+## Decisions (2026-12-07)
 
-1. **D12:** Wikidata and Commons are on by default, with a one-time notice and a switch
-   in Settings. Only the typed dish name leaves the phone.
+1. **D12:** Wikidata and Commons are on by default, with a one-time notice and a switch in Settings.
 2. **Q1:** the User-Agent names the GitHub repository as contact:
    `Ricettario/<version> (https://github.com/kevinluca1-ctrl/Ricettario)`. No email.
-3. **Q2:** suggested photos show author and license as a small line under the photo in
-   the viewer and in PDF, DOCX and WhatsApp exports.
-4. **D13 and Q3:** become a TheMealDB supporter before daily use (option b). Their terms
-   page is read first; the test key "1" is used only while building.
-5. **D14:** AI step illustrations are allowed, always labelled as drawn
-   (`source = ai_illustration`) and never shown as real photos. They come through the
-   Phase 3 backend, so they wait for it.
-
-Build order: Wikidata lookup behind the switch, then Commons photo suggestions, then
-TheMealDB, then AI fallback and illustrations once the Phase 3 backend exists. Photo
-attribution fields are done (3b.5).
+3. **Q2:** suggested photos show author and licence under the photo in the viewer and in PDF, Word and
+   text exports.
+4. **D13 and Q3:** the TheMealDB supporter key is used; it is a secret of the function. The test key "1"
+   is for development only.
+5. **D14:** AI step images are allowed, always labelled (`source = ai_illustration`) and never shown as
+   real photos (ADR-0011, ADR-0017).
 
 ## Browse web photos (Wikimedia Commons, then Openverse)
 
@@ -124,17 +118,9 @@ months). Nothing is asked while the app runs.
 | Netherlands    | Greenpeace: https://www.greenpeace.org/static/planet4-netherlands-stateless/2024/10/e7090572-seizoensgids-greenpeace.pdf                                      | Stored goods too                     |
 | Poland         | None found: one source covers June to August only, another is an unreadable picture                                                                           | Not offered; the app shows Germany's |
 
-## Norish (ideas only)
-
-Reviewed on 2026-12-21: the public repository `norish-recipes/norish` (docs, glossary and
-decision records). It is licensed AGPL-3.0, so no code, prompt or text is copied into
-Ricettario; only ideas were taken and written in our own words (ADR-0006 to ADR-0009,
-`CONTEXT.md`, and the Phase 4b, 5, 7, 8 and 10 notes in `docs/PLAN.md`).
-
 ## Free AI providers (read 2026-12-21, from the providers' own pages)
 
-Candidates came from the public list `OuterSpacee/free-ai-apis`; the list is a pointer, every
-claim below was checked on the provider's page. Re-read before a Play Store release.
+Every claim below was checked on the provider's own page. Read them again before a public release.
 
 - **Google AI Studio, free tier:** not used. The Gemini API terms allow only Paid Services
   for API clients made available to users in the EEA, Switzerland or the UK; unpaid use lets

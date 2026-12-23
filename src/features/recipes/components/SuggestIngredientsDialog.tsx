@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { Button, Checkbox, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { ScrollView } from 'react-native';
+import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
@@ -12,6 +12,7 @@ import { suggestIngredientsWithAi, type AiError } from '@/features/import/ai/aiC
 import type { Catalog } from '@/features/import/mapDraft';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
+import { ListRow } from '@/ui';
 
 import type { IngredientFormItem } from '../form';
 import {
@@ -131,26 +132,27 @@ export function SuggestIngredientsDialog(props: Props) {
             ) : null}
             {state.status === 'done'
               ? state.proposals.map((proposal, index) => (
-                  <View key={proposal.row.key}>
-                    <Checkbox.Item
-                      label={lineText(proposal.row)}
-                      status={picked[proposal.row.key] ? 'checked' : 'unchecked'}
-                      onPress={() =>
-                        setPicked((current) => ({
-                          ...current,
-                          [proposal.row.key]: !current[proposal.row.key],
-                        }))
-                      }
-                      testID={`suggest-line-${index}`}
-                    />
-                    <Text variant="labelSmall" style={styles.basis(theme.colors.onSurfaceVariant)}>
-                      {proposal.basis === 'steps'
+                  <ListRow
+                    key={proposal.row.key}
+                    flush
+                    choice="many"
+                    selected={picked[proposal.row.key] === true}
+                    title={lineText(proposal.row)}
+                    description={
+                      proposal.basis === 'steps'
                         ? t('suggestIngredients.fromSteps')
                         : proposal.basis === 'estimate'
                           ? t('suggestIngredients.estimate')
-                          : t('suggestIngredients.noAmount')}
-                    </Text>
-                  </View>
+                          : t('suggestIngredients.noAmount')
+                    }
+                    onPress={() =>
+                      setPicked((current) => ({
+                        ...current,
+                        [proposal.row.key]: !current[proposal.row.key],
+                      }))
+                    }
+                    testID={`suggest-line-${index}`}
+                  />
                 ))
               : null}
             {state.status === 'done' && state.proposals.length > 0 ? (

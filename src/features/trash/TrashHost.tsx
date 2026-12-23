@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Portal, Snackbar } from 'react-native-paper';
+import { Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation } from '@/db/DatabaseProvider';
 import { moveToTrash, purgeExpired, restoreFromTrash, TRASH_DAYS } from '@/db/repositories/trash';
 import { deletePhotoFiles } from '@/lib/photoFiles';
-import { ConfirmDialog } from '@/ui';
+import { ConfirmDialog, Message } from '@/ui';
 
 import { onTrashRequest, trashCount, type TrashRequest } from './requestTrash';
 
@@ -58,10 +58,9 @@ export function TrashHost() {
         confirmTestID="trash-confirm"
       />
       <Portal>
-        <Snackbar
-          visible={undo !== null}
+        <Message
+          text={undo && t('trash.moved', { count: undo.count })}
           onDismiss={() => setUndo(null)}
-          duration={6000}
           wrapperStyle={{ bottom: ABOVE_TABS }}
           action={{
             label: t('trash.undo'),
@@ -70,9 +69,7 @@ export function TrashHost() {
             },
             testID: 'trash-undo',
           }}
-        >
-          {undo ? t('trash.moved', { count: undo.count }) : ''}
-        </Snackbar>
+        />
       </Portal>
     </>
   );

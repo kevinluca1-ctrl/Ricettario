@@ -14,6 +14,7 @@ const recipe = (id: string, extra: Partial<RecipeSummary> = {}): RecipeSummary =
   isFavorite: false,
   parentRecipeId: null,
   variantType: null,
+  otherTitle: null,
   parentTitle: null,
   createdAt: 0,
   updatedAt: 0,

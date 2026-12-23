@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   bars: { flexDirection: 'row', paddingHorizontal: spacing.md, gap: spacing.xs },
   // A thin bar with a tall touch area.
-  barTouch: { flex: 1, height: 32, justifyContent: 'center' },
+  barTouch: { flex: 1, height: 44, justifyContent: 'center' },
   bar: { height: 4, borderRadius: radius.full },
   content: { padding: spacing.md, paddingTop: spacing.xs },
   card: { gap: spacing.md },

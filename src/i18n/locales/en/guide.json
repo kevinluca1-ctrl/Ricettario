@@ -1,0 +1,129 @@
+{
+  "title": "First steps",
+  "entry": "The app guides you: first recipe, first food at home",
+  "intro": "Tap a task. You do it right in the app, with one simple example. A frame shows you where to tap.",
+  "count": "{{done}} of {{count}} done",
+  "progress": "{{title}} · Step {{step}} of {{count}}",
+  "doneMark": "Done",
+  "finished": "Well done!",
+  "close": "End the guide",
+  "hide": "Hide first steps",
+  "takeMe": "Take me there",
+  "enough": "Enough for now",
+  "next": "Next: {{title}}",
+  "helpHint": "The question mark at the top of a page explains at any time what you can do there.",
+  "chapters": {
+    "recipe": {
+      "title": "Your first recipe",
+      "about": "With scrambled eggs: ingredients, steps and photos",
+      "steps": {
+        "plus": "Let's add scrambled eggs together. Tap the big plus at the bottom right.",
+        "write": "Tap \"$t(recipes:start.write.title)\".",
+        "name": "Type \"Scrambled eggs\" into the field \"$t(recipes:form.fields.title)\".",
+        "ingredient": "Now the first ingredient. Tap \"$t(recipes:form.addIngredient)\".",
+        "ingredientName": "Type \"Eggs\" into the field \"$t(recipes:form.ingredientDialog.name)\".",
+        "ingredientPick": "Tap the suggestion below it. That way the app knows nutrition and pantry.",
+        "ingredientAmount": "How many? Type 3 into the field \"$t(recipes:form.ingredientDialog.quantity)\".",
+        "ingredientKeep": "Tap \"$t(recipes:form.keep)\" at the bottom. Everything else here is optional.",
+        "more": "One ingredient is missing: tap \"$t(recipes:form.addIngredient)\", type \"Butter\", tap the suggestion and enter 10 grams.",
+        "step": "Now the first step. Tap \"$t(recipes:form.addStep)\".",
+        "stepText": "Type what to do: \"Whisk the eggs and let them set in the butter.\"",
+        "stepPhoto": "Would you like a photo for this step? Tap \"$t(recipes:form.stepDialog.camera)\" or \"$t(recipes:form.stepDialog.gallery)\".",
+        "stepKeep": "Tap \"$t(recipes:form.keep)\" at the bottom.",
+        "save": "All done. Tap \"$t(recipes:form.save)\" at the top right."
+      },
+      "done": "Your scrambled eggs are saved. You find them under \"$t(common:tabs.recipes)\". Every other recipe works the same way."
+    },
+    "cook": {
+      "title": "Cook with the app",
+      "about": "Large print, one step at a time",
+      "steps": {
+        "open": "Tap a recipe, for example your scrambled eggs.",
+        "start": "Tap \"$t(recipes:cooking.start)\" at the bottom. If the button is missing, the recipe has no steps yet: pick another one.",
+        "next": "Read the step and tap \"$t(recipes:cooking.next)\" when you are done. The screen stays on."
+      },
+      "done": "This is how you cook any recipe. The list at the top right shows the ingredients."
+    },
+    "pantry": {
+      "title": "Your first pantry item",
+      "about": "With milk: what is in your fridge",
+      "steps": {
+        "open": "Tap \"$t(common:tabs.pantry)\" at the bottom.",
+        "add": "Let's add milk. Tap the big plus at the bottom right.",
+        "type": "Tap \"$t(pantry:addMenu.type)\".",
+        "name": "Type \"Milk\" into the field \"$t(pantry:dialog.name)\".",
+        "amount": "How much is there? Type 1 into the field \"$t(pantry:dialog.quantity)\".",
+        "keep": "Tap \"$t(pantry:dialog.save)\" at the bottom. Use-by date and price are optional."
+      },
+      "done": "The milk is in your pantry. The app tells you what to use up soon and what you can cook with it."
+    },
+    "shopping": {
+      "title": "Your shopping list",
+      "about": "With bread: write it down and tick it off",
+      "steps": {
+        "open": "Open \"$t(common:tabs.pantry)\" at the bottom, then tap the shopping list at the top.",
+        "add": "Type \"Bread\" into the field and tap the plus.",
+        "tick": "Imagine you are in the shop: tick off the bread. You can skip the question about the price."
+      },
+      "done": "Ticked off. The button at the bottom moves what you bought into your pantry."
+    },
+    "backup": {
+      "title": "Back up everything",
+      "about": "So nothing is missing on a new phone",
+      "steps": {
+        "open": "Tap \"$t(common:tabs.settings)\" at the bottom, then \"$t(common:settings.sections.data.title)\".",
+        "make": "Tap \"$t(common:settings.autoBackup.title)\" and choose a place. Or tap \"$t(common:settings.backup.export)\"."
+      },
+      "done": "Your recipes are backed up. On a new phone you get them back here."
+    },
+    "aiDraft": {
+      "title": "Have a recipe written",
+      "about": "With tomato soup: the name is enough",
+      "steps": {
+        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "plus": "The AI will write us a tomato soup. Tap the big plus at the bottom right.",
+        "dish": "Type \"Tomato soup\" into the field \"$t(recipes:start.name)\".",
+        "draft": "Tap \"$t(recipes:start.draft.title)\".",
+        "compose": "Tap \"$t(recipes:start.draft.button)\". It takes up to a minute. Servings and wishes are optional.",
+        "save": "This is a draft. Read it, change what you don't like, and tap \"$t(recipes:form.save)\" at the top right."
+      },
+      "done": "Saved. The AI only writes drafts, you decide."
+    },
+    "aiText": {
+      "title": "Have a text read",
+      "about": "With cucumber salad: text becomes a recipe",
+      "steps": {
+        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "plus": "Let's turn a copied text into a recipe. Tap the big plus at the bottom right.",
+        "link": "Tap \"$t(recipes:start.link.title)\".",
+        "paste": "This is where you paste a text you copied. For today we have prepared one.",
+        "read": "Tap \"$t(recipes:import.link.readWithAi)\".",
+        "answer": "The AI was not sure about everything. Answer the questions and tap \"$t(recipes:import.questions.continue)\" at the bottom.",
+        "save": "Compare it with the text, then tap \"$t(recipes:form.save)\" at the top right."
+      },
+      "done": "Saved. Photos of cookbook pages and PDFs work the same way."
+    },
+    "aiFill": {
+      "title": "Have details filled in",
+      "about": "With scrambled eggs: cuisine, course and times",
+      "steps": {
+        "signIn": "The AI needs a free account. Open \"$t(common:tabs.settings)\", then \"$t(common:settings.sections.online.title)\", and sign in.",
+        "open": "Tap a recipe that still lacks details, for example your scrambled eggs.",
+        "menu": "Tap the three dots at the top right.",
+        "fill": "Tap \"$t(recipes:fillAi.menu)\" and wait a moment. If the line is missing, the recipe is complete already: pick another one."
+      },
+      "done": "The suggestions of the AI are at the top. Keep or remove them, then tap \"$t(recipes:form.save)\"."
+    }
+  },
+  "skip": "Skip",
+  "groups": {
+    "basics": "The basics",
+    "basicsHint": "No account and no AI needed. While one of these tasks is running, the app makes no AI suggestions.",
+    "ai": "With AI",
+    "aiHint": "You need to be signed in for these. Each task uses a little of your daily AI limit."
+  },
+  "example": {
+    "insert": "Insert the example",
+    "text": "Cucumber salad for 2 people. 1 cucumber, 3 tbsp yoghurt, 1 tbsp lemon juice, 1 pinch of salt. Wash the cucumber and cut it into thin slices. Stir the yoghurt, lemon juice and salt together. Mix everything and leave to rest for 10 minutes."
+  }
+}

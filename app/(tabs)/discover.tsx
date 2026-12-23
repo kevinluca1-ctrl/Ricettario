@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName } from '@/db/repositories/ingredients';
@@ -20,10 +20,11 @@ import { useCollectionChoices } from '@/features/discover/useCollectionChoices';
 import { useCollections } from '@/features/discover/useCollections';
 import { useDiscover } from '@/features/discover/useDiscover';
 import { useCookability } from '@/features/pantry/useCookability';
+import { HelpButton } from '@/features/help/HelpButton';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fromHome } from '@/features/profile/home';
-import { spacing } from '@/theme';
-import { Card, Chip, ListRow, Section } from '@/ui';
+import { PAIRED_LABEL, spacing } from '@/theme';
+import { Card, Chip, ListRow, Message, Section } from '@/ui';
 
 const COUNTRIES_SHOWN = 6;
 const RECIPES_TONIGHT = 8;
@@ -176,6 +177,7 @@ export default function DiscoverScreen() {
               mode="outlined"
               icon="dice-5-outline"
               style={styles.half}
+              maxFontSizeMultiplier={PAIRED_LABEL}
               onPress={() => random('own')}
               testID="random-own"
             >
@@ -185,6 +187,7 @@ export default function DiscoverScreen() {
               mode="outlined"
               icon="compass-outline"
               style={styles.half}
+              maxFontSizeMultiplier={PAIRED_LABEL}
               onPress={() => random('new')}
               testID="random-new"
             >
@@ -265,6 +268,7 @@ export default function DiscoverScreen() {
 
   return (
     <View style={styles.screen}>
+      <Tabs.Screen options={{ headerRight: () => <HelpButton topic="discover" /> }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.top}>
           <Chip
@@ -278,7 +282,7 @@ export default function DiscoverScreen() {
             <Chip
               icon="food-apple-outline"
               selected
-              onPress={() => router.push('/settings')}
+              onPress={() => router.push('/settings/food')}
               testID="discover-profile"
             >
               {t('profile.active')}
@@ -291,9 +295,7 @@ export default function DiscoverScreen() {
             <Fragment key={section}>{sections[section]}</Fragment>
           ))}
       </ScrollView>
-      <Snackbar visible={nothing} onDismiss={() => setNothing(false)} duration={3000}>
-        {t('random.nothing')}
-      </Snackbar>
+      <Message text={nothing ? t('random.nothing') : null} onDismiss={() => setNothing(false)} />
     </View>
   );
 }
@@ -310,8 +312,9 @@ const styles = StyleSheet.create({
   },
   strip: { paddingTop: spacing.sm },
   block: { paddingHorizontal: spacing.md, paddingTop: 12, gap: 12 },
-  buttons: { flexDirection: 'row', gap: spacing.sm },
-  half: { flex: 1 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  // Side by side when both fit, otherwise below each other.
+  half: { flexGrow: 1 },
   start: { alignSelf: 'flex-start' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

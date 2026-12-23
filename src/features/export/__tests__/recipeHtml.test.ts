@@ -6,6 +6,7 @@ const labels: ExportLabels = {
   servings: (n) => `${n} servings`,
   minutes: (m) => `${m} min`,
   difficulty: 'Easy',
+  spice: null,
   ingredients: 'Ingredients',
   method: 'Method',
   tip: 'Tip',
@@ -113,6 +114,15 @@ describe('recipe as html', () => {
     expect(html).toContain('<li>One</li></ol></div><ol class="steps" start="2">');
     expect(html).toMatch(/<li>Two<div><figure><img src="data:image\/jpeg;base64,BBBB"/);
     expect(html).toContain('AI &lt;image&gt;');
+  });
+
+  it('puts three pictures of a step in one row and gives a wide one the full width', () => {
+    const steps = [{ text: 'One', temperatureC: null, durationSec: null }];
+    const picture = { dataUri: 'data:image/jpeg;base64,BBBB', credit: null };
+    const page = (pictures: { dataUri: string; credit: null; wide?: boolean }[]) =>
+      recipeToHtml({ ...recipe, steps }, labels, style(), null, [pictures]);
+    expect(page([picture, picture, picture])).toContain('<div class="row3">');
+    expect(page([{ ...picture, wide: true }])).toContain('<figure class="wide">');
   });
 
   it('has no em dash', () => {

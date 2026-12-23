@@ -33,7 +33,9 @@
         "unknown": "Qualcosa è andato storto. Non è stato modificato nulla."
       },
       "dataTitle": "I tuoi dati",
-      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto."
+      "restoreHint": "Sostituisce tutto ciò che è ora nell'app. Prima ti viene chiesto.",
+      "photoOf": "Foto {{done}} di {{total}}",
+      "opening": "Apertura del backup…"
     },
     "about": {
       "title": "Informazioni e fonti",
@@ -44,7 +46,12 @@
       "tourDescription": "Tutte le funzioni in dodici brevi passi",
       "dedication": "Per mia madre Sabrina",
       "dedicationBody": "Ho creato questa app in vibe coding, con amore, per lei.",
-      "photos": "Foto di benvenuto: Unsplash. Logo basato su Oleo Script (SIL Open Font License)."
+      "photos": "Foto di benvenuto: Unsplash. Logo basato su Oleo Script (SIL Open Font License).",
+      "contact": "Domande e idee",
+      "report": "Segnala un problema o un'idea",
+      "reportDescription": "Su GitHub, in pubblico e con un tuo account",
+      "source": "Codice sorgente",
+      "sourceDescription": "Com'è fatta l'app"
     },
     "display": {
       "title": "Visualizzazione",
@@ -151,6 +158,45 @@
       },
       "failedNotice": "Il backup automatico non è riuscito.",
       "look": "Vedi"
+    },
+    "sections": {
+      "help": "Aiuto",
+      "title": "Impostazioni",
+      "display": {
+        "title": "Lingua e visualizzazione",
+        "hint": "Lingua, nomi delle ricette, unità"
+      },
+      "food": {
+        "title": "Alimentazione e allergie",
+        "hint": "Cosa mangi e cosa eviti"
+      },
+      "shopping": {
+        "title": "Spesa e dispensa",
+        "hint": "Prezzi, negozi, ingredienti tuoi"
+      },
+      "online": {
+        "title": "Account e IA",
+        "hint": "Accesso e cosa l'app cerca online"
+      },
+      "data": {
+        "title": "Backup e ripristino",
+        "hint": "Per non perdere nulla, e il cestino"
+      },
+      "about": {
+        "title": "Informazioni sull'app",
+        "hint": "Versione, aggiornamenti e fonti"
+      }
+    },
+    "titles": {
+      "title": "Nomi delle ricette",
+      "body": "Quale nome è in grande. L'altro sta in piccolo sopra, e la ricerca li trova entrambi.",
+      "translated": "Nella mia lingua",
+      "local": "Nome originale",
+      "example": "Ecco come appare"
+    },
+    "pills": {
+      "title": "Evidenzia gli ingredienti nei passaggi",
+      "description": "Gli ingredienti risaltano a colori nel testo dei passaggi."
     }
   },
   "language": {
@@ -160,7 +206,7 @@
   },
   "database": {
     "errorTitle": "Impossibile aprire il database",
-    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, invia questo messaggio allo sviluppatore:"
+    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, segnala il problema con il messaggio tecnico."
   },
   "tabs": {
     "recipes": "Ricette",
@@ -182,7 +228,7 @@
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
     },
     "speech": {
       "title": "Dettatura",
@@ -191,6 +237,10 @@
     "lookups": {
       "title": "Ricerche online",
       "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Wikimedia Commons e Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
+    },
+    "updates": {
+      "title": "Nuove versioni",
+      "body": "Una volta al giorno l'app chiede a GitHub se c'è una nuova versione. GitHub vede il tuo indirizzo IP, nient'altro. Puoi disattivarlo in \"Informazioni sull'app\"."
     },
     "crash": {
       "title": "Segnalazioni di errori",
@@ -328,5 +378,50 @@
       "fullTitle": "Quale ricetta lascia il posto?",
       "fullBody": "La tua top 10 è piena. «{{title}}» prende il posto della ricetta che tocchi."
     }
+  },
+  "error": {
+    "title": "Qualcosa è andato storto",
+    "body": "Le tue ricette sono al sicuro sul telefono. Riprova.",
+    "retry": "Riprova",
+    "home": "Vai alle ricette",
+    "report": "Segnala un problema",
+    "details": "Messaggio tecnico"
+  },
+  "missing": {
+    "page": {
+      "title": "Questa pagina non esiste",
+      "body": "Il link è vecchio o incompleto."
+    },
+    "recipe": {
+      "title": "Questa ricetta non esiste più",
+      "body": "Le ricette eliminate restano nel cestino per 30 giorni.",
+      "trash": "Apri il cestino"
+    }
+  },
+  "signIn": {
+    "title": "Accedi gratis",
+    "body": "Serve per l'IA e la ricerca in TheMealDB. Solo il tuo indirizzo e-mail, senza password."
+  },
+  "update": {
+    "available": "È arrivata la versione {{version}}",
+    "look": "Mostra",
+    "check": "Cerca una nuova versione",
+    "checking": "Cerco ...",
+    "never": "Non ancora cercata",
+    "current": "Hai la versione più recente. Controllo: {{time}}",
+    "unreachable": "GitHub non è raggiungibile. Sei online?",
+    "automatic": "Cerca in automatico",
+    "automaticDescription": "Una volta al giorno su GitHub. Si scarica solo se lo vuoi tu.",
+    "history": "Tutte le versioni",
+    "historyDescription": "Le novità di ogni versione, su GitHub",
+    "body": "Le tue ricette restano. Android chiede ancora conferma prima dell'installazione.",
+    "bodyBrowser": "Il file è su GitHub. Le tue ricette restano.",
+    "download": "Scarica e installa ({{size}} MB)",
+    "install": "Installa",
+    "news": "Che cosa c'è di nuovo?",
+    "openPage": "Mostra su GitHub",
+    "loading": "Download: {{percent}} %",
+    "cancel": "Annulla",
+    "failed": "Non ha funzionato. Riprova o scarica il file da GitHub."
   }
 }

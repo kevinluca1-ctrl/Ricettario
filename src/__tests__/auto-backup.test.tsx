@@ -11,13 +11,14 @@ import type { AutoBackupState } from '@/features/backup/autoBackup';
 import { resetAutoBackupStore } from '@/features/backup/autoBackupRunner';
 import { AutoBackupSection } from '@/features/backup/AutoBackupSection';
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
+import { memoryFiles, type MemoryFiles } from '@/features/backup/testing/memoryFiles';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { SETTING_KEYS } from '@/lib/storage';
 import { lightTheme } from '@/theme';
 
-let mockContent: Uint8Array = new Uint8Array();
-let mockRefuses = false;
+const URI = 'content://drive/document/1';
+const mockPhone: MemoryFiles = memoryFiles();
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -27,24 +28,20 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual('node:crypto').randomUUID(),
   digestStringAsync: async (_: string, text: string) => String(text.length),
 }));
-jest.mock('expo-file-system', () => {
-  class MockFile {
-    uri = 'content://drive/document/1';
-    exists = true;
-    static pickFileAsync = async () => ({ canceled: false, result: new MockFile() });
-    bytes = async () => mockContent;
-    open() {
-      if (mockRefuses) throw new Error('no permission');
-      return {
-        writeBytes: async (bytes: Uint8Array) => {
-          mockContent = bytes;
-        },
-        close: () => undefined,
-      };
-    }
-  }
-  return { File: MockFile, FileMode: { Truncate: 'wt' }, Directory: jest.fn(), Paths: {} };
-});
+jest.mock('expo-file-system', () => ({
+  get File() {
+    return mockPhone.module.File;
+  },
+  get Directory() {
+    return mockPhone.module.Directory;
+  },
+  get FileMode() {
+    return mockPhone.module.FileMode;
+  },
+  get Paths() {
+    return mockPhone.module.Paths;
+  },
+}));
 
 const saved: AutoBackupState = {
   uri: 'content://drive/document/1',
@@ -80,10 +77,11 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   await initI18n('en');
   resetAutoBackupStore();
-  mockRefuses = false;
+  mockPhone.state.refuses = false;
   db = await createTestDb();
   const { createBackupZip, snapshot } = jest.requireActual('@/db/backup/backup');
-  mockContent = await createBackupZip(snapshot(db), new Map(), { appVersion: '1.0.0' });
+  mockPhone.state.picked = URI;
+  mockPhone.files.set(URI, await createBackupZip(snapshot(db), new Map(), { appVersion: '1.0.0' }));
 });
 
 afterEach(() => {
@@ -105,7 +103,7 @@ it('choosing a file writes a first backup at once and says that it works', async
 });
 
 it('says so when the cloud does not let the app write', async () => {
-  mockRefuses = true;
+  mockPhone.state.refuses = true;
   await show('section');
   await press('auto-backup');
   await press('auto-backup-choose');
@@ -136,7 +134,7 @@ it('is not offered where the system only hands out a copy of the file', async ()
 
 it('runs a while after the start and tells the user when it failed', async () => {
   await AsyncStorage.setItem(SETTING_KEYS.autoBackup, JSON.stringify(saved));
-  mockRefuses = true;
+  mockPhone.state.refuses = true;
   jest.useFakeTimers();
   await show('watcher');
   expect(screen.queryByText('The automatic backup did not work.')).toBeNull();
@@ -147,5 +145,5 @@ it('runs a while after the start and tells the user when it failed', async () =>
   await act(async () => {
     fireEvent.press(screen.getByText('Look'));
   });
-  expect(router.push).toHaveBeenCalledWith('/settings');
+  expect(router.push).toHaveBeenCalledWith('/settings/data');
 });

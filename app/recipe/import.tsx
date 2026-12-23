@@ -9,7 +9,7 @@ import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { addRecipePhotos, addStepPhotos } from '@/db/repositories/photos';
 import { getStepsWithPhotos } from '@/db/repositories/steps';
-import { createRecipe } from '@/db/repositories/recipes';
+import { createRecipe, getRecipe } from '@/db/repositories/recipes';
 import {
   applyAnswers,
   emptyAnswers,
@@ -27,8 +27,14 @@ import {
 } from '@/features/import/ai/aiClient';
 import { MAX_FILES } from '@/features/import/ai/extract';
 import { searchMeals } from '@/features/import/ai/mealDbClient';
-import { coverCandidate, stepPhotoCount, stepPhotoPlan } from '@/features/import/coverPhoto';
-import { downloadCoverPhoto } from '@/features/import/coverPhotoClient';
+import {
+  coverCandidate,
+  photoCount,
+  stepPhotoPlan,
+  stepPictures,
+} from '@/features/import/coverPhoto';
+import { StepPhotoProgress } from '@/features/import/components/StepPhotoProgress';
+import { downloadCoverPhoto, loadStepPhotos } from '@/features/import/coverPhotoClient';
 import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
 import { ImportMealSection } from '@/features/import/components/ImportMealSection';
 import { ImportLinkSection } from '@/features/import/components/ImportLinkSection';
@@ -61,6 +67,16 @@ import {
 import type { DictatedRecipe } from '@/features/import/ai/dictateRecipe';
 import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { DraftSection } from '@/features/import/components/DraftSection';
+import { useGuideFact } from '@/features/guide/store';
+import { ImportTargetCard } from '@/features/import/components/ImportTargetCard';
+import {
+  targetFrom,
+  targetParams,
+  variantLink,
+  type ImportTarget,
+  type TargetParams,
+} from '@/features/import/target';
+import { setPendingTranslation, textsFromSource } from '@/features/translation/sourceTexts';
 import { StartStep, type StartMethod } from '@/features/import/components/StartStep';
 import { checkProfile } from '@/features/diets/profileConflicts';
 import { useDietProfile } from '@/features/diets/useDietProfile';
@@ -81,6 +97,7 @@ import { normalizeName } from '@/features/suggestions/match';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { isLanguage, type Language } from '@/i18n/languages';
 import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { documentFromFile } from '@/features/import/filePrep';
 import { onPendingShare, takePendingShare, type SharedItem } from '@/features/import/shared';
@@ -117,12 +134,15 @@ type Stage =
       aiFields: readonly SuggestibleField[];
     };
 
+type PhotoLoad = { total: number; loaded: number; failed: number };
+
 /** Everything of an AI draft is a suggestion, except the name the user gave it. */
 const DRAFT_FIELDS = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
 
 /**
- * The way to every new recipe (docs/adr/0015): the start with all sources, then the questions a
- * source left open, then the normal form to check and save.
+ * The way to every new recipe, variant and imported translation (docs/adr/0015, 0028): the start
+ * with all sources, then the questions a source left open, then the normal form to check and save.
+ * A translation goes on to the translation screen instead.
  */
 export default function ImportRecipeScreen() {
   const { t } = useTranslation('recipes');
@@ -133,6 +153,11 @@ export default function ImportRecipeScreen() {
   const { aiOnImport } = usePreferences();
   const [useCover, setUseCover] = useState(false);
   const [useStepPhotos, setUseStepPhotos] = useState(false);
+  const [photoLoad, setPhotoLoad] = useState<PhotoLoad | null>(null);
+  /** The form hands over its recipe again whenever this screen draws anew: save it once. */
+  const savedId = useRef<string | null>(null);
+  /** Ends the loading of step photos early; the recipe itself is saved already. */
+  const stopPhotos = useRef<() => void>(() => undefined);
   const [translation, setTranslation] = useState<{
     status: 'idle' | 'busy' | 'done';
     error: AiError | null;
@@ -141,11 +166,20 @@ export default function ImportRecipeScreen() {
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
   // Discover opens this screen with a dish of the library or only a name; the search with a way.
-  const params = useLocalSearchParams<{ dish?: string; title?: string; start?: StartMethod }>();
+  const params = useLocalSearchParams<
+    { dish?: string; title?: string; start?: StartMethod } & TargetParams
+  >();
+  const [target, setTargetState] = useState<ImportTarget>(() =>
+    targetFrom(params, (id) => getRecipe(db, id) !== null),
+  );
+  const [sameLanguage, setSameLanguage] = useState(false);
   const dishes = useCatalogQuery('dishes', listDishes);
+  const titleOf = (id: string) => getRecipe(db, id)?.recipe.title ?? '';
   const [name, setName] = useState(() => {
     const dish = dishes.find((row) => row.id === params.dish);
-    return dish ? localizedName(dish.names, language) : (params.title ?? '');
+    if (dish) return localizedName(dish.names, language);
+    // A variant is the same dish: the AI and the search start from its name.
+    return params.title ?? (target.kind === 'variant' ? titleOf(target.of) : '');
   });
   const [open, setOpen] = useState<StartMethod | null>(params.start ?? null);
   /** The library dish behind the name, for its English name and its known facts. */
@@ -203,6 +237,14 @@ export default function ImportRecipeScreen() {
     error: null,
     pageText: null,
   });
+
+  const setTarget = (next: ImportTarget) => {
+    setSameLanguage(false);
+    setTargetState(next);
+    if (next.kind === 'variant' && name.trim() === '') setName(titleOf(next.of));
+    // What was open may not be offered for a translation.
+    if (next.kind === 'translation' && (open === 'draft' || open === 'find')) setOpen(null);
+  };
 
   const read = async (text: string) => {
     setStage({ step: 'link', loading: true, error: null, pageText: null });
@@ -332,6 +374,8 @@ export default function ImportRecipeScreen() {
     });
   };
 
+  useGuideFact('start', stage.step === 'questions' ? 'questions' : open);
+
   const openMethod = (method: StartMethod | null) => {
     setOpen(method);
     if (stage.step === 'link' && stage.error) setStage({ ...stage, error: null });
@@ -423,7 +467,28 @@ export default function ImportRecipeScreen() {
     return values.title === NO_TITLE ? { ...values, title: name.trim() } : values;
   };
 
+  /** The source is the same recipe in another language: its words go beside the original's. */
+  const toTranslation = (draft: DraftRecipe, of: string, wanted: Language) => {
+    const detail = getRecipe(db, of);
+    if (!detail) return;
+    setStage({ step: 'link', loading: false, error: null, pageText: null });
+    if (draft.language === detail.recipe.languageOriginal) {
+      setSameLanguage(true);
+      return;
+    }
+    // The source knows best which language it is written in.
+    const to = isLanguage(draft.language) ? draft.language : wanted;
+    const mapped = mapDraft(draft, loadCatalog(db));
+    const source = applyAnswers(mapped, emptyAnswers(mapped.questions));
+    setPendingTranslation({ recipeId: of, to, texts: textsFromSource(detail, source) });
+    router.replace({ pathname: '/recipe/[id]/translate', params: { id: of, to } });
+  };
+
   const proceed = (draft: DraftRecipe, aiFields: readonly SuggestibleField[] = []) => {
+    if (target.kind === 'translation') {
+      toTranslation(draft, target.of, target.to);
+      return;
+    }
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
     setUseStepPhotos(false);
@@ -494,13 +559,17 @@ export default function ImportRecipeScreen() {
   const draftLanguage =
     stage.step === 'review' && translation.status !== 'done' ? stage.draft.language : 'other';
   const cover = stage.step === 'review' ? coverCandidate(stage.draft) : null;
-  const stepPhotos = stage.step === 'review' ? stepPhotoCount(stage.draft) : 0;
-  const reviewedDraft = stage.step === 'review' ? stage.draft : null;
+  const stepPhotos = stage.step === 'review' ? stepPictures(stage.draft) : [];
+  const reviewed = stage.step === 'review' ? stage : null;
   const scans = stage.step === 'review' && !document ? pages : NO_SCANS;
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
+      if (savedId.current) return;
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
-      const id = mutate((tx) => createRecipe(tx, input, { languageOriginal }));
+      const id = mutate((tx) =>
+        createRecipe(tx, input, { languageOriginal, ...variantLink(target) }),
+      );
+      savedId.current = id;
       if (scans.length > 0) {
         savedRef.current = true;
         if (keepScans) {
@@ -530,17 +599,36 @@ export default function ImportRecipeScreen() {
           // Offline or refused: the recipe is saved without the photo.
         }
       }
-      if (reviewedDraft && useStepPhotos) {
+      if (reviewed && useStepPhotos) {
         const plan = stepPhotoPlan(
-          reviewedDraft,
+          reviewed.draft,
           getStepsWithPhotos(db, id).map((step) => ({ id: step.id, text: step.text })),
+          reviewed.values.steps.map((step) => step.text),
         );
-        for (const item of plan) {
-          try {
-            const stored = await downloadCoverPhoto(item.url, item.attribution);
-            mutate((tx) => addStepPhotos(tx, item.stepId, [stored]));
-          } catch {
-            // Offline or refused: this step stays without its photo.
+        const total = plan.reduce((sum, item) => sum + photoCount(item.pictures), 0);
+        if (total > 0) {
+          let stopped = false;
+          const stop = new Promise<null>((resolve) => {
+            stopPhotos.current = () => {
+              stopped = true;
+              resolve(null);
+            };
+          });
+          setPhotoLoad({ total, loaded: 0, failed: 0 });
+          const loading = loadStepPhotos(
+            plan,
+            (stepId, photos) => mutate((tx) => addStepPhotos(tx, stepId, photos)),
+            {
+              stopped: () => stopped,
+              onLoaded: (count) =>
+                setPhotoLoad((load) => load && { ...load, loaded: load.loaded + count }),
+            },
+          );
+          const result = await Promise.race([loading, stop]);
+          if (result && result.failed > 0) {
+            // The user reads how many are missing, then goes on to the recipe.
+            setPhotoLoad({ total, loaded: total, failed: result.failed });
+            return;
           }
         }
       }
@@ -549,11 +637,12 @@ export default function ImportRecipeScreen() {
     [
       mutate,
       db,
+      target,
       language,
       draftLanguage,
       cover,
       useCover,
-      reviewedDraft,
+      reviewed,
       useStepPhotos,
       scans,
       keepScans,
@@ -580,7 +669,23 @@ export default function ImportRecipeScreen() {
   }
   if (stage.step === 'link') {
     const signedIn = email !== null;
-    const openSettings = () => router.push('/settings');
+    const openSettings = () => router.push('/settings/online');
+    /** By hand: the empty form, or the translation screen with its empty fields. */
+    const write = () =>
+      target.kind === 'translation'
+        ? router.replace({
+            pathname: '/recipe/[id]/translate',
+            params: { id: target.of, to: target.to },
+          })
+        : router.replace({
+            pathname: '/recipe/new',
+            params: {
+              // The library adds what it knows of the dish; the name stays as typed.
+              ...(dish ? { dish: dish.id } : {}),
+              title: name.trim(),
+              ...targetParams(target),
+            },
+          });
     const section = {
       draft: () => (
         <DraftSection
@@ -636,7 +741,7 @@ export default function ImportRecipeScreen() {
           onRead={(text) => void read(text)}
           onReadWithAi={(text, pasted) => void readAi(text, pasted)}
           onOpenSettings={openSettings}
-          onTypeInstead={() => router.replace('/recipe/new')}
+          onTypeInstead={write}
         />
       ),
       files: () => (
@@ -675,18 +780,23 @@ export default function ImportRecipeScreen() {
     return (
       <>
         <StartStep
+          target={target}
+          header={
+            <ImportTargetCard
+              target={target}
+              onChange={setTarget}
+              error={sameLanguage ? t('target.sameLanguage') : null}
+            />
+          }
           name={name}
           onNameChange={setName}
           open={open}
           onOpen={openMethod}
           busy={stage.loading || mealState.loading || writing.busy || appsBusy}
-          onWrite={() =>
-            router.replace({
-              pathname: '/recipe/new',
-              params: dish ? { dish: dish.id } : { title: name.trim() },
-            })
+          onWrite={write}
+          onRecognize={() =>
+            router.push({ pathname: '/recipe/recognize', params: targetParams(target) })
           }
-          onRecognize={() => router.push('/recipe/recognize')}
           onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
         >
           {open ? section[open]() : null}
@@ -723,47 +833,61 @@ export default function ImportRecipeScreen() {
         onSubmit={onSubmit}
         unsaved
         header={
-          stage.draft.source.kind === 'ai' ? (
-            <AiDraftPanel
-              profile={checkProfile(
-                applyAnswers(stage.mapped, emptyAnswers(stage.mapped.questions)).ingredients,
-                new Map(listIngredients(db).map((food) => [food.id, food])),
-                profile,
-              )}
-              temperatures={coreTemperatureWarnings(stage.draft)}
-              onRewrite={() => {
-                setOpen('draft');
-                setStage({ step: 'link', loading: false, error: null, pageText: null });
-              }}
-            />
-          ) : (
-            <ImportSourcePanel
-              draft={stage.draft}
-              unplaced={stage.mapped.unplaced}
-              cover={cover}
-              useCover={useCover}
-              onUseCoverChange={setUseCover}
-              stepPhotos={stepPhotos}
-              useStepPhotos={useStepPhotos}
-              onUseStepPhotosChange={setUseStepPhotos}
-              scans={scans}
-              keepScans={keepScans}
-              onKeepScansChange={setKeepScans}
-              onOpenScan={setViewerIndex}
-              translate={
-                stage.draft.language === language
-                  ? null
-                  : {
-                      language,
-                      status: translation.status,
-                      error: translation.error,
-                      onTranslate: () => void translateReview(),
-                    }
-              }
-            />
-          )
+          <>
+            <ImportTargetCard target={target} onChange={setTarget} reviewing />
+            {stage.draft.source.kind === 'ai' ? (
+              <AiDraftPanel
+                profile={checkProfile(
+                  applyAnswers(stage.mapped, emptyAnswers(stage.mapped.questions)).ingredients,
+                  new Map(listIngredients(db).map((food) => [food.id, food])),
+                  profile,
+                )}
+                temperatures={coreTemperatureWarnings(stage.draft)}
+                onRewrite={() => {
+                  setOpen('draft');
+                  setStage({ step: 'link', loading: false, error: null, pageText: null });
+                }}
+              />
+            ) : (
+              <ImportSourcePanel
+                draft={stage.draft}
+                unplaced={stage.mapped.unplaced}
+                cover={cover}
+                useCover={useCover}
+                onUseCoverChange={setUseCover}
+                stepPhotos={stepPhotos}
+                useStepPhotos={useStepPhotos}
+                onUseStepPhotosChange={setUseStepPhotos}
+                scans={scans}
+                keepScans={keepScans}
+                onKeepScansChange={setKeepScans}
+                onOpenScan={setViewerIndex}
+                translate={
+                  stage.draft.language === language
+                    ? null
+                    : {
+                        language,
+                        status: translation.status,
+                        error: translation.error,
+                        onTranslate: () => void translateReview(),
+                      }
+                }
+              />
+            )}
+          </>
         }
       />
+      {photoLoad ? (
+        <StepPhotoProgress
+          {...photoLoad}
+          onSkip={() => stopPhotos.current()}
+          onContinue={() => {
+            if (savedId.current) {
+              router.replace({ pathname: '/recipe/[id]', params: { id: savedId.current } });
+            }
+          }}
+        />
+      ) : null}
       <PhotoViewer
         photos={scans.map((scan) => ({ key: scan.path, uri: resolvePhotoUri(scan.path) }))}
         index={viewerIndex}

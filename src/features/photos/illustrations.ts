@@ -1,9 +1,20 @@
 // Keeps one AI drawing as a step photo (docs/adr/0011). The drawing is stored like any
 // photo but credited as an AI illustration, so every screen and export can label it.
 import type { AppDb } from '@/db/types';
-import { addStepPhotos } from '@/db/repositories/photos';
+import { addStepPhotos, type PhotoAttribution } from '@/db/repositories/photos';
 import type { Illustration } from '@/features/import/ai/illustrate';
 import { deletePhotoFiles, importPhotoFromBase64 } from '@/lib/photoFiles';
+
+/** Marks a photo as an AI image, with the model that made it. */
+export function aiAttribution(illustration: Illustration): PhotoAttribution {
+  return {
+    source: 'ai_illustration',
+    author: illustration.model,
+    license: null,
+    licenseUrl: null,
+    sourceUrl: null,
+  };
+}
 
 /** Adds the drawing to the end of the step's photos; returns the new photo id. */
 export async function saveIllustration(
@@ -20,13 +31,7 @@ export async function saveIllustration(
           thumbPath: stored.thumbPath,
           width: stored.width,
           height: stored.height,
-          attribution: {
-            source: 'ai_illustration',
-            author: illustration.model,
-            license: null,
-            licenseUrl: null,
-            sourceUrl: null,
-          },
+          attribution: aiAttribution(illustration),
         },
       ]),
     );

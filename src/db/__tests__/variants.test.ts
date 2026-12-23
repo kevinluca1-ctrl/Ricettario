@@ -8,7 +8,7 @@ import {
   toRecipeInput,
   updateRecipe,
 } from '../repositories/recipes';
-import { createVariant } from '../repositories/variants';
+import { createVariant, getVariantGroup, makeMainRecipe } from '../repositories/variants';
 import { runSeed } from '../seed';
 import { withoutStepIds } from '../testing/recipeInput';
 import { createTestDb } from '../testing/testDb';
@@ -131,6 +131,45 @@ describe('recipe variants', () => {
       createVariant(db, 'nope', { variantType: 'personal', title: 'x', variantSummary: null }),
     ).toThrow(/not found/);
   });
+
+  it('lists the original and all variants, the same from every member', () => {
+    const make = (parent: string, title: string) =>
+      createVariant(db, parent, { variantType: 'personal', title, variantSummary: null });
+    const second = make(parentId, 'With spinach');
+    const first = make(parentId, 'With mint');
+    const nested = make(first, 'With mint and saffron');
+    const other = createRecipe(db, { title: 'Pane frattau' });
+    const choice = { language: 'en', first: 'translated' } as const;
+    const ids = (id: string) => getVariantGroup(db, id, choice).map((member) => member.id);
+    // A variant of a variant follows the one it was made from.
+    expect(ids(parentId)).toEqual([parentId, first, nested, second]);
+    expect(ids(nested)).toEqual(ids(parentId));
+    expect(ids(second)).toEqual(ids(parentId));
+    expect(ids(other)).toEqual([other]);
+    expect(ids('gone')).toEqual([]);
+    expect(getVariantGroup(db, nested, choice)[0]).toMatchObject({ variantType: null });
+  });
+
+  it('keeps an AI image of a step labelled in the copy', () => {
+    const attribution = {
+      source: 'ai_illustration' as const,
+      author: 'model',
+      license: null,
+      licenseUrl: null,
+      sourceUrl: null,
+    };
+    const photo = { path: 'photos/copy.jpg', width: 10, height: 10, attribution };
+    const id = createVariant(db, parentId, {
+      variantType: 'personal',
+      title: 'Copy',
+      variantSummary: null,
+      stepPhotos: [[photo]],
+    });
+    expect(getRecipe(db, id)?.steps[0]?.photos[0]).toMatchObject({
+      source: 'ai_illustration',
+      author: 'model',
+    });
+  });
 });
 
 it('keeps alternative ingredients in the recipe and its variants', async () => {
@@ -196,4 +235,48 @@ it('keeps equipment and the nutrition flag in the recipe and its variants', asyn
   });
   expect(getRecipe(db, variant)?.recipe.appliances).toEqual(appliances);
   expect(getRecipe(db, variant)?.ingredients[1]?.includeInNutrition).toBe(true);
+});
+
+describe('main recipe of a group', () => {
+  const choice = { language: 'en', first: 'translated' } as const;
+  const setUp = async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const main = createRecipe(db, { title: 'Lasagna A', steps: [{ text: 'Bake.' }] });
+    const variant = (parent: string, title: string, variantType: 'dietary' | 'regional') =>
+      createVariant(db, parent, { variantType, title, variantSummary: `${title} differs` });
+    const vegan = variant(main, 'Lasagna B', 'dietary');
+    const south = variant(main, 'Lasagna C', 'regional');
+    const deep = variant(vegan, 'Lasagna D', 'regional');
+    return { db, main, vegan, south, deep };
+  };
+
+  it('puts a variant first, turns the old main recipe into its variant and loses nobody', async () => {
+    const { db, main, vegan, south, deep } = await setUp();
+    expect(makeMainRecipe(db, vegan)).toBe(main);
+    const group = getVariantGroup(db, south, choice);
+    expect(group[0]).toMatchObject({ id: vegan, variantType: null, variantSummary: null });
+    expect(group.find((row) => row.id === main)).toMatchObject({
+      parentRecipeId: vegan,
+      variantType: 'dietary',
+    });
+    expect(group.map((row) => row.id).sort()).toEqual([main, vegan, south, deep].sort());
+  });
+
+  it.each(['vegan', 'deep'] as const)('is undone exactly by switching back (%s)', async (key) => {
+    const ids = await setUp();
+    const before = getVariantGroup(ids.db, ids.main, choice);
+    const old = makeMainRecipe(ids.db, ids[key]);
+    expect(getVariantGroup(ids.db, ids.main, choice)[0]?.id).toBe(ids[key]);
+    makeMainRecipe(ids.db, old);
+    expect(getVariantGroup(ids.db, ids.main, choice)).toEqual(before);
+  });
+
+  it('changes nothing for the main recipe and refuses an unknown one', async () => {
+    const { db, main } = await setUp();
+    const before = getVariantGroup(db, main, choice);
+    expect(makeMainRecipe(db, main)).toBe(main);
+    expect(getVariantGroup(db, main, choice)).toEqual(before);
+    expect(() => makeMainRecipe(db, 'nope')).toThrow('Recipe not found');
+  });
 });

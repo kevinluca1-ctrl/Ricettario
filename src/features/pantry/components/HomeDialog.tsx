@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button, Dialog, Portal, useTheme } from 'react-native-paper';
+import { Dialog, Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/ui';
+import { DialogActions, StableTextInput } from '@/ui';
 
 type Props = {
   /** Null adds a home. */
@@ -15,7 +15,6 @@ type Props = {
 
 export function HomeDialog({ name, onDismiss, onSave, onDelete }: Props) {
   const { t } = useTranslation('pantry');
-  const theme = useTheme();
   const [text, setText] = useState(name ?? '');
   return (
     <Portal>
@@ -31,17 +30,20 @@ export function HomeDialog({ name, onDismiss, onSave, onDelete }: Props) {
             testID="home-name"
           />
         </Dialog.Content>
-        <Dialog.Actions>
-          {onDelete ? (
-            <Button onPress={onDelete} textColor={theme.colors.error} testID="home-delete">
-              {t('dialog.delete')}
-            </Button>
-          ) : null}
-          <Button onPress={onDismiss}>{t('dialog.cancel')}</Button>
-          <Button disabled={text.trim() === ''} onPress={() => onSave(text)} testID="home-save">
-            {t('dialog.save')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          remove={
+            onDelete
+              ? { label: t('dialog.delete'), onPress: onDelete, testID: 'home-delete' }
+              : null
+          }
+          cancel={{ label: t('dialog.cancel'), onPress: onDismiss }}
+          main={{
+            label: t('dialog.save'),
+            disabled: text.trim() === '',
+            onPress: () => onSave(text),
+            testID: 'home-save',
+          }}
+        />
       </Dialog>
     </Portal>
   );

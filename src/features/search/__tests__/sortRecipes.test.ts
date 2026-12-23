@@ -23,6 +23,7 @@ const recipe = (id: string, extra: Partial<RecipeSummary> = {}): RecipeSummary =
   variantType: null,
   createdAt: 0,
   updatedAt: 0,
+  otherTitle: null,
   parentTitle: null,
   coverUri: null,
   coverThumbUri: null,

@@ -33,7 +33,9 @@
         "unknown": "Etwas ist schiefgegangen. Es wurde nichts verändert."
       },
       "dataTitle": "Deine Daten",
-      "restoreHint": "Ersetzt alles, was jetzt in der App ist. Du wirst vorher gefragt."
+      "restoreHint": "Ersetzt alles, was jetzt in der App ist. Du wirst vorher gefragt.",
+      "photoOf": "Foto {{done}} von {{total}}",
+      "opening": "Sicherung wird geöffnet …"
     },
     "about": {
       "title": "Über die App und Quellen",
@@ -44,7 +46,12 @@
       "tourDescription": "Alle Funktionen in zwölf kurzen Schritten",
       "dedication": "Für meine Mutter Sabrina",
       "dedicationBody": "Ich habe diese App mit Liebe für sie gevibecodet.",
-      "photos": "Fotos auf der Startseite: Unsplash. Logo auf Basis von Oleo Script (SIL Open Font License)."
+      "photos": "Fotos auf der Startseite: Unsplash. Logo auf Basis von Oleo Script (SIL Open Font License).",
+      "contact": "Fragen und Ideen",
+      "report": "Problem oder Idee melden",
+      "reportDescription": "Auf GitHub, öffentlich und mit eigenem Konto dort",
+      "source": "Quellcode",
+      "sourceDescription": "So ist die App gebaut"
     },
     "display": {
       "title": "Anzeige",
@@ -99,8 +106,8 @@
       "regionDescription": "Welche Produktnamen der Scanner bevorzugt. Ein Barcode ist in jedem Land derselbe, du kannst also jede Packung scannen.",
       "household": "Haushaltsartikel erfassen",
       "householdDescription": "Putzmittel, Toilettenpapier und andere Verbrauchsartikel, die kein Essen sind. Sie erscheinen in einem eigenen Bereich. Langlebige Dinge wie Werkzeug werden immer ignoriert.",
-      "prices": "Preise und Geschäfte",
-      "pricesDescription": "Alles bisher Notierte und welche Geschäfte angeboten werden"
+      "prices": "Preise und Läden",
+      "pricesDescription": "Alles bisher Notierte und welche Läden angeboten werden"
     },
     "diet": {
       "title": "Deine Ernährung",
@@ -151,6 +158,45 @@
       },
       "failedNotice": "Die automatische Sicherung hat nicht geklappt.",
       "look": "Ansehen"
+    },
+    "sections": {
+      "help": "Hilfe",
+      "title": "Einstellungen",
+      "display": {
+        "title": "Sprache und Anzeige",
+        "hint": "Sprache, Rezeptnamen, Maßeinheiten"
+      },
+      "food": {
+        "title": "Ernährung und Allergien",
+        "hint": "Was du isst und was du meidest"
+      },
+      "shopping": {
+        "title": "Einkauf und Vorrat",
+        "hint": "Preise, Läden, eigene Zutaten"
+      },
+      "online": {
+        "title": "Konto und KI",
+        "hint": "Anmelden und was die App online nachschlägt"
+      },
+      "data": {
+        "title": "Sichern und wiederherstellen",
+        "hint": "Damit nichts verloren geht, auch der Papierkorb"
+      },
+      "about": {
+        "title": "Über die App",
+        "hint": "Version, Updates und Quellen"
+      }
+    },
+    "titles": {
+      "title": "Rezeptnamen",
+      "body": "Welcher Name groß steht. Der andere steht klein darüber, und die Suche findet beide.",
+      "translated": "In meiner Sprache",
+      "local": "Originalname",
+      "example": "So sieht es aus"
+    },
+    "pills": {
+      "title": "Zutaten in den Schritten markieren",
+      "description": "Zutaten sind im Text der Schritte farbig hinterlegt."
     }
   },
   "language": {
@@ -160,7 +206,7 @@
   },
   "database": {
     "errorTitle": "Die Datenbank konnte nicht geöffnet werden",
-    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, schicke diese Meldung an die Entwicklung:"
+    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung."
   },
   "tabs": {
     "recipes": "Rezepte",
@@ -182,7 +228,7 @@
     },
     "ai": {
       "title": "KI-Funktionen",
-      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
     },
     "speech": {
       "title": "Diktieren",
@@ -191,6 +237,10 @@
     "lookups": {
       "title": "Nachschlagen im Internet",
       "body": "Wikidata und Wikimedia Commons bekommen den getippten Gerichtnamen, Wikimedia Commons und Openverse die Suchwörter für Fotos, Open Food Facts die Nummer eines Strichcodes, TheMealDB das Suchwort. Beim Import wird die Rezeptseite direkt geladen. Diese Dienste sehen dabei deine IP-Adresse, TheMealDB nicht, weil unser Server fragt; Bilder von dort lädt dein Handy selbst."
+    },
+    "updates": {
+      "title": "Neue Versionen",
+      "body": "Einmal am Tag fragt die App bei GitHub nach, ob es eine neue Version gibt. GitHub sieht dabei deine IP-Adresse, sonst nichts. Unter „Über die App“ schaltest du das aus."
     },
     "crash": {
       "title": "Fehlerberichte",
@@ -328,5 +378,50 @@
       "fullTitle": "Welches Rezept macht Platz?",
       "fullBody": "Deine Top 10 sind voll. „{{title}}“ übernimmt den Platz des Rezepts, das du antippst."
     }
+  },
+  "error": {
+    "title": "Hier ist etwas schiefgelaufen",
+    "body": "Deine Rezepte sind sicher auf dem Handy gespeichert. Versuche es noch einmal.",
+    "retry": "Erneut versuchen",
+    "home": "Zu den Rezepten",
+    "report": "Problem melden",
+    "details": "Technische Meldung"
+  },
+  "missing": {
+    "page": {
+      "title": "Diese Seite gibt es nicht",
+      "body": "Der Link ist veraltet oder unvollständig."
+    },
+    "recipe": {
+      "title": "Dieses Rezept gibt es nicht mehr",
+      "body": "Gelöschte Rezepte bleiben 30 Tage im Papierkorb.",
+      "trash": "Papierkorb öffnen"
+    }
+  },
+  "signIn": {
+    "title": "Kostenlos anmelden",
+    "body": "Nötig für die KI und die Suche in TheMealDB. Nur deine E-Mail-Adresse, kein Passwort."
+  },
+  "update": {
+    "available": "Version {{version}} ist da",
+    "look": "Ansehen",
+    "check": "Nach neuer Version suchen",
+    "checking": "Suche ...",
+    "never": "Noch nicht gesucht",
+    "current": "Du hast die neueste Version. Geprüft: {{time}}",
+    "unreachable": "GitHub ist nicht erreichbar. Bist du online?",
+    "automatic": "Automatisch suchen",
+    "automaticDescription": "Einmal am Tag bei GitHub. Geladen wird nur, wenn du es willst.",
+    "history": "Alle Versionen",
+    "historyDescription": "Was in jeder Version neu ist, auf GitHub",
+    "body": "Deine Rezepte bleiben erhalten. Android fragt vor der Installation noch einmal nach.",
+    "bodyBrowser": "Du bekommst die Datei auf GitHub. Deine Rezepte bleiben erhalten.",
+    "download": "Laden und installieren ({{size}} MB)",
+    "install": "Installieren",
+    "news": "Was ist neu?",
+    "openPage": "Auf GitHub ansehen",
+    "loading": "Wird geladen: {{percent}} %",
+    "cancel": "Abbrechen",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal oder lade die Datei auf GitHub."
   }
 }

@@ -1,9 +1,11 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { lineNutritionInputs, listDietDefinitions } from '@/db/repositories/nutrition';
@@ -22,7 +24,7 @@ import { Card, Chip } from '@/ui';
 const MACROS = ['kcal', 'proteinG', 'carbsG', 'fatG', 'sugarG'] as const;
 
 /**
- * Diet variant (docs/PLAN.md 6.9). The AI proposes substitutions; the app recomputes the
+ * Diet variant (docs/PLAN.md 6.8). The AI proposes substitutions; the app recomputes the
  * nutrition and the diet rule itself and shows before and after. The result is saved as a
  * new linked variant of kind "dietary"; the original is never changed.
  */
@@ -42,7 +44,7 @@ export default function DietVariantScreen() {
   const [error, setError] = useState<AiError | null>(null);
   const [outcome, setOutcome] = useState<DietVariantOutcome | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
 
   const rule = rules.find((item) => item.id === dietId) ?? null;
   const muted = { color: theme.colors.onSurfaceVariant };
@@ -120,15 +122,10 @@ export default function DietVariantScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('dietVariant.title') }} />
       <Text variant="bodyMedium" style={muted}>
         {t('dietVariant.body')}
       </Text>
-      {email === null ? (
-        <HelperText type="info" testID="diet-sign-in">
-          {t('import.errors.ai_sign_in')}
-        </HelperText>
-      ) : null}
+      {email === null ? <SignInHint testID="diet-sign-in" /> : null}
       <View style={styles.chips}>
         {rules.map((item) => (
           <Chip

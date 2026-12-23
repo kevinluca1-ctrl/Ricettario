@@ -8,14 +8,18 @@ import { useTranslation } from 'react-i18next';
 import type { StepFormRow } from '../../form';
 import { ReorderSheet } from '../ReorderSheet';
 import { StepDialog } from '../StepDialog';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 export function StepEditor({
+  title,
   steps,
   onChange,
   error,
   onPhotosStored,
 }: {
+  /** Title of the recipe, for AI images. */
+  title: string;
   steps: StepFormRow[];
   onChange: (steps: StepFormRow[]) => void;
   error: string | undefined;
@@ -86,17 +90,20 @@ export function StepEditor({
       )}
       {error ? <HelperText type="error">{error}</HelperText> : null}
       <View style={formStyles.chips}>
-        <Button
-          mode="outlined"
-          icon="plus"
-          testID="add-step"
-          onPress={() => setEditing({ index: null, step: null })}
-        >
-          {t('form.addStep')}
-        </Button>
+        <GuideTarget at="recipe.step" shape="pill">
+          <Button
+            mode="outlined"
+            icon="plus"
+            testID="add-step"
+            onPress={() => setEditing({ index: null, step: null })}
+          >
+            {t('form.addStep')}
+          </Button>
+        </GuideTarget>
       </View>
       <StepDialog
         step={editing ? editing.step : undefined}
+        title={title}
         onDismiss={() => setEditing(null)}
         onSave={save}
         onRemove={editing?.index != null ? remove : undefined}
@@ -120,5 +127,5 @@ export function StepEditor({
 }
 
 const styles = StyleSheet.create({
-  stepLabel: { gap: 2 },
+  stepLabel: { gap: 2, flexShrink: 1 },
 });

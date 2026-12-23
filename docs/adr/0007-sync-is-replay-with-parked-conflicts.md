@@ -1,6 +1,6 @@
 # Sync is replay with parked conflicts
 
-Status: Proposed. Date: 2026-12-21 (from the Norish review, Phase 10).
+Status: Proposed. Date: 2026-12-21 (for Phase 10).
 
 ## Context
 

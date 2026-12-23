@@ -47,7 +47,8 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
 - **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
-- **Coming from another app?** Import from Paprika or Mealie.
+- **Coming from another app?** Bring your recipes along from its export file; the screen names the kinds it can read.
+- **As a variant or a translation:** the same ways also fill a variant or a translation of a recipe you already have.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
 - **Write it yourself** with suggestions from 423 known dishes, your own habits and Wikidata.
@@ -55,10 +56,10 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **Everything a recipe needs**
 
 - Ingredients with groups, preparations, optional lines and alternatives, matched to 460 known ingredients
-- Steps with temperature, time, timer and their own photos
-- Cuisine, course, tags, difficulty, times, yield, special equipment, notes and source
+- Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
+- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
-- Variants as linked copies, so the original never changes
+- Variants as linked recipes side by side at the top of the page; any of them can become the main recipe
 
 </td>
 <td width="38%" align="center" valign="top">
@@ -93,7 +94,7 @@ The app itself checks your words against each value, so the AI cannot pass off a
 
 - Search in any of the three languages, typos included, across titles, ingredients and even settings
 - Type the way you think: "vegan italian" or "under 30 min" turns into filters
-- Filter by cuisine, course, tag, origin, theme, diet, nutrition per portion, time, or what is at home
+- Filter by cuisine, course, tag, spice level, origin, theme, diet, nutrition per portion, time, or what is at home
 - Cannot decide? The dice pick a recipe
 
 ### Cooking
@@ -106,6 +107,8 @@ The app itself checks your words against each value, so the AI cannot pass off a
 <td width="62%" valign="top">
 
 - **Cooking mode:** one step at a time in large type, with photos and the ingredient list one tap away
+- **Ingredients stand out** in the text of every step
+- **Two names per dish:** the original and the one in your language, you choose which is large
 - **Timers** start from the step and keep running while you move on
 - **Servings stepper** with kitchen sense: whole eggs, quarter spoons, and salt that does not simply double
 - **Metric or imperial**, switched in the settings
@@ -229,23 +232,25 @@ The app itself checks your words against each value, so the AI cannot pass off a
 
 You see and confirm what the AI suggests before it goes into a recipe. The one exception is the translated names of your own ingredients and tags, which are added automatically, marked as AI and editable.
 
-| The AI can                        | What stays with you or the app's own code                       |
-| --------------------------------- | --------------------------------------------------------------- |
-| Read links, scans, PDFs, receipts | You review the draft and answer questions about it              |
-| Write a full draft from a name    | You keep, change or drop it                                     |
-| Write down what you dictate       | The app checks what you really said; you approve every addition |
-| Improve the method                | Food-safety temperatures are checked by the app                 |
-| Make a diet variant               | The app checks the diet itself; the original stays              |
-| Translate a recipe                | Amounts and times stay as they were                             |
-| Make an image for a step          | Labelled as an AI image, and kept only if you want it           |
+| The AI can                        | What stays with you or the app's own code                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| Read links, scans, PDFs, receipts | You review the draft and answer questions about it                                           |
+| Write a full draft from a name    | You keep, change or drop it                                                                  |
+| Write down what you dictate       | The app checks what you really said; you approve every addition                              |
+| Improve the method                | You choose the steps, and whether to save a variant or overwrite; the app checks food safety |
+| Make a diet variant               | The app checks the diet itself; the original stays                                           |
+| Translate a recipe                | Amounts and times stay as they were                                                          |
+| Make an image for a step          | Labelled as an AI image, and kept only if you want it                                        |
 
 Scaling, units, nutrition, diets and costs always come from tested code, never from a model.
 
 ### Share and keep safe
 
-- **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has
+- **Share** as text for WhatsApp, as a PDF in three looks for printing or for the phone, or as a Word file, with or without step pictures, in any language the recipe has. A preview shows how it will look
 - **Automatic backup** into a file you choose, for example in Google Drive, checked after every run
 - **Manual backup and restore** as one ZIP with recipes and photos
+- **A guide that takes you by the hand** in the real app, one small example per chapter, with chapters of their own for the AI
+- **A "?" on every important screen** that explains it in three lines
 - **Guided tour** through all features in twelve short steps, available again in the settings
 - **Light and dark** look, large text and screen reader support
 
@@ -277,6 +282,18 @@ flowchart LR
 | Language | i18next, with a lint rule against hardcoded texts                    |
 | Backend  | Supabase (sign-in by email and one Edge Function)                    |
 | Quality  | Jest, React Native Testing Library, Maestro flows, speed budgets, CI |
+
+## Install and update
+
+**You need** an Android phone (Android 7 or newer). Every version is a file under [Releases](https://github.com/kevinluca1-ctrl/Ricettario/releases).
+
+1. Open the latest release on the phone and download the file that ends in `.apk`.
+2. Open it. The first time, Android asks whether the browser may install apps: allow it for this one.
+3. Later, the app tells you when there is a new version and installs it for you (Settings, About the app). Your recipes stay.
+
+**With [Obtainium](https://github.com/ImranR98/Obtainium):** choose "Add App", paste `https://github.com/kevinluca1-ctrl/Ricettario` and add it. Obtainium then follows the releases. You can switch off the search in the app itself.
+
+Before a big update, make a backup (Settings, Back up and restore). It costs a minute and also works for moving to a new phone.
 
 ## Get started
 
@@ -349,8 +366,10 @@ Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 | [AUDIT](docs/AUDIT.md)                 | Checks to run on the phone             |
 | [ENGINEERING](docs/ENGINEERING.md)     | How it is built, and the speed budgets |
 | [Decision records](docs/adr/README.md) | Why things are the way they are        |
+| [RELEASING](docs/RELEASING.md)         | How a new version gets to the phones   |
 | [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
 | [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
+| [PRIVACY](docs/PRIVACY.md)             | What leaves the phone, and when        |
 | [CONTEXT](CONTEXT.md)                  | The words used in the project          |
 
 ## Credits

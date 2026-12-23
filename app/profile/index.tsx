@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +52,6 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('profile.title') }} />
       <View style={styles.head}>
         <ProfileAvatar profile={profile} size={112} />
         {profile.name ? (

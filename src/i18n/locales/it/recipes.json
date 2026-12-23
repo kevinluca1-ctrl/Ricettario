@@ -22,7 +22,8 @@
       "show": "Mostra {{count}} ricette",
       "more": "Mostra altro",
       "choose": "Scegli",
-      "profile": "La mia dieta"
+      "profile": "La mia dieta",
+      "spice": "Piccantezza"
     },
     "random": "Ricetta a caso",
     "randomEmpty": "Non c'è nessuna ricetta tra cui scegliere.",
@@ -45,7 +46,8 @@
     "addTitle": "Nuova ricetta",
     "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
     "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
-    "nothingMissing": "C'è già tutto in casa."
+    "nothingMissing": "C'è già tutto in casa.",
+    "showMe": "Mostrami come si fa"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
@@ -66,14 +68,11 @@
     "deleteVariantsNote_one": "La sua variante resta nel tuo archivio.",
     "deleteVariantsNote_other": "Le sue {{count}} varianti restano nel tuo archivio.",
     "cancel": "Annulla",
-    "notFound": "Questa ricetta non esiste più.",
     "optional": "facoltativo",
     "noIngredients": "Ancora nessun ingrediente.",
     "noSteps": "Ancora nessun passaggio.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variante di",
-    "variants": "Varianti",
     "variantBadge": "Variante {{type}}",
     "short": {
       "prep": "Prep.",
@@ -117,21 +116,24 @@
       "title": "Titolo",
       "description": "Breve descrizione",
       "servings": "Porzioni",
-      "yieldNote": "Resa (es. una crostata da 26 cm)",
+      "yieldNote": "Resa, es. 1 crostata",
       "cuisine": "Cucina",
       "course": "Portata",
       "tags": "Etichette",
       "difficulty": "Difficoltà",
-      "prepMin": "Preparazione (min)",
-      "cookMin": "Cottura (min)",
-      "restMin": "Riposo (min)",
+      "times": "Tempi in minuti",
+      "prepMin": "Preparare",
+      "cookMin": "Cuocere",
+      "restMin": "Riposo",
       "notes": "Note",
       "sourceAttribution": "Fonte (libro, persona, sito web)",
-      "dishLocalName": "Nome locale del piatto"
+      "dishLocalName": "Nome locale del piatto",
+      "origins": "Origine",
+      "spiceLevel": "Piccantezza"
     },
-    "addIngredient": "Ingrediente",
+    "addIngredient": "Aggiungi ingrediente",
     "addGroup": "Gruppo",
-    "addStep": "Passaggio",
+    "addStep": "Aggiungi passaggio",
     "emptyIngredients": "Ancora nessun ingrediente.",
     "emptySteps": "Ancora nessun passaggio.",
     "dragHint": "Trascina la maniglia per riordinare.",
@@ -176,7 +178,10 @@
       "photosHint": "Mostrate in grande con questo passaggio mentre cucini.",
       "camera": "Fotocamera",
       "gallery": "Galleria",
-      "removePhoto": "Rimuovi foto {{index}}"
+      "removePhoto": "Rimuovi foto {{index}}",
+      "ai": "Genera con l'IA",
+      "aiWorking": "Genero l'immagine",
+      "aiBadge": "IA"
     },
     "ok": "OK",
     "cancel": "Annulla",
@@ -203,7 +208,12 @@
     "stepPhotoCount_one": "{{count}} foto",
     "stepPhotoCount_other": "{{count}} foto",
     "goodToKnowHint": "Sul piatto: origine, occasione, particolarità. Nella ricetta è un tocco più in là.",
-    "goodToKnowWrite": "Falla scrivere all'IA"
+    "goodToKnowWrite": "Falla scrivere all'IA",
+    "more": {
+      "title": "Altri dettagli (facoltativi)",
+      "hint": "Tempi, difficoltà, piccantezza, cucina, origine, utensili, note"
+    },
+    "keep": "Applica"
   },
   "difficulty": {
     "easy": "Facile",
@@ -286,7 +296,7 @@
     "add": "Aggiungi foto",
     "addFirst": "Aggiungi una foto",
     "camera": "Scatta una foto",
-    "gallery": "Scegli dalla galleria",
+    "gallery": "Dalla galleria",
     "setCover": "Usa come copertina",
     "isCover": "Foto di copertina",
     "delete": "Elimina foto",
@@ -351,7 +361,21 @@
     "confirm": "Crea",
     "cancel": "Annulla",
     "creating": "Creazione della variante…",
-    "failed": "Non è stato possibile creare la variante."
+    "failed": "Non è stato possibile creare la variante.",
+    "group": "Ricetta principale e varianti",
+    "difference": "Cosa cambia: {{text}}",
+    "start": "Da cosa partire?",
+    "starts": {
+      "copy": "Copia",
+      "import": "Importazione"
+    },
+    "explainImport": "Poi scegli la fonte: link, testo, foto, file, dettatura o IA. Il risultato viene collegato a questa ricetta. L'originale resta com'è.",
+    "next": "Continua",
+    "main": "Ricetta principale",
+    "makeMain": "Rendila la ricetta principale",
+    "chooseMain": "Scegli la ricetta principale",
+    "isMain": "{{title}} è ora la ricetta principale.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Meno porzioni",
@@ -548,9 +572,7 @@
       "typeInstead": "Scrivi la ricetta a mano",
       "readWithAi": "Leggi con l'IA",
       "readingWithAi": "L'IA sta leggendo",
-      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga.",
-      "signInHint": "Le funzioni IA richiedono un account gratuito. Accedi dalle Impostazioni.",
-      "openSettings": "Apri le impostazioni"
+      "aiHint": "Incolla qui sopra il testo della ricetta perché l'IA lo legga."
     },
     "errors": {
       "invalid_url": "Questo non è un indirizzo web. Dovrebbe iniziare con https://",
@@ -595,7 +617,7 @@
       "coverTitle": "Usa la foto del sito come copertina",
       "coverCredit": "Foto da {{site}}. Viene salvata con la ricetta solo se è attivo.",
       "stepPhotosTitle": "Usa anche le foto dei passaggi ({{count}})",
-      "stepPhotosNote": "Ogni foto viene salvata sul suo passaggio con il sito come fonte. I passaggi modificati non ne ricevono. Serve internet.",
+      "stepPhotosNote": "Le foto vengono salvate sul loro passaggio, con il sito come fonte. Serve internet.",
       "translate": "Traduci in {{language}} con l'IA",
       "translating": "Traduzione in corso",
       "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
@@ -649,12 +671,20 @@
       "rewrite": "Fai riscrivere",
       "rewriteTitle": "Scartare questa bozza?",
       "rewriteBody": "Torni ai tuoi desideri e puoi modificarli. Questa bozza va persa."
+    },
+    "photos": {
+      "title": "Carico le foto dei passaggi",
+      "progress": "{{loaded}} foto su {{total}}. La ricetta è già salvata.",
+      "skip": "Salta le altre",
+      "failed_one": "{{count}} foto non è stata caricata. La ricetta è salvata.",
+      "failed_other": "{{count}} foto non sono state caricate. La ricetta è salvata.",
+      "continue": "Apri la ricetta"
     }
   },
   "optimize": {
     "menu": "Ottimizza il procedimento con l'IA",
     "title": "Ottimizza il procedimento",
-    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo. La ricetta resta intatta: il risultato viene salvato come nuova variante collegata.",
+    "body": "L'IA propone un ordine, temperature e tempi migliori con una breve spiegazione. Accetti ogni passaggio da solo e alla fine decidi se creare una variante o modificare questa ricetta.",
     "run": "Suggerisci miglioramenti",
     "working": "Sto pensando...",
     "noSteps": "Questa ricetta non ha passaggi da ottimizzare.",
@@ -666,11 +696,31 @@
     "accept": "Usa il suggerimento",
     "minutes_one": "{{count}} minuto",
     "minutes_other": "{{count}} minuti",
-    "save": "Salva come variante",
+    "save": "Salva",
     "saveNote": "I passaggi che non accetti mantengono il testo originale.",
-    "saveFailed": "Non è stato possibile salvare la variante. Riprova.",
+    "saveFailed": "Non ha funzionato e la ricetta è rimasta invariata. Riprova.",
     "variantTitle": "{{title}} (ottimizzata)",
-    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano."
+    "variantSummary": "Procedimento ottimizzato con l'IA; ogni modifica accettata a mano.",
+    "saveAs": "Dove salvare?",
+    "oldTitle": "{{title}} (prima)",
+    "oldSummary": "Il procedimento prima dell'ottimizzazione con l'IA.",
+    "replaceTitle": "Sovrascrivere la ricetta?",
+    "replaceBody": "Il procedimento attuale di «{{title}}» andrà perso. Ingredienti, foto e tutto il resto rimangono.",
+    "replaceConfirm": "Sovrascrivi",
+    "saveOptions": {
+      "variant": {
+        "title": "Come nuova variante",
+        "body": "Questa ricetta resta com'è."
+      },
+      "keepOld": {
+        "title": "Modifica la ricetta, conserva la vecchia",
+        "body": "La ricetta attuale diventa una variante."
+      },
+      "replace": {
+        "title": "Sovrascrivi la ricetta",
+        "body": "Il procedimento attuale viene sostituito."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Crea una variante dietetica con l'IA",
@@ -777,8 +827,7 @@
     "nothing": "L'IA non ha trovato nulla da aggiungere.",
     "button": "Compila i campi vuoti con l'IA",
     "writes": "Scrive ingredienti, passaggi e dettagli mancanti. Quello che hai inserito resta.",
-    "details_one": "Manca {{count}} dettaglio. Quello che hai inserito resta.",
-    "details_other": "Mancano {{count}} dettagli. Quello che hai inserito resta."
+    "details": "Ancora vuoti: {{fields}}. Quello che hai inserito resta."
   },
   "search": {
     "placeholder": "Cerca ricette, ingredienti, impostazioni",
@@ -847,7 +896,10 @@
       "dictateRecipe": "Racconta una ricetta",
       "profile": "Il tuo profilo e la tua top 10",
       "discoverArrange": "Personalizza Scopri",
-      "discoverCollections": "Tutte le raccolte"
+      "discoverCollections": "Tutte le raccolte",
+      "titleFirst": "Quale nome della ricetta prima",
+      "ingredientPills": "Evidenzia gli ingredienti nei passaggi",
+      "guide": "Primi passi e aiuto"
     },
     "hint": "Prova con meno parole o controlla l'ortografia."
   },
@@ -929,7 +981,11 @@
       "notes": "Note",
       "goodToKnow": "Buono a sapersi",
       "variantSummary": "Sulla variante"
-    }
+    },
+    "import": "Prendi da una fonte",
+    "importHint": "Link, testo, foto o file nell'altra lingua",
+    "fromSource_one": "{{count}} testo viene dalla tua fonte. Controllalo prima di salvare.",
+    "fromSource_other": "{{count}} testi vengono dalla tua fonte. Controllali prima di salvare."
   },
   "dictate": {
     "body": "Racconta la ricetta come la spiegheresti a un amico: ingredienti, quantità, passaggi. L'IA propone quello che manca e decidi tu.",
@@ -982,5 +1038,42 @@
       "duration": "Durata del passaggio {{step}}",
       "temperature": "Temperatura del passaggio {{step}}"
     }
+  },
+  "target": {
+    "title": "Cosa diventa?",
+    "recipe": "Nuova ricetta",
+    "variant": "Variante",
+    "translation": "Traduzione",
+    "variantOf": "Variante di {{title}}",
+    "translationOf": "Traduzione di {{title}}",
+    "variantFrom": "La ricetta di cui è una variante",
+    "translationFrom": "La ricetta da tradurre",
+    "pick": "Scegli una ricetta",
+    "source": "La ricetta nell'altra lingua",
+    "byHand": "Traduci da te o con l'IA",
+    "byHandHint": "Senza fonte, testo per testo",
+    "sameLanguage": "Questa fonte è nella stessa lingua dell'originale. Per una traduzione serve la ricetta in un'altra lingua."
+  },
+  "spice": {
+    "names": {
+      "1": "Leggero",
+      "2": "Vivace",
+      "3": "Piccante",
+      "4": "Molto piccante",
+      "5": "Brutale"
+    },
+    "examples": {
+      "1": "Molto pepe o paprika, si sente qualcosa.",
+      "2": "Un po' di peperoncino o jalapeño.",
+      "3": "Peperoncino deciso, come cayenna o thai.",
+      "4": "Habanero o Scotch Bonnet.",
+      "5": "Carolina Reaper. Solo per veri duri."
+    },
+    "none": "Non indicata. Tocca un peperoncino per scegliere quanto è piccante.",
+    "clear": "Rimuovi",
+    "caption": "Piccantezza {{level}} su 5",
+    "spoken": "Piccantezza {{level}} su 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

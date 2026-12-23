@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeRow } from '@/db/repositories/recipes';
 import type { TermRow } from '@/db/repositories/terms';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import type { RecipeTitles } from '@/features/titles/titles';
 import { radius, spacing } from '@/theme';
 import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import { formatNumber } from '../format';
@@ -16,6 +18,14 @@ import { useTerms } from '../useTerms';
 /** Tags shown before "+N". Two short lines on a phone. */
 const VISIBLE_TAGS = 6;
 
+const SPICE_ICONS = {
+  1: 'chili-mild-outline',
+  2: 'chili-mild',
+  3: 'chili-medium',
+  4: 'chili-hot',
+  5: 'fire',
+} as const;
+
 const DIFFICULTY_ICONS = {
   easy: 'signal-cellular-1',
   medium: 'signal-cellular-2',
@@ -26,7 +36,16 @@ const DIFFICULTY_ICONS = {
  * Top of the recipe card: cuisine and course as one line, the title, a compact
  * facts panel (time, difficulty, servings) and small tag pills.
  */
-export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
+export function RecipeHeader({
+  recipe,
+  titles,
+  variants,
+}: {
+  recipe: RecipeRow;
+  titles?: RecipeTitles;
+  /** The strip with the original and its variants; it names the kind, so the badge goes. */
+  variants?: ReactNode;
+}) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
@@ -57,12 +76,15 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
   ).filter((entry): entry is readonly ['prep' | 'cook' | 'rest', number] => !!entry[1]);
   const totalMin = parts.reduce((sum, [, minutes]) => sum + minutes, 0);
 
+  // Four facts in one row would cut their words off: two rows of two then.
+  const twoRows = totalMin > 0 && recipe.difficulty !== null && recipe.spiceLevel !== null;
+  const badge = variants ? null : recipe.variantType;
   const muted = theme.colors.onSurfaceVariant;
   const pillIcon = usePillIconColor();
 
   return (
     <View style={styles.header}>
-      {classification.length > 0 || recipe.variantType ? (
+      {classification.length > 0 || badge ? (
         <View style={styles.eyebrow}>
           {classification.map((id, index) => (
             <View key={id} style={styles.eyebrowItem}>
@@ -73,34 +95,44 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
               </Text>
             </View>
           ))}
-          {recipe.variantType ? (
+          {badge ? (
             <View style={styles.eyebrowItem}>
               {classification.length > 0 ? (
                 <Text style={[styles.dot, { color: muted }]}>·</Text>
               ) : null}
               <Icon source="source-branch" size={16} color={theme.colors.primary} />
               <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
-                {t('detail.variantBadge', { type: t(`variant.types.${recipe.variantType}`) })}
+                {t('detail.variantBadge', { type: t(`variant.types.${badge}`) })}
               </Text>
             </View>
           ) : null}
         </View>
       ) : null}
 
-      <Text variant="headlineMedium">{recipe.title}</Text>
+      <RecipeTitle
+        variant="headlineMedium"
+        titles={titles ?? { title: recipe.title, otherTitle: null }}
+      />
       {recipe.description ? (
         <Text variant="bodyLarge" style={{ color: muted }}>
           {recipe.description}
         </Text>
       ) : null}
 
+      {variants}
+
       <Surface
         mode="flat"
         elevation={0}
-        style={[styles.facts, { backgroundColor: theme.colors.surfaceVariant }]}
+        style={[
+          styles.facts,
+          twoRows && styles.factsWrap,
+          { backgroundColor: theme.colors.surfaceVariant },
+        ]}
       >
         {totalMin > 0 ? (
           <Fact
+            half={twoRows}
             icon="clock-outline"
             value={formatMinutes(totalMin)}
             caption={
@@ -115,12 +147,22 @@ export function RecipeHeader({ recipe }: { recipe: RecipeRow }) {
         ) : null}
         {recipe.difficulty ? (
           <Fact
+            half={twoRows}
             icon={DIFFICULTY_ICONS[recipe.difficulty]}
             value={t(`difficulty.${recipe.difficulty}`)}
             caption={t('detail.facts.difficulty')}
           />
         ) : null}
+        {recipe.spiceLevel ? (
+          <Fact
+            half={twoRows}
+            icon={SPICE_ICONS[recipe.spiceLevel]}
+            value={t(`spice.names.${recipe.spiceLevel}`)}
+            caption={t('spice.caption', { level: recipe.spiceLevel })}
+          />
+        ) : null}
         <Fact
+          half={twoRows}
           icon="account-group-outline"
           value={formatNumber(recipe.servingsBase, language)}
           caption={t('detail.facts.servings', { count: recipe.servingsBase })}
@@ -164,15 +206,17 @@ function Fact({
   value,
   caption,
   wide,
+  half,
 }: {
   icon: string;
   value: string;
   caption: string;
   wide?: boolean;
+  half?: boolean;
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.fact, wide && styles.factWide]}>
+    <View style={[styles.fact, wide && styles.factWide, half && styles.factHalf]}>
       <Icon source={icon} size={20} color={theme.colors.primary} />
       <Text variant="titleSmall" numberOfLines={1}>
         {value}
@@ -201,7 +245,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   fact: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: spacing.xs },
+  factsWrap: { flexWrap: 'wrap', rowGap: spacing.md },
   factWide: { flex: 1.6 },
+  factHalf: { flexGrow: 0, flexShrink: 0, flexBasis: '50%' },
   caption: { textAlign: 'center' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: PILL_GAP },
 });

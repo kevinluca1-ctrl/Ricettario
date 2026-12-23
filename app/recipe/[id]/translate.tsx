@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
 import { useDb, useDbMutation } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { getRecipe, type RecipeDetail } from '@/db/repositories/recipes';
@@ -16,10 +17,17 @@ import { useAccount } from '@/features/account/useAccount';
 import { translateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { SignInHint } from '@/features/import/components/SignInHint';
 import { useLeaveGuard } from '@/features/recipes/components/form/useLeaveGuard';
+import { targetParams } from '@/features/import/target';
 import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
+import {
+  clearPendingTranslation,
+  pendingTranslation,
+  startValues,
+} from '@/features/translation/sourceTexts';
 import { isLanguage, type Language } from '@/i18n/languages';
+import { HelpButton } from '@/features/help/HelpButton';
 import { spacing } from '@/theme';
-import { Card, ConfirmDialog, StableTextInput } from '@/ui';
+import { FormScroll, Card, ConfirmDialog, StableTextInput } from '@/ui';
 
 /**
  * A recipe in another language: every text of the original with a field below it. Signed in, the
@@ -31,14 +39,7 @@ export default function TranslateScreen() {
   const db = useDb();
   // Read once: what is typed here must not be replaced by a refresh.
   const [detail] = useState(() => getRecipe(db, id));
-  const { t } = useTranslation('recipes');
-  if (!detail || !isLanguage(to)) {
-    return (
-      <View style={styles.center}>
-        <Text variant="bodyLarge">{t('detail.notFound')}</Text>
-      </View>
-    );
-  }
+  if (!detail || !isLanguage(to)) return <MissingPage kind="recipe" />;
   return <Translate key={to} detail={detail} to={to} share={share === '1'} />;
 }
 
@@ -61,14 +62,21 @@ function Translate({ detail, to, share }: Props) {
   const [saved] = useState(
     () => listTranslations(db, id).find((row) => row.language === to) ?? null,
   );
-  const [values, setValues] = useState<Record<string, string>>(() => ({
-    ...knownTexts(detail, new Map(listIngredients(db).map((food) => [food.id, food])), to),
-    ...saved?.texts,
-  }));
+  // Words an import found in a source in this language.
+  const [source] = useState(() => pendingTranslation(id, to) ?? {});
+  useEffect(clearPendingTranslation, []);
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    startValues(
+      knownTexts(detail, new Map(listIngredients(db).map((food) => [food.id, food])), to),
+      saved,
+      source,
+    ),
+  );
+  const taken = Object.keys(source).length;
   /** No text was typed by hand: the translation is the AI's. */
-  const [fromAi, setFromAi] = useState(saved?.fromAi ?? true);
+  const [fromAi, setFromAi] = useState(taken === 0 && (saved?.fromAi ?? true));
   const [usedAi, setUsedAi] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [changed, setChanged] = useState(taken > 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [asking, setAsking] = useState(false);
@@ -146,20 +154,28 @@ function Translate({ detail, to, share }: Props) {
         options={{
           title: t('translate.title', { language: tc(`language.${to}`) }),
           headerRight: () => (
-            <Button
-              mode="contained-tonal"
-              onPress={save}
-              disabled={busy || empty.length === texts.length}
-              testID="save-translation"
-            >
-              {t('form.save')}
-            </Button>
+            <View style={styles.actions}>
+              <HelpButton topic="translate" />
+              <Button
+                mode="contained-tonal"
+                onPress={save}
+                disabled={busy || empty.length === texts.length}
+                testID="save-translation"
+              >
+                {t('form.save')}
+              </Button>
+            </View>
           ),
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <FormScroll contentContainerStyle={styles.content}>
         <Card padded testID="translate-status">
           <Text variant="bodyMedium">{t('translate.body')}</Text>
+          {taken > 0 ? (
+            <Text variant="bodyMedium" testID="translate-from-source">
+              {t('translate.fromSource', { count: taken })}
+            </Text>
+          ) : null}
           {busy ? (
             <View style={styles.busy} testID="translate-busy">
               <ActivityIndicator />
@@ -184,10 +200,25 @@ function Translate({ detail, to, share }: Props) {
                 {t('translate.byHand')}
               </Text>
               <SignInHint
-                onOpenSettings={() => router.push('/settings')}
+                onOpenSettings={() => router.push('/settings/online')}
                 testID="translate-sign-in"
               />
             </>
+          ) : null}
+          {!busy && taken === 0 ? (
+            <Button
+              mode="text"
+              icon="file-import-outline"
+              onPress={() =>
+                router.replace({
+                  pathname: '/recipe/import',
+                  params: targetParams({ kind: 'translation', of: id, to }),
+                })
+              }
+              testID="translate-import"
+            >
+              {t('translate.import')}
+            </Button>
           ) : null}
           {error ? (
             <HelperText type="error" testID="translate-error">
@@ -228,7 +259,7 @@ function Translate({ detail, to, share }: Props) {
             {t('translate.delete')}
           </Button>
         ) : null}
-      </ScrollView>
+      </FormScroll>
 
       <ConfirmDialog
         visible={asking}
@@ -261,7 +292,7 @@ function Translate({ detail, to, share }: Props) {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  actions: { flexDirection: 'row', alignItems: 'center' },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xl * 2 },
   text: { gap: 4 },
   busy: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

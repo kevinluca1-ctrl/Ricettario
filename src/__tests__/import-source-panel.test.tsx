@@ -88,8 +88,15 @@ describe('import source panel', () => {
     const { unmount } = await show();
     expect(screen.queryByTestId('import-step-photos')).toBeNull();
     unmount();
-    await show({ stepPhotos: 3, onUseStepPhotosChange });
+    await show({
+      stepPhotos: [
+        { url: 'https://x.org/a_strip_1-2.jpg', photos: 2 },
+        { url: 'https://x.org/b.jpg', photos: 1 },
+      ],
+      onUseStepPhotosChange,
+    });
     expect(screen.getByText('Also use the step photos (3)')).toBeTruthy();
+    expect(screen.getByTestId('import-step-photos-preview')).toBeTruthy();
     await fireEvent(screen.getByTestId('import-step-photos-switch'), 'valueChange', true);
     expect(onUseStepPhotosChange).toHaveBeenCalledWith(true);
   });

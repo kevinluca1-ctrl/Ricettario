@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { Button, List, Surface, Text } from 'react-native-paper';
+import { Button, Surface, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDbQuery } from '@/db/DatabaseProvider';
@@ -8,6 +8,7 @@ import { listArchiveDishes, listDishes } from '@/db/repositories/dishes';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
+import { ListRow } from '@/ui';
 
 import {
   archiveCandidates,
@@ -118,11 +119,12 @@ export function TitleSuggestions({ title, onPick }: Props) {
         </Text>
       ) : null}
       {matches.map((match) => (
-        <List.Item
+        <ListRow
+          plain
+          icon={ICONS[match.source]}
           key={`${match.source}-${match.id}`}
           title={match.label}
           description={description(match.source)}
-          left={(props) => <List.Icon {...props} icon={ICONS[match.source]} />}
           onPress={() => pick(match.id, match.source)}
           testID={`title-suggestion-${match.id}`}
         />

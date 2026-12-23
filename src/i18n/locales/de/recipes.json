@@ -22,7 +22,8 @@
       "show": "{{count}} Rezepte anzeigen",
       "more": "Mehr anzeigen",
       "choose": "Auswählen",
-      "profile": "Meine Ernährung"
+      "profile": "Meine Ernährung",
+      "spice": "Schärfe"
     },
     "random": "Zufälliges Rezept",
     "randomEmpty": "Es gibt kein Rezept zur Auswahl.",
@@ -45,7 +46,8 @@
     "addTitle": "Neues Rezept",
     "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
     "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
-    "nothingMissing": "Alles dafür ist schon zu Hause."
+    "nothingMissing": "Alles dafür ist schon zu Hause.",
+    "showMe": "Zeig mir, wie es geht"
   },
   "detail": {
     "servings_one": "{{value}} Portion",
@@ -66,14 +68,11 @@
     "deleteVariantsNote_one": "Seine Variante bleibt in deinem Archiv.",
     "deleteVariantsNote_other": "Seine {{count}} Varianten bleiben in deinem Archiv.",
     "cancel": "Abbrechen",
-    "notFound": "Dieses Rezept gibt es nicht mehr.",
     "optional": "optional",
     "noIngredients": "Noch keine Zutaten.",
     "noSteps": "Noch keine Schritte.",
     "temperature": "{{value}} °C",
     "timer": "Timer",
-    "variantOf": "Variante von",
-    "variants": "Varianten",
     "variantBadge": "Variante: {{type}}",
     "short": {
       "prep": "Vorb.",
@@ -117,21 +116,24 @@
       "title": "Titel",
       "description": "Kurzbeschreibung",
       "servings": "Portionen",
-      "yieldNote": "Ergibt (z. B. eine Tarte mit 26 cm)",
+      "yieldNote": "Ergibt, z. B. 1 Tarte",
       "cuisine": "Küche",
       "course": "Gang",
       "tags": "Schlagwörter",
       "difficulty": "Schwierigkeit",
-      "prepMin": "Vorbereitung (Min.)",
-      "cookMin": "Garen (Min.)",
-      "restMin": "Ruhen (Min.)",
+      "times": "Zeiten in Minuten",
+      "prepMin": "Vorbereiten",
+      "cookMin": "Garen",
+      "restMin": "Ruhen",
       "notes": "Notizen",
       "sourceAttribution": "Quelle (Buch, Person, Website)",
-      "dishLocalName": "Lokaler Name des Gerichts"
+      "dishLocalName": "Lokaler Name des Gerichts",
+      "origins": "Herkunft",
+      "spiceLevel": "Schärfe"
     },
-    "addIngredient": "Zutat",
+    "addIngredient": "Zutat hinzufügen",
     "addGroup": "Gruppe",
-    "addStep": "Schritt",
+    "addStep": "Schritt hinzufügen",
     "emptyIngredients": "Noch keine Zutaten.",
     "emptySteps": "Noch keine Schritte.",
     "dragHint": "Zum Umsortieren am Griff ziehen.",
@@ -176,7 +178,10 @@
       "photosHint": "Werden beim Kochen groß bei diesem Schritt gezeigt.",
       "camera": "Kamera",
       "gallery": "Galerie",
-      "removePhoto": "Foto {{index}} entfernen"
+      "removePhoto": "Foto {{index}} entfernen",
+      "ai": "Mit KI erzeugen",
+      "aiWorking": "Bild wird erzeugt",
+      "aiBadge": "KI"
     },
     "ok": "OK",
     "cancel": "Abbrechen",
@@ -203,7 +208,12 @@
     "stepPhotoCount_one": "{{count}} Foto",
     "stepPhotoCount_other": "{{count}} Fotos",
     "goodToKnowHint": "Über das Gericht: Herkunft, Anlass, Besonderheiten. Steht im Rezept eine Ebene tiefer.",
-    "goodToKnowWrite": "Von der KI schreiben lassen"
+    "goodToKnowWrite": "Von der KI schreiben lassen",
+    "more": {
+      "title": "Weitere Angaben (freiwillig)",
+      "hint": "Zeiten, Schwierigkeit, Schärfe, Küche, Herkunft, Geräte, Notizen"
+    },
+    "keep": "Übernehmen"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -286,7 +296,7 @@
     "add": "Foto hinzufügen",
     "addFirst": "Foto hinzufügen",
     "camera": "Foto aufnehmen",
-    "gallery": "Aus der Galerie wählen",
+    "gallery": "Aus der Galerie",
     "setCover": "Als Titelbild verwenden",
     "isCover": "Titelbild",
     "delete": "Foto löschen",
@@ -351,7 +361,21 @@
     "confirm": "Erstellen",
     "cancel": "Abbrechen",
     "creating": "Variante wird erstellt …",
-    "failed": "Die Variante konnte nicht erstellt werden."
+    "failed": "Die Variante konnte nicht erstellt werden.",
+    "group": "Hauptrezept und Varianten",
+    "difference": "Anders hier: {{text}}",
+    "start": "Womit anfangen?",
+    "starts": {
+      "copy": "Kopie",
+      "import": "Import"
+    },
+    "explainImport": "Als Nächstes wählst du die Quelle: Link, Text, Foto, Datei, Diktat oder KI. Das Ergebnis wird mit diesem Rezept verknüpft. Das Original bleibt, wie es ist.",
+    "next": "Weiter",
+    "main": "Hauptrezept",
+    "makeMain": "Zum Hauptrezept machen",
+    "chooseMain": "Hauptrezept wählen",
+    "isMain": "{{title}} ist jetzt das Hauptrezept.",
+    "choice": "{{title}} · {{kind}}"
   },
   "scaling": {
     "fewer": "Weniger Portionen",
@@ -548,9 +572,7 @@
       "typeInstead": "Rezept lieber selbst eintippen",
       "readWithAi": "Mit KI lesen",
       "readingWithAi": "KI liest",
-      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest.",
-      "signInHint": "KI-Funktionen brauchen ein kostenloses Konto. Melde dich in den Einstellungen an.",
-      "openSettings": "Einstellungen öffnen"
+      "aiHint": "Füge oben den Rezepttext ein, damit die KI ihn liest."
     },
     "errors": {
       "invalid_url": "Das ist keine Webadresse. Sie sollte mit https:// beginnen.",
@@ -595,7 +617,7 @@
       "coverTitle": "Foto der Website als Titelbild verwenden",
       "coverCredit": "Foto von {{site}}. Wird nur gespeichert, wenn dies aktiv ist.",
       "stepPhotosTitle": "Auch die Schrittfotos verwenden ({{count}})",
-      "stepPhotosNote": "Jedes Foto wird mit der Website als Quelle am Schritt gespeichert. Geänderte Schritte bekommen keins. Braucht Internet.",
+      "stepPhotosNote": "Die Fotos stehen dann mit der Website als Quelle am passenden Schritt. Braucht Internet.",
       "translate": "Mit KI ins {{language}} übersetzen",
       "translating": "Wird übersetzt",
       "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
@@ -649,12 +671,20 @@
       "rewrite": "Neu schreiben lassen",
       "rewriteTitle": "Diesen Entwurf verwerfen?",
       "rewriteBody": "Du kommst zu deinen Wünschen zurück und kannst sie ändern. Dieser Entwurf geht verloren."
+    },
+    "photos": {
+      "title": "Schrittfotos laden",
+      "progress": "{{loaded}} von {{total}} Fotos. Dein Rezept ist schon gespeichert.",
+      "skip": "Rest überspringen",
+      "failed_one": "{{count}} Foto konnte nicht geladen werden. Dein Rezept ist gespeichert.",
+      "failed_other": "{{count}} Fotos konnten nicht geladen werden. Dein Rezept ist gespeichert.",
+      "continue": "Zum Rezept"
     }
   },
   "optimize": {
     "menu": "Ablauf mit KI optimieren",
     "title": "Ablauf optimieren",
-    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an. Dein Rezept bleibt unverändert: das Ergebnis wird als neue verknüpfte Variante gespeichert.",
+    "body": "Die KI schlägt eine bessere Reihenfolge, Temperaturen und Zeiten vor, jeweils mit einer kurzen Begründung. Du nimmst jeden Schritt einzeln an und entscheidest am Ende, ob daraus eine Variante wird oder dieses Rezept geändert wird.",
     "run": "Verbesserungen vorschlagen",
     "working": "Denke nach...",
     "noSteps": "Dieses Rezept hat keine Schritte zum Optimieren.",
@@ -666,11 +696,31 @@
     "accept": "Vorschlag übernehmen",
     "minutes_one": "{{count}} Minute",
     "minutes_other": "{{count}} Minuten",
-    "save": "Als Variante speichern",
+    "save": "Speichern",
     "saveNote": "Schritte, die du nicht übernimmst, behalten ihren Originaltext.",
-    "saveFailed": "Die Variante konnte nicht gespeichert werden. Versuche es erneut.",
+    "saveFailed": "Das hat nicht geklappt, dein Rezept ist unverändert. Versuche es erneut.",
     "variantTitle": "{{title}} (optimiert)",
-    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen."
+    "variantSummary": "Ablauf mit KI optimiert; jede Änderung von Hand übernommen.",
+    "saveAs": "Wohin damit?",
+    "oldTitle": "{{title}} (vorher)",
+    "oldSummary": "Der Ablauf vor der Optimierung mit KI.",
+    "replaceTitle": "Rezept überschreiben?",
+    "replaceBody": "Der bisherige Ablauf von „{{title}}“ geht verloren. Zutaten, Fotos und alles andere bleiben.",
+    "replaceConfirm": "Überschreiben",
+    "saveOptions": {
+      "variant": {
+        "title": "Als neue Variante",
+        "body": "Dieses Rezept bleibt, wie es ist."
+      },
+      "keepOld": {
+        "title": "Rezept ändern, altes behalten",
+        "body": "Der bisherige Stand wird eine Variante."
+      },
+      "replace": {
+        "title": "Rezept überschreiben",
+        "body": "Der bisherige Ablauf wird ersetzt."
+      }
+    }
   },
   "dietVariant": {
     "menu": "Diät-Variante mit KI erstellen",
@@ -777,8 +827,7 @@
     "nothing": "Die KI hat nichts zu ergänzen gefunden.",
     "button": "Leere Felder mit KI füllen",
     "writes": "Schreibt fehlende Zutaten, Schritte und Angaben. Was du eingetragen hast, bleibt.",
-    "details_one": "{{count}} Angabe fehlt. Was du eingetragen hast, bleibt.",
-    "details_other": "{{count}} Angaben fehlen. Was du eingetragen hast, bleibt."
+    "details": "Noch leer: {{fields}}. Was du eingetragen hast, bleibt."
   },
   "search": {
     "placeholder": "Rezepte, Zutaten, Einstellungen suchen",
@@ -834,7 +883,7 @@
       "shopping": "Einkaufsliste",
       "scanBarcode": "Barcode scannen",
       "importReceipt": "Kassenbon importieren",
-      "prices": "Preise und Geschäfte",
+      "prices": "Preise und Läden",
       "dietProfile": "Ernährung und Allergene",
       "discover": "Entdecken: Saison, Ideen, Atlas",
       "shelfPhoto": "Vorrat aus einem Foto",
@@ -847,7 +896,10 @@
       "dictateRecipe": "Rezept erzählen",
       "profile": "Dein Profil und deine Top 10",
       "discoverArrange": "Entdecken anpassen",
-      "discoverCollections": "Alle Sammlungen"
+      "discoverCollections": "Alle Sammlungen",
+      "titleFirst": "Welcher Rezeptname zuerst",
+      "ingredientPills": "Zutaten in den Schritten markieren",
+      "guide": "Erste Schritte und Hilfe"
     },
     "hint": "Versuche weniger Wörter oder prüfe die Schreibweise."
   },
@@ -929,7 +981,11 @@
       "notes": "Notizen",
       "goodToKnow": "Gut zu wissen",
       "variantSummary": "Über die Variante"
-    }
+    },
+    "import": "Aus einer Quelle übernehmen",
+    "importHint": "Link, Text, Foto oder Datei in der anderen Sprache",
+    "fromSource_one": "{{count}} Text stammt aus deiner Quelle. Prüfe ihn, bevor du speicherst.",
+    "fromSource_other": "{{count}} Texte stammen aus deiner Quelle. Prüfe sie, bevor du speicherst."
   },
   "dictate": {
     "body": "Erzähle das Rezept, wie du es einem Freund erklären würdest: Zutaten, Mengen, Schritte. Was fehlt, schlägt die KI vor, und du entscheidest.",
@@ -982,5 +1038,42 @@
       "duration": "Dauer von Schritt {{step}}",
       "temperature": "Temperatur von Schritt {{step}}"
     }
+  },
+  "target": {
+    "title": "Was entsteht?",
+    "recipe": "Neues Rezept",
+    "variant": "Variante",
+    "translation": "Übersetzung",
+    "variantOf": "Variante von {{title}}",
+    "translationOf": "Übersetzung von {{title}}",
+    "variantFrom": "Rezept, von dem es eine Variante ist",
+    "translationFrom": "Rezept, das übersetzt wird",
+    "pick": "Rezept wählen",
+    "source": "Das Rezept in der anderen Sprache",
+    "byHand": "Selbst oder mit KI übersetzen",
+    "byHandHint": "Ohne Quelle, Text für Text",
+    "sameLanguage": "Diese Quelle hat dieselbe Sprache wie das Original. Für eine Übersetzung braucht es das Rezept in einer anderen Sprache."
+  },
+  "spice": {
+    "names": {
+      "1": "Mild",
+      "2": "Pikant",
+      "3": "Scharf",
+      "4": "Sehr scharf",
+      "5": "Brutal"
+    },
+    "examples": {
+      "1": "Viel Pfeffer oder Paprika, man merkt etwas.",
+      "2": "Etwas Chili oder Jalapeño.",
+      "3": "Deutlich Chili, etwa Cayenne oder Thai-Chili.",
+      "4": "Habanero oder Scotch Bonnet.",
+      "5": "Carolina Reaper. Nur für Hartgesottene."
+    },
+    "none": "Keine Angabe. Tippe auf eine Chili, um die Schärfe festzulegen.",
+    "clear": "Entfernen",
+    "caption": "Schärfe {{level}} von 5",
+    "spoken": "Schärfe {{level}} von 5 ({{name}})",
+    "meaning": "{{name}}: {{example}}",
+    "short": "{{level}} · {{name}}"
   }
 }

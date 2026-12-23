@@ -6,7 +6,16 @@ import { spacing } from '@/theme';
 import { CardGroup } from '@/ui';
 
 /** In this order: what stays here first, then every service that is asked, and what it gets. */
-const PARTS = ['phone', 'account', 'ai', 'speech', 'lookups', 'crash', 'control'] as const;
+const PARTS = [
+  'phone',
+  'account',
+  'ai',
+  'speech',
+  'lookups',
+  'updates',
+  'crash',
+  'control',
+] as const;
 
 /** What stays on the phone, what leaves it and when. Keep in step with docs/PRIVACY.md. */
 export default function PrivacyScreen() {

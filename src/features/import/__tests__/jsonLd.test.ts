@@ -182,7 +182,7 @@ describe('website import from JSON-LD', () => {
       '1 Stunde gehen lassen.',
       'Backen: Bei 220 °C 40 Minuten backen.',
     ]);
-    expect(draft.steps[0]?.imageUrl).toBe('https://x.org/1.jpg');
+    expect(draft.steps[0]?.imageUrls).toEqual(['https://x.org/1.jpg']);
     expect(draft.steps[1]?.durationMin).toBe(60);
     expect(draft.source.name).toBe('Omas Blog');
 

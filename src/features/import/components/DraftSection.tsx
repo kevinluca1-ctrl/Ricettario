@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { spacing } from '@/theme';
 import { Chip, StableTextInput, SwitchRow } from '@/ui';
 
@@ -114,15 +115,17 @@ export function DraftSection({
           {t(`import.errors.${error}`)}
         </HelperText>
       ) : null}
-      <Button
-        mode="contained"
-        icon="creation-outline"
-        disabled={!ready}
-        onPress={onWrite}
-        testID="draft-write"
-      >
-        {t('start.draft.button')}
-      </Button>
+      <GuideTarget at="aiDraft.compose" shape="pill">
+        <Button
+          mode="contained"
+          icon="creation-outline"
+          disabled={!ready}
+          onPress={onWrite}
+          testID="draft-write"
+        >
+          {t('start.draft.button')}
+        </Button>
+      </GuideTarget>
       <Text variant="bodySmall" style={muted}>
         {ready ? t('start.draft.note') : t('start.needsName')}
       </Text>

@@ -2,10 +2,11 @@
 // "do not ask again" the answer is kept as the setting; without it the question comes back.
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Checkbox, Dialog, Portal, Text } from 'react-native-paper';
+import { Button, Dialog, Portal, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@/theme';
+import { ListRow } from '@/ui';
 
 type Props = {
   visible: boolean;
@@ -24,13 +25,13 @@ export function HouseholdPrompt({ visible, onAnswer }: Props) {
         <Dialog.Content>
           <Text variant="bodyMedium">{t('household.promptBody')}</Text>
           <View style={styles.remember}>
-            <Checkbox.Item
-              label={t('household.dontAsk')}
-              status={remember ? 'checked' : 'unchecked'}
-              position="leading"
+            <ListRow
+              flush
+              choice="many"
+              selected={remember}
+              title={t('household.dontAsk')}
               onPress={() => setRemember((value) => !value)}
               testID="household-remember"
-              style={styles.check}
             />
           </View>
         </Dialog.Content>
@@ -49,5 +50,4 @@ export function HouseholdPrompt({ visible, onAnswer }: Props) {
 
 const styles = StyleSheet.create({
   remember: { marginTop: spacing.md },
-  check: { paddingHorizontal: 0 },
 });

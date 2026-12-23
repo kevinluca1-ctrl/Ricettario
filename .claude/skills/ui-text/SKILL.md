@@ -6,7 +6,7 @@ description: Add or change any user-visible text in Ricettario (labels, messages
 # User-visible text
 
 - Never hardcode UI text. Add keys to all three files: `src/i18n/locales/{de,en,it}/<ns>.json`
-  (`common`, `recipes`, `atlas`). Keys are English and dot-separated; English is the typed
+  (`atlas`, `common`, `discover`, `export`, `guide`, `help`, `pantry`, `recipes`, `welcome`). Keys are English and dot-separated; English is the typed
   reference, so a missing key is a type error.
 - Plurals: `key_one` / `key_other` and pass `count`. Numbers via `formatNumber` /
   `formatAmount` (decimal comma in DE and IT), never string concatenation of numbers.

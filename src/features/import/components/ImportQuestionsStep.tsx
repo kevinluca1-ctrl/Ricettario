@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
 import { localizedName } from '@/db/repositories/ingredients';
+import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { FormScroll, Chip } from '@/ui';
 
 import { emptyAnswers, type ImportAnswers } from '../applyAnswers';
 import type { DraftRecipe } from '../draft';
@@ -150,16 +151,18 @@ export function ImportQuestionsStep({ draft, catalog, questions, onDone }: Props
   };
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+    <FormScroll contentContainerStyle={styles.content}>
       <Text variant="headlineSmall">{draft.title.value}</Text>
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
         {t('import.questions.intro', { count: questions.length })}
       </Text>
       {questions.map(card)}
-      <Button mode="contained" onPress={() => onDone(answers)} testID="import-continue">
-        {t('import.questions.continue')}
-      </Button>
-    </ScrollView>
+      <GuideTarget at="aiText.answer" shape="pill">
+        <Button mode="contained" onPress={() => onDone(answers)} testID="import-continue">
+          {t('import.questions.continue')}
+        </Button>
+      </GuideTarget>
+    </FormScroll>
   );
 }
 

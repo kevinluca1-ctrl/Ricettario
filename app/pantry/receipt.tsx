@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -12,6 +11,7 @@ import {
 } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { usualPlace } from '@/db/repositories/pantry';
@@ -213,7 +213,6 @@ export default function ReceiptScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: t('receipt.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {savedCount !== null ? (
           <Card style={styles.saved} testID="receipt-saved">
@@ -237,11 +236,7 @@ export default function ReceiptScreen() {
             title={t('receipt.intro')}
             body={t('receipt.body')}
           >
-            {email === null ? (
-              <HelperText type="info" testID="receipt-sign-in">
-                {t('receipt.signIn')}
-              </HelperText>
-            ) : null}
+            {email === null ? <SignInHint testID="receipt-sign-in" /> : null}
             <Button
               mode="contained"
               icon="camera-outline"

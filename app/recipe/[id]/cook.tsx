@@ -23,16 +23,26 @@ import {
   tickTimer,
   type TimerState,
 } from '@/features/cooking/timer';
+import { MissingPage } from '@/components/MissingPage';
 import { StepPhotos } from '@/features/cooking/StepPhotos';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { StepText } from '@/features/recipes/components/StepText';
 import { formatNumber } from '@/features/recipes/format';
+import { useMentions } from '@/features/recipes/useMentions';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
+import { RecipeTitle } from '@/features/titles/RecipeTitle';
+import { useViewTitles } from '@/features/titles/useTitles';
 import { useRecipeView } from '@/features/translation/useRecipeView';
 import { spacing } from '@/theme';
 import { BottomBar, Card, Chip } from '@/ui';
 
 /** Vibration when a timer is done: three long pulses. */
 const DONE_PATTERN = [0, 600, 300, 600, 300, 600];
+
+const NO_LINES: never[] = [];
 
 export default function CookingModeScreen() {
   const {
@@ -43,10 +53,17 @@ export default function CookingModeScreen() {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
-  useKeepAwake();
+  // Leaving at once, before the screen lock is off, is fine.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
 
-  const { shown: detail, language: readIn } = useRecipeView(id, lang);
+  const view = useRecipeView(id, lang);
+  const { shown: detail, language: readIn } = view;
+  const titles = useViewTitles(view);
+  const mentions = useMentions(detail?.ingredients ?? NO_LINES, readIn);
   const [index, setIndex] = useState(0);
+  useGuideFact('cookStep', index);
+  const stepCount = detail?.steps.length ?? 0;
+  useGuideFact('cookEnd', stepCount > 0 && index >= stepCount - 1);
   const [showIngredients, setShowIngredients] = useState(false);
   // Timers keep running when moving between steps.
   const [timers, setTimers] = useState<Record<string, TimerState>>({});
@@ -88,10 +105,10 @@ export default function CookingModeScreen() {
   }, [anyRunning]);
 
   const steps = detail?.steps ?? [];
-  if (!detail || steps.length === 0) {
+  if (!detail) return <MissingPage kind="recipe" />;
+  if (steps.length === 0) {
     return (
       <View style={styles.center}>
-        <Stack.Screen options={{ title: t('cooking.title') }} />
         <Text variant="bodyLarge">{t('detail.noSteps')}</Text>
       </View>
     );
@@ -111,14 +128,18 @@ export default function CookingModeScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
       <Stack.Screen
         options={{
-          title: detail.recipe.title,
+          title: titles.title,
+          headerTitle: () => <RecipeTitle titles={titles} variant="titleMedium" />,
           headerRight: () => (
-            <IconButton
-              icon="format-list-bulleted"
-              accessibilityLabel={t('cooking.ingredients')}
-              onPress={() => setShowIngredients(true)}
-              testID="cook-ingredients"
-            />
+            <View style={styles.actions}>
+              <HelpButton topic="cooking" />
+              <IconButton
+                icon="format-list-bulleted"
+                accessibilityLabel={t('cooking.ingredients')}
+                onPress={() => setShowIngredients(true)}
+                testID="cook-ingredients"
+              />
+            </View>
           ),
         }}
       />
@@ -130,12 +151,9 @@ export default function CookingModeScreen() {
         <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
           {t('cooking.stepOf', { current: index + 1, total: steps.length })}
         </Text>
-        <Text
-          style={[styles.stepText, { color: theme.colors.onBackground }]}
-          testID="cook-step-text"
-        >
+        <StepText mentions={mentions} size="cook" testID="cook-step-text">
           {step.text}
-        </Text>
+        </StepText>
         <StepPhotos key={step.id} photos={step.photos} />
         {step.temperatureC !== null ? (
           <Chip icon="thermometer" style={styles.chip}>
@@ -207,16 +225,17 @@ export default function CookingModeScreen() {
         >
           {t('cooking.previous')}
         </Button>
-        <Button
-          mode="contained"
-          icon={isLast ? 'check' : 'chevron-right'}
-          onPress={() => (isLast ? router.back() : setIndex((i) => i + 1))}
-          style={styles.navButton}
-          contentStyle={[styles.navContent, !isLast && styles.iconRight]}
-          testID="cook-next"
-        >
-          {isLast ? t('cooking.finish') : t('cooking.next')}
-        </Button>
+        <GuideTarget at="cook.next" shape="pill" style={styles.navButton}>
+          <Button
+            mode="contained"
+            icon={isLast ? 'check' : 'chevron-right'}
+            onPress={() => (isLast ? router.back() : setIndex((i) => i + 1))}
+            contentStyle={[styles.navContent, !isLast && styles.iconRight]}
+            testID="cook-next"
+          >
+            {isLast ? t('cooking.finish') : t('cooking.next')}
+          </Button>
+        </GuideTarget>
       </BottomBar>
 
       <Portal>
@@ -248,11 +267,11 @@ export default function CookingModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row' },
   progress: { height: 4 },
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg },
-  stepText: { fontSize: 26, lineHeight: 36 },
   chip: { alignSelf: 'flex-start' },
   timer: { padding: spacing.md, alignItems: 'center', gap: spacing.xs },
   clock: { fontSize: 56, lineHeight: 64, fontVariant: ['tabular-nums'] },

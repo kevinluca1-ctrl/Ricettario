@@ -18,21 +18,33 @@ import type { Language } from '@/i18n/languages';
 
 import { toFormValues, type RecipeFormValues } from './form';
 
-/** Often rightly empty: their absence alone is no gap, but an answer may still fill them. */
-const NEVER_MISSING: readonly SuggestibleField[] = [
+/**
+ * Often rightly empty: their absence alone is no gap, but an answer may still fill them. The
+ * description is never part of an enrich answer, so counting it asked for it forever.
+ */
+const NEVER_MISSING = [
   'title',
+  'description',
+  'themeIds',
   'yieldNote',
   'restMin',
   'dishLocalName',
   'appliances',
   'notes',
   'goodToKnow',
-];
+] as const satisfies readonly SuggestibleField[];
+
+export type GapField = Exclude<SuggestibleField, (typeof NEVER_MISSING)[number]>;
 
 /** The fields that are empty in the recipe and that the AI may fill. */
-export function emptyFields(values: RecipeFormValues): SuggestibleField[] {
+export function emptyFields(values: RecipeFormValues): GapField[] {
+  const optional: readonly SuggestibleField[] = NEVER_MISSING;
   return SUGGESTIBLE_FIELDS.filter(
-    (field) => !NEVER_MISSING.includes(field) && isEmptyValue(values[field]),
+    (field): field is GapField =>
+      !optional.includes(field) &&
+      isEmptyValue(values[field]) &&
+      // A dish that is not cooked (tiramisu) has a preparation time only.
+      !(field === 'cookMin' && !isEmptyValue(values.prepMin)),
   );
 }
 

@@ -6,14 +6,21 @@ import { useTranslation } from 'react-i18next';
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import { addTopRecipe, listTopRecipeIds, replaceTopRecipe } from '@/db/repositories/profile';
 import { listRecipes, type RecipeSummary } from '@/db/repositories/recipes';
-import { useLanguage } from '@/i18n/LanguageProvider';
+import { useTitleChoice } from '@/features/titles/useTitles';
 
-import { PickDialog } from './PickDialog';
+import { PickDialog, type PickOption } from './PickDialog';
+
+/** A recipe to pick from a list, found by either name. */
+export const recipeOption = ({ id, title, otherTitle }: RecipeSummary): PickOption => ({
+  id,
+  label: title,
+  overline: otherTitle,
+});
 
 /** All recipes in the app language, and the ten best of them, best first. */
 export function useTopRecipes(): { recipes: RecipeSummary[]; top: RecipeSummary[] } {
-  const { language } = useLanguage();
-  const recipes = useDbQuery(useCallback((db) => listRecipes(db, {}, language), [language]));
+  const choice = useTitleChoice();
+  const recipes = useDbQuery(useCallback((db) => listRecipes(db, {}, choice), [choice]));
   const ids = useDbQuery(listTopRecipeIds);
   const top = useMemo(
     () => ids.flatMap((id) => recipes.find((recipe) => recipe.id === id) ?? []),
@@ -56,7 +63,7 @@ function MakeRoom({
     <PickDialog
       title={t('profile.top.fullTitle')}
       body={t('profile.top.fullBody', { title })}
-      options={top.map((recipe) => ({ id: recipe.id, label: recipe.title }))}
+      options={top.map(recipeOption)}
       value={null}
       onPick={(id) => {
         if (!id) return;

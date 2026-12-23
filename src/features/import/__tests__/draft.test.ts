@@ -55,7 +55,7 @@ describe('draft recipe contract', () => {
       unitText: 'Becher',
       confidence: 'high',
     });
-    expect(draft.steps[0]?.imageUrl).toBeNull();
+    expect(draft.steps[0]?.imageUrls).toEqual([]);
     expect(draft.tags).toEqual([]);
     expect(draft.source).toEqual({
       kind: 'photo_text',

@@ -4,6 +4,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnySQLiteColumn,
+  customType,
   index,
   integer,
   primaryKey,
@@ -13,6 +14,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 import type { Language } from '../../i18n/languages';
+import { tidyText, tidyTextMap, tidyValue } from '../../lib/tidyText';
 import type {
   Allergen,
   CookingLevel,
@@ -20,6 +22,7 @@ import type {
   DietFlag,
   DietStatus,
   Difficulty,
+  SpiceLevel,
   I18nText,
   IngredientAlternative,
   Nutrients,
@@ -42,6 +45,27 @@ import type {
 } from './types';
 
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
+/**
+ * Text a person wrote or can edit. Extra spaces go when it is saved, whichever screen saves it
+ * (ADR-0027). Ids, codes and file paths stay plain `text`.
+ */
+const prose = customType<{ data: string; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: tidyText,
+});
+/** The same for texts inside JSON: names per language, alternatives. */
+const proseJson = <T>(name: string) =>
+  customType<{ data: T; driverData: string }>({
+    dataType: () => 'text',
+    toDriver: (value) => JSON.stringify(tidyValue(value)),
+    fromDriver: (value) => JSON.parse(value) as T,
+  })(name);
+/** Texts of a recipe with their translations; the keys are texts too. */
+const translationMap = customType<{ data: Record<string, string>; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => JSON.stringify(tidyTextMap(value)),
+  fromDriver: (value) => JSON.parse(value) as Record<string, string>,
+});
 const bool = (name: string) => integer(name, { mode: 'boolean' });
 /** Unix epoch milliseconds. */
 const timestamp = (name: string) => integer(name);
@@ -50,7 +74,7 @@ const timestamp = (name: string) => integer(name);
 
 export const ingredients = sqliteTable('ingredients', {
   id: text('id').primaryKey(),
-  names: json<I18nText>('names').notNull(),
+  names: proseJson<I18nText>('names').notNull(),
   synonyms: json<Partial<Record<string, string[]>>>('synonyms')
     .notNull()
     .default(sql`'{}'`),
@@ -89,7 +113,7 @@ export const terms = sqliteTable(
     id: text('id').primaryKey(),
     kind: text('kind').$type<TermKind>().notNull(),
     group: text('group'),
-    names: json<I18nText>('names').notNull(),
+    names: proseJson<I18nText>('names').notNull(),
     sortOrder: integer('sort_order').notNull().default(0),
     isSeeded: bool('is_seeded').notNull().default(false),
     isHidden: bool('is_hidden').notNull().default(false),
@@ -165,10 +189,10 @@ export const dishes = sqliteTable('dishes', {
 
 export const dishFamilies = sqliteTable('dish_families', {
   id: text('id').primaryKey(),
-  canonicalLabel: text('canonical_label').notNull(),
-  descriptionI18n: json<I18nText>('description_i18n'),
+  canonicalLabel: prose('canonical_label').notNull(),
+  descriptionI18n: proseJson<I18nText>('description_i18n'),
   originStatus: text('origin_status').$type<OriginStatus>().notNull().default('unknown'),
-  originNotesI18n: json<I18nText>('origin_notes_i18n'),
+  originNotesI18n: proseJson<I18nText>('origin_notes_i18n'),
 });
 
 // ---------- Diets (schema only in Phase 1) ----------
@@ -192,29 +216,31 @@ export const recipes = sqliteTable(
   'recipes',
   {
     id: text('id').primaryKey(),
-    title: text('title').notNull(),
-    description: text('description'),
+    title: prose('title').notNull(),
+    description: prose('description'),
     languageOriginal: text('language_original'),
     servingsBase: real('servings_base').notNull().default(4),
-    yieldNote: text('yield_note'),
+    yieldNote: prose('yield_note'),
     cuisine: text('cuisine'),
     course: text('course'),
     tags: json<string[]>('tags')
       .notNull()
       .default(sql`'[]'`),
     difficulty: text('difficulty').$type<Difficulty>(),
+    /** Null: nothing said about it, which is not the same as mild. */
+    spiceLevel: integer('spice_level').$type<SpiceLevel>(),
     prepMin: integer('prep_min'),
     cookMin: integer('cook_min'),
     restMin: integer('rest_min'),
     sourceType: text('source_type').$type<SourceType>().notNull().default('manual'),
     sourceRef: text('source_ref'),
-    sourceAttribution: text('source_attribution'),
+    sourceAttribution: prose('source_attribution'),
     coverPhotoId: text('cover_photo_id'),
     isFavorite: bool('is_favorite').notNull().default(false),
     rating: integer('rating'),
-    notes: text('notes'),
+    notes: prose('notes'),
     /** "Good to know": where the dish comes from, when it is eaten, what sets it apart. */
-    goodToKnow: text('good_to_know'),
+    goodToKnow: prose('good_to_know'),
     version: integer('version').notNull().default(1),
     parentRecipeId: text('parent_recipe_id').references((): AnySQLiteColumn => recipes.id, {
       onDelete: 'set null',
@@ -223,8 +249,12 @@ export const recipes = sqliteTable(
     targetDietId: text('target_diet_id').references(() => dietDefinitions.id, {
       onDelete: 'set null',
     }),
-    variantSummary: text('variant_summary'),
-    dishLocalName: text('dish_local_name'),
+    variantSummary: prose('variant_summary'),
+    dishLocalName: prose('dish_local_name'),
+    /** The title in other languages, for the second title (ADR-0023). Emptied when it changes. */
+    titleNames: proseJson<Partial<Record<string, string>>>('title_names')
+      .notNull()
+      .default(sql`'{}'`),
     /** Wikidata item of the dish ("Q..."), when it was picked from Wikidata. */
     wikidataId: text('wikidata_id'),
     dishFamilyId: text('dish_family_id').references(() => dishFamilies.id, {
@@ -251,8 +281,8 @@ export const recipeTranslations = sqliteTable(
       .references(() => recipes.id, { onDelete: 'cascade' }),
     language: text('language').notNull(),
     /** The translated title on its own, for lists. Null while the title is not translated. */
-    title: text('title'),
-    texts: json<Record<string, string>>('texts').notNull(),
+    title: prose('title'),
+    texts: translationMap('texts').notNull(),
     /** Written by the AI and saved without an edit. */
     fromAi: bool('from_ai').notNull().default(false),
     updatedAt: timestamp('updated_at').notNull(),
@@ -270,15 +300,15 @@ export const recipeIngredients = sqliteTable(
     ingredientId: text('ingredient_id').references(() => ingredients.id, {
       onDelete: 'set null',
     }),
-    rawText: text('raw_text').notNull(),
+    rawText: prose('raw_text').notNull(),
     quantity: real('quantity'),
     unit: text('unit'),
-    preparation: text('preparation'),
-    groupLabel: text('group_label'),
+    preparation: prose('preparation'),
+    groupLabel: prose('group_label'),
     optional: bool('optional').notNull().default(false),
     orderIndex: integer('order_index').notNull(),
     scalingRule: text('scaling_rule').$type<ScalingRule>().notNull().default('linear'),
-    alternatives: json<IngredientAlternative[]>('alternatives')
+    alternatives: proseJson<IngredientAlternative[]>('alternatives')
       .notNull()
       .default(sql`'[]'`),
     /** Optional lines count towards nutrition only when this is set. */
@@ -295,7 +325,7 @@ export const recipeSteps = sqliteTable(
       .notNull()
       .references(() => recipes.id, { onDelete: 'cascade' }),
     orderIndex: integer('order_index').notNull(),
-    text: text('text').notNull(),
+    text: prose('text').notNull(),
     temperatureC: real('temperature_c'),
     durationSec: integer('duration_sec'),
     heatLevel: text('heat_level'),
@@ -382,11 +412,11 @@ export const dishFamilyMembers = sqliteTable('dish_family_members', {
   dishFamilyId: text('dish_family_id')
     .notNull()
     .references(() => dishFamilies.id, { onDelete: 'cascade' }),
-  localName: text('local_name').notNull(),
+  localName: prose('local_name').notNull(),
   language: text('language'),
   placeId: text('place_id').references(() => places.id, { onDelete: 'set null' }),
   recipeId: text('recipe_id').references(() => recipes.id, { onDelete: 'set null' }),
-  keyDifferencesI18n: json<I18nText[]>('key_differences_i18n')
+  keyDifferencesI18n: proseJson<I18nText[]>('key_differences_i18n')
     .notNull()
     .default(sql`'[]'`),
   sources: json<string[]>('sources')
@@ -401,7 +431,7 @@ export const originClaims = sqliteTable('origin_claims', {
   placeId: text('place_id')
     .notNull()
     .references(() => places.id, { onDelete: 'cascade' }),
-  claimNoteI18n: json<I18nText>('claim_note_i18n'),
+  claimNoteI18n: proseJson<I18nText>('claim_note_i18n'),
   sources: json<string[]>('sources')
     .notNull()
     .default(sql`'[]'`),
@@ -458,7 +488,7 @@ export const recipeDiets = sqliteTable(
 export const homes = sqliteTable('homes', {
   id: text('id').primaryKey(),
   /** Empty until the user names it: the first home is simply "Home". */
-  name: text('name').notNull(),
+  name: prose('name').notNull(),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').notNull(),
 });
@@ -473,9 +503,9 @@ export const storagePlaces = sqliteTable(
       .references(() => homes.id, { onDelete: 'cascade' }),
     kind: text('kind').$type<StorageLocation>().notNull(),
     /** Own name; null shows the kind ("Fridge"). */
-    name: text('name'),
+    name: prose('name'),
     /** Where in the home it stands, for example "Basement". */
-    spot: text('spot'),
+    spot: prose('spot'),
     sortOrder: integer('sort_order').notNull().default(0),
     createdAt: timestamp('created_at').notNull(),
   },
@@ -490,7 +520,7 @@ export const inventoryItems = sqliteTable(
     ingredientId: text('ingredient_id').references(() => ingredients.id, {
       onDelete: 'set null',
     }),
-    name: text('name').notNull(),
+    name: prose('name').notNull(),
     /** Null means "some, amount not noted". */
     quantity: real('quantity'),
     unit: text('unit'),
@@ -500,7 +530,7 @@ export const inventoryItems = sqliteTable(
     placeId: text('place_id').references(() => storagePlaces.id, { onDelete: 'cascade' }),
     /** ISO date, yyyy-mm-dd. */
     expiresOn: text('expires_on'),
-    note: text('note'),
+    note: prose('note'),
     /** What was paid for this pack, euro cents; null when not noted. */
     priceCents: integer('price_cents'),
     /** Where it was bought. */
@@ -524,7 +554,7 @@ export const shoppingItems = sqliteTable(
     ingredientId: text('ingredient_id').references(() => ingredients.id, {
       onDelete: 'set null',
     }),
-    name: text('name').notNull(),
+    name: prose('name').notNull(),
     quantity: real('quantity'),
     unit: text('unit'),
     checked: bool('checked').notNull().default(false),
@@ -553,8 +583,8 @@ export const shoppingItems = sqliteTable(
 export const barcodeProducts = sqliteTable('barcode_products', {
   /** GTIN as 13 digits (14 for GTIN-14, 8 for EAN-8). */
   gtin: text('gtin').primaryKey(),
-  name: text('name').notNull(),
-  brand: text('brand'),
+  name: prose('name').notNull(),
+  brand: prose('brand'),
   ingredientId: text('ingredient_id').references(() => ingredients.id, { onDelete: 'set null' }),
   packQuantity: real('pack_quantity'),
   packUnit: text('pack_unit'),
@@ -568,7 +598,7 @@ export const barcodeProducts = sqliteTable('barcode_products', {
 /** Where the user shops: seeded chains and stores typed in by the user ("Wochenmarkt Heidelberg"). */
 export const stores = sqliteTable('stores', {
   id: text('id').primaryKey(),
-  name: text('name').notNull(),
+  name: prose('name').notNull(),
   kind: text('kind').$type<StoreKind>().notNull().default('other'),
   /** ISO country of a chain's home market; null for chains in several or typed-in stores. */
   country: text('country'),
@@ -587,7 +617,7 @@ export const priceRecords = sqliteTable(
       onDelete: 'set null',
     }),
     /** The item as written on the list, for prices of foods the library does not know. */
-    name: text('name').notNull(),
+    name: prose('name').notNull(),
     storeId: text('store_id').references(() => stores.id, { onDelete: 'set null' }),
     priceCents: integer('price_cents').notNull(),
     packQuantity: real('pack_quantity').notNull(),
@@ -605,7 +635,7 @@ export const priceRecords = sqliteTable(
 export const learnCards = sqliteTable('learn_cards', {
   /** `<subject>:<ref>:<language>`. */
   id: text('id').primaryKey(),
-  text: text('text').notNull(),
+  text: prose('text').notNull(),
   /** Where the user looked it up; the AI gives none. */
   sources: text('sources').notNull().default(''),
   /** The user read and checked it. */
@@ -639,8 +669,8 @@ export const ingredientSpellings = sqliteTable('ingredient_spellings', {
 /** One row (id "me"). The photo is in `photos` with owner type "profile". */
 export const userProfile = sqliteTable('user_profile', {
   id: text('id').primaryKey(),
-  name: text('name').notNull().default(''),
-  about: text('about').notNull().default(''),
+  name: prose('name').notNull().default(''),
+  about: prose('about').notNull().default(''),
   /** ISO 3166-1 code in capitals, for example "DE". */
   homeCountry: text('home_country'),
   originCountry: text('origin_country'),
@@ -676,7 +706,7 @@ export const topRecipes = sqliteTable('top_recipes', {
  */
 export const myCollections = sqliteTable('my_collections', {
   id: text('id').primaryKey(),
-  name: text('name').notNull(),
+  name: prose('name').notNull(),
   kind: text('kind').$type<'rule' | 'picked'>().notNull(),
   cuisines: json<string[]>('cuisines')
     .notNull()

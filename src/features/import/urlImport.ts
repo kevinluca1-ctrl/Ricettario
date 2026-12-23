@@ -4,6 +4,7 @@ import { userAgent } from '@/features/suggestions/online/wikidataClient';
 
 import type { DraftEnvelope } from './draft';
 import { jsonLdToDraft, plainText, type DraftQuestions } from './jsonLd';
+import { withStepImages } from './stepImages';
 
 export const PAGE_TIMEOUT_MS = 15000;
 /** Recipe pages are 0.1 to 1 MB; anything far larger is not a recipe page. */
@@ -96,7 +97,7 @@ export async function importFromUrl(
   return {
     ok: true,
     envelope: {
-      draft: result.draft,
+      draft: withStepImages(result.draft, html, url),
       reader: 'json_ld',
       promptVersion: null,
       model: null,

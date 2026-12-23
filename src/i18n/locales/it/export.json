@@ -26,7 +26,8 @@
     "shoppingTitle": "Lista della spesa",
     "minutes": "{{count}} min",
     "goodToKnow": "Buono a sapersi",
-    "sharedBy": "Condivisa da {{name}}"
+    "sharedBy": "Condivisa da {{name}}",
+    "spice": "Piccantezza {{level}} su 5 ({{name}})"
   },
   "pdf": {
     "theme": {
@@ -75,6 +76,20 @@
     "title_other": "Condividi {{count}} ricette",
     "fileName_one": "Ricetta",
     "fileName_other": "{{count}} ricette",
-    "fileHint": "Un solo file, ogni ricetta su una pagina."
+    "fileHint": "Un solo file, ogni ricetta su una pagina.",
+    "withoutPhotos": "Con più di {{count}} ricette, senza foto.",
+    "tooLong": "Il testo è troppo lungo da condividere. Usa PDF o Word, oppure scegli meno ricette."
+  },
+  "preview": {
+    "title": "Anteprima",
+    "open": "Mostra l'anteprima in grande",
+    "close": "Chiudi l'anteprima",
+    "larger": "Più grande",
+    "smaller": "Tutta la larghezza",
+    "pages_one": "Circa {{count}} pagina.",
+    "pages_other": "Circa {{count}} pagine.",
+    "hint": "Il file sarà più o meno così, con possibili piccole differenze.",
+    "textHint": "Il messaggio in una chat sarà più o meno così.",
+    "first": "Anteprima: 1ª ricetta"
   }
 }

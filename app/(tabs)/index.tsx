@@ -2,7 +2,7 @@ import { router, Tabs } from 'expo-router';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Button, FAB, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, FAB, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -15,6 +15,12 @@ import {
   setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { GuideCard } from '@/features/guide/GuideCard';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import type { StepId } from '@/features/guide/chapters';
+import { beginChapter } from '@/features/guide/useGuideProgress';
+import { HelpButton } from '@/features/help/HelpButton';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { listRecipeTexts } from '@/db/repositories/search';
 import { listRecipeAllergens } from '@/db/repositories/discover';
 import { useCookability } from '@/features/pantry/useCookability';
@@ -28,6 +34,8 @@ import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterSheet } from '@/features/recipes/components/FilterSheet';
 import { RecipeCard } from '@/features/recipes/components/RecipeCard';
 import { groupVariants } from '@/features/recipes/groupVariants';
+import { VariantSheet } from '@/features/recipes/components/VariantSheet';
+import { getVariantGroup } from '@/db/repositories/variants';
 import { useTerms } from '@/features/recipes/useTerms';
 import {
   searchApp,
@@ -58,7 +66,15 @@ import { ShareCollectionSheet } from '@/features/export/components/ShareCollecti
 import { addToShopping, listStock, missingForRecipes } from '@/db/repositories/pantry';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { spacing } from '@/theme';
-import { Chip, EmptyState, SearchField, SelectionBar, useSelection, type SheetAction } from '@/ui';
+import {
+  Chip,
+  EmptyState,
+  Message,
+  SearchField,
+  SelectionBar,
+  type SheetAction,
+  useSelection,
+} from '@/ui';
 
 type Filters = Omit<RecipeFilter, 'search' | 'dietIds' | 'ranges'>;
 
@@ -160,8 +176,9 @@ export default function RecipeListScreen() {
     }),
     [filters, intentCuisineId, intentCourseId, factFilter, intentDietKey, profileOn, dietProfile],
   );
+  const choice = useTitleChoice();
   const recipes = useDbQuery(
-    useCallback((db) => listRecipes(db, filter, language), [filter, language]),
+    useCallback((db) => listRecipes(db, filter, choice), [filter, choice]),
   );
   const texts = useDbQuery(listRecipeTexts);
   // What is at home, for the "I have it all" chip and the sort by what is at home.
@@ -195,6 +212,14 @@ export default function RecipeListScreen() {
   }, [recipes, rank, effectiveQuick, sortKey, cook, profileOn, avoidAllergens, allergens]);
   const entries = useMemo(() => groupVariants(visible), [visible]);
   const listed = useMemo(() => entries.map((entry) => entry.recipe.id), [entries]);
+  // The dish whose original and variants are listed in the sheet.
+  const [variantsOf, setVariantsOf] = useState<string | null>(null);
+  const variantGroup = useDbQuery(
+    useCallback(
+      (db) => (variantsOf ? getVariantGroup(db, variantsOf, choice) : []),
+      [variantsOf, choice],
+    ),
+  );
   const selection = useSelection(listed);
   const [sharing, setSharing] = useState<readonly string[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -272,7 +297,7 @@ export default function RecipeListScreen() {
     onSearchChange('');
   };
 
-  const setFilter = (key: keyof Filters) => (value: string | undefined) =>
+  const setFilter = (key: Exclude<keyof Filters, 'spiceLevel'>) => (value: string | undefined) =>
     setFilters((current) => ({ ...current, [key]: value }));
   const onSearchChange = (text: string) => {
     setSearch(text);
@@ -379,6 +404,20 @@ export default function RecipeListScreen() {
       onChange: setDiet,
     },
     {
+      key: 'spice',
+      label: t('list.filters.spice'),
+      options: facets.spiceLevels.map((level) => ({
+        value: String(level),
+        label: t('spice.short', { level, name: t(`spice.names.${level}`) }),
+      })),
+      value: filters.spiceLevel === undefined ? undefined : String(filters.spiceLevel),
+      onChange: (value: string | undefined) =>
+        setFilters((current) => ({
+          ...current,
+          spiceLevel: facets.spiceLevels.find((level) => String(level) === value),
+        })),
+    },
+    {
       key: 'tag',
       label: t('list.filters.tag'),
       options: toOptions(facets.tags),
@@ -452,15 +491,19 @@ export default function RecipeListScreen() {
     <View style={styles.screen}>
       <Tabs.Screen
         options={{
-          headerRight: () =>
-            isEmptyArchive ? null : (
-              <IconButton
-                icon="dice-5-outline"
-                accessibilityLabel={t('list.random')}
-                onPress={openRandom}
-                testID="random-recipe"
-              />
-            ),
+          headerRight: () => (
+            <View style={styles.actions}>
+              {isEmptyArchive ? null : (
+                <IconButton
+                  icon="dice-5-outline"
+                  accessibilityLabel={t('list.random')}
+                  onPress={openRandom}
+                  testID="random-recipe"
+                />
+              )}
+              <HelpButton topic="recipes" />
+            </View>
+          ),
         }}
       />
       {!isEmptyArchive ? (
@@ -552,6 +595,7 @@ export default function RecipeListScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <>
+            {searching ? null : <GuideCard />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
               <Text
@@ -571,6 +615,7 @@ export default function RecipeListScreen() {
               router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
             )}
             marked={selection.active ? selection.has(item.recipe.id) : undefined}
+            onVariants={() => setVariantsOf(item.recipe.id)}
           />
         )}
         ListEmptyComponent={
@@ -582,6 +627,14 @@ export default function RecipeListScreen() {
             >
               <Button
                 mode="contained"
+                icon="school-outline"
+                onPress={() => beginChapter('recipe')}
+                testID="empty-guide"
+              >
+                {t('list.showMe')}
+              </Button>
+              <Button
+                mode="outlined"
                 icon="plus"
                 onPress={() => router.push('/recipe/import')}
                 testID="empty-add"
@@ -605,6 +658,12 @@ export default function RecipeListScreen() {
         }
       />
 
+      <VariantSheet
+        members={variantGroup}
+        onOpen={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
+        onDismiss={() => setVariantsOf(null)}
+      />
+
       {editingRanges ? (
         <NutritionFilterDialog
           ranges={factFilter.ranges}
@@ -625,9 +684,10 @@ export default function RecipeListScreen() {
         />
       ) : null}
 
-      <Snackbar visible={randomEmpty} onDismiss={() => setRandomEmpty(false)} duration={3000}>
-        {t('list.randomEmpty')}
-      </Snackbar>
+      <Message
+        text={randomEmpty ? t('list.randomEmpty') : null}
+        onDismiss={() => setRandomEmpty(false)}
+      />
 
       <FilterSheet
         visible={filtersOpen}
@@ -663,25 +723,28 @@ export default function RecipeListScreen() {
 
       <SelectionBar selection={selection} actions={actions} />
       <ShareCollectionSheet ids={sharing} onDismiss={() => setSharing(null)} />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
 
       {selection.active ? null : (
-        <FAB
-          icon="plus"
-          color={theme.colors.onPrimary}
-          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-          accessibilityLabel={t('list.addTitle')}
-          testID="add-menu"
-          onPress={() => router.push('/recipe/import')}
-        />
+        <GuideTarget at={PLUS_STEPS} shape="fab" style={styles.fab}>
+          <FAB
+            icon="plus"
+            color={theme.colors.onPrimary}
+            style={{ backgroundColor: theme.colors.primary }}
+            accessibilityLabel={t('list.addTitle')}
+            testID="add-menu"
+            onPress={() => router.push('/recipe/import')}
+          />
+        </GuideTarget>
       )}
     </View>
   );
 }
 
+const PLUS_STEPS: readonly StepId[] = ['recipe.plus', 'aiDraft.plus', 'aiText.plus'];
+
 const styles = StyleSheet.create({
+  actions: { flexDirection: 'row' },
   screen: { flex: 1 },
   header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
   padded: { paddingHorizontal: spacing.md },

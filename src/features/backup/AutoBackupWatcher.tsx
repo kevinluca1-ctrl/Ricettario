@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { Portal, Snackbar } from 'react-native-paper';
+import { Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
+import { Message } from '@/ui';
 import { canBackUpAutomatically, runAutoBackup } from './autoBackupRunner';
 
 /** Leaves the start of the app to the screens; a backup reads every photo. */
@@ -47,17 +48,14 @@ export function AutoBackupWatcher() {
 
   return (
     <Portal>
-      <Snackbar
-        visible={failed}
+      <Message
+        text={failed ? t('settings.autoBackup.failedNotice') : null}
         onDismiss={() => setFailed(false)}
-        duration={10000}
         action={{
           label: t('settings.autoBackup.look'),
-          onPress: () => router.push('/settings'),
+          onPress: () => router.push('/settings/data'),
         }}
-      >
-        {t('settings.autoBackup.failedNotice')}
-      </Snackbar>
+      />
     </Portal>
   );
 }

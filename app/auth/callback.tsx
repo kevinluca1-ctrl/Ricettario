@@ -20,7 +20,7 @@ export default function AuthCallbackScreen() {
     let active = true;
     void completeLogin(code).then((ok) => {
       if (!active) return;
-      if (ok) router.replace('/settings');
+      if (ok) router.replace('/settings/online');
       else setFailed(true);
     });
     return () => {
@@ -35,7 +35,7 @@ export default function AuthCallbackScreen() {
           <Text variant="bodyLarge" testID="auth-failed">
             {t('settings.account.linkFailed')}
           </Text>
-          <Button mode="contained" onPress={() => router.replace('/settings')}>
+          <Button mode="contained" onPress={() => router.replace('/settings/online')}>
             {t('settings.account.back')}
           </Button>
         </>

@@ -6,7 +6,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, IconButton, Snackbar, Surface, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -26,7 +26,7 @@ import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fold } from '@/features/search/text';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Chip, Message, useKeyboardSpace } from '@/ui';
 
 /** The same code is not read again for this long, so one pack is not scanned ten times. */
 const REPEAT_MS = 2500;
@@ -149,9 +149,10 @@ export default function ScanScreen() {
     setLine(undefined);
   };
 
+  const { space, area } = useKeyboardSpace();
   const granted = permission?.granted === true;
   return (
-    <View style={[styles.screen, { backgroundColor: '#000' }]}>
+    <View {...area} style={[styles.screen, { backgroundColor: '#000', paddingBottom: space }]}>
       <View style={styles.camera}>
         {granted ? (
           <>
@@ -257,9 +258,7 @@ export default function ScanScreen() {
         }}
         onSave={save}
       />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={2500}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
     </View>
   );
 }

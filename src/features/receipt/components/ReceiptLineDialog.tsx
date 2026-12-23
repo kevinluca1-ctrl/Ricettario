@@ -2,7 +2,7 @@
 // pack, the price of the line and where it goes. Nothing is saved to the stock here.
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
+import { Dialog, HelperText, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { localizedName, matchIngredients, type IngredientRow } from '@/db/repositories/ingredients';
@@ -12,8 +12,8 @@ import { parsePriceCents } from '@/features/pantry/components/BoughtDialog';
 import { numberToInput, parseQuantity } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
-import { spacing } from '@/theme';
-import { Chip, StableTextInput } from '@/ui';
+import { PAIRED_LABEL, spacing } from '@/theme';
+import { Chip, DialogActions, StableTextInput } from '@/ui';
 
 import { PlacePicker } from '@/features/pantry/components/PlacePicker';
 import type { WhereToPut } from '@/features/pantry/homes';
@@ -150,6 +150,7 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
                 keyboardType="decimal-pad"
                 error={countBad}
                 style={styles.half}
+                maxFontSizeMultiplier={PAIRED_LABEL}
                 onChangeText={setCount}
                 testID="receipt-line-count"
               />
@@ -159,6 +160,7 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
                 keyboardType="decimal-pad"
                 error={priceBad}
                 style={styles.half}
+                maxFontSizeMultiplier={PAIRED_LABEL}
                 onChangeText={setPrice}
                 testID="receipt-line-price"
               />
@@ -184,12 +186,10 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
             />
           </ScrollView>
         </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={onCancel}>{t('dialog.cancel')}</Button>
-          <Button mode="contained" onPress={apply} testID="receipt-line-apply">
-            {t('receipt.apply')}
-          </Button>
-        </Dialog.Actions>
+        <DialogActions
+          cancel={{ label: t('dialog.cancel'), onPress: onCancel }}
+          main={{ label: t('receipt.apply'), onPress: apply, testID: 'receipt-line-apply' }}
+        />
       </Dialog>
     </Portal>
   );

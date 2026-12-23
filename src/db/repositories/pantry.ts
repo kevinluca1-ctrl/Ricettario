@@ -199,7 +199,19 @@ export function recipeNeedLines(db: AppDb, recipeId: string, factor = 1): NeedLi
 /** The lines of every recipe at once, for "what can I cook now". */
 export function allRecipeNeedLines(db: AppDb): Map<string, NeedLine[]> {
   const byRecipe = new Map<string, NeedLine[]>();
-  for (const row of db.select().from(recipeIngredients).all()) {
+  const rows = db
+    .select({
+      recipeId: recipeIngredients.recipeId,
+      ingredientId: recipeIngredients.ingredientId,
+      rawText: recipeIngredients.rawText,
+      quantity: recipeIngredients.quantity,
+      unit: recipeIngredients.unit,
+      scalingRule: recipeIngredients.scalingRule,
+      optional: recipeIngredients.optional,
+    })
+    .from(recipeIngredients)
+    .all();
+  for (const row of rows) {
     const list = byRecipe.get(row.recipeId) ?? [];
     list.push({
       ingredientId: row.ingredientId,

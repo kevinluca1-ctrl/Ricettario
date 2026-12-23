@@ -20,7 +20,7 @@ type Props = {
 export function DishList({ dishes, limit = 6, testID }: Props) {
   const { t } = useTranslation('discover');
   const { language, placeName } = useAtlas();
-  const { label } = useTerms();
+  const { shortLabel } = useTerms();
   const [all, setAll] = useState(false);
   const shown = all ? dishes : dishes.slice(0, limit);
   return (
@@ -33,7 +33,7 @@ export function DishList({ dishes, limit = 6, testID }: Props) {
           title={localizedName(dish.names, language)}
           description={
             note ??
-            [dish.course && label(dish.course), dish.placeId && placeName(dish.placeId)]
+            [dish.course && shortLabel(dish.course), dish.placeId && placeName(dish.placeId)]
               .filter(Boolean)
               .join(' · ')
           }

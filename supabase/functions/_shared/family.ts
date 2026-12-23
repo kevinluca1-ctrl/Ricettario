@@ -1,5 +1,5 @@
 // GENERATED from src/features/import/ai/family.ts by scripts/sync-functions.mjs. Do not edit here.
-// "Dish family" (docs/PLAN.md 6.4): the AI names the family a dish belongs to, its local
+// "Dish family" (docs/PLAN.md 6.9): the AI names the family a dish belongs to, its local
 // names and places, one to three key differences between them, and whether the origin is
 // agreed, disputed or unknown, with each claim. Suggestions only: the user reviews them
 // and nothing is saved before that. Shared with the Edge Function.

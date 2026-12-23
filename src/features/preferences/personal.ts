@@ -5,6 +5,8 @@ import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 const PERSONAL = {
   dietProfile: SETTING_KEYS.dietProfile,
   avoidAllergens: SETTING_KEYS.avoidAllergens,
+  titleFirst: SETTING_KEYS.titleFirst,
+  ingredientPills: SETTING_KEYS.ingredientPills,
   seasonCountry: SETTING_KEYS.seasonCountry,
   seasonRecent: SETTING_KEYS.seasonRecent,
   discoverOrder: SETTING_KEYS.discoverOrder,

@@ -12,8 +12,9 @@ import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
+let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   router: { replace: jest.fn() },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
@@ -46,6 +47,22 @@ describe('suggestions learn from the own archive', () => {
     db = await createTestDb();
     runSeed(db);
   });
+  afterEach(() => {
+    mockParams = {};
+  });
+
+  // Found in the last check before 1.0: "Linsensuppe" was saved as "Linseneintopf".
+  it('keeps the typed name when the library knows the dish', async () => {
+    mockParams = { dish: 'linsensuppe', title: 'Omas Linsensuppe' };
+    await openNewRecipe(db);
+    expect(screen.getByTestId('field-title').props.value).toBe('Omas Linsensuppe');
+  });
+
+  it('writes a dish of the library like the library does', async () => {
+    mockParams = { dish: 'linsensuppe', title: 'lentil stew' };
+    await openNewRecipe(db);
+    expect(screen.getByTestId('field-title').props.value).toBe('Lentil stew');
+  });
 
   it('starts a new recipe with the usual servings', async () => {
     for (const servings of [2, 2, 6]) createRecipe(db, { title: 'R', servingsBase: servings });
@@ -64,6 +81,7 @@ describe('suggestions learn from the own archive', () => {
     createRecipe(db, { title: 'C', cuisine: 'cuisine.italian' });
     await openNewRecipe(db);
 
+    await press('form-more');
     await press('pick-cuisine');
     expect(screen.getByText('Your usual')).toBeTruthy();
     expect(screen.getByTestId('term-usual-cuisine.french')).toBeTruthy();
@@ -81,6 +99,7 @@ describe('suggestions learn from the own archive', () => {
     createRecipe(db, { title: 'A', tags: ['tag.quick'] });
     createRecipe(db, { title: 'B', tags: ['tag.quick'] });
     await openNewRecipe(db);
+    await press('form-more');
     await press('pick-tags');
     expect(screen.getByTestId('term-usual-tag.quick')).toBeTruthy();
     expect(screen.getByTestId('term-tag.quick')).toBeTruthy();

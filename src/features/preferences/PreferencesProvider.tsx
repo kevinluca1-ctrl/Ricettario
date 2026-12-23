@@ -14,6 +14,7 @@ import {
 
 import { readSetting, SETTING_KEYS, writeSetting } from '@/lib/storage';
 
+import { TITLE_FIRST, type TitleFirst } from '@/features/titles/titles';
 import type { UnitSystem } from '@/features/scaling/units';
 
 import { onPersonalSettings } from './personal';
@@ -21,6 +22,10 @@ import { onPersonalSettings } from './personal';
 export type Preferences = {
   /** Show the estimated WW points in the nutrition section. Off by default. */
   showWwPoints: boolean;
+  /** Which name of a recipe is shown large: in the language of the app, or the local one. */
+  titleFirst: TitleFirst;
+  /** Mark the ingredients in the steps, with their icon. */
+  ingredientPills: boolean;
   /** How amounts are shown. Recipes are always stored in metric. */
   unitSystem: UnitSystem;
   /** Look typed dish names up on Wikidata (D12: on by default). */
@@ -31,6 +36,8 @@ export type Preferences = {
   aiOnImport: boolean;
   /** The phone's speech service may be used; it can send the audio to its maker. Off by default. */
   speechService: boolean;
+  /** Ask GitHub once a day whether there is a newer version of the app. On by default. */
+  updateCheck: boolean;
   /** Offer to enter the price when an item is checked off the shopping list (Phase 8). */
   askPriceOnCheck: boolean;
   /** Region the barcode lookup prefers names from. The code itself means the same everywhere. */
@@ -51,17 +58,23 @@ export type Preferences = {
   hiddenCollections: readonly string[];
   /** Diets the user follows (F47): preselected in the recipe list and in Discover. */
   dietProfile: readonly string[];
+  /** Chapters of the first steps that were finished, and whether the card for them is put away. */
+  guideDone: readonly string[];
+  guideHidden: boolean;
   /** Allergens the user avoids. */
   avoidAllergens: readonly Allergen[];
 };
 
 const DEFAULTS: Preferences = {
   showWwPoints: false,
+  titleFirst: 'translated',
+  ingredientPills: true,
   unitSystem: 'metric',
   onlineSuggestions: true,
   onlineNoticeSeen: false,
   aiOnImport: true,
   speechService: false,
+  updateCheck: true,
   askPriceOnCheck: true,
   scanRegion: DEFAULT_REGION,
   householdItems: 'ask',
@@ -73,6 +86,8 @@ const DEFAULTS: Preferences = {
   pinnedCollections: [],
   hiddenCollections: [],
   dietProfile: [],
+  guideDone: [],
+  guideHidden: false,
   avoidAllergens: [],
 };
 
@@ -84,11 +99,14 @@ const PreferencesContext = createContext<ContextValue | null>(null);
 
 const STORAGE: Record<keyof Preferences, string> = {
   showWwPoints: SETTING_KEYS.showWwPoints,
+  titleFirst: SETTING_KEYS.titleFirst,
+  ingredientPills: SETTING_KEYS.ingredientPills,
   unitSystem: SETTING_KEYS.unitSystem,
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
   speechService: SETTING_KEYS.speechService,
+  updateCheck: SETTING_KEYS.updateCheck,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
   scanRegion: SETTING_KEYS.scanRegion,
   householdItems: SETTING_KEYS.householdItems,
@@ -100,16 +118,21 @@ const STORAGE: Record<keyof Preferences, string> = {
   pinnedCollections: SETTING_KEYS.pinnedCollections,
   hiddenCollections: SETTING_KEYS.hiddenCollections,
   dietProfile: SETTING_KEYS.dietProfile,
+  guideDone: SETTING_KEYS.guideDone,
+  guideHidden: SETTING_KEYS.guideHidden,
   avoidAllergens: SETTING_KEYS.avoidAllergens,
 };
 
 const BOOLEAN_KEYS = [
   'showWwPoints',
+  'ingredientPills',
   'onlineSuggestions',
   'onlineNoticeSeen',
   'aiOnImport',
   'speechService',
+  'updateCheck',
   'askPriceOnCheck',
+  'guideHidden',
 ] as const;
 
 /** Lists of ids, stored with commas between them. */
@@ -120,6 +143,7 @@ const LIST_KEYS = [
   'discoverHidden',
   'pinnedCollections',
   'hiddenCollections',
+  'guideDone',
 ] as const;
 
 /** Small app preferences kept in device storage. Starts with defaults while loading. */
@@ -133,6 +157,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     void Promise.all([
+      readSetting(STORAGE.titleFirst),
       readSetting(STORAGE.unitSystem),
       readSetting(STORAGE.scanRegion),
       readSetting(STORAGE.householdItems),
@@ -141,13 +166,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.avoidAllergens),
       Promise.all(LIST_KEYS.map((key) => readSetting(STORAGE[key]))),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([units, region, household, shop, season, avoid, lists, ...flags]) => {
+    ]).then(([first, units, region, household, shop, season, avoid, lists, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
         const value = flags[index];
         if (value !== null && value !== undefined) stored[key] = value === 'true';
       });
+      const order = TITLE_FIRST.find((option) => option === first);
+      if (order) stored.titleFirst = order;
       const known = LOOKUP_REGIONS.find((r) => r === region);
       if (known) stored.scanRegion = known;
       if (household === 'ask' || household === 'on' || household === 'off') {

@@ -25,8 +25,8 @@
     "noStock": "This needs something in your stock."
   },
   "random": {
-    "own": "Random: mine",
-    "new": "Random: new",
+    "own": "Random recipe",
+    "new": "New dish",
     "nothing": "Nothing found that fits."
   },
   "season": {

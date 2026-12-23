@@ -26,7 +26,7 @@ const TAGS = [
   'pasta',
 ].map((slug) => `tag.${slug}`);
 
-async function renderHeader() {
+async function renderHeader(spiceLevel: 4 | null = null) {
   const db = await createTestDb();
   runSeed(db);
   const id = createRecipe(db, {
@@ -34,6 +34,7 @@ async function renderHeader() {
     cuisine: 'cuisine.italian',
     course: 'course.first_course',
     difficulty: 'easy',
+    spiceLevel,
     servingsBase: 4,
     prepMin: 10,
     cookMin: 10,
@@ -54,6 +55,14 @@ async function renderHeader() {
 }
 
 describe('RecipeHeader', () => {
+  it('shows the spice level only when there is one', async () => {
+    await renderHeader();
+    expect(screen.queryByText(/Spice/)).toBeNull();
+    await renderHeader(4);
+    expect(screen.getByText('Very hot')).toBeTruthy();
+    expect(screen.getByText('Spice 4 of 5')).toBeTruthy();
+  });
+
   it('shows cuisine and course as one line and the facts panel', async () => {
     await renderHeader();
     expect(screen.getByText('Italian')).toBeTruthy();

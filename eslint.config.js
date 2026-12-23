@@ -59,6 +59,9 @@ module.exports = defineConfig([
             exclude: [
               't',
               'tAtlas',
+              'tc',
+              'tg',
+              'tp',
               'setPicking',
               'setPreference',
               'router\\.(push|replace|navigate)',

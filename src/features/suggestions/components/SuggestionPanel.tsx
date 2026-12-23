@@ -21,6 +21,8 @@ export type SuggestedArea = {
   summary: string;
 };
 
+const LIST_COMMA = ', ';
+
 type Props = {
   areas: readonly SuggestedArea[];
   onKeep: (area: SuggestionArea) => void;
@@ -28,7 +30,7 @@ type Props = {
   onKeepAll: () => void;
   onRemoveAll: () => void;
   /** The one AI offer of the form; null hides it (nothing is missing, or no title yet). */
-  fill: { missing: number; writes: boolean; onPress: () => void } | null;
+  fill: { missing: readonly string[]; writes: boolean; onPress: () => void } | null;
   busy: boolean;
   error: AiError | null;
   /** The AI answered but had nothing to add. */
@@ -127,7 +129,9 @@ export function SuggestionPanel({
             {t('fillAi.button')}
           </Button>
           <Text variant="bodySmall" style={{ color }}>
-            {fill.writes ? t('fillAi.writes') : t('fillAi.details', { count: fill.missing })}
+            {fill.writes
+              ? t('fillAi.writes')
+              : t('fillAi.details', { fields: fill.missing.join(LIST_COMMA) })}
           </Text>
         </View>
       ) : null}

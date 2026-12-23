@@ -1,16 +1,19 @@
-// New ingredients and tags get their names in the other languages by themselves (ADR-0016):
+// New ingredients, tags and recipe titles get their names in the other languages by themselves (ADR-0016):
 // signed in, the AI translates them as soon as they appear; without an account the app offers to
 // type them. Every name can be corrected under "Own ingredients".
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { Portal, Snackbar } from 'react-native-paper';
+import { Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
-import { listUnnamed, saveAiNames } from '@/db/repositories/ownFoods';
+import { listUnnamed, listUntitled, saveAiNames } from '@/db/repositories/ownFoods';
 import { useAccount } from '@/features/account/useAccount';
 import { translateWithAi } from '@/features/import/ai/aiClient';
+
+import { useLanguage } from '@/i18n/LanguageProvider';
+import { Message } from '@/ui';
 
 import { nameBatches } from './nameBatches';
 
@@ -21,7 +24,10 @@ export function NameTranslationWatcher({ delay = COLLECT_MS }: { delay?: number 
   const { t } = useTranslation('pantry');
   const { email, ready } = useAccount();
   const mutate = useDbMutation();
-  const pending = useDbQuery(listUnnamed);
+  const { language } = useLanguage();
+  const names = useDbQuery(listUnnamed);
+  const titles = useDbQuery(useCallback((db) => listUntitled(db, language), [language]));
+  const pending = useMemo(() => [...names, ...titles], [names, titles]);
   const signedIn = email !== null;
   /** Not asked again before the app comes back: a failure must not turn into a loop. */
   const tried = useRef(new Set<string>());
@@ -73,15 +79,12 @@ export function NameTranslationWatcher({ delay = COLLECT_MS }: { delay?: number 
 
   return (
     <Portal>
-      <Snackbar
-        visible={fresh}
+      <Message
+        text={fresh ? t('foods.unnamed', { count: foods.length }) : null}
         onDismiss={dismiss}
-        duration={8000}
         action={{ label: t('foods.translateNow'), onPress: () => router.push('/pantry/foods') }}
         testID="names-offer"
-      >
-        {t('foods.unnamed', { count: foods.length })}
-      </Snackbar>
+      />
     </Portal>
   );
 }

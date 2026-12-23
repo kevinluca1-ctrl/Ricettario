@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { IconButton, Text, useTheme } from 'react-native-paper';
@@ -19,15 +18,11 @@ import { formatAmount } from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { PriceTrend } from '@/features/prices/components/PriceTrend';
 import { StoreDialog } from '@/features/prices/components/StoreDialog';
-import {
-  displayUnitPrice,
-  formatMoney,
-  pricesByStore,
-  priceTrend,
-  unitPriceOf,
-} from '@/features/prices/prices';
+import { formatMoney, pricesByStore, priceTrend, unitPriceOf } from '@/features/prices/prices';
+import { useUnitPrice } from '@/features/prices/useUnitPrice';
 import { requestTrash } from '@/features/trash/requestTrash';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { dayOf } from '@/lib/days';
 import { spacing } from '@/theme';
 import { CardGroup, EmptyState, ListRow, SelectionBar, useSelection } from '@/ui';
 
@@ -41,6 +36,7 @@ export default function PricesScreen() {
   const stats = useDbQuery(priceStatsByIngredient);
   const stores = useDbQuery((d) => listStores(d, { includeHidden: true }));
   const { unitLabel } = useRecipeFormat();
+  const perUnit = useUnitPrice();
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [addingStore, setAddingStore] = useState(false);
@@ -55,10 +51,6 @@ export default function PricesScreen() {
     })
     .sort((a, b) => a.name.localeCompare(b.name, language));
   const storeName = (id: string | null) => stores.find((store) => store.id === id)?.name ?? null;
-  const perUnit = (price: NonNullable<ReturnType<typeof unitPriceOf>>) => {
-    const shown = displayUnitPrice(price);
-    return `${formatMoney(shown.value, language)} / ${shown.per}`;
-  };
 
   // Prices and own shops can be selected; the shops that ship with the app stay.
   const shownPrices = open ? listPriceRecords(db, open) : [];
@@ -100,7 +92,7 @@ export default function PricesScreen() {
             {unit ? ` · ${perUnit(unit)}` : ''}
           </Text>
           <Text variant="bodySmall" style={muted}>
-            {[new Date(entry.recordedAt).toLocaleDateString(language), storeName(entry.storeId)]
+            {[dayOf(entry.recordedAt, language), storeName(entry.storeId)]
               .filter(Boolean)
               .join(' · ')}
           </Text>
@@ -130,7 +122,7 @@ export default function PricesScreen() {
           points={priceTrend(records)}
           label={t('prices.trendLabel', { name })}
           format={(value) => formatMoney(value, language)}
-          formatDate={(time) => new Date(time).toLocaleDateString(language)}
+          formatDate={(time) => dayOf(time, language)}
           testID={`prices-trend-${id}`}
         />
         {shops.length > 1 ? (
@@ -150,7 +142,6 @@ export default function PricesScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Stack.Screen options={{ title: t('prices.title') }} />
         {rows.length === 0 ? (
           <EmptyState
             icon="tag-multiple-outline"

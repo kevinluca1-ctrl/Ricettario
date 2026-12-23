@@ -1,6 +1,7 @@
 // The text of every recipe for search (features/search): title, ingredient lines, labels in
 // all languages, notes and steps. Read in a few queries and put together here; the matching
 // itself is pure and lives in features/search.
+import { allTitles } from '@/features/titles/titles';
 import type { RecipeText } from '@/features/search/recipeSearch';
 
 import {
@@ -60,7 +61,7 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
   };
   const ingredientNames = new Map(
     db
-      .select()
+      .select({ id: ingredients.id, names: ingredients.names, synonyms: ingredients.synonyms })
       .from(ingredients)
       .all()
       .map((row) => [
@@ -70,7 +71,15 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
   );
 
   const lines = new Map<string, string[]>();
-  for (const row of db.select().from(recipeIngredients).all()) {
+  const lineRows = db
+    .select({
+      recipeId: recipeIngredients.recipeId,
+      rawText: recipeIngredients.rawText,
+      ingredientId: recipeIngredients.ingredientId,
+    })
+    .from(recipeIngredients)
+    .all();
+  for (const row of lineRows) {
     push(lines, row.recipeId, row.rawText);
     if (row.ingredientId) {
       for (const name of ingredientNames.get(row.ingredientId) ?? [])
@@ -78,10 +87,17 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     }
   }
   const steps = new Map<string, string[]>();
-  for (const row of db.select().from(recipeSteps).all()) push(steps, row.recipeId, row.text);
+  const stepRows = db
+    .select({ recipeId: recipeSteps.recipeId, text: recipeSteps.text })
+    .from(recipeSteps)
+    .all();
+  for (const row of stepRows) push(steps, row.recipeId, row.text);
   const origins = new Map<string, string[]>();
-  for (const row of db.select().from(recipeOrigins).all()) {
-    for (const name of placeNames(row.placeId)) push(origins, row.recipeId, name);
+  const namesOfPlace = new Map<string, string[]>();
+  for (const { recipeId, placeId } of db.select().from(recipeOrigins).all()) {
+    const names = namesOfPlace.get(placeId) ?? placeNames(placeId);
+    namesOfPlace.set(placeId, names);
+    for (const name of names) push(origins, recipeId, name);
   }
   const themeLabels = new Map<string, string[]>();
   for (const row of db.select().from(recipeThemes).all()) {
@@ -90,8 +106,17 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
 
   // Found by the words of every language the recipe has.
   const translated = new Map<string, string[]>();
-  for (const row of db.select().from(recipeTranslations).all()) {
-    if (row.title) push(origins, row.recipeId, row.title);
+  const savedTitles = new Map<string, string[]>();
+  const translationRows = db
+    .select({
+      recipeId: recipeTranslations.recipeId,
+      title: recipeTranslations.title,
+      texts: recipeTranslations.texts,
+    })
+    .from(recipeTranslations)
+    .all();
+  for (const row of translationRows) {
+    if (row.title) push(savedTitles, row.recipeId, row.title);
     for (const text of Object.values(row.texts)) push(translated, row.recipeId, text);
   }
 
@@ -99,7 +124,9 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     .select({
       id: recipes.id,
       title: recipes.title,
-      localName: recipes.dishLocalName,
+      dishLocalName: recipes.dishLocalName,
+      languageOriginal: recipes.languageOriginal,
+      titleNames: recipes.titleNames,
       description: recipes.description,
       notes: recipes.notes,
       goodToKnow: recipes.goodToKnow,
@@ -112,8 +139,7 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     .all()
     .map((row) => ({
       id: row.id,
-      title: row.title,
-      localName: row.localName ?? '',
+      titles: allTitles(row, savedTitles.get(row.id) ?? []),
       ingredients: lines.get(row.id) ?? [],
       labels: [
         ...(row.cuisine ? (termNames.get(row.cuisine) ?? [row.cuisine]) : []),

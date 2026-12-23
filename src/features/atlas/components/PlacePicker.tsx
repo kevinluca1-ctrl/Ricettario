@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, IconButton, List, Portal, Text, useTheme } from 'react-native-paper';
+import { Button, Dialog, IconButton, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { StableTextInput } from '@/components/StableTextInput';
@@ -8,7 +8,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { placePath, searchPlaces, type PlaceRow } from '@/db/repositories/atlas';
 import { localizedName } from '@/db/repositories/ingredients';
 import { spacing } from '@/theme';
-import { Chip } from '@/ui';
+import { Chip, ListRow } from '@/ui';
 import { useAtlas } from '../useAtlas';
 
 type Props = {
@@ -49,16 +49,17 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
   const row = (place: PlaceRow, description?: string) => {
     const hasChildren = (places.children.get(place.id)?.length ?? 0) > 0;
     return (
-      <List.Item
+      <ListRow
         key={place.id}
+        plain
         title={name(place)}
         description={description ?? t(`origin.levels.${place.level}`)}
         onPress={() => select(place.id)}
         testID={`place-${place.id}`}
-        right={(props) =>
+        end={
           hasChildren ? (
             <IconButton
-              {...props}
+              style={styles.browse}
               icon="chevron-right"
               accessibilityLabel={t('origin.browse', { name: name(place) })}
               onPress={() => {
@@ -129,9 +130,10 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
             ) : (
               <>
                 {currentPlace ? (
-                  <List.Item
+                  <ListRow
+                    plain
+                    icon="map-marker-check-outline"
                     title={t('origin.selectHere', { name: name(currentPlace) })}
-                    left={(props) => <List.Icon {...props} icon="map-marker-check-outline" />}
                     onPress={() => select(currentPlace.id)}
                     testID="place-select-current"
                   />
@@ -155,4 +157,5 @@ const styles = StyleSheet.create({
   crumbs: { gap: spacing.xs },
   scrollArea: { paddingHorizontal: 0 },
   empty: { padding: spacing.lg },
+  browse: { margin: 0 },
 });

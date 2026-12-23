@@ -1,0 +1,38 @@
+# Changelog
+
+What is new in each version, for the people who use the app. The release workflow copies the part of
+a version into its release (docs/RELEASING.md).
+
+## 1.0.0
+
+The first release. Ricettario keeps your recipes and your kitchen in one place, on your phone, in
+German, English and Italian.
+
+**Recipes**
+
+- Write them down, dictate them, or bring them in from a link, a photo, a PDF, a Word file, a text or
+  another recipe app. You check everything before it is saved.
+- Scale servings, cook step by step with timers, and see nutrition, diets and allergens per portion.
+- Keep variants side by side and choose which one is the main recipe.
+- Read a recipe in each of the three languages, with its original name next to the translated one.
+
+**Kitchen**
+
+- Pantry with several homes and storage places, best-before dates and a barcode scanner.
+- Shopping list sorted by the way through your shop, receipts and prices per kilogram.
+- "What can I cook?" and a check of your stock before you start.
+
+**Discover**
+
+- Seasonal calendar, collections by rules, and more than 400 dishes with the place they come from.
+
+**Share and keep safe**
+
+- Send recipes as text, PDF or Word, with a preview of how they will look.
+- Automatic backup to a file you choose, and a recycle bin for 30 days.
+
+**Good to know**
+
+- No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
+- The app looks for new versions once a day and can install them itself. You can switch that off under
+  Settings, About the app.

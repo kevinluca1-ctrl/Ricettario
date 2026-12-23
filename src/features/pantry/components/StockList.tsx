@@ -1,7 +1,7 @@
 // What is at home: a "use soon" card on top, then one card per place. Each row says how much,
 // when it goes off (colour and words, not colour alone) and what it cost.
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +23,9 @@ import { HouseholdCard } from './HouseholdCard';
 
 /** Items that expire within this many days (or already did) are listed on top. */
 export const USE_SOON_DAYS = 7;
+
+/** The least width of a name; with less room the date goes on its own line below. */
+const NAME_WIDTH = 110;
 
 const SOON_KEY = 'stock-soon';
 const SELECTED_ICON = 'check';
@@ -54,6 +57,7 @@ export function StockList({
 }: Props) {
   const { t } = useTranslation('pantry');
   const theme = useTheme();
+  const { fontScale } = useWindowDimensions();
   const { language, unitLabel } = useRecipeFormat();
   const foods = useCatalogQuery('ingredients', listIngredients);
   const categoryOf = useMemo(() => new Map(foods.map((food) => [food.id, food.category])), [foods]);
@@ -127,21 +131,28 @@ export function StockList({
               color={muted}
             />
           </View>
-          <View style={styles.text}>
-            <Text variant="titleMedium" numberOfLines={2}>
-              {item.name}
-            </Text>
-            <Text variant="bodyMedium" style={{ color: muted }}>
-              {details.join(' · ')}
-            </Text>
-          </View>
-          {expiry ? (
-            <View style={[styles.expiry, { backgroundColor: expiryLook.backgroundColor }]}>
-              <Text variant="labelMedium" style={{ color: expiryLook.color }}>
-                {expiry}
+          <View style={styles.main}>
+            <View style={[styles.text, { flexBasis: NAME_WIDTH * fontScale }]}>
+              <Text variant="titleMedium" numberOfLines={2}>
+                {item.name}
+              </Text>
+              <Text variant="bodyMedium" style={{ color: muted }}>
+                {details.join(' · ')}
               </Text>
             </View>
-          ) : null}
+            {expiry ? (
+              <View
+                style={[
+                  (late || warn) && styles.expiry,
+                  { backgroundColor: expiryLook.backgroundColor },
+                ]}
+              >
+                <Text variant="labelMedium" style={{ color: expiryLook.color }}>
+                  {expiry}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         </View>
       </TouchableRipple>
     );
@@ -219,7 +230,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { flex: 1 },
+  main: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 12,
+    rowGap: 4,
+  },
+  text: { flexGrow: 1, flexShrink: 1 },
   expiry: { borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 4 },
   none: { textAlign: 'center', padding: spacing.lg },
 });

@@ -1,8 +1,8 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
-import { Button, FAB, Snackbar, useTheme } from 'react-native-paper';
+import { Button, FAB, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
@@ -30,6 +30,10 @@ import {
   setAisle,
 } from '@/db/repositories/prices';
 import { foodResolver, learnSpelling } from '@/db/repositories/spellings';
+import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useAiPaused, useGuideFact } from '@/features/guide/store';
+import { HelpButton } from '@/features/help/HelpButton';
 import { HomeSwitcher } from '@/features/pantry/components/HomeSwitcher';
 import { PLACE_ICONS } from '@/features/pantry/placeIcons';
 import { usePlaces } from '@/features/pantry/usePlaces';
@@ -49,14 +53,16 @@ import { spacing } from '@/theme';
 import {
   ActionSheet,
   BottomBar,
-  ChoiceSheet,
   Chip,
+  ChoiceSheet,
   EmptyState,
+  FormScroll,
+  Message,
   SearchField,
   Segmented,
   SelectionBar,
-  useSelection,
   type SheetAction,
+  useSelection,
 } from '@/ui';
 
 export default function PantryScreen() {
@@ -134,6 +140,9 @@ export default function PantryScreen() {
 
   const listed = (segment === 'stock' ? items : shopping).map((row) => row.id);
   const selection = useSelection(listed);
+  useGuideFact('shoppingOpen', segment === 'shopping');
+  useGuideFact('menu', adding ? 'stock' : null);
+  const aiPaused = useAiPaused();
   const chosenItems = items.filter((item) => selection.has(item.id));
   const chosenLines = shopping.filter((row) => selection.has(row.id));
   const amountOf = (row: { quantity: number | null; unit: string | null }) =>
@@ -246,6 +255,11 @@ export default function PantryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+      <Tabs.Screen
+        options={{
+          headerRight: () => <HelpButton topic={segment === 'stock' ? 'pantry' : 'shopping'} />,
+        }}
+      />
       <View style={styles.segments}>
         <HomeSwitcher
           from={places}
@@ -254,29 +268,31 @@ export default function PantryScreen() {
             setPlaceId(null);
           }}
         />
-        <Segmented
-          value={segment}
-          onChange={(next) => {
-            selection.clear();
-            setSegment(next);
-          }}
-          options={[
-            {
-              value: 'stock',
-              label: t('segments.stockCount', { count: items.length }),
-              icon: 'fridge-outline',
-              testID: 'segment-stock',
-            },
-            {
-              value: 'shopping',
-              label: t('segments.shoppingCount', { count: openCount }),
-              icon: 'cart-outline',
-              testID: 'segment-shopping',
-            },
-          ]}
-        />
+        <GuideTarget at="shopping.open" shape="pill">
+          <Segmented
+            value={segment}
+            onChange={(next) => {
+              selection.clear();
+              setSegment(next);
+            }}
+            options={[
+              {
+                value: 'stock',
+                label: t('segments.stockCount', { count: items.length }),
+                icon: 'fridge-outline',
+                testID: 'segment-stock',
+              },
+              {
+                value: 'shopping',
+                label: t('segments.shoppingCount', { count: openCount }),
+                icon: 'cart-outline',
+                testID: 'segment-shopping',
+              },
+            ]}
+          />
+        </GuideTarget>
       </View>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScroll contentContainerStyle={styles.content}>
         {segment === 'stock' ? (
           items.length === 0 ? (
             <EmptyState
@@ -379,7 +395,7 @@ export default function PantryScreen() {
             ) : null}
           </>
         )}
-      </ScrollView>
+      </FormScroll>
       {segment === 'shopping' && doneCount > 0 && !selection.active ? (
         <BottomBar aboveTabs>
           <Button
@@ -395,14 +411,16 @@ export default function PantryScreen() {
         </BottomBar>
       ) : null}
       {segment === 'stock' && !selection.active ? (
-        <FAB
-          icon="plus"
-          color={theme.colors.onPrimary}
-          style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-          onPress={() => setAdding(true)}
-          accessibilityLabel={t('addMenu.title')}
-          testID="stock-add-menu"
-        />
+        <GuideTarget at="pantry.add" shape="fab" style={styles.fab}>
+          <FAB
+            icon="plus"
+            color={theme.colors.onPrimary}
+            style={{ backgroundColor: theme.colors.primary }}
+            onPress={() => setAdding(true)}
+            accessibilityLabel={t('addMenu.title')}
+            testID="stock-add-menu"
+          />
+        </GuideTarget>
       ) : null}
       <SelectionBar
         selection={selection}
@@ -412,6 +430,7 @@ export default function PantryScreen() {
         visible={adding}
         onDismiss={() => setAdding(false)}
         title={t('addMenu.title')}
+        hint={<GuideHint inset={spacing.md} at="pantry.type" />}
         groups={[
           [
             {
@@ -421,6 +440,11 @@ export default function PantryScreen() {
               description: t('addMenu.typeHint'),
               onPress: () => setEditing(null),
               testID: 'stock-add',
+              wrap: (row) => (
+                <GuideTarget at="pantry.type" shape="row">
+                  {row}
+                </GuideTarget>
+              ),
             },
             {
               key: 'scan',
@@ -430,30 +454,34 @@ export default function PantryScreen() {
               onPress: () => scan('stock'),
               testID: 'stock-scan',
             },
-            {
-              key: 'dictate',
-              icon: 'microphone-outline',
-              title: t('dictate.title'),
-              description: t('addMenu.dictateHint'),
-              onPress: () => router.push('/pantry/dictate'),
-              testID: 'stock-dictate',
-            },
-            {
-              key: 'shelf',
-              icon: 'fridge-outline',
-              title: t('shelf.title'),
-              description: t('addMenu.shelfHint'),
-              onPress: () => router.push('/pantry/shelf'),
-              testID: 'stock-shelf',
-            },
-            {
-              key: 'receipt',
-              icon: 'receipt-text-outline',
-              title: t('receipt.title'),
-              description: t('addMenu.receiptHint'),
-              onPress: openReceipt,
-              testID: 'stock-receipt',
-            },
+            ...(aiPaused
+              ? []
+              : [
+                  {
+                    key: 'dictate',
+                    icon: 'microphone-outline',
+                    title: t('dictate.title'),
+                    description: t('addMenu.dictateHint'),
+                    onPress: () => router.push('/pantry/dictate'),
+                    testID: 'stock-dictate',
+                  },
+                  {
+                    key: 'shelf',
+                    icon: 'fridge-outline',
+                    title: t('shelf.title'),
+                    description: t('addMenu.shelfHint'),
+                    onPress: () => router.push('/pantry/shelf'),
+                    testID: 'stock-shelf',
+                  },
+                  {
+                    key: 'receipt',
+                    icon: 'receipt-text-outline',
+                    title: t('receipt.title'),
+                    description: t('addMenu.receiptHint'),
+                    onPress: openReceipt,
+                    testID: 'stock-receipt',
+                  },
+                ]),
           ],
         ]}
       />
@@ -537,9 +565,7 @@ export default function PantryScreen() {
         onChange={(id) => setPreference('shoppingStoreId', id)}
         onDismiss={() => setPickingStore(false)}
       />
-      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
-        {message ?? ''}
-      </Snackbar>
+      <Message text={message} onDismiss={() => setMessage(null)} />
     </View>
   );
 }

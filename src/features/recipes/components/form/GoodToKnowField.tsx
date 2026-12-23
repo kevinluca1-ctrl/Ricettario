@@ -6,6 +6,7 @@ import { Button, HelperText } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
+import { useAiPaused } from '@/features/guide/store';
 import { writeLearnCardWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
@@ -23,6 +24,7 @@ export function GoodToKnowField({ title, empty, onWritten, children }: Props) {
   const { t } = useTranslation('recipes');
   const { language } = useLanguage();
   const { email } = useAccount();
+  const aiPaused = useAiPaused();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const name = title.trim();
@@ -50,7 +52,7 @@ export function GoodToKnowField({ title, empty, onWritten, children }: Props) {
     <View>
       {children}
       <HelperText type="info">{t('form.goodToKnowHint')}</HelperText>
-      {empty && email !== null && name.length > 2 ? (
+      {empty && email !== null && !aiPaused && name.length > 2 ? (
         <Button
           mode="outlined"
           icon="creation-outline"

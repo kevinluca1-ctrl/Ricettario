@@ -5,6 +5,7 @@ import * as Sharing from 'expo-sharing';
 import type { RecipeDetail } from '@/db/repositories/recipes';
 import { photoCredit } from '@/features/photos/credit';
 import { photoAsBase64, resolvePhotoUri } from '@/lib/photoFiles';
+import { isWide } from '@/lib/photoSize';
 
 import { DOCX_MIME } from './recipeDocx';
 import { PAGE_SIZE, type PdfCover, type PdfLayout, type StepPictures } from './recipeHtml';
@@ -39,7 +40,14 @@ export async function stepPicturesFor(
         const data = await photoAsBase64(photo.uriLocal, photo);
         const credit =
           photo.source === 'ai_illustration' ? aiLabel : (photoCredit(photo)?.credit ?? null);
-        pictures.push({ dataUri: `data:image/jpeg;base64,${data}`, credit });
+        // The same credit under every photo of a step is said once, under the last.
+        const before = pictures.at(-1);
+        if (before && before.credit === credit) before.credit = null;
+        pictures.push({
+          dataUri: `data:image/jpeg;base64,${data}`,
+          credit,
+          wide: isWide(photo),
+        });
       } catch {
         // The recipe is still worth sharing without this one.
       }

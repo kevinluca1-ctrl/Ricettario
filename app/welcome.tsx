@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { startChapter } from '@/features/guide/store';
 import { PhotoCollage } from '@/features/welcome/PhotoCollage';
 import { SETTING_KEYS, writeSetting } from '@/lib/storage';
 import { palette, spacing } from '@/theme';
@@ -47,8 +48,11 @@ export default function WelcomeScreen() {
             buttonColor={palette.terracotta}
             textColor={palette.white}
             contentStyle={styles.button}
-            onPress={() => router.replace('/tour')}
-            testID="welcome-tour"
+            onPress={() => {
+              router.back();
+              startChapter('recipe');
+            }}
+            testID="welcome-guide"
           >
             {t('startTour')}
           </Button>

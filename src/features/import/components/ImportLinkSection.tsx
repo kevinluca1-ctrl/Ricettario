@@ -3,6 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { GuideHint } from '@/features/guide/GuideHint';
+import { GuideTarget } from '@/features/guide/GuideTarget';
+import { useGuideFact } from '@/features/guide/store';
 import { spacing } from '@/theme';
 import { StableTextInput } from '@/ui';
 
@@ -39,7 +42,9 @@ export function ImportLinkSection({
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
+  const { t: tg } = useTranslation('guide');
   const [text, setText] = useState('');
+  useGuideFact('startText', text);
   // The AI reads the page text of a page without recipe data, or text the user pasted.
   const pasted = text.trim();
   const aiText =
@@ -54,17 +59,23 @@ export function ImportLinkSection({
       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
         {t('import.link.body')}
       </Text>
-      <StableTextInput
-        label={t('import.link.label')}
-        value={text}
-        onChangeText={setText}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="url"
-        error={!!error}
-        disabled={loading}
-        testID="import-url"
+      <GuideHint
+        at="aiText.paste"
+        action={{ label: tg('example.insert'), onPress: () => setText(tg('example.text')) }}
       />
+      <GuideTarget at="aiText.paste" shape="pill">
+        <StableTextInput
+          label={t('import.link.label')}
+          value={text}
+          onChangeText={setText}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          error={!!error}
+          disabled={loading}
+          testID="import-url"
+        />
+      </GuideTarget>
       {error ? (
         <HelperText type="error" testID="import-error">
           {t(`import.errors.${error}`)}
@@ -72,16 +83,18 @@ export function ImportLinkSection({
       ) : null}
       {aiText !== null ? (
         signedIn ? (
-          <Button
-            mode={error ? 'contained' : 'outlined'}
-            icon="creation-outline"
-            loading={loading}
-            disabled={loading}
-            onPress={() => onReadWithAi(aiText, pasted)}
-            testID="import-read-ai"
-          >
-            {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
-          </Button>
+          <GuideTarget at="aiText.read" shape="pill">
+            <Button
+              mode={error ? 'contained' : 'outlined'}
+              icon="creation-outline"
+              loading={loading}
+              disabled={loading}
+              onPress={() => onReadWithAi(aiText, pasted)}
+              testID="import-read-ai"
+            >
+              {loading ? t('import.link.readingWithAi') : t('import.link.readWithAi')}
+            </Button>
+          </GuideTarget>
         ) : (
           <SignInHint onOpenSettings={onOpenSettings} testID="import-sign-in-hint" />
         )

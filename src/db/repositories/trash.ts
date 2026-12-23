@@ -1,7 +1,7 @@
 // The recycle bin (ADR-0018). Deleting takes the rows out of their tables and keeps them whole in
 // one place: the thing itself, everything that hangs on it, and the links other rows had to it.
 // What hangs on what is read from the schema's foreign keys, so a new table is covered by itself.
-import { and, desc, eq, getTableColumns, inArray, isNull, lt, type Column } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, inArray, isNull, lt, sql, type Column } from 'drizzle-orm';
 import { getTableConfig, type SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { newId } from '@/lib/id';
@@ -212,14 +212,31 @@ function takeOut(db: AppDb, payload: TrashPayload): void {
   }
 }
 
+/** What one restore has already seen in the database. It only adds rows, so what is there stays. */
+type Seen = Map<SQLiteTable, Set<string>>;
+
+function exists(db: AppDb, table: SQLiteTable, column: Column, id: string, seen: Seen): boolean {
+  let ids = seen.get(table);
+  if (!ids) seen.set(table, (ids = new Set()));
+  if (ids.has(id)) return true;
+  const found =
+    db
+      .select({ one: sql`1` })
+      .from(table)
+      .where(eq(column, id))
+      .get() !== undefined;
+  if (found) ids.add(id);
+  return found;
+}
+
 /** A row may point to something that is gone by now: the link goes, or the row when it needs it. */
-function fitRow(db: AppDb, table: SQLiteTable, row: Row): Row | null {
+function fitRow(db: AppDb, table: SQLiteTable, row: Row, seen: Seen): Row | null {
   const fitted = { ...row };
   for (const reference of knownSchema().references.filter((r) => r.child === table)) {
     const target = fitted[reference.key];
     if (target === null || target === undefined) continue;
     const parent = columnOf(reference.parent, reference.parentKey);
-    if (rowsWhere(db, reference.parent, parent, [String(target)]).length > 0) continue;
+    if (exists(db, reference.parent, parent, String(target), seen)) continue;
     if (reference.column.notNull) return null;
     fitted[reference.key] = null;
   }
@@ -239,14 +256,20 @@ export function restoreFromTrash(db: AppDb, trashIds: readonly string[]): Restor
       .from(trashItems)
       .where(inArray(trashItems.id, [...trashIds]))
       .all();
+    const seen: Seen = new Map();
+    const recipeIds: string[] = [];
     for (const item of items) {
-      if (!restoreOne(tx, item, tables)) {
+      if (!restoreOne(tx, item, tables, seen)) {
         result.kept += 1;
         continue;
       }
+      if (item.kind === 'recipe') recipeIds.push(String(item.payload.tables[0]?.rows[0]?.id));
       tx.delete(trashItems).where(eq(trashItems.id, item.id)).run();
       result.restored += 1;
     }
+    refreshRecipeFacts(tx, recipeIds);
+    // Their places among the ten best may have been given away meanwhile.
+    for (const id of recipeIds) keepTopTen(tx, id);
     // Stock whose place is gone for good goes to the usual place of the first home.
     ensureHomes(tx);
   });
@@ -257,12 +280,13 @@ function restoreOne(
   db: AppDb,
   item: typeof trashItems.$inferSelect,
   tables: Schema['tables'],
+  seen: Seen,
 ): boolean {
   const { payload } = item;
   const main = payload.tables[0];
   const mainTable = main && tables.get(main.name);
   const mainRow = main?.rows[0];
-  if (!mainTable || !mainRow || !fitRow(db, mainTable, mainRow)) return false;
+  if (!mainTable || !mainRow || !fitRow(db, mainTable, mainRow, seen)) return false;
   if (item.kind === 'photo') {
     const owner = mainRow.ownerType === 'step' ? recipeSteps : recipes;
     if (rowsWhere(db, owner, owner.id, [String(mainRow.ownerId)]).length === 0) return false;
@@ -271,7 +295,7 @@ function restoreOne(
     const table = tables.get(name);
     if (!table) continue;
     for (const row of rows) {
-      const fitted = fitRow(db, table, row);
+      const fitted = fitRow(db, table, row, seen);
       // The row comes from the same table, so it has its shape.
       if (fitted)
         db.insert(table)
@@ -289,11 +313,6 @@ function restoreOne(
       .set({ [link.column]: link.to })
       .where(and(inArray(id, link.ids), isNull(columnOf(table, link.column))))
       .run();
-  }
-  if (item.kind === 'recipe') {
-    refreshRecipeFacts(db, [String(mainRow.id)]);
-    // Its place among the ten best may have been given away meanwhile.
-    keepTopTen(db, String(mainRow.id));
   }
   if (item.kind === 'photo' && mainRow.ownerType === 'recipe') {
     const recipe = db

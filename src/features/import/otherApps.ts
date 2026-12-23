@@ -222,14 +222,14 @@ export async function readRecipeExport(bytes: Uint8Array): Promise<ExportRead> {
     const zip = await JSZip.loadAsync(bytes);
     for (const entry of Object.values(zip.files)) {
       if (entry.dir) continue;
-      const inner = await entry.async('uint8array');
-      if (isGzip(inner)) {
-        try {
-          take(pako.ungzip(inner, { to: 'string' }));
-        } catch {
-          skipped += 1;
-        }
-      } else if (/\.json$/i.test(entry.name)) take(decode(inner));
+      // One damaged recipe must not cost the others.
+      try {
+        const inner = await entry.async('uint8array');
+        if (isGzip(inner)) take(pako.ungzip(inner, { to: 'string' }));
+        else if (/\.json$/i.test(entry.name)) take(decode(inner));
+      } catch {
+        skipped += 1;
+      }
     }
   } else if (isGzip(bytes)) {
     try {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
 import { spacing } from '@/theme';
@@ -14,18 +14,31 @@ type Props = {
   testID?: string;
 };
 
-/** A small heading with one card below it: the building block of settings and overview lists. */
-export function CardGroup({ title, children, padded = false, testID }: Props) {
+/** The small coloured heading above a group of rows, in cards and in long pickers. */
+export function GroupTitle({
+  children,
+  style,
+}: {
+  children: string;
+  style?: StyleProp<TextStyle>;
+}) {
   const theme = useTheme();
   return (
+    <Text
+      variant="titleSmall"
+      accessibilityRole="header"
+      style={[{ color: theme.colors.primary }, style]}
+    >
+      {children}
+    </Text>
+  );
+}
+
+/** A small heading with one card below it: the building block of settings and overview lists. */
+export function CardGroup({ title, children, padded = false, testID }: Props) {
+  return (
     <View style={styles.group} testID={testID}>
-      <Text
-        variant="titleSmall"
-        accessibilityRole="header"
-        style={[styles.title, { color: theme.colors.primary }]}
-      >
-        {title}
-      </Text>
+      <GroupTitle style={styles.title}>{title}</GroupTitle>
       <Card padded={padded}>{children}</Card>
     </View>
   );

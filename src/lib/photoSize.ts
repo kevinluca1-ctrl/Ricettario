@@ -26,6 +26,45 @@ export function photoResize(
   return width >= height ? { width: maxEdge } : { height: maxEdge };
 }
 
+export type PixelRect = { originX: number; originY: number; width: number; height: number };
+
+/**
+ * Where the photos of a row stand in one wide image. Null when equal parts would not look like
+ * photos (much wider than high, or the reverse): the image is then kept whole. A hair is cut
+ * at each side, where such images have a dividing line.
+ */
+export function photoRowRects(width: number, height: number, photos: number): PixelRect[] | null {
+  const part = width / photos;
+  const aspect = part / height;
+  if (photos < 2 || !(aspect >= 0.6 && aspect <= 2)) return null;
+  const edge = Math.ceil(part * 0.01);
+  return Array.from({ length: photos }, (_, index) => ({
+    originX: Math.round(index * part) + edge,
+    originY: 0,
+    width: Math.floor(part) - 2 * edge,
+    height,
+  }));
+}
+
+/** From this shape on (width / height) a photo needs more room than a normal one. */
+export const WIDE_ASPECT = 2;
+
+export function isWide(size: { width?: number | null; height?: number | null }): boolean {
+  return !!size.width && !!size.height && size.width / size.height > WIDE_ASPECT;
+}
+
+/**
+ * Width of a photo in a row of the given height. Nothing is cut off a wide photo: the row
+ * scrolls. Very tall photos get a little more room than their shape needs.
+ */
+export function rowWidth(
+  size: { width?: number | null; height?: number | null },
+  height: number,
+): number {
+  const aspect = size.width && size.height ? size.width / size.height : 4 / 3;
+  return Math.round(Math.min(Math.max(aspect, 0.75), 6) * height);
+}
+
 /**
  * Photos are stored with a path relative to the document directory
  * ("photos/abc.jpg"), so they survive app updates and backup restores that move

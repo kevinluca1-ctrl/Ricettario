@@ -1,5 +1,5 @@
 // GENERATED from src/features/import/ai/recognize.ts by scripts/sync-functions.mjs. Do not edit here.
-// "Recognise a dish from a photo" (docs/PLAN.md 6.4): the AI looks at one photo and offers up
+// "Recognise a dish from a photo" (docs/PLAN.md 6.1): the AI looks at one photo and offers up
 // to three candidate dishes, the ingredients it likely contains, and at most three questions
 // that would tell the candidates apart. Only real doubts are asked. Suggestions only: the
 // user chooses, and the result goes into the normal import review. Shared with the Edge

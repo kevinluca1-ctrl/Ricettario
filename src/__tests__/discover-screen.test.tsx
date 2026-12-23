@@ -32,6 +32,7 @@ jest.mock('expo-router', () => ({
   useNavigation: () => ({ dispatch: jest.fn() }),
   usePreventRemove: jest.fn(),
   useLocalSearchParams: () => mockParams,
+  Tabs: { Screen: () => null },
   Stack: { Screen: () => null },
 }));
 jest.mock('@/features/account/useAccount', () => ({

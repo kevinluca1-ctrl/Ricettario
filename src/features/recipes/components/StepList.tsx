@@ -6,13 +6,23 @@ import { useTranslation } from 'react-i18next';
 import type { RecipeStepWithPhotos } from '@/db/repositories/steps';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { resolvePhotoUri } from '@/lib/photoFiles';
+import { isWide } from '@/lib/photoSize';
 import { radius, spacing } from '@/theme';
 import { Chip } from '@/ui';
 import { formatNumber } from '../format';
+import type { Mentions } from '../mentions';
 import { useRecipeFormat } from '../useRecipeFormat';
+import { StepText } from './StepText';
 
 /** Steps on the recipe card. Step photos stay one tap away (a chip opens them). */
-export function StepList({ steps }: { steps: RecipeStepWithPhotos[] }) {
+export function StepList({
+  steps,
+  mentions = null,
+}: {
+  steps: RecipeStepWithPhotos[];
+  /** Ingredients to mark in the text. */
+  mentions?: Mentions | null;
+}) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, formatMinutes } = useRecipeFormat();
@@ -28,7 +38,7 @@ export function StepList({ steps }: { steps: RecipeStepWithPhotos[] }) {
             </Text>
           </View>
           <View style={styles.body}>
-            <Text variant="bodyLarge">{step.text}</Text>
+            <StepText mentions={mentions}>{step.text}</StepText>
             {step.temperatureC !== null || step.durationSec !== null || step.photos.length > 0 ? (
               <View style={styles.chips}>
                 {step.temperatureC !== null ? (
@@ -60,6 +70,7 @@ export function StepList({ steps }: { steps: RecipeStepWithPhotos[] }) {
         photos={(viewing?.photos ?? []).map((photo) => ({
           key: photo.id,
           uri: resolvePhotoUri(photo.uriLocal),
+          wide: isWide(photo),
         }))}
         index={viewing ? 0 : null}
         onClose={() => setViewing(null)}

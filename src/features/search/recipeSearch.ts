@@ -1,13 +1,13 @@
 // Ranks recipes for what the user typed. Every typed word has to be found somewhere in the
 // recipe; where it is found decides the score: a title beats an ingredient, which beats a
 // word in the method. Pure: the documents come from the database (db/repositories/search.ts).
-import { bestMatch, fold, wordsOf } from './text';
+import { bestMatch, fold, rememberingMatcher, wordsOf, type Matcher } from './text';
 
 /** The searchable text of one recipe, by place. Names of terms are in every language. */
 export type RecipeText = {
   id: string;
-  title: string;
-  localName: string;
+  /** Every name of the dish: as written, local, and in other languages. */
+  titles: readonly string[];
   /** Ingredient lines as written, plus the library names of the linked ingredients. */
   ingredients: readonly string[];
   /** Cuisine, course, tags, themes and origin places, in all languages. */
@@ -16,11 +16,10 @@ export type RecipeText = {
   steps: string;
 };
 
-type Field = 'title' | 'local' | 'ingredients' | 'labels' | 'notes' | 'steps';
+type Field = 'title' | 'ingredients' | 'labels' | 'notes' | 'steps';
 
 const WEIGHT: Record<Field, number> = {
   title: 10,
-  local: 8,
   ingredients: 6,
   labels: 5,
   notes: 2,
@@ -30,17 +29,16 @@ const WEIGHT: Record<Field, number> = {
 /** A recipe prepared once, so typing does not fold its text again on every key. */
 export type RecipeDoc = {
   id: string;
-  title: string;
+  titles: readonly string[];
   fields: Record<Field, readonly string[]>;
 };
 
 export function buildRecipeDoc(text: RecipeText): RecipeDoc {
   return {
     id: text.id,
-    title: fold(text.title),
+    titles: text.titles.map(fold),
     fields: {
-      title: wordsOf(text.title),
-      local: wordsOf(text.localName),
+      title: wordsOf(text.titles.join(' ')),
       ingredients: wordsOf(text.ingredients.join(' ')),
       labels: wordsOf(text.labels.join(' ')),
       notes: wordsOf(text.notes),
@@ -52,21 +50,27 @@ export function buildRecipeDoc(text: RecipeText): RecipeDoc {
 const FIELDS = Object.keys(WEIGHT) as Field[];
 
 /** The score of one recipe, 0 when a typed word is nowhere in it. */
-export function scoreRecipe(doc: RecipeDoc, queryWords: readonly string[]): number {
+export function scoreRecipe(
+  doc: RecipeDoc,
+  queryWords: readonly string[],
+  match?: Matcher,
+): number {
   if (queryWords.length === 0) return 0;
   let total = 0;
   for (const word of queryWords) {
     let best = 0;
     for (const field of FIELDS) {
-      const score = WEIGHT[field] * bestMatch(word, doc.fields[field]);
+      // Fields come heaviest first: a lighter one cannot beat what is already found.
+      if (WEIGHT[field] <= best) break;
+      const score = WEIGHT[field] * bestMatch(word, doc.fields[field], match);
       if (score > best) best = score;
     }
     if (best === 0) return 0;
     total += best;
   }
   const phrase = queryWords.join(' ');
-  if (doc.title.startsWith(phrase)) total += 10;
-  else if (doc.title.includes(phrase)) total += 5;
+  if (doc.titles.some((title) => title.startsWith(phrase))) total += 10;
+  else if (doc.titles.some((title) => title.includes(phrase))) total += 5;
   return total;
 }
 
@@ -74,8 +78,9 @@ export function scoreRecipe(doc: RecipeDoc, queryWords: readonly string[]): numb
 export function rankRecipes(docs: readonly RecipeDoc[], query: string): string[] {
   const words = wordsOf(query);
   if (words.length === 0) return docs.map((doc) => doc.id);
+  const match = rememberingMatcher();
   return docs
-    .map((doc, order) => ({ id: doc.id, order, score: scoreRecipe(doc, words) }))
+    .map((doc, order) => ({ id: doc.id, order, score: scoreRecipe(doc, words, match) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .map((entry) => entry.id);

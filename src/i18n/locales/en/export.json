@@ -26,7 +26,8 @@
     "shoppingTitle": "Shopping list",
     "minutes": "{{count}} min",
     "goodToKnow": "Good to know",
-    "sharedBy": "Shared by {{name}}"
+    "sharedBy": "Shared by {{name}}",
+    "spice": "Spice {{level}} of 5 ({{name}})"
   },
   "pdf": {
     "theme": {
@@ -75,6 +76,20 @@
     "title_other": "Share {{count}} recipes",
     "fileName_one": "Recipe",
     "fileName_other": "{{count}} recipes",
-    "fileHint": "One file, each recipe on its own page."
+    "fileHint": "One file, each recipe on its own page.",
+    "withoutPhotos": "With more than {{count}} recipes, photos are left out.",
+    "tooLong": "The text is too long to share. Use PDF or Word, or pick fewer recipes."
+  },
+  "preview": {
+    "title": "Preview",
+    "open": "Show the preview large",
+    "close": "Close the preview",
+    "larger": "Larger",
+    "smaller": "Full width",
+    "pages_one": "About {{count}} page.",
+    "pages_other": "About {{count}} pages.",
+    "hint": "This is roughly how the file will look; small differences are possible.",
+    "textHint": "This is roughly how the message will look in a chat.",
+    "first": "Preview: 1st recipe"
   }
 }

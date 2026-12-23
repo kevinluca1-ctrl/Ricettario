@@ -1,6 +1,6 @@
 # Ingredient identity is a spelling pointing at an ingredient
 
-Status: Accepted, built in part. Date: 2026-12-21 (from the Norish review, Phase 5).
+Status: Accepted, built in part. Date: 2026-12-21 (Phase 5).
 
 ## Context
 

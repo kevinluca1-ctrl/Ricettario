@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { PaperProvider } from 'react-native-paper';
 
@@ -8,6 +8,7 @@ import WelcomeScreen from '../../app/welcome';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { createRecipe } from '@/db/repositories/recipes';
 import { createTestDb } from '@/db/testing/testDb';
+import { resetGuide, useGuide } from '@/features/guide/store';
 import { TOUR_STEPS } from '@/features/welcome/tour';
 import { WelcomeGate } from '@/features/welcome/WelcomeGate';
 import { initI18n } from '@/i18n';
@@ -84,11 +85,11 @@ describe('welcome gate', () => {
 });
 
 describe('welcome screen', () => {
-  it('shows the logo and leads into the tour or straight into the app', async () => {
+  it('shows the logo and starts the guide or goes straight into the app', async () => {
     const view = await show(<WelcomeScreen />);
     expect(screen.getByTestId('wordmark').props.accessibilityLabel).toBe('Ricettario');
-    await fireEvent.press(screen.getByTestId('welcome-tour'));
-    expect(mockRouter.replace).toHaveBeenCalledWith('/tour');
+    await fireEvent.press(screen.getByTestId('welcome-guide'));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByTestId('welcome-skip'));
     expect(mockRouter.back).toHaveBeenCalled();
     expect(await AsyncStorage.getItem(SETTING_KEYS.welcomeSeen)).toBeNull();
@@ -96,6 +97,9 @@ describe('welcome screen', () => {
     await waitFor(async () =>
       expect(await AsyncStorage.getItem(SETTING_KEYS.welcomeSeen)).toBe('true'),
     );
+    const guide = await renderHook(() => useGuide());
+    expect(guide.result.current.chapter).toBe('recipe');
+    resetGuide();
   });
 });
 

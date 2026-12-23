@@ -1,5 +1,5 @@
 // GENERATED from src/features/import/ai/variant.ts by scripts/sync-functions.mjs. Do not edit here.
-// "Diet variant" (docs/PLAN.md 6.9): the AI proposes which ingredient lines to replace or
+// "Diet variant" (docs/PLAN.md 6.8): the AI proposes which ingredient lines to replace or
 // remove so a recipe fits a diet. It never says whether the result fits: the app recomputes
 // nutrition and diet compliance itself (features/diets/dietVariant.ts). Shared with the
 // Edge Function (zod and relative imports only).

@@ -1,9 +1,11 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Divider, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { MissingPage } from '@/components/MissingPage';
+import { SignInHint } from '@/features/import/components/SignInHint';
 import { useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
 import {
   getRecipeFamily,
@@ -12,17 +14,18 @@ import {
   saveRecipeFamily,
 } from '@/db/repositories/families';
 import { listPlaces } from '@/db/repositories/atlas';
-import { getRecipe } from '@/db/repositories/recipes';
+import { getRecipe, titlesOf } from '@/db/repositories/recipes';
 import { useAccount } from '@/features/account/useAccount';
 import { suggestFamilyWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { FamilySuggestion } from '@/features/import/ai/family';
 import { matchPlace } from '@/features/import/mapDraft';
+import { useTitleChoice } from '@/features/titles/useTitles';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Card, Chip } from '@/ui';
 
 /**
- * Dish family (docs/PLAN.md 6.4): see the family of this recipe, ask the AI for one, or
+ * Dish family (docs/PLAN.md 6.9): see the family of this recipe, ask the AI for one, or
  * join a family the archive already has. The AI's answer is a draft shown for review;
  * nothing is saved before the user taps Save.
  */
@@ -44,10 +47,22 @@ export default function FamilyScreen() {
       [familyId, id],
     ),
   );
+  const choice = useTitleChoice();
+  const titles = useDbQuery(
+    useCallback(
+      (d) =>
+        titlesOf(
+          d,
+          relatives.map((row) => row.id),
+          choice,
+        ),
+      [relatives, choice],
+    ),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [draft, setDraft] = useState<FamilySuggestion | null>(null);
-  if (!detail) return null;
+  if (!detail) return <MissingPage kind="recipe" />;
   const muted = { color: theme.colors.onSurfaceVariant };
 
   const ask = async () => {
@@ -123,7 +138,6 @@ export default function FamilyScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: t('family.title') }} />
       <Text variant="bodyMedium" style={muted}>
         {t('family.body')}
       </Text>
@@ -169,7 +183,7 @@ export default function FamilyScreen() {
                     }
                     testID={`family-recipe-${recipe.id}`}
                   >
-                    {recipe.title}
+                    {titles.get(recipe.id)?.title ?? recipe.title}
                   </Chip>
                 ))}
               </View>
@@ -182,11 +196,7 @@ export default function FamilyScreen() {
         </Text>
       )}
 
-      {email === null ? (
-        <HelperText type="info" testID="family-sign-in">
-          {t('import.errors.ai_sign_in')}
-        </HelperText>
-      ) : null}
+      {email === null ? <SignInHint testID="family-sign-in" /> : null}
       <Button
         mode="contained"
         icon="creation-outline"
@@ -262,7 +272,6 @@ export default function FamilyScreen() {
           </View>
         </View>
       ) : null}
-      <Button onPress={() => router.back()}>{t('family.back')}</Button>
     </ScrollView>
   );
 }

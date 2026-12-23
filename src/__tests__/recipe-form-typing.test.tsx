@@ -32,6 +32,7 @@ it('keeps each text field mounted while typing, so the keyboard stays open', asy
     </LanguageProvider>,
   );
 
+  await act(async () => fireEvent.press(screen.getByTestId('form-more')));
   for (const testID of ['field-title', 'field-description', 'field-notes']) {
     const field = screen.getByTestId(testID);
     let text = '';

@@ -1,13 +1,16 @@
 // What the search bar finds besides recipes: settings, actions and library entries
 // (ingredients, places, themes). Each result says where it leads; the screen carries it out.
 // Pure. The words people may type are in all three languages, whatever the UI language is.
+import { settingsHref, type SettingsHref } from '@/features/settings/sections';
+
 import { scoreFields, wordsOf } from './text';
 
 export type AppTarget =
   | {
       type: 'route';
       href:
-        | '/(tabs)/settings'
+        | SettingsHref
+        | '/guide'
         | '/(tabs)/pantry'
         | '/(tabs)/discover'
         | '/discover/arrange'
@@ -43,14 +46,12 @@ export type AppEntryDef = {
   keywords: readonly string[];
 };
 
-const SETTINGS = '/(tabs)/settings' as const;
-
 export const APP_ENTRIES: readonly AppEntryDef[] = [
   {
     id: 'language',
     kind: 'setting',
     icon: 'translate',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('display') },
     keywords: [
       'sprache',
       'language',
@@ -66,7 +67,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'units',
     kind: 'setting',
     icon: 'scale-balance',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('display') },
     keywords: [
       'einheiten',
       'units',
@@ -88,14 +89,14 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'wwPoints',
     kind: 'setting',
     icon: 'numeric',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('display') },
     keywords: ['ww', 'points', 'punkte', 'punti', 'weight watchers', 'smartpoints', 'diat', 'diet'],
   },
   {
     id: 'onlineSuggestions',
     kind: 'setting',
     icon: 'web',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('online') },
     keywords: [
       'online',
       'wikidata',
@@ -111,7 +112,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'aiOnImport',
     kind: 'setting',
     icon: 'creation-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('online') },
     keywords: [
       'ki',
       'ai',
@@ -128,7 +129,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'account',
     kind: 'setting',
     icon: 'account-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('online') },
     keywords: [
       'konto',
       'account',
@@ -149,7 +150,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'backup',
     kind: 'setting',
     icon: 'backup-restore',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('data') },
     keywords: [
       'sicherung',
       'backup',
@@ -174,7 +175,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'photoHealth',
     kind: 'setting',
     icon: 'image-sync-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('data') },
     keywords: [
       'fotos',
       'photos',
@@ -193,7 +194,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'about',
     kind: 'setting',
     icon: 'information-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('about') },
     keywords: [
       'version',
       'info',
@@ -203,10 +204,28 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
       'lizenzen',
       'licenses',
       'licenze',
-      'hilfe',
-      'help',
-      'aiuto',
     ],
+  },
+  {
+    id: 'titleFirst',
+    kind: 'setting',
+    icon: 'format-title',
+    target: { type: 'route', href: settingsHref('display') },
+    keywords: ['titel', 'title', 'titolo', 'originalname', 'original', 'originale', 'ubersetzung'],
+  },
+  {
+    id: 'ingredientPills',
+    kind: 'setting',
+    icon: 'carrot',
+    target: { type: 'route', href: settingsHref('display') },
+    keywords: ['markieren', 'hervorheben', 'highlight', 'pills', 'evidenzia', 'schritte', 'steps'],
+  },
+  {
+    id: 'guide',
+    kind: 'setting',
+    icon: 'school-outline',
+    target: { type: 'route', href: '/guide' },
+    keywords: ['hilfe', 'help', 'aiuto', 'anleitung', 'tutorial', 'guide', 'guida', 'lernen'],
   },
   {
     id: 'tour',
@@ -288,7 +307,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'dietProfile',
     kind: 'setting',
     icon: 'food-apple-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('food') },
     keywords: [
       'ernahrung',
       'diat',
@@ -347,7 +366,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     id: 'speechService',
     kind: 'setting',
     icon: 'microphone-outline',
-    target: { type: 'route', href: SETTINGS },
+    target: { type: 'route', href: settingsHref('online') },
     keywords: ['sprache', 'speech', 'voce', 'mikrofon', 'microphone', 'microfono', 'datenschutz'],
   },
   {

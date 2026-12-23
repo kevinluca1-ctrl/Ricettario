@@ -1,5 +1,6 @@
 import type {
   Difficulty,
+  SpiceLevel,
   IngredientAlternative,
   RecipeAppliance,
   ScalingRule,
@@ -59,6 +60,7 @@ export type RecipeFormValues = {
   course: string;
   tags: string[];
   difficulty: Difficulty | null;
+  spiceLevel: SpiceLevel | null;
   prepMin: string;
   cookMin: string;
   restMin: string;
@@ -112,6 +114,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       course: '',
       tags: [],
       difficulty: null,
+      spiceLevel: null,
       prepMin: '',
       cookMin: '',
       restMin: '',
@@ -160,6 +163,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     course: input.course ?? '',
     tags: input.tags,
     difficulty: input.difficulty,
+    spiceLevel: input.spiceLevel,
     prepMin: num(input.prepMin),
     cookMin: num(input.cookMin),
     restMin: num(input.restMin),
@@ -252,6 +256,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     course: values.course,
     tags: values.tags,
     difficulty: values.difficulty,
+    spiceLevel: values.spiceLevel,
     prepMin,
     cookMin,
     restMin,

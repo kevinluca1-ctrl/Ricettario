@@ -14,6 +14,7 @@ import {
   toRecipeInput,
   updateRecipe,
 } from '../repositories/recipes';
+import { createVariant } from '../repositories/variants';
 import { photos, recipeIngredients, recipes, recipeSteps } from '../schema/tables';
 import { runSeed } from '../seed';
 import { withoutStepIds } from '../testing/recipeInput';
@@ -304,6 +305,7 @@ describe('recipes repository', () => {
         tags: ['baking', 'classic', 'handmade', 'quick'],
         cuisines: ['German', 'Italian', 'Sardinian'],
         courses: ['Dessert', 'Primo'],
+        spiceLevels: [],
         themeIds: expect.arrayContaining(['christmas', 'cucina_povera']),
       });
     });
@@ -316,5 +318,31 @@ describe('recipes repository', () => {
       expect([...picks].sort()).toEqual([culurgionesId, stollenId].sort());
       expect(pickRandomRecipeId(db, { cuisine: 'Japanese' })).toBeNull();
     });
+  });
+});
+
+describe('spice level', () => {
+  it('is optional, travels to a variant, can be filtered and taken away again', async () => {
+    const db = await createTestDb();
+    runSeed(db);
+    const plain = createRecipe(db, { title: 'Porridge' });
+    const hot = createRecipe(db, { title: 'Vindaloo', spiceLevel: 5 });
+    createRecipe(db, { title: 'Goulash', spiceLevel: 2 });
+    expect(getRecipe(db, plain)?.recipe.spiceLevel).toBeNull();
+    const variant = createVariant(db, hot, {
+      variantType: 'personal',
+      title: 'Vindaloo at home',
+      variantSummary: null,
+    });
+    expect(getRecipe(db, variant)?.recipe.spiceLevel).toBe(5);
+    expect(listRecipeFacets(db).spiceLevels).toEqual([2, 5]);
+    expect(listRecipes(db, { spiceLevel: 5 }).map((row) => row.id)).toEqual([hot, variant]);
+    updateRecipe(db, hot, { title: 'Vindaloo', spiceLevel: null });
+    expect(getRecipe(db, hot)?.recipe.spiceLevel).toBeNull();
+  });
+
+  it.each([0, 6, 2.5])('refuses %s', async (level) => {
+    const db = await createTestDb();
+    expect(() => createRecipe(db, { title: 'X', spiceLevel: level as 1 })).toThrow();
   });
 });

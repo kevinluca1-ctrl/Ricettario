@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
-import type { RowProps } from '@/ui';
+import { Overline, type RowProps } from '@/ui';
 import type { OverviewEntry } from '../groupVariants';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
@@ -19,17 +19,21 @@ type Props = {
   row: Pick<RowProps, 'onPress'> & Partial<RowProps>;
   /** While selecting: whether this one is selected. */
   marked?: boolean;
+  /** Shows the original and its variants; without it the pill is only a label. */
+  onVariants?: () => void;
 };
 
-export function RecipeCard({ entry, row, marked }: Props) {
+export function RecipeCard({ entry, row, marked, onVariants }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { formatMinutes } = useRecipeFormat();
-  const { label } = useTerms();
+  const { shortLabel } = useTerms();
   const { recipe } = entry;
 
   const totalMin = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0) + (recipe.restMin ?? 0);
-  const facts = [recipe.cuisine && label(recipe.cuisine), recipe.course && label(recipe.course)]
+  const facts = [recipe.cuisine, recipe.course]
+    .map((id) => id && shortLabel(id))
+
     .filter(Boolean)
     .join(' · ');
   const pill =
@@ -41,14 +45,24 @@ export function RecipeCard({ entry, row, marked }: Props) {
           ? t('list.variant')
           : null;
 
-  return (
+  const pillContent = (
+    <>
+      <Icon source="source-branch" size={12} color={palette.white} />
+      <Text variant="labelSmall" style={styles.badgeText} numberOfLines={1}>
+        {pill}
+      </Text>
+    </>
+  );
+  // While selecting, a tap anywhere on the card selects it.
+  const opensVariants = onVariants && marked === undefined && !entry.isLoneVariant;
+
+  const card = (
     <Pressable
       {...row}
       testID={`recipe-${recipe.id}`}
-      style={styles.pressable}
       accessibilityRole={marked === undefined ? 'button' : 'checkbox'}
       accessibilityState={marked === undefined ? {} : { checked: marked }}
-      accessibilityLabel={[recipe.title, pill].filter(Boolean).join(', ')}
+      accessibilityLabel={[recipe.title, recipe.otherTitle, pill].filter(Boolean).join(', ')}
     >
       <View>
         <View style={[styles.photo, { backgroundColor: theme.colors.surfaceVariant }]}>
@@ -74,11 +88,14 @@ export function RecipeCard({ entry, row, marked }: Props) {
             />
           ) : (
             <View style={[styles.placeholder, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon
-                source="silverware-fork-knife"
-                size={32}
-                color={theme.colors.onPrimaryContainer}
-              />
+              {/* While selecting, the tick is in the same place. */}
+              {marked === undefined ? (
+                <Icon
+                  source="silverware-fork-knife"
+                  size={32}
+                  color={theme.colors.onPrimaryContainer}
+                />
+              ) : null}
             </View>
           )}
           {marked !== undefined ? (
@@ -105,12 +122,9 @@ export function RecipeCard({ entry, row, marked }: Props) {
               <Icon source="star" size={16} color={palette.amberLight} />
             </View>
           ) : null}
-          {pill ? (
+          {pill && !opensVariants ? (
             <View style={[styles.badge, styles.topLeft]} testID={`variant-pill-${recipe.id}`}>
-              <Icon source="source-branch" size={12} color={palette.white} />
-              <Text variant="labelSmall" style={styles.badgeText} numberOfLines={1}>
-                {pill}
-              </Text>
+              {pillContent}
             </View>
           ) : null}
           {totalMin > 0 ? (
@@ -123,6 +137,7 @@ export function RecipeCard({ entry, row, marked }: Props) {
           ) : null}
         </View>
         <View style={styles.body}>
+          {recipe.otherTitle ? <Overline numberOfLines={1}>{recipe.otherTitle}</Overline> : null}
           <Text variant="titleSmall" numberOfLines={2}>
             {recipe.title}
           </Text>
@@ -139,6 +154,27 @@ export function RecipeCard({ entry, row, marked }: Props) {
       </View>
     </Pressable>
   );
+
+  return (
+    <View style={styles.pressable}>
+      {card}
+      {/* Beside the card, not in it: a button inside a button is lost to screen readers. */}
+      {pill && opensVariants ? (
+        <Pressable
+          onPress={onVariants}
+          onLongPress={row.onLongPress}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={`${recipe.title}, ${pill}`}
+          style={[styles.badge, styles.topLeft]}
+          testID={`variant-pill-${recipe.id}`}
+        >
+          {pillContent}
+          <Icon source="chevron-down" size={14} color={palette.white} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -146,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   marked: { backgroundColor: 'rgba(0, 0, 0, 0.5)' },
   pressable: { flex: 1, margin: spacing.xs },

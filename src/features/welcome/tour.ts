@@ -46,14 +46,14 @@ export const TOUR_STEPS = [
     icon: 'leaf',
     photo: 'bowl',
     points: ['chart-donut', 'food-apple-outline', 'alert-circle-outline'],
-    open: '/settings',
+    open: '/settings/food',
   },
   {
     key: 'ai',
     icon: 'creation-outline',
     photo: 'curry',
     points: ['auto-fix', 'source-branch', 'image-multiple-outline'],
-    open: '/settings',
+    open: '/settings/online',
   },
   {
     key: 'languages',
@@ -94,6 +94,6 @@ export const TOUR_STEPS = [
     icon: 'shield-check-outline',
     photo: 'soup',
     points: ['cellphone', 'cloud-upload-outline', 'lock-outline'],
-    open: '/settings',
+    open: '/settings/data',
   },
 ] as const satisfies readonly TourStep[];
