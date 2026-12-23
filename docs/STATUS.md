@@ -19,18 +19,20 @@ Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks
   Still open: the rest of checks 133 to 137.
 - GitHub's machines differ a lot in speed. A test may take 20 seconds (`testTimeout` in `package.json`), because
   one ran past the usual 5 on a slow machine although nothing was wrong. The release build runs the same tests.
-- **There is no release yet.** The tag `v1.0.0` on GitHub was set too early, on the old `main`; it built nothing
-  and must be removed before the real release. docs/RELEASING.md has the steps. The workflow has never run: it needs the
-  secret `EXPO_TOKEN`. Until then the app finds no new version, which is right.
+- **Version 1.0.0 is built and waits as a draft release on GitHub, not published** (2026-12-23, internal version
+  3, from `55d5123`). It installed over the development build on the owner's phone and kept everything (check
+  119). The tag `v1.0.0` was set too early once and moved before anything was built. Until the draft is
+  published, the app finds no new version, which is right.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
-- The app runs on the owner's Android phone as a development build (`app.ricettario`).
+- The owner's Android phone runs the release 1.0.0. It does not load from Metro. To try changes there again, make a
+  new development build (docs/RELEASING.md, Rules that keep updates working).
 - Way of working: one branch from `main` per topic, pull request, green CI, phone check for visible
   changes, merge.
 
 ## What is open
 
-1. **Phone checks 88 to 137** in docs/AUDIT.md (shared files, Phases 16 to 18). They were only
+1. **Phone checks 88 to 137 except 119** in docs/AUDIT.md (shared files, Phases 16 to 18). They were only
    looked at in the browser, and the AI chapters of the guide only up to signing in. The browser has no
    files, so **backup, restore and the installer have only been tested with stand-ins** (checks 118 to 124).
 2. Before the first public release, the owner decides: a licence for the repository; a legal notice

@@ -8,7 +8,8 @@ the language of the test phone.
 
 | Checks                  | State                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 137               | **Open.** Start with 118 to 124                                                     |
+| 88 to 118, 120 to 137   | **Open.** Start with 120 to 123                                                     |
+| 119                     | Passed (1.0.0 over the development build, 2026-12-23)                               |
 | 63 to 87                | Passed                                                                              |
 | 1, 2, 12, 30            | Passed                                                                              |
 | the others from 3 to 62 | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
