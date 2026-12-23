@@ -12,9 +12,9 @@ Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks
   are on the branch `phase16/easier-to-use`**, pull request 5. They need a new APK (`expo-intent-launcher` and the
   permission to install), no function deploy and no SQL; migrations 0023 and 0024 run by themselves.
 - **Phase 18, step 1 (who may use the AI, ADR-0033)** is on the branch `phase18/ai-access`, which builds on Phase
-  17 and belongs into the first release. It needs, in this order: the SQL file `20261223000000_ai_access.sql`,
-  the owner's own row, a function deploy, a new APK (docs/SUPABASE.md, steps 3, 4 and 6). The SQL has never
-  run: it was only read, because there is no database on the computer to try it on.
+  17 and belongs into the first release. The SQL file `20261223000000_ai_access.sql` has run, the owner's account
+  is approved and the function is deployed (version 22, 2026-12-23). The app on the phone reads its own access.
+  Still open: a first real AI call through the new function (check 133) and a new APK.
 - **There is no release yet.** The tag `v1.0.0` on GitHub was set too early, on the old `main`; it built nothing
   and must be removed before the real release. docs/RELEASING.md has the steps. The workflow has never run: it needs the
   secret `EXPO_TOKEN`. Until then the app finds no new version, which is right.

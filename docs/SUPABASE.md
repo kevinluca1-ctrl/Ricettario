@@ -34,7 +34,10 @@ minutes. Everything else in the app works without it and without an account (dec
    needs your approval (step 4).
 4. Authentication, Emails, Templates: paste the two templates from `docs/email-templates/` (**Magic Link** and
    **Confirm signup**). They show a one-time code, which is typed into the app under Settings, Account.
-5. The built-in mailer sends only a few emails an hour. For more people, add an SMTP service of your own.
+5. The built-in mailer sends only a few emails an hour, and only to members of the project's Supabase team.
+   For anybody else, add an SMTP service of your own (Authentication, Emails, SMTP Settings). Without it the
+   app may say that signing in is not possible for the address. Do not add people to the team for this: it
+   would open the project itself to them.
 
 ### 3. Tables
 
@@ -53,7 +56,8 @@ function answers 503 and calls no AI, so nothing is spent uncounted; the app the
 
 Only accounts with a row in `ai_access` (ADR-0033). They have no hourly or daily limit. To add somebody:
 
-1. The person signs in once in the app (Settings, Account and AI).
+1. The person signs in once in the app (Settings, Account and AI), or you add the account in the dashboard
+   (Authentication, Users, Add user).
 2. In the SQL Editor, with their address in place of the example:
 
    ```sql
