@@ -7,7 +7,9 @@ so does Obtainium. Why it is done this way: ADR-0031.
 
 1. **Let GitHub build with your Expo account.** Create an access token at
    <https://expo.dev/settings/access-tokens> and save it in the repository under Settings, Secrets and
-   variables, Actions, as `EXPO_TOKEN`. It goes only there: not into a file, a chat or an issue.
+   variables, Actions, as `EXPO_TOKEN`. It goes only there: not into a file, a chat or an issue. Limit its
+   access to the account that owns the project, with the role Developer: Expo lets this role make builds and
+   manage signing keys. To take the token back, delete it on the same page.
 
 2. **Save the signing key.** It lives at Expo. Whoever loses it can never update an installed app again,
    so keep a copy in a safe place:

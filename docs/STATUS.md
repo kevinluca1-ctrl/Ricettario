@@ -8,16 +8,17 @@ Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks
 
 ## Where we are
 
-- Everything up to Phase 14 is merged into `main`. **Phase 16 (easier to use) and Phase 17 (first release)
-  are on the branch `phase16/easier-to-use`**, pull request 5. They need a new APK (`expo-intent-launcher` and the
-  permission to install), no function deploy and no SQL; migrations 0023 and 0024 run by themselves.
-- **Phase 18, step 1 (who may use the AI, ADR-0033)** is on the branch `phase18/ai-access`, which builds on Phase
-  17 and belongs into the first release. The SQL file `20261223000000_ai_access.sql` has run, the owner's account
-  is approved and the function is deployed (version 22, 2026-12-23). The app on the phone reads its own access.
+- Everything built so far is merged into `main`: up to Phase 14, **Phase 16 (easier to use), Phase 17 (first
+  release)** and **Phase 18, step 1 (who may use the AI, ADR-0033)**. Phases 16 to 18 need a new APK
+  (`expo-intent-launcher` and the permission to install); migrations 0023 and 0024 run by themselves.
+- For Phase 18 the SQL file `20261223000000_ai_access.sql` has run, the owner's account is approved and the
+  function is deployed (2026-12-23). The app on the phone reads its own access.
   Reading a receipt through the new function worked. One attempt before it lost its connection while the AI was
   reading and never finished on the server; the cause is not known, the next one worked. If it comes back: the
   receipt page says "no connection" for every error, also for one after the answer (`app/pantry/receipt.tsx`).
-  Still open: the rest of checks 133 to 137 and a new APK.
+  Still open: the rest of checks 133 to 137.
+- GitHub's machines differ a lot in speed. A test may take 20 seconds (`testTimeout` in `package.json`), because
+  one ran past the usual 5 on a slow machine although nothing was wrong. The release build runs the same tests.
 - **There is no release yet.** The tag `v1.0.0` on GitHub was set too early, on the old `main`; it built nothing
   and must be removed before the real release. docs/RELEASING.md has the steps. The workflow has never run: it needs the
   secret `EXPO_TOKEN`. Until then the app finds no new version, which is right.
