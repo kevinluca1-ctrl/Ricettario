@@ -6,8 +6,12 @@ const ROOT = join(__dirname, '..', '..');
 const { expo } = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')) as {
   expo: { version: string; android: { package: string } };
 };
-const check = (tag: string) =>
-  spawnSync(process.execPath, ['scripts/release-check.mjs', tag], { cwd: ROOT, encoding: 'utf8' });
+const check = (tag: string, legalPage = 'https://example.com/') =>
+  spawnSync(process.execPath, ['scripts/release-check.mjs', tag], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, EXPO_PUBLIC_LEGAL_URL: legalPage },
+  });
 
 it('has one version everywhere, and says what is new in it', () => {
   const result = check(`v${expo.version}`);
@@ -24,6 +28,15 @@ it('stops a tag that does not fit', () => {
   expect(other.stderr).toContain('CHANGELOG.md has no text under "## 99.0.0".');
   expect(check('v1.0-beta').stderr).toContain('not of the form');
 });
+
+it.each(['', 'http://example.com/', 'example.com', 'https://example.com/#de'])(
+  'builds no release without a page that says who is responsible (%p)',
+  (page) => {
+    const result = check(`v${expo.version}`, page);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('EXPO_PUBLIC_LEGAL_URL');
+  },
+);
 
 it('keeps the name that updates depend on', () => {
   expect(expo.android.package).toBe('app.ricettario');

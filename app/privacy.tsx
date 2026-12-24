@@ -2,8 +2,10 @@ import { ScrollView, StyleSheet } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { LegalRow } from '@/features/settings/LegalRow';
+import { legalUrl } from '@/lib/project';
 import { spacing } from '@/theme';
-import { CardGroup } from '@/ui';
+import { Card, CardGroup } from '@/ui';
 
 /** In this order: what stays here first, then every service that is asked, and what it gets. */
 const PARTS = [
@@ -15,11 +17,12 @@ const PARTS = [
   'updates',
   'crash',
   'control',
+  'rights',
 ] as const;
 
 /** What stays on the phone, what leaves it and when. Keep in step with docs/PRIVACY.md. */
 export default function PrivacyScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -31,6 +34,11 @@ export default function PrivacyScreen() {
           </Text>
         </CardGroup>
       ))}
+      {legalUrl(i18n.language) ? (
+        <Card>
+          <LegalRow />
+        </Card>
+      ) : null}
     </ScrollView>
   );
 }

@@ -4,6 +4,7 @@ import { Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { ProfileCard } from '@/features/profile/ProfileCard';
+import { LegalRow } from '@/features/settings/LegalRow';
 import { SETTINGS_SECTIONS, settingsHref } from '@/features/settings/sections';
 import { spacing } from '@/theme';
 import { Card, CardGroup, ListRow, Wordmark } from '@/ui';
@@ -60,6 +61,7 @@ export default function SettingsScreen() {
           onPress={() => router.push('/privacy')}
           testID="settings-privacy"
         />
+        <LegalRow divider />
         <ListRow
           divider
           icon="information-outline"
