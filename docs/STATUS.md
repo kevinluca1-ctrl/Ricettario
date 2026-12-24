@@ -4,7 +4,7 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks open)
+Last updated: 2026-12-24 (1.0.0 is a draft release, phone checks running)
 
 ## Where we are
 
@@ -32,10 +32,10 @@ Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks
 
 ## What is open
 
-1. **Phone checks 88 to 118, 122 and 124 to 137** in docs/AUDIT.md (shared files, Phases 16 to 18). Most were
-   only looked at in the browser, and the AI chapters of the guide only up to signing in. Updating over the old
-   app, backup and restore work on the phone (119, 120, 121, 123). **Not yet tried there: the automatic backup
-   (122) and installing a new version from inside the app (124).**
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 137). With 1.0.0 on the
+   phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
+   gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
+   inside the app (124).**
 2. Before the first public release, the owner decides: a licence for the repository; a legal notice
    and a contact for the privacy page.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the

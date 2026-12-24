@@ -4,15 +4,16 @@ What only a real phone can show. Everything else is covered by the automatic che
 change, because other documents and the code point to them. Settings and buttons are partly named in German,
 the language of the test phone.
 
-## State on 2026-12-23
+## State on 2026-12-24
 
-| Checks                     | State                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 118, 122, 124 to 137 | **Open.** 122 takes a day, 124 needs a second release                               |
-| 119, 120, 121, 123         | Passed with 1.0.0: update over the old app, backup, restore, damaged file           |
-| 63 to 87                   | Passed                                                                              |
-| 1, 2, 12, 30               | Passed                                                                              |
-| the others from 3 to 62    | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
+| Checks                                                                 | State                                                                                        |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 137 | **Open.** 122 takes a day, 124 needs a second release                                        |
+| 119, 120, 121, 123                                                     | Passed with 1.0.0: update over the old app, backup, restore, damaged file                    |
+| 88, 110, 115, 126, 129, 130, 131                                       | Passed with 1.0.0: file name, guide, overwrite with AI, offline, large text, dark mode, back |
+| 63 to 87                                                               | Passed                                                                                       |
+| 1, 2, 12, 30                                                           | Passed                                                                                       |
+| the others from 3 to 62                                                | Not confirmed one by one. The features are in use, and the bugs reported were fixed          |
 
 ## Before testing
 
