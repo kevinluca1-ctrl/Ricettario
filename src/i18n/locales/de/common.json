@@ -51,7 +51,9 @@
       "report": "Problem oder Idee melden",
       "reportDescription": "Auf GitHub, öffentlich und mit eigenem Konto dort",
       "source": "Quellcode",
-      "sourceDescription": "So ist die App gebaut"
+      "sourceDescription": "So ist die App gebaut",
+      "legal": "Impressum und Kontakt",
+      "legalDescription": "Wer hinter der App steht, als Webseite"
     },
     "display": {
       "title": "Anzeige",
@@ -72,7 +74,7 @@
     },
     "account": {
       "title": "Konto (optional)",
-      "description": "Nur nötig für TheMealDB und für die KI, die im Moment nur für eingeladene Konten offen ist. Alles andere funktioniert ohne Konto. Wir schicken dir einen Link per E-Mail, kein Passwort. Eine neue Adresse bekommt automatisch ein Konto.",
+      "description": "Nur nötig für TheMealDB und für die KI. Alles andere funktioniert ohne Konto. Im Moment gibt es Konten nur mit Einladung. Wir schicken dir einen Link per E-Mail, kein Passwort.",
       "email": "E-Mail-Adresse",
       "send": "Anmeldelink senden",
       "sent": "Link gesendet. Öffne ihn auf diesem Handy oder gib unten den Code aus der E-Mail ein.",
@@ -84,13 +86,21 @@
         "unavailable": "Die Anmeldung ist für diese Adresse nicht möglich.",
         "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
         "rate_limited": "Zu viele Anfragen. Versuche es in ein paar Minuten erneut.",
-        "offline": "Keine Verbindung. Versuche es später erneut."
+        "offline": "Keine Verbindung. Versuche es später erneut.",
+        "no_account": "Für diese Adresse gibt es kein Konto. Im Moment gibt es Konten nur mit Einladung."
       },
       "code": "Code aus der E-Mail",
       "codeWrong": "Der Code ist falsch oder abgelaufen. Fordere einen neuen an.",
       "verify": "Mit dem Code anmelden",
       "aiOpen": "KI freigeschaltet",
-      "aiOpenHint": "Du kannst alle KI-Funktionen nutzen."
+      "aiOpenHint": "Du kannst alle KI-Funktionen nutzen.",
+      "delete": "Konto löschen",
+      "deleteTitle": "Konto löschen?",
+      "deleteBody": "Deine E-Mail-Adresse, die Zählung der KI-Aufrufe und die KI-Freischaltung werden gelöscht. Das lässt sich nicht rückgängig machen, und ein neues Konto gibt es im Moment nur mit Einladung. Deine Rezepte und alles andere auf diesem Handy bleiben.",
+      "deleteCancel": "Abbrechen",
+      "deleteConfirm": "Löschen",
+      "deleted": "Konto gelöscht. Deine Rezepte sind noch auf dem Handy.",
+      "deleteFailed": "Das Konto konnte nicht gelöscht werden. Versuche es später erneut."
     },
     "photos": {
       "summary": "{{total}} Fotos. Warten auf Listenvorschau: {{pending}}. Vorschaudatei fehlt: {{thumbs}}. Fotodatei fehlt: {{photos}}.",
@@ -219,18 +229,18 @@
   "privacy": {
     "title": "Datenschutz",
     "entry": "Was auf dem Handy bleibt und was nicht",
-    "intro": "Ricettario ist eine private App ohne Werbung und ohne Tracking. Deine Rezepte liegen auf deinem Handy.",
+    "intro": "Ricettario kommt ohne Werbung und ohne Tracking aus. Deine Rezepte liegen auf deinem Handy.",
     "phone": {
       "title": "Auf deinem Handy",
       "body": "Rezepte, Fotos, Vorrat, Einkaufsliste, Preise, dein Profil mit Foto und Einstellungen. Eine Sicherungsdatei entsteht nur, wenn du eine anlegst oder die automatische Sicherung einschaltest. Dann liegt sie unverschlüsselt dort, wo du sie gespeichert hast, zum Beispiel in deinem Google Drive. Ist Androids eigene Sicherung an, kann sie Daten dieser App enthalten. Was du löschst, bleibt 30 Tage im Papierkorb."
     },
     "account": {
       "title": "Anmeldung (freiwillig)",
-      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt ist dann gespeichert: deine E-Mail-Adresse, eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt) und ob die KI für dich offen ist."
+      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt ist dann gespeichert: deine E-Mail-Adresse, wann und mit welcher IP-Adresse und App du dich angemeldet hast, eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt) und ob die KI für dich offen ist."
     },
     "ai": {
       "title": "KI-Funktionen",
-      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte, deine Rezepttitel und deine Ernährung. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist und die KI für dich offen ist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte und deine Rezepttitel, für Ideen und ganze Entwürfe auch deine Ernährung und deine Allergien. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist und die KI für dich offen ist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
     },
     "speech": {
       "title": "Diktieren",
@@ -250,7 +260,11 @@
     },
     "control": {
       "title": "Du entscheidest",
-      "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Das Konto löscht die Person, die dir die App gegeben hat."
+      "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Dein Konto löschst du in den Einstellungen unter „Konto und KI“ selbst."
+    },
+    "rights": {
+      "title": "Wie lange, wo und deine Rechte",
+      "body": "Deine Kontodaten bleiben gespeichert, bis du das Konto löschst. Cloudflare, Anthropic und GitHub sind Firmen aus den USA und können Daten auch außerhalb der EU verarbeiten. Du kannst erfahren, was über dich gespeichert ist, und es berichtigen, löschen oder dir geben lassen. Du kannst dich auch bei einer Datenschutzbehörde beschweren."
     }
   },
   "select": {

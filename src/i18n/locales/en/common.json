@@ -51,7 +51,9 @@
       "report": "Report a problem or an idea",
       "reportDescription": "On GitHub, in public and with your own account there",
       "source": "Source code",
-      "sourceDescription": "How the app is built"
+      "sourceDescription": "How the app is built",
+      "legal": "Legal notice and contact",
+      "legalDescription": "Who is behind the app, as a web page"
     },
     "display": {
       "title": "Display",
@@ -72,7 +74,7 @@
     },
     "account": {
       "title": "Account (optional)",
-      "description": "Only needed for TheMealDB and for the AI, which is only open to invited accounts for now. Everything else works without an account. We send you a link by email, no password. A new address gets an account automatically.",
+      "description": "Only needed for TheMealDB and for the AI. Everything else works without an account. For now accounts are by invitation only. We send you a link by email, no password.",
       "email": "Email address",
       "send": "Send sign-in link",
       "sent": "Link sent. Open it on this phone, or type the code from the email below.",
@@ -84,13 +86,21 @@
         "unavailable": "Sign-in is not available for this address.",
         "invalid_email": "Enter a valid email address.",
         "rate_limited": "Too many requests. Try again in a few minutes.",
-        "offline": "No connection. Try again later."
+        "offline": "No connection. Try again later.",
+        "no_account": "There is no account for this address. For now accounts are by invitation only."
       },
       "code": "Code from the email",
       "codeWrong": "The code is wrong or has expired. Ask for a new one.",
       "verify": "Sign in with the code",
       "aiOpen": "AI is open for you",
-      "aiOpenHint": "You can use all AI features."
+      "aiOpenHint": "You can use all AI features.",
+      "delete": "Delete account",
+      "deleteTitle": "Delete account?",
+      "deleteBody": "Your email address, the count of your AI calls and your access to the AI are deleted. This cannot be undone, and for now a new account needs an invitation. Your recipes and everything else on this phone stay.",
+      "deleteCancel": "Cancel",
+      "deleteConfirm": "Delete",
+      "deleted": "Account deleted. Your recipes are still on this phone.",
+      "deleteFailed": "The account could not be deleted. Try again later."
     },
     "photos": {
       "summary": "{{total}} photos. Waiting for a list thumbnail: {{pending}}. Thumbnail file missing: {{thumbs}}. Photo file missing: {{photos}}.",
@@ -219,18 +229,18 @@
   "privacy": {
     "title": "Privacy",
     "entry": "What stays on the phone and what does not",
-    "intro": "Ricettario is a private app without ads and without tracking. Your recipes are on your phone.",
+    "intro": "Ricettario has no ads and no tracking. Your recipes are on your phone.",
     "phone": {
       "title": "On your phone",
       "body": "Recipes, photos, stock, shopping list, prices, your profile with its photo, and settings. A backup file is only made when you make one or switch on the automatic backup. It then lies unencrypted where you saved it, for example in your Google Drive. If Android's own backup is on, it can include data of this app. What you delete stays in the recycle bin for 30 days."
     },
     "account": {
       "title": "Sign-in (optional)",
-      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address, a count of AI calls (kind and time, no content) and whether the AI is open for you."
+      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address, when and with which IP address and app you signed in, a count of AI calls (kind and time, no content) and whether the AI is open for you."
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, and for ideas the names of your stock, your recipe titles and your diet. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in and the AI is open for you, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, for ideas the names of your stock and your recipe titles, and for ideas and full drafts also your diet and your allergies. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in and the AI is open for you, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
     },
     "speech": {
       "title": "Dictating",
@@ -250,7 +260,11 @@
     },
     "control": {
       "title": "You decide",
-      "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. The account is deleted by the person who gave you the app."
+      "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. You delete your account yourself in Settings, under \"Account and AI\"."
+    },
+    "rights": {
+      "title": "How long, where, and your rights",
+      "body": "Your account data is kept until you delete the account. Cloudflare, Anthropic and GitHub are companies from the USA and may process data outside the EU. You can ask what is stored about you, and have it corrected, deleted or handed to you. You can also complain to a data protection authority."
     }
   },
   "select": {
