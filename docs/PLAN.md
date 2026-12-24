@@ -1106,13 +1106,14 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 17.4 Preview of an export as text, PDF or Word before it is made
 - [x] 17.5 Releases on GitHub, found and installed by the app or by Obtainium (ADR-0031)
 - [x] 17.6 Stress test with 3,300 recipes; backups photo by photo (ADR-0032); limits for sharing very many
-- [ ] 17.7 The first release, v1.0.0 (docs/RELEASING.md)
+- [ ] 17.7 The first public release, v1.0.1 (docs/RELEASING.md); 1.0.0 stays an unpublished draft
 
-### Phase 18: Who may use the AI (18.1 built 2026-12-23, phone checks 133 to 137 open)
+### Phase 18: Who may use the AI (18.1 built 2026-12-23, 18.3 built 2026-12-24, phone checks 133 to 142 open)
 
 - [x] 18.1 The AI is open to accounts the owner approves, without limits; everybody else reads that it comes
       later (ADR-0033)
 - [ ] 18.2 A way to open the AI for the public without the owner paying for it (not approved, needs its own plan)
+- [x] 18.3 Delete the account in the app, accounts by invitation, legal notice and contact (ADR-0034)
 
 ## 10. What you need to know (and what you can ignore)
 

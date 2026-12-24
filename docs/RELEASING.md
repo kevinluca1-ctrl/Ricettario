@@ -21,6 +21,9 @@ so does Obtainium. Why it is done this way: ADR-0031.
    Choose the profile `release`, then the entry for `credentials.json`, then the download. It writes
    `credentials.json` and a key file into the project folder: move both to a safe place outside it.
 
+3. **Name who is responsible.** Put the page with the legal notice online and its address into `.env` as
+   `EXPO_PUBLIC_LEGAL_URL` (docs/PRIVACY.md). Without it no release is built.
+
 The address of the server and its publishable key come from `.env`, which is in the repository on purpose:
 both are public and end up inside the app. A secret key never goes there. Without the address nobody could
 sign in, so the workflow looks for it in the finished file.

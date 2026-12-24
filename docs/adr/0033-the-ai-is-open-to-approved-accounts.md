@@ -1,6 +1,7 @@
 # The AI is open to approved accounts
 
-Status: Accepted. Date: 2026-12-23.
+Status: Accepted. Date: 2026-12-23. Since 2026-12-24 sign-ups are off as well (ADR-0034), so the points about
+TheMealDB for everybody and about signing in before the approval no longer hold.
 
 ## Context
 

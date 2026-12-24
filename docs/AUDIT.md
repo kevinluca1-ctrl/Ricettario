@@ -8,7 +8,7 @@ the language of the test phone.
 
 | Checks                                                                 | State                                                                                        |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 137 | **Open.** 122 takes a day, 124 needs a second release                                        |
+| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 142 | **Open.** 122 takes a day; 124 and 138 to 142 need 1.0.1                                     |
 | 119, 120, 121, 123                                                     | Passed with 1.0.0: update over the old app, backup, restore, damaged file                    |
 | 88, 110, 115, 126, 129, 130, 131                                       | Passed with 1.0.0: file name, guide, overwrite with AI, offline, large text, dark mode, back |
 | 63 to 87                                                               | Passed                                                                                       |
@@ -228,6 +228,22 @@ These need the new table, your own account in it, and the new function (docs/SUP
 | 135 | TheMealDB without the AI | With the same account, "Erprobtes Rezept suchen": it finds recipes and saves one.                                                                                                                                     |
 | 136 | Approve it               | Add the account in Supabase, then open a page with the AI again: it works, without signing in again.                                                                                                                  |
 | 137 | The old app              | The app from before this change, with an address that is not approved: the AI says that it is busy, nothing crashes.                                                                                                  |
+
+Since ADR-0034 nobody can sign up in the app. For 134 to 137 add the account in the dashboard first, without
+approving it.
+
+## Account and contact (1.0.1)
+
+These need the SQL file `20261224000000_delete_own_account.sql`, "Allow new users to sign up" switched off
+(docs/SUPABASE.md, steps 2 and 3) and the web page from docs/PRIVACY.md.
+
+| #   | Check                         | Steps and expected result                                                                                                                                                                                                                                 |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 138 | Contact                       | Settings, "Impressum und Kontakt": the web page opens in the language of the app, with nothing marked yellow. The same row is at the end of "Datenschutz".                                                                                                |
+| 139 | Signing in still works        | Sign out, then sign in again with your own address: the code arrives, "KI freigeschaltet" is back.                                                                                                                                                        |
+| 140 | An address without an account | Ask for a link for an address that has none: "Für diese Adresse gibt es kein Konto."                                                                                                                                                                      |
+| 141 | Deleting without a connection | Signed in with a test account, aeroplane mode, "Konto löschen", "Löschen": "Keine Verbindung", still signed in.                                                                                                                                           |
+| 142 | Deleting the account          | With the test account (never your own): "Konto löschen", first "Abbrechen", then "Löschen". The sign-in form comes back with "Konto gelöscht", every recipe is still there. In Supabase the account is gone, with its rows in `ai_usage` and `ai_access`. |
 
 ## Still to judge
 

@@ -3,10 +3,10 @@
 What is new in each version, for the people who use the app. The release workflow copies the part of
 a version into its release (docs/RELEASING.md).
 
-## 1.0.0
+## 1.0.1
 
-The first release. Ricettario keeps your recipes and your kitchen in one place, on your phone, in
-German, English and Italian.
+The first public release; 1.0.0 was only a trial. Ricettario keeps your recipes and your kitchen in one
+place, on your phone, in German, English and Italian.
 
 **Recipes**
 
@@ -34,6 +34,8 @@ German, English and Italian.
 **Good to know**
 
 - No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
-- For now the AI is only open to invited accounts. Everything else works for everybody.
+- For now accounts are by invitation only. Everything else works for everybody.
+- You can delete your account in the app, under Settings, Account and AI. Your recipes stay on the phone.
+- Settings names who is responsible for the app and how to reach them.
 - The app looks for new versions once a day and can install them itself. You can switch that off under
   Settings, About the app.

@@ -7,7 +7,7 @@ in `common.json`, three languages). Change both when a service is added or remov
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | The phone                                                    | everything: recipes, photos, stock, prices, the profile with its photo, settings                                                                                                                                                                                                                                                                  | always                                                                                                                                                                                                    | delete the app                       |
 | The cloud the user picked for the automatic backup           | the whole archive with photos, not encrypted                                                                                                                                                                                                                                                                                                      | weekly or daily after switching it on                                                                                                                                                                     | Settings, Automatic backup           |
-| Supabase (Frankfurt)                                         | email address; kind, weight and time of AI calls (`ai_usage`); whether the AI is open for the account (`ai_access`)                                                                                                                                                                                                                               | after signing in                                                                                                                                                                                          | do not sign in                       |
+| Supabase (Frankfurt)                                         | email address; time, IP address and app of the sign-ins; kind, weight and time of AI calls (`ai_usage`); whether the AI is open for the account (`ai_access`)                                                                                                                                                                                     | after signing in                                                                                                                                                                                          | do not sign in                       |
 | Cloudflare Workers AI, Anthropic (through the Edge Function) | recipe text, chosen photos, receipts and files; for ideas the names of the stock, recipe titles, diets and allergens; for a full draft the dish name, wishes, diet and given ingredients and steps; names of own ingredients and tags; titles of recipes that need a name in another language; dictated text with the names of the storage places | when an AI feature runs, and on import while "AI details on import" is on; names of new own ingredients and tags, and recipe titles, automatically while signed in to an account for which the AI is open | Settings; do not sign in             |
 | The phone's speech service (its maker, often Google)         | the sound while you dictate                                                                                                                                                                                                                                                                                                                       | only if the language is not installed on the phone and after you allowed it                                                                                                                               | Settings, The phone's speech service |
 | TheMealDB (through the Edge Function)                        | the search word                                                                                                                                                                                                                                                                                                                                   | on a search                                                                                                                                                                                               | do not sign in                       |
@@ -20,12 +20,26 @@ in `common.json`, three languages). Change both when a service is added or remov
 
 The Edge Function does not store or log content.
 
+## Deleting an account
+
+Settings, Account and AI, Delete account (ADR-0034). It removes the row in `auth.users` and with it the email
+address, the sign-ins with their IP addresses, `ai_usage` and `ai_access`. The technical logs of the services
+end after their own periods.
+
+## The page with the legal notice
+
+The legal notice and the full privacy policy in three languages are a web page that is **not in this repository**,
+because it holds a name and an address. Its address is `EXPO_PUBLIC_LEGAL_URL` in `.env`: a public https address
+without `#`; the app adds `#de`, `#en` or `#it`. Without it the app shows no link, and
+`scripts/release-check.mjs` stops the release. A copy of this app needs a page of its own.
+
+When a service is added or removed, change three things: the table above, the texts in the app, and that page.
+
 ## Before the app goes to anyone outside the household
 
-This is a personal, sideloaded app (decision D1). Before a public release:
-
-- An Impressum and a privacy policy with a real name and address (needed in Germany). They are
-  not in the repository because they hold personal data.
-- Data processing agreements with Supabase, Cloudflare and Anthropic.
-- A way to delete the account inside the app (Google Play asks for it).
-- Google Play: closed test with 12 testers for 14 days, data safety form.
+- Fill in the page above, have it checked, and put it online.
+- Data processing agreements with Supabase, Cloudflare, Anthropic and the service that sends the emails.
+- Allergies count as health data in the GDPR. They are sent for ideas and full drafts if the user entered them.
+  Have it checked whether the app must ask for consent first.
+- Google Play only: closed test with 12 testers for 14 days, data safety form, and a way to ask for the deletion
+  of an account on the web.

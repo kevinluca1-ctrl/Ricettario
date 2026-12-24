@@ -4,7 +4,7 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-24 (1.0.0 is a draft release, phone checks running)
+Last updated: 2026-12-24 (1.0.1 is being prepared as the first public release)
 
 ## Where we are
 
@@ -21,8 +21,11 @@ Last updated: 2026-12-24 (1.0.0 is a draft release, phone checks running)
   one ran past the usual 5 on a slow machine although nothing was wrong. The release build runs the same tests.
 - **Version 1.0.0 is built and waits as a draft release on GitHub, not published** (2026-12-23, internal version
   3, from `55d5123`). It installed over the development build on the owner's phone and kept everything (check
-  119). The tag `v1.0.0` was set too early once and moved before anything was built. Until the draft is
-  published, the app finds no new version, which is right.
+  119). The tag `v1.0.0` was set too early once and moved before anything was built. **It stays unpublished**:
+  1.0.1 is to be the first public version.
+- **1.0.1 is written, not built** (branch `feature/account-deletion`): people delete their account in the app,
+  accounts are by invitation, and the app links to a page with the legal notice and contact (ADR-0034). The
+  database function has never run anywhere yet: there is no local Postgres here, so its first run is the owner's.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
 - The owner's Android phone runs the release 1.0.0. It does not load from Metro. To try changes there again, make a
@@ -32,12 +35,16 @@ Last updated: 2026-12-24 (1.0.0 is a draft release, phone checks running)
 
 ## What is open
 
-1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 137). With 1.0.0 on the
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 142). With 1.0.0 on the
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
-2. Before the first public release, the owner decides: a licence for the repository; a legal notice
-   and a contact for the privacy page.
+2. Before 1.0.1 can be built, the owner: runs `20261224000000_delete_own_account.sql`; switches "Allow new users to
+   sign up" off; fills in the page with the legal notice, has it checked and puts it online; writes its address
+   into `.env` (`EXPO_PUBLIC_LEGAL_URL`); checks the data processing agreements (docs/PRIVACY.md). Still to decide:
+   a licence for the repository.
+   **"Sign out" does nothing without a connection** (`signOut` in `src/features/account/account.ts`): the library
+   keeps the sign-in if it cannot reach the server, unlike the comment there says. Older than 1.0.1, not fixed.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
    release, because the installed ones are proven on the phone. Update them first thing afterwards.
 4. The acceptance run of Phase 3: ten inputs, among them a handwritten recipe in German and one in
@@ -53,6 +60,7 @@ Last updated: 2026-12-24 (1.0.0 is a draft release, phone checks running)
 | Database, repositories  | `src/db/`                                                                       | ADR-0001             |
 | AI: requests and rules  | `src/features/import/ai/`, function in `supabase/functions/ai-extract-recipe/`  | ADR-0002, 0003, 0010 |
 | Who may use the AI      | `src/features/account/useAiAccess.ts`, `AiHint.tsx`, table `ai_access`          | ADR-0033             |
+| Account, legal notice   | `src/features/account/`, `src/features/settings/LegalRow.tsx`                   | ADR-0034             |
 | Variants, main recipe   | `src/db/repositories/variants.ts`, `src/features/recipes/`                      | ADR-0004, 0030       |
 | Import, all sources     | `src/features/import/`, start screen `app/recipe/import.tsx`                    | ADR-0015, 0028       |
 | Step photos of websites | `src/features/import/stepImages.ts`                                             | ADR-0026             |
