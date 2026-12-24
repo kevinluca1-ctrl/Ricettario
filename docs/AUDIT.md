@@ -6,13 +6,13 @@ the language of the test phone.
 
 ## State on 2026-12-23
 
-| Checks                  | State                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| 88 to 118, 120 to 137   | **Open.** Start with 120 to 123                                                     |
-| 119                     | Passed (1.0.0 over the development build, 2026-12-23)                               |
-| 63 to 87                | Passed                                                                              |
-| 1, 2, 12, 30            | Passed                                                                              |
-| the others from 3 to 62 | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
+| Checks                     | State                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| 88 to 118, 122, 124 to 137 | **Open.** 122 takes a day, 124 needs a second release                               |
+| 119, 120, 121, 123         | Passed with 1.0.0: update over the old app, backup, restore, damaged file           |
+| 63 to 87                   | Passed                                                                              |
+| 1, 2, 12, 30               | Passed                                                                              |
+| the others from 3 to 62    | Not confirmed one by one. The features are in use, and the bugs reported were fixed |
 
 ## Before testing
 

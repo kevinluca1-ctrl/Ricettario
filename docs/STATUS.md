@@ -32,9 +32,10 @@ Last updated: 2026-12-23 (the AI is open to approved accounts only, phone checks
 
 ## What is open
 
-1. **Phone checks 88 to 137 except 119** in docs/AUDIT.md (shared files, Phases 16 to 18). They were only
-   looked at in the browser, and the AI chapters of the guide only up to signing in. The browser has no
-   files, so **backup, restore and the installer have only been tested with stand-ins** (checks 118 to 124).
+1. **Phone checks 88 to 118, 122 and 124 to 137** in docs/AUDIT.md (shared files, Phases 16 to 18). Most were
+   only looked at in the browser, and the AI chapters of the guide only up to signing in. Updating over the old
+   app, backup and restore work on the phone (119, 120, 121, 123). **Not yet tried there: the automatic backup
+   (122) and installing a new version from inside the app (124).**
 2. Before the first public release, the owner decides: a licence for the repository; a legal notice
    and a contact for the privacy page.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
