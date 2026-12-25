@@ -4,7 +4,7 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-24 (1.0.1 is being prepared as the first public release)
+Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
 
 ## Where we are
 
@@ -23,9 +23,12 @@ Last updated: 2026-12-24 (1.0.1 is being prepared as the first public release)
   3, from `55d5123`). It installed over the development build on the owner's phone and kept everything (check
   119). The tag `v1.0.0` was set too early once and moved before anything was built. **It stays unpublished**:
   1.0.1 is to be the first public version.
-- **1.0.1 is written, not built** (branch `feature/account-deletion`): people delete their account in the app,
-  accounts are by invitation, and the app links to a page with the legal notice and contact (ADR-0034). The
-  database function has never run anywhere yet: there is no local Postgres here, so its first run is the owner's.
+- **1.0.1 is written, not built**: people delete their account in the app, accounts are by invitation, and the app
+  links to a page with the legal notice and contact (ADR-0034, merged). The app asks before diet and allergies go to
+  the AI (ADR-0035, branch `feature/ai-diet-consent`).
+- For 1.0.1 the SQL file `20261224000000_delete_own_account.sql` has run and sign-ups are off (both looked up on the
+  server on 2026-12-25). `delete_own_account()` exists with the right permissions, but **has never been called**: its
+  first real use is check 142.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
 - The owner's Android phone runs the release 1.0.0. It does not load from Metro. To try changes there again, make a
@@ -35,14 +38,12 @@ Last updated: 2026-12-24 (1.0.1 is being prepared as the first public release)
 
 ## What is open
 
-1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 142). With 1.0.0 on the
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 146). With 1.0.0 on the
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
-2. Before 1.0.1 can be built, the owner: runs `20261224000000_delete_own_account.sql`; switches "Allow new users to
-   sign up" off; fills in the page with the legal notice, has it checked and puts it online; writes its address
-   into `.env` (`EXPO_PUBLIC_LEGAL_URL`); checks the data processing agreements (docs/PRIVACY.md). Still to decide:
-   a licence for the repository.
+2. Before 1.0.1 can be built, the owner has the page with the legal notice checked and puts it online (it is filled
+   in), and its address goes into `.env` (`EXPO_PUBLIC_LEGAL_URL`). Still to decide: a licence for the repository.
    **"Sign out" does nothing without a connection** (`signOut` in `src/features/account/account.ts`): the library
    keeps the sign-in if it cannot reach the server, unlike the comment there says. Older than 1.0.1, not fixed.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
@@ -61,6 +62,7 @@ Last updated: 2026-12-24 (1.0.1 is being prepared as the first public release)
 | AI: requests and rules  | `src/features/import/ai/`, function in `supabase/functions/ai-extract-recipe/`  | ADR-0002, 0003, 0010 |
 | Who may use the AI      | `src/features/account/useAiAccess.ts`, `AiHint.tsx`, table `ai_access`          | ADR-0033             |
 | Account, legal notice   | `src/features/account/`, `src/features/settings/LegalRow.tsx`                   | ADR-0034             |
+| Diet and the AI         | `src/features/diets/useDietConsent.ts`, `DietConsentDialog.tsx`                 | ADR-0035             |
 | Variants, main recipe   | `src/db/repositories/variants.ts`, `src/features/recipes/`                      | ADR-0004, 0030       |
 | Import, all sources     | `src/features/import/`, start screen `app/recipe/import.tsx`                    | ADR-0015, 0028       |
 | Step photos of websites | `src/features/import/stepImages.ts`                                             | ADR-0026             |
