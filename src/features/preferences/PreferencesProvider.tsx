@@ -34,6 +34,8 @@ export type Preferences = {
   onlineNoticeSeen: boolean;
   /** Let the AI fill gaps while a TheMealDB recipe is imported (Phase 4b). On by default. */
   aiOnImport: boolean;
+  /** Whether diet and allergies may go to the AI. Nobody was asked: nothing is sent (ADR-0035). */
+  aiDietConsent: 'ask' | 'yes' | 'no';
   /** The phone's speech service may be used; it can send the audio to its maker. Off by default. */
   speechService: boolean;
   /** Ask GitHub once a day whether there is a newer version of the app. On by default. */
@@ -73,6 +75,7 @@ const DEFAULTS: Preferences = {
   onlineSuggestions: true,
   onlineNoticeSeen: false,
   aiOnImport: true,
+  aiDietConsent: 'ask',
   speechService: false,
   updateCheck: true,
   askPriceOnCheck: true,
@@ -105,6 +108,7 @@ const STORAGE: Record<keyof Preferences, string> = {
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
   onlineNoticeSeen: SETTING_KEYS.onlineNoticeSeen,
   aiOnImport: SETTING_KEYS.aiOnImport,
+  aiDietConsent: SETTING_KEYS.aiDietConsent,
   speechService: SETTING_KEYS.speechService,
   updateCheck: SETTING_KEYS.updateCheck,
   askPriceOnCheck: SETTING_KEYS.askPriceOnCheck,
@@ -164,9 +168,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.shoppingStoreId),
       readSetting(STORAGE.seasonCountry),
       readSetting(STORAGE.avoidAllergens),
+      readSetting(STORAGE.aiDietConsent),
       Promise.all(LIST_KEYS.map((key) => readSetting(STORAGE[key]))),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([first, units, region, household, shop, season, avoid, lists, ...flags]) => {
+    ]).then(([first, units, region, household, shop, season, avoid, consent, lists, ...flags]) => {
       if (!active) return;
       const stored: Partial<Preferences> = {};
       BOOLEAN_KEYS.forEach((key, index) => {
@@ -180,6 +185,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       if (household === 'ask' || household === 'on' || household === 'off') {
         stored.householdItems = household;
       }
+      if (consent === 'yes' || consent === 'no') stored.aiDietConsent = consent;
       if (season && isSeasonCountry(season)) stored.seasonCountry = season;
       LIST_KEYS.forEach((key, index) => {
         const value = lists[index];

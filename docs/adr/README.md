@@ -38,3 +38,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0032 | [Backups are written and read photo by photo](0032-backups-are-written-photo-by-photo.md)                                                      | Accepted |
 | 0033 | [The AI is open to approved accounts](0033-the-ai-is-open-to-approved-accounts.md)                                                             | Accepted |
 | 0034 | [People delete their account themselves, and accounts are by invitation](0034-people-delete-their-account-themselves.md)                       | Accepted |
+| 0035 | [Diet and allergies go to the AI only after a yes](0035-diet-and-allergies-need-a-yes.md)                                                      | Accepted |

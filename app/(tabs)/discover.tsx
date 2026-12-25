@@ -33,11 +33,10 @@ const DISHES_TONIGHT = 5;
 /** Ideas from what is at home, the season, collections and the culinary atlas. */
 export default function DiscoverScreen() {
   const { t } = useTranslation('discover');
-  const { t: tr } = useTranslation('recipes');
   const theme = useTheme();
   const { places, placeName } = useAtlas();
   const profile = useDbQuery(getProfile);
-  const { dietProfile, avoidAllergens, discoverOrder, discoverHidden } = usePreferences();
+  const { discoverOrder, discoverHidden } = usePreferences();
   const {
     language,
     recipeItems,
@@ -47,7 +46,6 @@ export default function DiscoverScreen() {
     foodById,
     foodName,
     isOwn,
-    rules,
     hasProfile,
   } = useDiscover();
   const cook = useCookability();
@@ -164,14 +162,7 @@ export default function DiscoverScreen() {
               {t('tonight.more')}
             </Button>
           ) : null}
-          <IdeasCard
-            foods={stockNames}
-            known={recipes.map((recipe) => recipe.title)}
-            diets={rules
-              .filter((rule) => dietProfile.includes(rule.id))
-              .map((rule) => localizedName(rule.names, language))}
-            without={avoidAllergens.map((allergen) => tr(`diets.allergens.${allergen}`))}
-          />
+          <IdeasCard foods={stockNames} known={recipes.map((recipe) => recipe.title)} />
           <View style={styles.buttons}>
             <Button
               mode="outlined"

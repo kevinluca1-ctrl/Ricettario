@@ -7,6 +7,9 @@ import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAiAccess } from '@/features/account/useAiAccess';
+import { DietConsentDialog } from '@/features/diets/DietConsentDialog';
+import { hasDiet, type DietWords } from '@/features/diets/dietWords';
+import { useDietConsent } from '@/features/diets/useDietConsent';
 import { AiHint } from '@/features/import/components/AiHint';
 import { suggestIdeasWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Ideas } from '@/features/import/ai/ideas';
@@ -17,30 +20,29 @@ import { Card, ListRow } from '@/ui';
 type Idea = Ideas['ideas'][number];
 type Props = {
   foods: readonly string[];
-  diets: readonly string[];
-  without: readonly string[];
   /** Titles the user has, so the ideas are new. */
   known: readonly string[];
 };
 
-export function IdeasCard({ foods, diets, without, known }: Props) {
+export function IdeasCard({ foods, known }: Props) {
   const { t } = useTranslation('discover');
   const { t: tr } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
   const { blocked } = useAiAccess();
+  const diet = useDietConsent();
+  const hasProfile = hasDiet(diet.profile);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [seen, setSeen] = useState<string[]>([]);
 
-  const ask = async () => {
+  const ask = async (words: DietWords) => {
     setBusy(true);
     setError(null);
     const answer = await suggestIdeasWithAi({
       foods: foods.slice(0, 80).map((food) => food.slice(0, 80)),
-      diets: [...diets],
-      without: [...without],
+      ...words,
       known: [...seen, ...known].slice(0, 60).map((title) => title.slice(0, 120)),
       uiLanguage: language,
     });
@@ -84,7 +86,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
         icon="creation-outline"
         loading={busy}
         disabled={busy || foods.length === 0}
-        onPress={() => void ask()}
+        onPress={() => diet.withDiet((words) => void ask(words))}
         contentStyle={styles.button}
         testID="ideas-ask"
       >
@@ -92,7 +94,20 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
       </Button>
       {ideas.length === 0 ? (
         <Text variant="bodySmall" style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}>
-          {foods.length === 0 ? t('ideas.noStock') : t('ideas.hint')}
+          {foods.length === 0
+            ? t('ideas.noStock')
+            : hasProfile && diet.consent === 'yes'
+              ? t('ideas.hintDiet')
+              : t('ideas.hint')}
+        </Text>
+      ) : null}
+      {hasProfile && diet.consent === 'no' && foods.length > 0 ? (
+        <Text
+          variant="bodySmall"
+          style={[styles.hint, { color: theme.colors.onSurfaceVariant }]}
+          testID="ideas-unfit"
+        >
+          {t('ideas.unfit')}
         </Text>
       ) : null}
       {error ? (
@@ -100,6 +115,7 @@ export function IdeasCard({ foods, diets, without, known }: Props) {
           {tr(`import.errors.${error}`)}
         </HelperText>
       ) : null}
+      <DietConsentDialog question={diet.question} />
     </Card>
   );
 }

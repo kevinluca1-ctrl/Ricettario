@@ -6,7 +6,8 @@ import { CardGroup, SwitchRow } from '@/ui';
 
 export function OnlineSettings() {
   const { t } = useTranslation();
-  const { onlineSuggestions, aiOnImport, speechService, setPreference } = usePreferences();
+  const { onlineSuggestions, aiOnImport, aiDietConsent, speechService, setPreference } =
+    usePreferences();
   return (
     <>
       <AccountSection />
@@ -30,6 +31,15 @@ export function OnlineSettings() {
           value={aiOnImport}
           onChange={(value) => setPreference('aiOnImport', value)}
           testID="toggle-ai-on-import"
+        />
+        <SwitchRow
+          divider
+          icon="food-apple-outline"
+          title={t('settings.online.aiDiet')}
+          description={t('settings.online.aiDietDescription')}
+          value={aiDietConsent === 'yes'}
+          onChange={(value) => setPreference('aiDietConsent', value ? 'yes' : 'no')}
+          testID="toggle-ai-diet"
         />
         <SwitchRow
           divider

@@ -4,11 +4,11 @@ What only a real phone can show. Everything else is covered by the automatic che
 change, because other documents and the code point to them. Settings and buttons are partly named in German,
 the language of the test phone.
 
-## State on 2026-12-24
+## State on 2026-12-25
 
 | Checks                                                                 | State                                                                                        |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 142 | **Open.** 122 takes a day; 124 and 138 to 142 need 1.0.1                                     |
+| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 146 | **Open.** 122 takes a day; 124 and 138 to 146 need 1.0.1                                     |
 | 119, 120, 121, 123                                                     | Passed with 1.0.0: update over the old app, backup, restore, damaged file                    |
 | 88, 110, 115, 126, 129, 130, 131                                       | Passed with 1.0.0: file name, guide, overwrite with AI, offline, large text, dark mode, back |
 | 63 to 87                                                               | Passed                                                                                       |
@@ -244,6 +244,18 @@ These need the SQL file `20261224000000_delete_own_account.sql`, "Allow new user
 | 140 | An address without an account | Ask for a link for an address that has none: "Für diese Adresse gibt es kein Konto."                                                                                                                                                                      |
 | 141 | Deleting without a connection | Signed in with a test account, aeroplane mode, "Konto löschen", "Löschen": "Keine Verbindung", still signed in.                                                                                                                                           |
 | 142 | Deleting the account          | With the test account (never your own): "Konto löschen", first "Abbrechen", then "Löschen". The sign-in form comes back with "Konto gelöscht", every recipe is still there. In Supabase the account is gone, with its rows in `ai_usage` and `ai_access`. |
+
+## Asking before diet and allergies go to the AI (1.0.1)
+
+For these, signed in with the AI open, and at least one diet and one allergen chosen in Settings, "Ernährung und
+Allergien".
+
+| #   | Check                           | Steps and expected result                                                                                                                                                                             |
+| --- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 143 | The question                    | Entdecken, "Ideen von der KI": before anything is sent the app asks, and shows your diet and allergens. Tap beside the window: it closes and nothing starts.                                          |
+| 144 | No                              | Ask again, "Nicht senden": ideas come all the same, with the note that they may contain something you avoid. A new recipe by the AI does not ask again, and "Meine Ernährung beachten" is off.        |
+| 145 | Yes                             | In that draft switch "Meine Ernährung beachten" on: the app asks again. "Zustimmen", write the draft: it leaves out what you avoid.                                                                   |
+| 146 | Changing the answer, large text | Settings, "Konto und KI": "Ernährung und Allergien an die KI" is on; switch it off, the ideas show the note again. With the largest system font the question scrolls and both buttons can be reached. |
 
 ## Still to judge
 
