@@ -69,6 +69,8 @@
       "suggestionsDescription": "Cerca su Wikidata i nomi dei piatti che scrivi per suggerire altri piatti. Viene inviato solo il nome scritto, nient'altro.",
       "aiOnImport": "Dettagli IA all'importazione",
       "aiOnImportDescription": "Quando importi da TheMealDB, l'IA suggerisce cucina, portata, tempi e origine. Solo se l'IA è aperta per te.",
+      "aiDiet": "Dieta e allergie all'IA",
+      "aiDietDescription": "Perché idee e ricette dell'IA siano adatte a te. Vanno a Cloudflare o Anthropic, anche negli Stati Uniti. Se è disattivato, l'IA può proporre qualcosa che eviti.",
       "speechService": "Servizio vocale del telefono",
       "speechServiceDescription": "Per dettare quando il telefono non riconosce la lingua da solo. Il servizio può inviare l'audio al suo fornitore."
     },
@@ -236,11 +238,11 @@
     },
     "account": {
       "title": "Accesso (facoltativo)",
-      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email, quando e con quale indirizzo IP e app hai effettuato l'accesso, un conteggio delle chiamate IA (tipo e ora, nessun contenuto) e se l'IA è aperta per te."
+      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email, quando e con quale indirizzo IP e app hai effettuato l'accesso, un conteggio delle chiamate IA (tipo e ora, nessun contenuto) e se l'IA è aperta per te. Il codice di accesso è inviato via email da Brevo, Berlino. Brevo può registrare se e quando apri l'email o tocchi qualcosa al suo interno, anche con l'indirizzo IP."
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli per le idee i nomi della dispensa e i titoli delle ricette, per le idee e le bozze complete anche la tua dieta e le tue allergie. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso e l'IA è aperta per te, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli, per le idee i nomi della dispensa e i titoli delle ricette e, solo con il tuo consenso, per le idee e le bozze complete anche la tua dieta e le tue allergie. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso e l'IA è aperta per te, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
     },
     "speech": {
       "title": "Dettatura",
@@ -260,12 +262,20 @@
     },
     "control": {
       "title": "Decidi tu",
-      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. Il tuo account lo elimini tu nelle impostazioni, in \"Account e IA\"."
+      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Lì decidi anche se la tua dieta e le tue allergie vanno all'IA. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. Il tuo account lo elimini tu nelle impostazioni, in \"Account e IA\"."
     },
     "rights": {
       "title": "Per quanto, dove e i tuoi diritti",
       "body": "I dati del tuo account restano finché non lo elimini. Cloudflare, Anthropic e GitHub sono aziende statunitensi e possono trattare dati anche fuori dall'UE. Puoi sapere cosa è salvato su di te e farlo correggere, eliminare o consegnare. Puoi anche presentare un reclamo a un'autorità per la protezione dei dati."
     }
+  },
+  "dietConsent": {
+    "title": "Inviare dieta e allergie all'IA?",
+    "what": "Perché idee e ricette siano adatte a te, l'app può inviare anche quello che hai scelto nelle impostazioni:",
+    "where": "Passa dal nostro server a Cloudflare o Anthropic, anche negli Stati Uniti. Il nostro server non lo salva. Le allergie possono essere dati sulla salute, per questo te lo chiediamo.",
+    "choice": "Senza il tuo consenso funziona tutto lo stesso, ma l'IA può proporre qualcosa che eviti. Puoi cambiare idea in qualsiasi momento nelle impostazioni, in \"Account e IA\".",
+    "no": "Non inviare",
+    "yes": "Acconsento"
   },
   "select": {
     "action": "Seleziona",

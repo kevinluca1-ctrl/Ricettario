@@ -3,12 +3,13 @@ import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-nat
 import { useTranslation } from 'react-i18next';
 
 import type { AiBlock } from '@/features/account/useAiAccess';
+import { dietText, type DietWords } from '@/features/diets/dietWords';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { spacing } from '@/theme';
 import { Chip, StableTextInput, SwitchRow } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
-import type { ComposeWishes, DietWords } from '../composed';
+import type { ComposeWishes } from '../composed';
 import { AiHint } from './AiHint';
 
 const SERVINGS = [1, 2, 4, 6, 8];
@@ -46,12 +47,7 @@ export function DraftSection({
   const theme = useTheme();
   const muted = { color: theme.colors.onSurfaceVariant };
   const set = (patch: Partial<ComposeWishes>) => onWishesChange({ ...wishes, ...patch });
-  const profileWords = [
-    ...profile.diets,
-    ...(profile.without.length > 0
-      ? [t('start.draft.without', { list: profile.without.join(', ') })]
-      : []),
-  ].join(', ');
+  const profileWords = dietText(profile, t);
 
   if (blocked !== null) {
     return <AiHint blocked={blocked} onOpenSettings={onOpenSettings} testID="draft-sign-in" />;

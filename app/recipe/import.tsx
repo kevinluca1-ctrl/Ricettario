@@ -80,7 +80,9 @@ import {
 import { setPendingTranslation, textsFromSource } from '@/features/translation/sourceTexts';
 import { StartStep, type StartMethod } from '@/features/import/components/StartStep';
 import { checkProfile } from '@/features/diets/profileConflicts';
-import { useDietProfile } from '@/features/diets/useDietProfile';
+import { DietConsentDialog } from '@/features/diets/DietConsentDialog';
+import { NO_DIET, type DietWords } from '@/features/diets/dietWords';
+import { useDietConsent } from '@/features/diets/useDietConsent';
 import { SUGGESTIBLE_FIELDS } from '@/features/suggestions/candidates';
 import { composeCatalog, enrichCatalog, loadCatalog } from '@/features/import/enrichCatalog';
 import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
@@ -191,7 +193,8 @@ export default function ImportRecipeScreen() {
     ),
   );
   const mealQuery = dish?.names.en ?? name.trim();
-  const profile = useDietProfile();
+  const diet = useDietConsent();
+  const { profile } = diet;
   const [wishes, setWishes] = useState<ComposeWishes>(() => ({
     servings: usualServings(listHabitRows(db)) ?? 4,
     maxMinutes: null,
@@ -331,7 +334,7 @@ export default function ImportRecipeScreen() {
   };
 
   /** The whole recipe from the AI; cancelling only means that the answer is not used. */
-  const writeDraft = async () => {
+  const writeDraft = async (words: DietWords) => {
     const id = ++writingId.current;
     const title = name.trim();
     setWriting({ busy: true, error: null });
@@ -339,7 +342,7 @@ export default function ImportRecipeScreen() {
       composeRequestFor({
         name: title,
         wishes,
-        profile,
+        profile: words,
         language,
         catalog: composeCatalog(db, language),
       }),
@@ -689,21 +692,31 @@ export default function ImportRecipeScreen() {
           });
     const section = {
       draft: () => (
-        <DraftSection
-          ready={name.trim().length >= 2}
-          wishes={wishes}
-          onWishesChange={setWishes}
-          profile={profile}
-          blocked={blocked}
-          busy={writing.busy}
-          error={writing.error}
-          onWrite={() => void writeDraft()}
-          onCancel={() => {
-            writingId.current += 1;
-            setWriting({ busy: false, error: null });
-          }}
-          onOpenSettings={openSettings}
-        />
+        <>
+          <DraftSection
+            ready={name.trim().length >= 2}
+            // After a no the switch is off; switching it on asks again.
+            wishes={{ ...wishes, useProfile: wishes.useProfile && diet.consent !== 'no' }}
+            onWishesChange={(next) => {
+              setWishes(next);
+              if (next.useProfile && diet.consent === 'no') diet.ask();
+            }}
+            profile={profile}
+            blocked={blocked}
+            busy={writing.busy}
+            error={writing.error}
+            onWrite={() => {
+              if (wishes.useProfile) diet.withDiet((words) => void writeDraft(words));
+              else void writeDraft(NO_DIET);
+            }}
+            onCancel={() => {
+              writingId.current += 1;
+              setWriting({ busy: false, error: null });
+            }}
+            onOpenSettings={openSettings}
+          />
+          <DietConsentDialog question={diet.question} />
+        </>
       ),
       find: () => (
         <ImportMealSection

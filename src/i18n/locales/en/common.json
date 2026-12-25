@@ -69,6 +69,8 @@
       "suggestionsDescription": "Looks up dish names you type on Wikidata to suggest more dishes. Only the typed name is sent, nothing else.",
       "aiOnImport": "AI details on import",
       "aiOnImportDescription": "When you import from TheMealDB, the AI suggests cuisine, course, times and origin. Only if the AI is open for you.",
+      "aiDiet": "Diet and allergies to the AI",
+      "aiDietDescription": "So that ideas and recipes from the AI suit you. Goes to Cloudflare or Anthropic, also in the USA. When off, the AI may suggest something you avoid.",
       "speechService": "The phone's speech service",
       "speechServiceDescription": "For dictating when the phone cannot recognize the language itself. The service may send the audio to its provider."
     },
@@ -236,11 +238,11 @@
     },
     "account": {
       "title": "Sign-in (optional)",
-      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address, when and with which IP address and app you signed in, a count of AI calls (kind and time, no content) and whether the AI is open for you."
+      "body": "Only for AI features and the TheMealDB search. Supabase in Frankfurt then keeps your email address, when and with which IP address and app you signed in, a count of AI calls (kind and time, no content) and whether the AI is open for you. The sign-in code is emailed by Brevo in Berlin. Brevo can record whether and when you open the email or tap something in it, including the IP address."
     },
     "ai": {
       "title": "AI features",
-      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, for ideas the names of your stock and your recipe titles, and for ideas and full drafts also your diet and your allergies. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in and the AI is open for you, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
+      "body": "When you use them, what is needed goes through our server to an AI provider (Cloudflare or Anthropic): the recipe text, the photos, receipts or files you choose, for ideas the names of your stock and your recipe titles, and only with your consent, for ideas and full drafts, also your diet and your allergies. Our server does not store the content. With AI details switched on, the recipe text is sent automatically on import. While you are signed in and the AI is open for you, the names of new ingredients and tags of your own and the titles of your recipes are also sent automatically so they can be translated. When you dictate, the spoken text and the names of your storage places are sent, no audio."
     },
     "speech": {
       "title": "Dictating",
@@ -260,12 +262,20 @@
     },
     "control": {
       "title": "You decide",
-      "body": "Switch off online suggestions and AI details in Settings. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. You delete your account yourself in Settings, under \"Account and AI\"."
+      "body": "Switch off online suggestions and AI details in Settings. There you also change whether your diet and your allergies go to the AI. Without sign-in there are no AI calls. Deleting the app deletes the data on the phone. You delete your account yourself in Settings, under \"Account and AI\"."
     },
     "rights": {
       "title": "How long, where, and your rights",
       "body": "Your account data is kept until you delete the account. Cloudflare, Anthropic and GitHub are companies from the USA and may process data outside the EU. You can ask what is stored about you, and have it corrected, deleted or handed to you. You can also complain to a data protection authority."
     }
+  },
+  "dietConsent": {
+    "title": "Send your diet and allergies to the AI?",
+    "what": "So that ideas and recipes suit you, the app can send along what you chose in Settings:",
+    "where": "It goes through our server to Cloudflare or Anthropic, also in the USA. Our server does not store it. Allergies can be health data, which is why we ask.",
+    "choice": "Without your consent everything still works, but the AI may then suggest something you avoid. You can change this at any time in Settings, under \"Account and AI\".",
+    "no": "Don't send",
+    "yes": "Agree"
   },
   "select": {
     "action": "Select",

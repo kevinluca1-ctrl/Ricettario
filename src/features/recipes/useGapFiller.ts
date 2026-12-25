@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
 import { useAiAccess } from '@/features/account/useAiAccess';
-import { useDietProfile } from '@/features/diets/useDietProfile';
+import { NO_DIET, type DietWords } from '@/features/diets/dietWords';
+import { useDietConsent } from '@/features/diets/useDietConsent';
 import { composeWithAi, enrichWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { composedToDraft, composeRequestFor } from '@/features/import/composed';
 import { composeCatalog, enrichCatalog, loadCatalog } from '@/features/import/enrichCatalog';
@@ -42,7 +43,7 @@ export function useGapFiller(
   const db = useDb();
   const { blocked } = useAiAccess();
   const { language } = useLanguage();
-  const profile = useDietProfile();
+  const diet = useDietConsent();
   const [state, setState] = useState<GapFillerState>({ status: 'idle' });
   const alive = useRef(true);
   useEffect(() => {
@@ -52,7 +53,7 @@ export function useGapFiller(
     };
   }, []);
 
-  const run = async () => {
+  const run = async (words: DietWords) => {
     if (state.status === 'busy') return;
     if (blocked !== null) {
       setState({ status: 'error', error: blocked });
@@ -73,7 +74,7 @@ export function useGapFiller(
         composeRequestFor({
           name,
           wishes: { servings, maxMinutes: null, wish: '', useProfile: true },
-          profile,
+          profile: words,
           given: {
             ingredients: ingredientNames(values),
             steps: values.steps.map((step) => step.text),
@@ -102,19 +103,27 @@ export function useGapFiller(
     setState({ status: 'done', count });
   };
 
+  /** Only a whole recipe follows the diet, so only then is there something to ask. */
+  const begin = () => {
+    const values = form.getValues();
+    const writes = blocked === null && values.title.trim().length >= 2 && needsWriting(values);
+    if (writes && state.status !== 'busy') diet.withDiet((words) => void run(words));
+    else void run(NO_DIET);
+  };
+
   // The user may keep typing while the AI answers: the newest form state counts.
   const latest = useRef(suggestions);
-  const start = useRef(run);
+  const start = useRef(begin);
   useEffect(() => {
     latest.current = suggestions;
-    start.current = run;
+    start.current = begin;
   });
   const started = useRef(false);
   useEffect(() => {
     if (!auto || started.current) return;
     started.current = true;
-    void start.current();
+    start.current();
   }, [auto]);
 
-  return { state, run: () => void run(), open: blocked === null };
+  return { state, run: begin, open: blocked === null, question: diet.question };
 }

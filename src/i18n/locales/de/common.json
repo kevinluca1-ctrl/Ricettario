@@ -69,6 +69,8 @@
       "suggestionsDescription": "Sucht eingegebene Gerichtnamen auf Wikidata, um weitere Gerichte vorzuschlagen. Gesendet wird nur der eingegebene Name, sonst nichts.",
       "aiOnImport": "KI-Angaben beim Import",
       "aiOnImportDescription": "Beim Import aus TheMealDB schlägt die KI Küche, Gang, Zeiten und Herkunft vor. Nur, wenn die KI für dich offen ist.",
+      "aiDiet": "Ernährung und Allergien an die KI",
+      "aiDietDescription": "Damit Ideen und Rezepte der KI zu dir passen. Geht an Cloudflare oder Anthropic, auch in die USA. Ist es aus, kann die KI etwas vorschlagen, das du meidest.",
       "speechService": "Sprachdienst des Handys",
       "speechServiceDescription": "Beim Diktieren, wenn das Handy die Sprache nicht selbst erkennen kann. Der Dienst kann den Ton an seinen Anbieter senden."
     },
@@ -236,11 +238,11 @@
     },
     "account": {
       "title": "Anmeldung (freiwillig)",
-      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt ist dann gespeichert: deine E-Mail-Adresse, wann und mit welcher IP-Adresse und App du dich angemeldet hast, eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt) und ob die KI für dich offen ist."
+      "body": "Nur für KI-Funktionen und die Suche in TheMealDB. Bei Supabase in Frankfurt ist dann gespeichert: deine E-Mail-Adresse, wann und mit welcher IP-Adresse und App du dich angemeldet hast, eine Zählung der KI-Aufrufe (Art und Uhrzeit, kein Inhalt) und ob die KI für dich offen ist. Den Anmeldecode verschickt Brevo aus Berlin per E-Mail. Brevo kann festhalten, ob und wann du sie öffnest oder etwas darin antippst, auch mit der IP-Adresse."
     },
     "ai": {
       "title": "KI-Funktionen",
-      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte und deine Rezepttitel, für Ideen und ganze Entwürfe auch deine Ernährung und deine Allergien. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist und die KI für dich offen ist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
+      "body": "Wenn du sie benutzt, geht das Nötige über unseren Server an einen KI-Anbieter (Cloudflare oder Anthropic): der Rezepttext, die Fotos, Kassenbons oder Dateien, die du auswählst, für Ideen die Namen deiner Vorräte und deine Rezepttitel, und nur mit deiner Zustimmung für Ideen und ganze Entwürfe auch deine Ernährung und deine Allergien. Unser Server speichert den Inhalt nicht. Mit eingeschalteten KI-Details geht der Rezepttext beim Import automatisch mit. Solange du angemeldet bist und die KI für dich offen ist, gehen auch die Namen neuer eigener Zutaten und Schlagwörter und die Titel deiner Rezepte automatisch mit, damit sie übersetzt werden. Beim Diktieren gehen der gesprochene Text und die Namen deiner Lagerorte mit, kein Ton."
     },
     "speech": {
       "title": "Diktieren",
@@ -260,12 +262,20 @@
     },
     "control": {
       "title": "Du entscheidest",
-      "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Dein Konto löschst du in den Einstellungen unter „Konto und KI“ selbst."
+      "body": "Online-Vorschläge und KI-Details schaltest du in den Einstellungen aus. Dort änderst du auch, ob deine Ernährung und deine Allergien an die KI gehen. Ohne Anmeldung gibt es keine KI-Aufrufe. Löschst du die App, sind die Daten auf dem Handy weg. Dein Konto löschst du in den Einstellungen unter „Konto und KI“ selbst."
     },
     "rights": {
       "title": "Wie lange, wo und deine Rechte",
       "body": "Deine Kontodaten bleiben gespeichert, bis du das Konto löschst. Cloudflare, Anthropic und GitHub sind Firmen aus den USA und können Daten auch außerhalb der EU verarbeiten. Du kannst erfahren, was über dich gespeichert ist, und es berichtigen, löschen oder dir geben lassen. Du kannst dich auch bei einer Datenschutzbehörde beschweren."
     }
+  },
+  "dietConsent": {
+    "title": "Ernährung und Allergien an die KI senden?",
+    "what": "Damit Ideen und Rezepte zu dir passen, kann die App mitsenden, was du in den Einstellungen gewählt hast:",
+    "where": "Es geht über unseren Server an Cloudflare oder Anthropic, auch in die USA. Unser Server speichert es nicht. Allergien können Gesundheitsdaten sein, deshalb fragen wir.",
+    "choice": "Ohne deine Zustimmung geht alles weiter, nur kann die KI dann etwas vorschlagen, das du meidest. Ändern kannst du das jederzeit in den Einstellungen unter „Konto und KI“.",
+    "no": "Nicht senden",
+    "yes": "Zustimmen"
   },
   "select": {
     "action": "Auswählen",

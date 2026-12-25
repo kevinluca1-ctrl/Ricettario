@@ -9,6 +9,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
+import { DietConsentDialog } from '@/features/diets/DietConsentDialog';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
@@ -501,6 +502,7 @@ export function RecipeForm({
         ) : null}
       </FormScroll>
 
+      <DietConsentDialog question={filler.question} />
       <ConfirmDialog
         visible={leave.asking}
         title={t('form.discardTitle')}
