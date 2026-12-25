@@ -29,9 +29,8 @@ minutes. Everything else in the app works without it and without an account (dec
 
 1. Authentication, Providers: **Email** on.
 2. Authentication, URL configuration: add `ricettario://auth/callback` to the redirect URLs.
-3. Authentication, sign-ups: leave **Allow new users to sign up** on. A new address gets an account as soon as
-   it asks for a code, and can use it once the code is entered. An account alone opens only TheMealDB; the AI
-   needs your approval (step 4).
+3. Authentication, sign-ups: switch **Allow new users to sign up** off (ADR-0034). You add accounts yourself
+   (step 4). The app makes none either, but only this switch is a lock.
 4. Authentication, Emails, Templates: paste the two templates from `docs/email-templates/` (**Magic Link** and
    **Confirm signup**). They show a one-time code, which is typed into the app under Settings, Account.
 5. The built-in mailer sends only a few emails an hour, and only to members of the project's Supabase team.
@@ -48,6 +47,8 @@ Run these files once, in this order, in the SQL Editor (or `npx supabase db push
 3. `supabase/migrations/20261221000000_ai_usage_illustrate.sql`
 4. `supabase/migrations/20261222000000_ai_usage_free_mode_names.sql`
 5. `supabase/migrations/20261223000000_ai_access.sql`
+6. `supabase/migrations/20261224000000_delete_own_account.sql`: lets people delete their own account in the app.
+   Without it the app says that the account could not be deleted.
 
 After the last one, new kinds of AI call need no further SQL. If a table or its rights are missing, the
 function answers 503 and calls no AI, so nothing is spent uncounted; the app then says the AI reader is busy.
@@ -56,8 +57,8 @@ function answers 503 and calls no AI, so nothing is spent uncounted; the app the
 
 Only accounts with a row in `ai_access` (ADR-0033). They have no hourly or daily limit. To add somebody:
 
-1. The person signs in once in the app (Settings, Account and AI), or you add the account in the dashboard
-   (Authentication, Users, Add user).
+1. Add the account in the dashboard (Authentication, Users, Add user), with the email address confirmed. The
+   person then signs in with it in the app (Settings, Account and AI).
 2. In the SQL Editor, with their address in place of the example:
 
    ```sql
@@ -72,6 +73,9 @@ Only accounts with a row in `ai_access` (ADR-0033). They have no hourly or daily
 
 To take it back, delete the row in the Table Editor. Addresses stay in the dashboard: never write one into a
 file of this repository.
+
+People delete their account themselves in the app. You can do it too (Authentication, Users); either way the count
+of AI calls and the approval go with it.
 
 The app notices a new approval within seconds, on the next page that uses the AI. A withdrawn one is refused by
 the server at once; the app may show the AI for up to five more minutes.

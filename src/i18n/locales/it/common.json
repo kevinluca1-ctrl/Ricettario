@@ -51,7 +51,9 @@
       "report": "Segnala un problema o un'idea",
       "reportDescription": "Su GitHub, in pubblico e con un tuo account",
       "source": "Codice sorgente",
-      "sourceDescription": "Com'è fatta l'app"
+      "sourceDescription": "Com'è fatta l'app",
+      "legal": "Note legali e contatti",
+      "legalDescription": "Chi c'è dietro l'app, in una pagina web"
     },
     "display": {
       "title": "Visualizzazione",
@@ -72,7 +74,7 @@
     },
     "account": {
       "title": "Account (facoltativo)",
-      "description": "Serve solo per TheMealDB e per l'IA, che per ora è aperta solo agli account invitati. Tutto il resto funziona senza account. Ti mandiamo un link via email, senza password. Un nuovo indirizzo ottiene automaticamente un account.",
+      "description": "Serve solo per TheMealDB e per l'IA. Tutto il resto funziona senza account. Per ora gli account sono solo su invito. Ti mandiamo un link via email, senza password.",
       "email": "Indirizzo email",
       "send": "Invia il link di accesso",
       "sent": "Link inviato. Aprilo su questo telefono oppure scrivi qui sotto il codice dell'email.",
@@ -84,13 +86,21 @@
         "unavailable": "L'accesso non è disponibile per questo indirizzo.",
         "invalid_email": "Inserisci un indirizzo email valido.",
         "rate_limited": "Troppe richieste. Riprova tra qualche minuto.",
-        "offline": "Nessuna connessione. Riprova più tardi."
+        "offline": "Nessuna connessione. Riprova più tardi.",
+        "no_account": "Non c'è un account per questo indirizzo. Per ora gli account sono solo su invito."
       },
       "code": "Codice dell'email",
       "codeWrong": "Il codice è errato o scaduto. Richiedine uno nuovo.",
       "verify": "Accedi con il codice",
       "aiOpen": "IA attiva per te",
-      "aiOpenHint": "Puoi usare tutte le funzioni IA."
+      "aiOpenHint": "Puoi usare tutte le funzioni IA.",
+      "delete": "Elimina account",
+      "deleteTitle": "Eliminare l'account?",
+      "deleteBody": "Vengono eliminati il tuo indirizzo email, il conteggio delle chiamate IA e il tuo accesso all'IA. Non si può annullare e per ora un nuovo account richiede un invito. Le tue ricette e tutto il resto su questo telefono restano.",
+      "deleteCancel": "Annulla",
+      "deleteConfirm": "Elimina",
+      "deleted": "Account eliminato. Le tue ricette sono ancora sul telefono.",
+      "deleteFailed": "Non è stato possibile eliminare l'account. Riprova più tardi."
     },
     "photos": {
       "summary": "{{total}} foto. In attesa dell'anteprima per l'elenco: {{pending}}. File anteprima mancante: {{thumbs}}. File foto mancante: {{photos}}.",
@@ -219,18 +229,18 @@
   "privacy": {
     "title": "Privacy",
     "entry": "Cosa resta sul telefono e cosa no",
-    "intro": "Ricettario è un'app privata, senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
+    "intro": "Ricettario è senza pubblicità e senza tracciamento. Le tue ricette sono sul tuo telefono.",
     "phone": {
       "title": "Sul tuo telefono",
       "body": "Ricette, foto, dispensa, lista della spesa, prezzi, il tuo profilo con la foto e impostazioni. Un file di backup nasce solo se lo crei tu o se attivi il backup automatico. Resta allora, non cifrato, dove l'hai salvato, per esempio nel tuo Google Drive. Se il backup di Android è attivo, può includere dati di questa app. Quello che elimini resta nel cestino per 30 giorni."
     },
     "account": {
       "title": "Accesso (facoltativo)",
-      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email, un conteggio delle chiamate IA (tipo e ora, nessun contenuto) e se l'IA è aperta per te."
+      "body": "Solo per le funzioni IA e la ricerca su TheMealDB. Supabase a Francoforte conserva il tuo indirizzo email, quando e con quale indirizzo IP e app hai effettuato l'accesso, un conteggio delle chiamate IA (tipo e ora, nessun contenuto) e se l'IA è aperta per te."
     },
     "ai": {
       "title": "Funzioni IA",
-      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli e, per le idee, i nomi della dispensa, i titoli delle ricette e la tua dieta. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso e l'IA è aperta per te, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
+      "body": "Quando le usi, il necessario passa dal nostro server a un fornitore di IA (Cloudflare o Anthropic): il testo della ricetta, le foto, gli scontrini o i file che scegli per le idee i nomi della dispensa e i titoli delle ricette, per le idee e le bozze complete anche la tua dieta e le tue allergie. Il nostro server non salva il contenuto. Con i dettagli IA attivi, il testo della ricetta viene inviato automaticamente all'importazione. Finché hai effettuato l'accesso e l'IA è aperta per te, vengono inviati automaticamente anche i nomi dei tuoi nuovi ingredienti e tag e i titoli delle tue ricette, per tradurli. Quando detti, vengono inviati il testo parlato e i nomi dei tuoi posti, non l'audio."
     },
     "speech": {
       "title": "Dettatura",
@@ -250,7 +260,11 @@
     },
     "control": {
       "title": "Decidi tu",
-      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. L'account viene eliminato da chi ti ha dato l'app."
+      "body": "Puoi disattivare i suggerimenti online e i dettagli IA nelle impostazioni. Senza accesso non ci sono chiamate IA. Eliminando l'app si eliminano i dati sul telefono. Il tuo account lo elimini tu nelle impostazioni, in \"Account e IA\"."
+    },
+    "rights": {
+      "title": "Per quanto, dove e i tuoi diritti",
+      "body": "I dati del tuo account restano finché non lo elimini. Cloudflare, Anthropic e GitHub sono aziende statunitensi e possono trattare dati anche fuori dall'UE. Puoi sapere cosa è salvato su di te e farlo correggere, eliminare o consegnare. Puoi anche presentare un reclamo a un'autorità per la protezione dei dati."
     }
   },
   "select": {

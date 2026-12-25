@@ -37,3 +37,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0031 | [Releases come from GitHub, and the app installs them itself](0031-releases-come-from-github.md)                                               | Accepted |
 | 0032 | [Backups are written and read photo by photo](0032-backups-are-written-photo-by-photo.md)                                                      | Accepted |
 | 0033 | [The AI is open to approved accounts](0033-the-ai-is-open-to-approved-accounts.md)                                                             | Accepted |
+| 0034 | [People delete their account themselves, and accounts are by invitation](0034-people-delete-their-account-themselves.md)                       | Accepted |

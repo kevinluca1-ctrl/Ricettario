@@ -28,6 +28,16 @@ export function versionProblems({ tag, app, pkg, changelog }) {
   ].filter(Boolean);
 }
 
+/** Whoever offers the app has to be named (docs/PRIVACY.md); the page is set in .env. */
+export function legalProblems(env, set = process.env.EXPO_PUBLIC_LEGAL_URL) {
+  const page = set ?? /^EXPO_PUBLIC_LEGAL_URL=(.*)$/m.exec(env)?.[1] ?? '';
+  return /^https:\/\/[^\s#]+$/.test(page.trim())
+    ? []
+    : [
+        'The address of the page with the legal notice is missing: set EXPO_PUBLIC_LEGAL_URL in .env (docs/PRIVACY.md).',
+      ];
+}
+
 /**
  * The finished file holds the JavaScript of the app and the address of the server. Without the
  * address everything seems to work, but nobody can sign in.
@@ -49,12 +59,15 @@ function main([tag = '', option, file]) {
   const problems =
     option === '--apk' && file
       ? apkProblems(file)
-      : versionProblems({
-          tag,
-          app: JSON.parse(read('app.json')).expo.version,
-          pkg: JSON.parse(read('package.json')).version,
-          changelog,
-        });
+      : [
+          ...versionProblems({
+            tag,
+            app: JSON.parse(read('app.json')).expo.version,
+            pkg: JSON.parse(read('package.json')).version,
+            changelog,
+          }),
+          ...legalProblems(read('.env')),
+        ];
   if (problems.length > 0) {
     console.error(problems.join('\n'));
     process.exitCode = 1;
