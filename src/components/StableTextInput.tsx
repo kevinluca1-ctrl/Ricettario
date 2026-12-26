@@ -10,6 +10,8 @@ type Props = Omit<
   'value' | 'defaultValue' | 'mode' | 'dense' | 'contentStyle' | 'underlineStyle'
 > & {
   value: string;
+  /** Drops what may not stand here, before it is shown: letters in an amount. */
+  accept?: (text: string) => string;
 };
 
 /** Recent texts this field reported, so a late echo of one is not taken as a new value. */
@@ -30,7 +32,15 @@ const ECHO_MEMORY = 50;
  * - A parent value that is a late echo of something typed here is ignored; any
  *   other value (a picked suggestion, a reset) replaces the text.
  */
-export function StableTextInput({ value, onChangeText, onFocus, onBlur, style, ...rest }: Props) {
+export function StableTextInput({
+  value,
+  accept,
+  onChangeText,
+  onFocus,
+  onBlur,
+  style,
+  ...rest
+}: Props) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(value);
@@ -76,7 +86,8 @@ export function StableTextInput({ value, onChangeText, onFocus, onBlur, style, .
         onBlur?.(event);
       }}
       value={text}
-      onChangeText={(next) => {
+      onChangeText={(typed) => {
+        const next = accept ? accept(typed) : typed;
         setText(next);
         setKnown((current) => [...current.slice(-ECHO_MEMORY), next]);
         if (onChangeText) {

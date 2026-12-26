@@ -19,12 +19,13 @@ import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { tidyText } from '@/lib/tidyText';
 import { radius, spacing } from '@/theme';
 import { Check, Chip, RevealScroll, Segmented, SwitchRow } from '@/ui';
-import { numberToInput, parseQuantity } from '../format';
+import { parseQuantity, quantityToInput } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
 import type { Language } from '@/i18n/languages';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { EditDialogActions } from './form/EditDialogActions';
+import { FractionChips, QuantityInput } from './QuantityInput';
 
 /** "To taste" is set through the unit, so it is not offered here. */
 const SCALING_CHOICES = ['linear', 'sublinear', 'fixed'] as const;
@@ -206,7 +207,7 @@ function IngredientDialogContent({
                 offerPreparation={draft.preparation.trim() === ''}
                 onAmount={(amount) =>
                   update({
-                    quantity: numberToInput(amount.quantity, appLanguage),
+                    quantity: quantityToInput(amount.quantity, amount.unit, appLanguage),
                     unit: amount.unit && isUnitCode(amount.unit) ? amount.unit : null,
                   })
                 }
@@ -216,10 +217,10 @@ function IngredientDialogContent({
 
             <View style={styles.row}>
               <GuideTarget at="recipe.ingredientAmount" shape="pill" style={styles.quantity}>
-                <StableTextInput
+                <QuantityInput
                   label={t('form.ingredientDialog.quantity')}
                   value={draft.quantity}
-                  keyboardType="decimal-pad"
+                  unit={draft.unit}
                   error={quantityError}
                   testID="ingredient-quantity"
                   onChangeText={(text) => update({ quantity: text })}
@@ -275,6 +276,7 @@ function IngredientDialogContent({
             {quantityError ? (
               <HelperText type="error">{t('validation.invalidNumber')}</HelperText>
             ) : null}
+            <FractionChips value={draft.quantity} onChange={(text) => update({ quantity: text })} />
 
             <StableTextInput
               label={t('form.ingredientDialog.preparation')}

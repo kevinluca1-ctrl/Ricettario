@@ -8,7 +8,7 @@ import { localizedName, matchIngredients, type IngredientRow } from '@/db/reposi
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import { AmountFields } from '@/features/pantry/components/AmountFields';
-import { numberToInput, parseQuantity } from '@/features/recipes/format';
+import { parseQuantity, quantityToInput } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { DialogActions, StableTextInput } from '@/ui';
@@ -34,7 +34,7 @@ export function ShelfRowDialog({ row, foods, resolve, onCancel, onApply }: Props
   const [name, setName] = useState(row.name);
   const [picked, setPicked] = useState<string | null>(row.taught ? row.ingredientId : null);
   const [suggest, setSuggest] = useState(false);
-  const [quantity, setQuantity] = useState(numberToInput(row.quantity, language));
+  const [quantity, setQuantity] = useState(quantityToInput(row.quantity, row.unit, language));
   const [unit, setUnit] = useState<string | null>(row.unit);
   const places = usePlaces();
   const [where, setWhere] = useState<WhereToPut>(row);

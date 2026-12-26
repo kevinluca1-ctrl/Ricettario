@@ -22,7 +22,7 @@ type IngredientEditing =
   | { kind: 'group'; index: number | null; item: GroupFormItem | null }
   | null;
 
-function useIngredientLabel() {
+function useIngredientLabel(written: Language | undefined) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language, unitLabel } = useRecipeFormat();
@@ -46,6 +46,7 @@ function useIngredientLabel() {
       },
       {
         language,
+        written,
         unitLabel,
         optionalLabel: t('detail.optional'),
         alternativesLabel: (list) => t('detail.alternatives', { list }),
@@ -87,7 +88,7 @@ export function IngredientEditor({
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const label = useIngredientLabel();
+  const label = useIngredientLabel(language);
   const [editing, setEditing] = useState<IngredientEditing>(null);
   const [reordering, setReordering] = useState(false);
   const aiPaused = useAiPaused();

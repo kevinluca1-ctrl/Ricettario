@@ -9,7 +9,8 @@ import { localizedName, matchIngredients, type IngredientRow } from '@/db/reposi
 import type { FoodResolver } from '@/features/ingredients/resolveFood';
 import { AmountFields } from '@/features/pantry/components/AmountFields';
 import { parsePriceCents } from '@/features/pantry/components/BoughtDialog';
-import { numberToInput, parseQuantity } from '@/features/recipes/format';
+import { QuantityInput } from '@/features/recipes/components/QuantityInput';
+import { numberToInput, parseQuantity, quantityToInput } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { PAIRED_LABEL, spacing } from '@/theme';
@@ -45,8 +46,8 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
   const [kind, setKind] = useState<RowKind>(
     row.include ? row.kind : row.sourceKind === 'household' ? 'household' : 'food',
   );
-  const [count, setCount] = useState(numberToInput(row.count, language));
-  const [quantity, setQuantity] = useState(numberToInput(row.packQuantity, language));
+  const [count, setCount] = useState(quantityToInput(row.count, null, language));
+  const [quantity, setQuantity] = useState(quantityToInput(row.packQuantity, row.unit, language));
   const [unit, setUnit] = useState<string | null>(row.unit);
   const [price, setPrice] = useState(
     row.lineCents === null ? '' : numberToInput(row.lineCents / 100, language),
@@ -144,10 +145,9 @@ export function ReceiptLineDialog({ row, foods, resolve, onCancel, onApply }: Pr
             </View>
 
             <View style={styles.pair}>
-              <StableTextInput
+              <QuantityInput
                 label={t('receipt.countLabel')}
                 value={count}
-                keyboardType="decimal-pad"
                 error={countBad}
                 style={styles.half}
                 maxFontSizeMultiplier={PAIRED_LABEL}

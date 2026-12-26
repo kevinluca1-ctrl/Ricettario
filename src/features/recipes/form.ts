@@ -7,7 +7,7 @@ import type {
 } from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
-import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
+import { numberToInput, parseOptionalNumber, parseQuantity, quantityToInput } from './format';
 import {
   recipeInputSchema,
   type RecipeInput,
@@ -144,7 +144,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       kind: 'ingredient',
       ingredientId: item.ingredientId,
       rawText: item.rawText,
-      quantity: num(item.quantity),
+      quantity: quantityToInput(item.quantity, item.unit, language),
       unit: item.unit,
       preparation: item.preparation ?? '',
       optional: item.optional,

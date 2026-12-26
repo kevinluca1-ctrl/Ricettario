@@ -74,7 +74,7 @@ describe('recipe form conversion', () => {
   it('shows step times in minutes and parses decimal commas', () => {
     const values = toFormValues(recipe, 'de');
     expect(values.steps[0]?.minutes).toBe('90');
-    expect(values.ingredients[3]).toMatchObject({ quantity: '0,5' });
+    expect(values.ingredients[3]).toMatchObject({ quantity: '½' });
     const steps = values.steps.map((step, i) => (i === 0 ? { ...step, minutes: '1,5' } : step));
     expect(valid({ ...values, steps }).steps[0]?.durationSec).toBe(90);
   });
