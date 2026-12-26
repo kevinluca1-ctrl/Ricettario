@@ -23,17 +23,16 @@ Last updated: 2026-12-27 (1.0.1 is being prepared as the first public release)
   `55d5123`). It installed over the development build on the owner's phone and kept everything (check
   119). The tag `v1.0.0` was set too early once and moved before anything was built. It was meant as a trial;
   1.0.1 is to be the first version for everybody.
-- **1.0.1 is written, not built**: people delete their account in the app, accounts are by invitation, and the app
+- **1.0.1 is released from the tag `v1.0.1`** (started 2026-12-27; the releases page says whether it is out): people delete their account in the app, accounts are by invitation, and the app
   links to a page with the legal notice and contact (ADR-0034, merged). The app asks before diet and allergies go to
   the AI (ADR-0035, branch `feature/ai-diet-consent`).
 - For 1.0.1 the SQL file `20261224000000_delete_own_account.sql` has run and sign-ups are off (both looked up on the
   server on 2026-12-25). `delete_own_account()` exists with the right permissions, but **has never been called**: its
   first real use is check 142.
 - **Phase 19 (easier editing)**, branch `feature/easier-editing`, on top of `feature/ai-diet-consent`: all of it is
-  built and tested on a computer, not on a phone (checks 147 to 188). It needs **the function deployed again** (ten
-  pages, languages, feedback, serving size) and no SQL. The old function keeps working with the new app, only a seventh page and
-  feedback are refused. Feedback also needs the secret `GITHUB_ISSUES_TOKEN` (docs/SUPABASE.md); without it the app
-  says that it is not set up yet and keeps the words.
+  built and tested on a computer, not on a phone (checks 147 to 188). The function is deployed with it (version 24,
+  2026-12-27) and also serves 1.0.0; no SQL was needed. Feedback needs the secret `GITHUB_ISSUES_TOKEN`
+  (docs/SUPABASE.md); without it the app says that it is not set up yet and keeps the words.
 - Issues 10, 11 and 12 are solved on that branch and close by themselves when it reaches `main`.
 - The update from the published state (`main`) to this branch was tried in a browser: the recipe stayed, and its
   "Mehl" became plain flour. On a phone it is check 150.
@@ -56,8 +55,8 @@ Last updated: 2026-12-27 (1.0.1 is being prepared as the first public release)
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
-2. Before 1.0.1 can be built, the owner has the page with the legal notice checked and puts it online (it is filled
-   in), and its address goes into `.env` (`EXPO_PUBLIC_LEGAL_URL`). Still to decide: a licence for the repository.
+2. The page with the legal notice is online and its address stands in `.env` (`EXPO_PUBLIC_LEGAL_URL`). Its file is
+   outside this repository; a change is uploaded again by hand. Still to decide: a licence for the repository.
    **"Sign out" does nothing without a connection** (`signOut` in `src/features/account/account.ts`): the library
    keeps the sign-in if it cannot reach the server, unlike the comment there says. Older than 1.0.1, not fixed.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
