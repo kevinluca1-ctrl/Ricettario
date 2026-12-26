@@ -140,7 +140,7 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
 
 **Library data**
 
-- 460 ingredients, 423 dishes, 270 places, 40 themes; `SEED_VERSION` 17. Dish times and key foods were
+- 907 ingredients, 709 dishes, 334 places, 102 tags; `SEED_VERSION` 17. Dish times and key foods were
   written from general knowledge and checked by tests for form only. Corrections are welcome.
 - The nutrition values of most cheeses are those of a close relative (`close` or `proxy` in
   `mapping.csv`), because the source files are not in the repository.

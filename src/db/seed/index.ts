@@ -93,7 +93,7 @@ export function runSeed(db: AppDb): boolean {
         },
       })
       .run();
-    // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020). Values the user changed stay.
+    // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020 / USDA). Values the user changed stay.
     for (const chunk of chunks(NUTRITION_SEED, CHUNK)) {
       tx.insert(ingredientNutrition)
         .values(chunk)

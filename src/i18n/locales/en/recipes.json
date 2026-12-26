@@ -430,7 +430,7 @@
       "noAmount": "no amount",
       "unknownWeight": "weight unknown for this unit"
     },
-    "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut) and CIQUAL 2020 (ANSES). Cooking, frying fat and water loss change the real values.",
+    "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut), CIQUAL 2020 (ANSES) and FoodData Central (USDA). Cooking, frying fat and water loss change the real values.",
     "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values.",
     "wwPoints_one": "≈ {{count}} WW point ({{scope}})",
     "wwPoints_other": "≈ {{count}} WW points ({{scope}})",

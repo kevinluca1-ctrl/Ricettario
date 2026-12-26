@@ -87,7 +87,7 @@ describe('nutrition seed', () => {
     for (const row of NUTRITION_SEED) {
       expect(byId.has(row.ingredientId)).toBe(true);
       expect(row.kcal).not.toBeNull();
-      expect(row.source).toMatch(/^(BLS|CIQUAL) /);
+      expect(row.source).toMatch(/^(BLS|CIQUAL|USDA) /);
     }
   });
 

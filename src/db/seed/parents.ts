@@ -4,7 +4,9 @@ const CHILDREN: Readonly<Record<string, readonly string[]>> = {
   onion: ['red_onion', 'shallot'],
   tomato: ['cherry_tomato'],
   salt: ['coarse_salt'],
-  minced_meat: ['beef_minced', 'mixed_minced'],
+  minced_meat: ['beef_minced', 'mixed_minced', 'pork_minced', 'lamb_minced'],
+  chili_pepper: ['green_chili', 'thai_chili', 'jalapeno', 'habanero', 'scotch_bonnet'],
+  vegetable_oil: ['sunflower_oil', 'rapeseed_oil', 'corn_oil'],
   ham: ['cooked_ham', 'prosciutto_crudo'],
   pasta: [
     'spaghetti',
@@ -18,6 +20,10 @@ const CHILDREN: Readonly<Record<string, readonly string[]>> = {
     'tagliatelle',
     'pappardelle',
     'short_pasta',
+    'macaroni',
+    'farfalle',
+    'conchiglie',
+    'ditalini',
   ],
 };
 

@@ -285,6 +285,14 @@ function tokensOf(name: string): Token[] {
     .filter((token) => token.word !== '');
 }
 
+/** The one food that has exactly this name, no word more or less; null when there is none. */
+export function foodNamed(index: IngredientIndex, name: string, language: string): string | null {
+  const words = tokensOf(name).map((token) => token.word);
+  const hit = lookupPhrase(index, words);
+  const [id, other] = narrow(index, hit.ids, hit.phrase, language);
+  return id && !other ? id : null;
+}
+
 /**
  * Places an ingredient line. A line is placed when its name words contain exactly one
  * library ingredient; the other words (adjectives, size, state) are returned as

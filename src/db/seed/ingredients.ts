@@ -4,6 +4,7 @@
 
 import { ingredientProperties, type IngredientProperties } from './ingredientProperties';
 import { INGREDIENT_SYNONYMS } from './ingredientSynonyms';
+import { WORLD_FOODS } from './ingredientsWorld';
 
 type Row = readonly [id: string, de: string, en: string, it: string, unit?: string];
 
@@ -645,14 +646,26 @@ const CATEGORIES: Record<string, readonly Row[]> = {
   ],
 };
 
-export const INGREDIENT_SEED: readonly IngredientSeed[] = Object.entries(CATEGORIES).flatMap(
-  ([category, rows]) =>
-    rows.map(([id, de, en, it, unit]) => ({
-      id,
-      category,
-      names: { de, en, it },
-      synonyms: INGREDIENT_SYNONYMS[id] ?? {},
-      defaultUnit: unit ?? null,
-      ...ingredientProperties(id, category),
-    })),
+const EVERYDAY = Object.entries(CATEGORIES).flatMap(([category, rows]) =>
+  rows.map(([id, de, en, it, unit]): IngredientSeed => ({
+    id,
+    category,
+    names: { de, en, it },
+    synonyms: INGREDIENT_SYNONYMS[id] ?? {},
+    defaultUnit: unit ?? null,
+    ...ingredientProperties(id, category),
+  })),
 );
+
+const WORLD = Object.entries(WORLD_FOODS).flatMap(([category, rows]) =>
+  rows.map(([id, de, en, it, unit, more = {}]): IngredientSeed => ({
+    id,
+    category,
+    names: { de, en, it },
+    synonyms: more.synonyms ?? {},
+    defaultUnit: unit,
+    ...ingredientProperties(id, category, more),
+  })),
+);
+
+export const INGREDIENT_SEED: readonly IngredientSeed[] = [...EVERYDAY, ...WORLD];

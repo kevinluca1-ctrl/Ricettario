@@ -326,10 +326,10 @@ describe('ingredient names: closest library ingredient, adjectives to the prepar
   });
 
   it('keeps an unplaced line as written and offers nothing invented', () => {
-    const { row, asked } = one('Drachenfrucht Püree');
+    const { row, asked } = one('Nonifrucht Püree');
     expect(row).toMatchObject({
       ingredientId: null,
-      rawText: 'Drachenfrucht Püree',
+      rawText: 'Nonifrucht Püree',
       alternatives: [],
     });
     expect(asked).toBe(false);

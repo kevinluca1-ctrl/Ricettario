@@ -3,6 +3,7 @@
 // difficulty and times, key ingredients. Ids are stable slugs: never rename one.
 // Times are typical values for a home cook and always shown as suggestions.
 import type { Difficulty } from '../schema/types';
+import { FAR_DISHES } from './dishesFar';
 import { DISH_THEMES, WORLD_DISHES } from './dishesWorld';
 import { DISH_WIKIDATA } from './dishWikidata';
 
@@ -1327,11 +1328,12 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'easy',
     prep: 15,
     cook: 0,
-    key: ['chickpeas', 'sesame_seeds', 'lemon', 'garlic', 'olive_oil'],
+    key: ['chickpeas', 'tahini', 'lemon', 'garlic', 'olive_oil'],
   }),
   dish('falafel', 'Falafel', 'Falafel', 'Falafel', {
     cuisine: 'middle_eastern',
     course: 'snack',
+    place: 'eg',
     difficulty: 'medium',
     prep: 30,
     cook: 15,
@@ -1426,7 +1428,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'easy',
     prep: 10,
     cook: 35,
-    key: ['lentils', 'turmeric', 'cumin', 'onion', 'garlic'],
+    key: ['red_lentils', 'turmeric', 'cumin', 'onion', 'garlic'],
   }),
   dish('pad_thai', 'Pad Thai', 'Pad thai', 'Pad thai', {
     cuisine: 'thai',
@@ -1435,7 +1437,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'medium',
     prep: 25,
     cook: 10,
-    key: ['egg_noodles', 'shrimp', 'egg', 'peanuts', 'lime'],
+    key: ['rice_noodles', 'shrimp', 'egg', 'peanuts', 'tamarind_paste', 'fish_sauce'],
   }),
   dish('thai_green_curry', 'Grünes Thai-Curry', 'Thai green curry', 'Curry verde thailandese', {
     aliases: ['Green curry', 'Kaeng khiao wan'],
@@ -1445,7 +1447,14 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'medium',
     prep: 20,
     cook: 25,
-    key: ['chicken_breast', 'eggplant', 'basil', 'lime'],
+    key: [
+      'chicken_breast',
+      'coconut_milk',
+      'green_curry_paste',
+      'eggplant',
+      'thai_basil',
+      'fish_sauce',
+    ],
   }),
   dish('pho', 'Phở', 'Pho', 'Pho', {
     aliases: ['Pho bo'],
@@ -1455,7 +1464,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'hard',
     prep: 30,
     cook: 240,
-    key: ['beef_steak', 'star_anise', 'ginger', 'onion', 'coriander_leaves'],
+    key: ['beef_steak', 'rice_noodles', 'star_anise', 'ginger', 'fish_sauce'],
   }),
   dish('ramen', 'Ramen', 'Ramen', 'Ramen', {
     cuisine: 'japanese',
@@ -1464,7 +1473,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'hard',
     prep: 60,
     cook: 240,
-    key: ['egg_noodles', 'pork_belly', 'egg', 'soy_sauce', 'spring_onion'],
+    key: ['ramen_noodles', 'pork_belly', 'egg', 'soy_sauce', 'spring_onion'],
   }),
   dish('sushi', 'Sushi', 'Sushi', 'Sushi', {
     aliases: ['Maki'],
@@ -1474,7 +1483,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'hard',
     prep: 60,
     cook: 20,
-    key: ['rice_long', 'tuna_fresh', 'salmon', 'apple_cider_vinegar'],
+    key: ['sushi_rice', 'rice_vinegar', 'nori', 'salmon', 'tuna_fresh'],
   }),
   dish('bibimbap', 'Bibimbap', 'Bibimbap', 'Bibimbap', {
     cuisine: 'korean',
@@ -1483,7 +1492,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'medium',
     prep: 40,
     cook: 20,
-    key: ['rice_long', 'beef_minced', 'spinach', 'carrot', 'egg'],
+    key: ['rice_long', 'beef_minced', 'spinach', 'carrot', 'egg', 'gochujang'],
   }),
   dish('kung_pao', 'Kung-Pao-Huhn', 'Kung pao chicken', 'Pollo kung pao', {
     aliases: ['Gong bao'],
@@ -1645,7 +1654,7 @@ const INTERNATIONAL: DishSeed[] = [
     difficulty: 'medium',
     prep: 30,
     cook: 180,
-    key: ['kidney_beans', 'pork_belly', 'italian_sausage', 'onion', 'garlic'],
+    key: ['black_beans', 'pork_belly', 'italian_sausage', 'onion', 'garlic'],
   }),
   dish('ceviche', 'Ceviche', 'Ceviche', 'Ceviche', {
     aliases: ['Cebiche'],
@@ -1673,7 +1682,7 @@ export const DISH_SEED: readonly DishSeed[] = [
   ...ITALY,
   ...GERMAN_SPEAKING,
   ...INTERNATIONAL,
-  ...WORLD_DISHES.map(
+  ...[...WORLD_DISHES, ...FAR_DISHES].map(
     ([id, de, en, it, cuisine, course, place, difficulty, prep, cook, key, more]) =>
       dish(id, de, en, it, {
         ...more,

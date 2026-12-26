@@ -430,7 +430,7 @@
       "noAmount": "keine Menge",
       "unknownWeight": "Gewicht für diese Einheit unbekannt"
     },
-    "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut) und CIQUAL 2020 (ANSES). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
+    "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut), CIQUAL 2020 (ANSES) und FoodData Central (USDA). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
     "empty": "Verknüpfe Zutaten mit der Zutatenliste und gib Mengen an, um Nährwerte zu sehen.",
     "wwPoints_one": "≈ {{count}} WW-Punkt ({{scope}})",
     "wwPoints_other": "≈ {{count}} WW-Punkte ({{scope}})",

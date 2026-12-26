@@ -5,6 +5,7 @@ import type { AppDb } from '../types';
 import { adoptKnownFoods } from './adoptFoods';
 import { convertTags } from './convertTags';
 import { repairCutWords } from './cutWords';
+import { relinkFoods } from './relinkFoods';
 
 /** Every step may run again on rows it has already converted. */
 export function convertOwnRows(db: AppDb): void {
@@ -16,4 +17,6 @@ export function convertOwnRows(db: AppDb): void {
   repairCutWords(db);
   // Any version: own ingredients the list knows by now.
   adoptKnownFoods(db);
+  // Version 17: foods the import had recognized by half of their name.
+  relinkFoods(db);
 }

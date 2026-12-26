@@ -14,11 +14,12 @@ export type IngredientProperties = {
   isLiquid: boolean;
 };
 
-type PropertyRule = {
+export type PropertyRule = {
   flags?: DietFlag[];
   allergens?: Allergen[];
   density?: number;
   piece?: number;
+  liquid?: boolean;
 };
 
 const ANIMAL_MEAT: DietFlag[] = ['animal_origin', 'meat'];
@@ -398,14 +399,17 @@ const LIQUIDS = new Set([
   'tomato_passata',
 ]);
 
-export function ingredientProperties(id: string, category: string): IngredientProperties {
+export function ingredientProperties(
+  id: string,
+  category: string,
+  own: PropertyRule = OVERRIDES[id] ?? {},
+): IngredientProperties {
   const rule = CATEGORY_RULES[category] ?? {};
-  const own = OVERRIDES[id] ?? {};
   return {
     dietFlags: [...new Set(own.flags ?? rule.flags ?? [])],
     allergens: [...new Set(own.allergens ?? rule.allergens ?? [])],
     densityGPerMl: own.density ?? null,
     avgUnitWeightG: own.piece ?? null,
-    isLiquid: LIQUIDS.has(id),
+    isLiquid: own.liquid ?? LIQUIDS.has(id),
   };
 }

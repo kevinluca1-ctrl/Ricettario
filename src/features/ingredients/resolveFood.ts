@@ -23,6 +23,7 @@ export type FoodResolver = (name: string) => string | null;
 const CHANGES_FOOD = new Set(
   [
     'peanut erdnuss arachidi almond mandel mandorla mandorle coconut kokos kokosnuss cocco',
+    'pistachio pistazie pistazien pistacchio macadamia walnut walnuss sesame sesam sesamo',
     'oat hafer avena soy soja soia rice reis riso cashew hazelnut haselnuss nocciola cocoa kakao',
     'cola zero light vegan vegane veganer veganes vegetarian vegetarische vegano plant based',
     'juice saft succo soup suppe zuppa sauce sosse salsa chips crisps patatine popcorn',
@@ -39,7 +40,9 @@ const CHANGES_FOOD = new Set(
 
 /** The same at the start of a German compound ("Erdnussbutter", "Hafermilch"). */
 const CHANGING_HEADS =
-  'erdnuss mandel kokos hafer soja reis cashew haselnuss kakao eis kase milch'.split(' ');
+  'erdnuss mandel kokos hafer soja reis cashew haselnuss pistazie macadamia walnuss sesam kakao eis kase milch'.split(
+    ' ',
+  );
 
 /** "Rispentomaten" is a tomato (the end names the food); "Kokosmilch" is no milk. */
 function compound(index: IngredientIndex, word: string): string | null {
