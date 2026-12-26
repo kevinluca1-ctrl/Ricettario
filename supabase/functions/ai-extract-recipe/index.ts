@@ -15,6 +15,13 @@ import {
   type ModelFile,
 } from '../_shared/extract.ts';
 import { suggestDish } from '../_shared/dish.ts';
+import {
+  feedbackRequestSchema,
+  feedbackSendSchema,
+  previewFeedback,
+  sendFeedback,
+  type GitHub,
+} from '../_shared/feedback.ts';
 import { illustrateRequestSchema, illustrateStep } from '../_shared/illustrate.ts';
 import { handleMode } from '../_shared/modes.ts';
 import {
@@ -32,6 +39,7 @@ import {
   CALL_COST,
   checkQuota,
   hasNoLimit,
+  isFeedback,
   needsAiAccess,
   usageModeOf,
   type UsageMode,
@@ -116,6 +124,28 @@ async function generateImage(prompt: string): Promise<string> {
   return imageFromAnswer(await response.json());
 }
 
+/** Where feedback of family and friends goes (docs/adr/0042). */
+const REPOSITORY = 'kevinluca1-ctrl/Ricettario';
+
+/** Needs the secret GITHUB_ISSUES_TOKEN, which may write issues there and nothing else. */
+const gitHub: GitHub = async (path, body) => {
+  const response = await fetch(`https://api.github.com/repos/${REPOSITORY}${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${secret('GITHUB_ISSUES_TOKEN') ?? ''}`,
+      'content-type': 'application/json',
+      // GitHub answers nobody without a name.
+      'user-agent': 'ricettario-feedback',
+      'x-github-api-version': '2022-11-28',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) console.error(`github ${response.status}`);
+  return { status: response.status, body: await response.json().catch(() => null) };
+};
+
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -168,8 +198,14 @@ Deno.serve(async (request) => {
     if (!access) return json({ error: 'no_access' }, 403);
     plan = (access as { plan: string }).plan;
   }
+  const feedback = isFeedback(usageMode);
+  if (feedback) {
+    if (!hasNoLimit(plan)) return json({ error: 'no_access' }, 403);
+    // Said before the person has told everything, not after.
+    if (!secret('GITHUB_ISSUES_TOKEN')) return json({ error: 'not_set_up' }, 404);
+  }
   // Every other call counts against the user's own limit (table ai_usage).
-  if (!hasNoLimit(plan)) {
+  if (feedback || !hasNoLimit(plan)) {
     const { data: usage, error: usageError } = await asUser
       .from('ai_usage')
       .select('cost, created_at, mode')
@@ -214,6 +250,25 @@ Deno.serve(async (request) => {
 
   const handled = await handleMode(body as { mode?: unknown } & Record<string, unknown>, callModel);
   if (handled) return reply(handled.body, handled.status);
+  if (body.mode === 'feedback') {
+    const request = feedbackRequestSchema.safeParse(body);
+    if (!request.success) return json({ error: 'bad_request' }, 400);
+    const result = await previewFeedback(request.data, callModel, gitHub);
+    if (!result.ok) {
+      return reply({ error: result.reason }, result.reason === 'model_error' ? 502 : 422);
+    }
+    return reply({
+      preview: result.preview,
+      promptVersion: result.promptVersion,
+      model: result.model,
+    });
+  }
+  if (body.mode === 'feedback_send') {
+    const request = feedbackSendSchema.safeParse(body);
+    if (!request.success) return json({ error: 'bad_request' }, 400);
+    const result = await sendFeedback(request.data, gitHub);
+    return result.ok ? json({ number: result.number }) : json({ error: 'upstream' }, 502);
+  }
   if (body.mode === 'illustrate') {
     const request = illustrateRequestSchema.safeParse(body);
     if (!request.success) return json({ error: 'bad_request' }, 400);

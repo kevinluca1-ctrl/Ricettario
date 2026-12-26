@@ -39,6 +39,9 @@ export const DEFAULT_PROVIDER: Readonly<Record<UsageMode, Provider>> = {
   // AI_PROVIDER_DICTATE_RECIPE=anthropic (or _STOCK) in the function's secrets.
   dictate_stock: 'cloudflare',
   dictate_recipe: 'cloudflare',
+  feedback: 'cloudflare',
+  // Asks no model, only GitHub.
+  feedback_send: 'cloudflare',
 };
 
 export function providerFor(
