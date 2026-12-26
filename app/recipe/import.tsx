@@ -36,7 +36,10 @@ import {
 } from '@/features/import/coverPhoto';
 import { StepPhotoProgress } from '@/features/import/components/StepPhotoProgress';
 import { downloadCoverPhoto, loadStepPhotos } from '@/features/import/coverPhotoClient';
-import { ImportFilesSection } from '@/features/import/components/ImportFilesSection';
+import {
+  ImportFilesSection,
+  type FilesProblem,
+} from '@/features/import/components/ImportFilesSection';
 import { ImportMealSection } from '@/features/import/components/ImportMealSection';
 import { ImportLinkSection } from '@/features/import/components/ImportLinkSection';
 import { ImportQuestionsStep } from '@/features/import/components/ImportQuestionsStep';
@@ -47,7 +50,6 @@ import {
   pickDocument,
   pickRecipeExport,
   scanToFile,
-  type DocumentError,
   type PickedDocument,
 } from '@/features/import/filePrep';
 import {
@@ -215,7 +217,7 @@ export default function ImportRecipeScreen() {
     () => source?.pages.filter((page) => photoFileExists(page.path)) ?? [],
   );
   const [document, setDocument] = useState<PickedDocument | null>(null);
-  const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
+  const [fileProblem, setFileProblem] = useState<FilesProblem | null>(null);
   const [target, setTargetState] = useState<ImportTarget>(() =>
     targetFrom(kept?.target ?? params, (id) => getRecipe(db, id) !== null),
   );
@@ -272,10 +274,10 @@ export default function ImportRecipeScreen() {
     deletePhotoFiles(stored.slice(room).map((page) => page.path));
     const taken = stored.slice(0, room);
     work.addFiles(taken.map((page) => page.path));
-    setFileProblem(null);
+    setFileProblem(stored.length > room ? 'too_many' : null);
     setPages([...pagesRef.current, ...taken]);
   };
-  const picker = usePhotoPicker(addPages);
+  const picker = usePhotoPicker(addPages, { limit: Math.max(1, MAX_FILES - pages.length) });
   /** Changes when the review values are replaced, so the form starts again from them. */
   const [formVersion, setFormVersion] = useState(0);
   const formValues = (input: ReturnType<typeof applyAnswers>): RecipeFormValues => {

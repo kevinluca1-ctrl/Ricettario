@@ -14,6 +14,9 @@ import type { DocumentError } from '../filePrep';
 import type { UrlImportError } from '../urlImport';
 import { AiHint } from './AiHint';
 
+/** `too_many`: more pages were chosen than one recipe can have. */
+export type FilesProblem = DocumentError | 'too_many';
+
 type Props = {
   /** Scans of one recipe in page order. */
   pages: readonly StoredPhoto[];
@@ -23,7 +26,7 @@ type Props = {
   loading: boolean;
   /** Why the AI is not open, or null. */
   blocked: AiBlock | null;
-  problem: 'cameraDenied' | 'importFailed' | DocumentError | null;
+  problem: 'cameraDenied' | 'importFailed' | FilesProblem | null;
   /** Why reading failed, from the server or the AI. */
   error: UrlImportError | AiError | null;
   onCamera: () => void;
@@ -37,7 +40,7 @@ type Props = {
 };
 
 /**
- * Import from photos or a file: up to 6 scans of one recipe (front and back of a card, a
+ * Import from photos or a file: up to 10 scans of one recipe (front and back of a card, a
  * two-page spread) in page order, or one PDF or Word file. Read by the AI as one draft.
  */
 export function ImportFilesSection({
@@ -69,6 +72,7 @@ export function ImportFilesSection({
     unsupported: t('import.files.errors.unsupported'),
     too_large: t('import.files.errors.too_large'),
     unreadable: t('import.files.errors.unreadable'),
+    too_many: t('import.files.errors.too_many', { count: MAX_FILES }),
   };
 
   return (
@@ -84,7 +88,7 @@ export function ImportFilesSection({
           onPress={onCamera}
           testID="import-files-camera"
         >
-          {t('photos.camera')}
+          {pages.length > 0 ? t('import.files.nextPage') : t('photos.camera')}
         </Button>
         <Button
           mode="outlined"
@@ -114,6 +118,16 @@ export function ImportFilesSection({
         <HelperText type="error" testID="import-error">
           {t(`import.errors.${error}`)}
         </HelperText>
+      ) : null}
+      {pages.length > 0 ? (
+        <Text variant="labelLarge" testID="import-page-count">
+          {t('import.files.counted', { count: pages.length, most: MAX_FILES })}
+        </Text>
+      ) : null}
+      {pages.length > 1 ? (
+        <Text variant="bodySmall" style={muted}>
+          {t('import.files.order')}
+        </Text>
       ) : null}
       {pages.length > 0 ? (
         <ScrollView horizontal contentContainerStyle={styles.strip} testID="import-pages">

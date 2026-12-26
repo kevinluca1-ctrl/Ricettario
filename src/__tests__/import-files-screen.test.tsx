@@ -26,6 +26,8 @@ const mockScanToFile = jest.fn(async (path: string) => ({
   data: `data:${path}`,
 }));
 let mockParams: Record<string, string> = {};
+let mockPickerLimit: number | undefined;
+let mockPicked: typeof SCANS = [];
 const mockDelete = jest.fn();
 const SCANS = [
   { path: 'photos/a.jpg', thumbPath: 'photos/thumbs/a.jpg', width: 800, height: 1000 },
@@ -44,13 +46,16 @@ jest.mock('@/features/import/filePrep', () => ({
   scanToFile: (path: string) => mockScanToFile(path),
 }));
 jest.mock('@/features/photos/usePhotoPicker', () => ({
-  usePhotoPicker: (onStored: (photos: typeof SCANS) => void) => ({
-    fromCamera: async () => onStored([SCANS[0]!]),
-    fromGallery: async () => onStored(SCANS),
-    importing: 0,
-    error: null,
-    clearError: () => undefined,
-  }),
+  usePhotoPicker: (onStored: (photos: typeof SCANS) => void, options: { limit?: number }) => {
+    mockPickerLimit = options.limit;
+    return {
+      fromCamera: async () => onStored([SCANS[0]!]),
+      fromGallery: async () => onStored(mockPicked),
+      importing: 0,
+      error: null,
+      clearError: () => undefined,
+    };
+  },
 }));
 jest.mock('@/lib/photoFiles', () => ({
   resolvePhotoUri: (path: string) => `file:///${path}`,
@@ -121,6 +126,7 @@ describe('import from photos and files', () => {
     mockScanToFile.mockClear();
     mockDelete.mockReset();
     mockParams = {};
+    mockPicked = SCANS;
     mockEmail = 'me@example.com';
     mockReadFilesWithAi.mockResolvedValue({ ok: true, envelope: AI_DRAFT });
   });
@@ -175,6 +181,30 @@ describe('import from photos and files', () => {
     await press('draft-discard-confirm');
     expect(listDrafts(db)).toEqual([]);
     expect(mockDelete).toHaveBeenCalledWith(['photos/a.jpg', 'photos/b.jpg']);
+  });
+
+  // Asked for: a long recipe has more than six pages, and picking them one by one is tedious.
+  it('takes ten pages in one go, and says when more were chosen', async () => {
+    await open(db);
+    expect(mockPickerLimit).toBe(10);
+    await press('import-files-camera');
+    expect(mockPickerLimit).toBe(9);
+    expect(screen.getByText('1 page of 10')).toBeTruthy();
+    expect(screen.getByText('Photograph the next page')).toBeTruthy();
+
+    mockPicked = Array.from({ length: 11 }, (_, index) => ({
+      path: `photos/${index}.jpg`,
+      thumbPath: `photos/thumbs/${index}.jpg`,
+      width: 800,
+      height: 1000,
+    }));
+    await press('import-files-gallery');
+    expect(screen.getByText('Page 10')).toBeTruthy();
+    expect(screen.queryByText('Page 11')).toBeNull();
+    expect(screen.getByTestId('import-files-problem')).toHaveTextContent(/first 10 pages/);
+    expect(mockDelete).toHaveBeenCalledWith(['photos/9.jpg', 'photos/10.jpg']);
+    await press('import-read-files');
+    expect(mockReadFilesWithAi.mock.calls[0][0].files).toHaveLength(10);
   });
 
   it('needs an account to read, and disables the other source while one is chosen', async () => {

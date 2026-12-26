@@ -623,7 +623,7 @@
       "keepScans": "Keep the scans with the recipe"
     },
     "files": {
-      "body": "Up to {{count}} pages of one recipe, in order, or one file.",
+      "body": "Up to {{count}} pages of one recipe at once, or one file.",
       "document": "PDF or Word file",
       "page": "Page {{index}}",
       "moveEarlier": "Move page earlier",
@@ -631,9 +631,14 @@
       "errors": {
         "unsupported": "Only PDF and Word (.docx) files can be read.",
         "too_large": "This file is too large. Choose a smaller one.",
-        "unreadable": "The file could not be opened."
+        "unreadable": "The file could not be opened.",
+        "too_many": "A recipe can have {{count}} pages. The first {{count}} pages were taken."
       },
-      "openPage": "Open page {{index}}"
+      "openPage": "Open page {{index}}",
+      "nextPage": "Photograph the next page",
+      "counted_one": "{{count}} page of {{most}}",
+      "counted_other": "{{count}} pages of {{most}}",
+      "order": "Is the order right? The arrow moves a page forward."
     },
     "meals": {
       "body": "Search TheMealDB, an open recipe collection with English names.",

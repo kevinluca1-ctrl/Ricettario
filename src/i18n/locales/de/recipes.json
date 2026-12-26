@@ -623,7 +623,7 @@
       "keepScans": "Scans beim Rezept behalten"
     },
     "files": {
-      "body": "Bis zu {{count}} Seiten eines Rezepts, in der richtigen Reihenfolge, oder eine Datei.",
+      "body": "Bis zu {{count}} Seiten eines Rezepts auf einmal, oder eine Datei.",
       "document": "PDF- oder Word-Datei",
       "page": "Seite {{index}}",
       "moveEarlier": "Seite nach vorn",
@@ -631,9 +631,14 @@
       "errors": {
         "unsupported": "Nur PDF- und Word-Dateien (.docx) können gelesen werden.",
         "too_large": "Diese Datei ist zu groß. Wähle eine kleinere.",
-        "unreadable": "Die Datei konnte nicht geöffnet werden."
+        "unreadable": "Die Datei konnte nicht geöffnet werden.",
+        "too_many": "Ein Rezept kann {{count}} Seiten haben. Übernommen wurden die ersten {{count}} Seiten."
       },
-      "openPage": "Seite {{index}} öffnen"
+      "openPage": "Seite {{index}} öffnen",
+      "nextPage": "Nächste Seite fotografieren",
+      "counted_one": "{{count}} Seite von {{most}}",
+      "counted_other": "{{count}} Seiten von {{most}}",
+      "order": "Stimmt die Reihenfolge? Mit dem Pfeil rückt eine Seite nach vorn."
     },
     "meals": {
       "body": "Durchsuche TheMealDB, eine offene Rezeptsammlung mit englischen Namen.",

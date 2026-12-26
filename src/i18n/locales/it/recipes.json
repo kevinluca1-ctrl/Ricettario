@@ -623,7 +623,7 @@
       "keepScans": "Conserva le scansioni con la ricetta"
     },
     "files": {
-      "body": "Fino a {{count}} pagine di una ricetta, in ordine, oppure un file.",
+      "body": "Fino a {{count}} pagine di una ricetta in una volta, oppure un file.",
       "document": "File PDF o Word",
       "page": "Pagina {{index}}",
       "moveEarlier": "Sposta la pagina prima",
@@ -631,9 +631,14 @@
       "errors": {
         "unsupported": "Si possono leggere solo file PDF e Word (.docx).",
         "too_large": "Questo file è troppo grande. Scegline uno più piccolo.",
-        "unreadable": "Impossibile aprire il file."
+        "unreadable": "Impossibile aprire il file.",
+        "too_many": "Una ricetta può avere {{count}} pagine. Sono state prese le prime {{count}} pagine."
       },
-      "openPage": "Apri pagina {{index}}"
+      "openPage": "Apri pagina {{index}}",
+      "nextPage": "Fotografa la pagina successiva",
+      "counted_one": "{{count}} pagina di {{most}}",
+      "counted_other": "{{count}} pagine di {{most}}",
+      "order": "L'ordine è giusto? Con la freccia una pagina va avanti."
     },
     "meals": {
       "body": "Cerca in TheMealDB, una raccolta aperta con nomi in inglese.",

@@ -15,10 +15,10 @@ export const FILES_PROMPT_VERSION = 'extract-4';
 export const MODEL = 'claude-sonnet-5-5';
 /** Longest text sent to the model; recipe pages are far shorter once markup is removed. */
 export const MAX_INPUT_CHARS = 40000;
-export const MAX_OUTPUT_TOKENS = 6000;
+export const MAX_OUTPUT_TOKENS = 8000;
 
 /** Most pages of one recipe (photos), and the size caps of the base64 text sent. */
-export const MAX_FILES = 6;
+export const MAX_FILES = 10;
 export const MAX_FILE_CHARS = 7_000_000;
 export const MAX_TOTAL_FILE_CHARS = 12_000_000;
 
@@ -41,7 +41,7 @@ export type ModelFile = Exclude<ExtractFile, { kind: 'docx' }>;
 export type FilesProblem = 'bad_request' | 'too_many' | 'too_large';
 
 /**
- * Checks the files of a request: photos of one recipe (up to 6 pages), or exactly one PDF,
+ * Checks the files of a request: photos of one recipe (up to 10 pages), or exactly one PDF,
  * or exactly one Word file; each and all together within the size caps.
  */
 export function checkFiles(
