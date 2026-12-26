@@ -47,3 +47,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0041 | [Several recipes are collected first and checked one by one](0041-several-recipes-are-collected-then-checked.md)                               | Accepted |
 | 0042 | [Feedback is read by the person before it becomes public](0042-feedback-is-read-before-it-becomes-public.md)                                   | Accepted |
 | 0043 | [The American food table for ingredients from further away](0043-american-food-table-for-ingredients-from-further-away.md)                     | Accepted |
+| 0044 | [Every version says in the app what is new](0044-every-version-says-in-the-app-what-is-new.md)                                                 | Accepted |

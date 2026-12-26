@@ -22,6 +22,10 @@ Up to ten recipes collected in one go, by photo or link, that the app reads one 
 user checks one after the other (ADR-0041). In the app: "Several recipes".
 _Avoid_: Queue, Bulk import.
 
+**Serving size**:
+What one serving is, in the user's own words, such as "about 4 cookies". Only said, never calculated with.
+_Avoid_: Yield (what the whole recipe makes, such as "1 tart"), Portion size.
+
 **Variant**:
 A new Recipe linked to a parent (regional, dietary or personal). Made by copying the parent
 and changing the copy, or imported from any source. The parent is never edited.
@@ -161,6 +165,11 @@ _Avoid_: Archive, Trash (only in code).
 **Guide**:
 The bar that leads through a Chapter in the real app, step by step.
 _Avoid_: Tutorial, Tour (the tour is the overview on pictures).
+
+**News**:
+What a version brings, shown once after the update with pictures and kept in the settings as a text (ADR-0044).
+In the app: "What is new".
+_Avoid_: Changelog (that is the file for the release), Tour.
 
 **Chapter**:
 One of the first steps the guide leads through, such as the first recipe, with one example. Done when

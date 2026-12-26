@@ -4,11 +4,11 @@ What only a real phone can show. Everything else is covered by the automatic che
 change, because other documents and the code point to them. Settings and buttons are partly named in German,
 the language of the test phone.
 
-## State on 2026-12-26
+## State on 2026-12-27
 
 | Checks                                                                 | State                                                                                        |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 181 | **Open.** 122 takes a day; 124 and 138 to 181 need 1.0.1                                     |
+| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 188 | **Open.** 122 takes a day; 124 and 138 to 188 need 1.0.1                                     |
 | 119, 120, 121, 123                                                     | Passed with 1.0.0: update over the old app, backup, restore, damaged file                    |
 | 88, 110, 115, 126, 129, 130, 131                                       | Passed with 1.0.0: file name, guide, overwrite with AI, offline, large text, dark mode, back |
 | 63 to 87                                                               | Passed                                                                                       |
@@ -259,7 +259,7 @@ Allergien".
 
 ## Easier editing (1.0.1)
 
-These need the version 1.0.1. 148, 149, 161, 171 to 176 and 180 also need the function deployed again (docs/SUPABASE.md).
+These need the version 1.0.1. 148, 149, 161, 171 to 176, 180 and 183 also need the function deployed again (docs/SUPABASE.md).
 
 | #   | Check                          | Steps and expected result                                                                                                                                                                                                                             |
 | --- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -298,6 +298,13 @@ These need the version 1.0.1. 148, 149, 161, 171 to 176 and 180 also need the fu
 | 179 | Fields are empty again         | Tag search, place search, links and typed barcode: after adding, the field is empty and the keyboard stays open.                                                                                                                                      |
 | 180 | Sugar in the translation       | An Italian recipe with "zucchero a velo per spolverare", translated to English again: "powdered sugar for dusting". An older translation keeps its words until you change them (check 148).                                                           |
 | 181 | Largest system font, new pages | Several recipes, checking one of them, feedback and the window for tags: nothing is cut off, every button can be reached.                                                                                                                             |
+| 182 | How much one serving is        | Edit a recipe with cookies: "1 Portion ist" below the servings, "ca. 4 Kekse", save. "1 Portion = ca. 4 Kekse" stands beside the servings, at the nutrition values and in the shared text. Empty again: it is nowhere.                                |
+| 183 | Serving size from the AI       | Dictate or import a recipe that says "eine Portion sind vier Kekse": the field is filled and green. A recipe that says nothing leaves it empty. Needs the function deployed again.                                                                    |
+| 184 | Recipes as a list              | Overview, "Als Liste": small photo, name, time and kind below each other, the number of variants at the right. Tap one, go back: the list is where it was. Close the app and open it: still the list. "Große Bilder" goes back.                       |
+| 185 | Choosing in the list           | Hold a row: the marks appear, tapping others adds them, delete and share work as with the photos.                                                                                                                                                     |
+| 186 | What is new                    | Install 1.0.1 over the old version: after the recipes are prepared a dark page "Neu in Version 1.0.1" opens. Go through all pages, then close and open the app: it does not come again.                                                               |
+| 187 | What is new, again             | Settings, "Das ist neu": everything as a text, "Mit Bildern ansehen" shows the pictures again. With an account without limits there is one more, about feedback.                                                                                      |
+| 188 | What is new, new phone         | A fresh install shows the welcome page and not "Neu in Version", also not after the first recipe.                                                                                                                                                     |
 
 ## Still to judge
 

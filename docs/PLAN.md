@@ -1116,7 +1116,7 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 18.3 Delete the account in the app, accounts by invitation, legal notice and contact (ADR-0034)
 - [x] 18.4 The app asks before diet and allergies go to the AI (ADR-0035)
 
-### Phase 19: Easier editing (asked for and built 2026-12-26, phone checks 147 to 181 open)
+### Phase 19: Easier editing (asked for and built 2026-12-26, phone checks 147 to 188 open)
 
 - [x] 19.1 Issues 10, 11 and 12: write into a recipe in its own language, edit the translation on screen, reasons of
       the optimizer in the language of the app
@@ -1130,6 +1130,10 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 19.9 Feedback from inside the app, spoken or typed, read once before it is public (ADR-0042)
 - [x] 19.10 Up to 10 recipes in one go: collect, let them be read, check one by one (ADR-0041)
 - [x] 19.11 286 more dishes, 447 more ingredients, most with nutrition values (ADR-0043)
+- [x] 19.12 How much one serving is, in the user's own words
+- [x] 19.13 The recipes as large photos or as a list
+- [x] 19.14 What is new: once after an update with pictures, and in the settings (ADR-0044)
+- [x] 19.15 The repository protected against misuse (SECURITY.md, docs/STATUS.md)
 
 ## 10. What you need to know (and what you can ignore)
 

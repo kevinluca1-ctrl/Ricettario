@@ -49,7 +49,7 @@
     "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
     "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
     "nothingMissing": "C'è già tutto in casa.",
-    "showMe": "Mostrami come si fa"
+    "showMe": "Mostrami come si usa"
   },
   "detail": {
     "servings_one": "{{value}} porzione",

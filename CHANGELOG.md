@@ -20,6 +20,8 @@ place, on your phone, in German, English and Italian.
 - Photograph up to ten pages of a recipe, or pick them all at once.
 - Collect up to ten recipes in one go, by photo or link. The app reads them, you check one after the other.
 - Tags in eight groups, from "One-pot" to "Christmas", and your own beside them.
+- Say how much one serving is, such as "about 4 cookies". It also stands beside the nutrition values.
+- Look at your recipes as large photos or as a list. The app remembers what you like.
 
 **Kitchen**
 
@@ -46,6 +48,7 @@ place, on your phone, in German, English and Italian.
   it is sent.
 - When you update, the app brings your recipes along by itself. It makes a copy first, just in case.
 - You can delete your account in the app, under Settings, Account and AI. Your recipes stay on the phone.
+- After an update the app shows once, with pictures, what is new. You find it again under Settings, What is new.
 - Settings names who is responsible for the app and how to reach them.
 - The app looks for new versions once a day and can install them itself. You can switch that off under
   Settings, About the app.

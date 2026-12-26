@@ -4,7 +4,7 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
+Last updated: 2026-12-27 (1.0.1 is being prepared as the first public release)
 
 ## Where we are
 
@@ -19,10 +19,10 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
   Still open: the rest of checks 133 to 137.
 - GitHub's machines differ a lot in speed. A test may take 20 seconds (`testTimeout` in `package.json`), because
   one ran past the usual 5 on a slow machine although nothing was wrong. The release build runs the same tests.
-- **Version 1.0.0 is built and waits as a draft release on GitHub, not published** (2026-12-23, internal version
-  3, from `55d5123`). It installed over the development build on the owner's phone and kept everything (check
-  119). The tag `v1.0.0` was set too early once and moved before anything was built. **It stays unpublished**:
-  1.0.1 is to be the first public version.
+- **Version 1.0.0 is published on GitHub since 2026-12-25** (built 2026-12-23, internal version 3, from
+  `55d5123`). It installed over the development build on the owner's phone and kept everything (check
+  119). The tag `v1.0.0` was set too early once and moved before anything was built. It was meant as a trial;
+  1.0.1 is to be the first version for everybody.
 - **1.0.1 is written, not built**: people delete their account in the app, accounts are by invitation, and the app
   links to a page with the legal notice and contact (ADR-0034, merged). The app asks before diet and allergies go to
   the AI (ADR-0035, branch `feature/ai-diet-consent`).
@@ -30,13 +30,19 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
   server on 2026-12-25). `delete_own_account()` exists with the right permissions, but **has never been called**: its
   first real use is check 142.
 - **Phase 19 (easier editing)**, branch `feature/easier-editing`, on top of `feature/ai-diet-consent`: all of it is
-  built and tested on a computer, not on a phone (checks 147 to 181). It needs **the function deployed again** (ten
-  pages, languages, feedback) and no SQL. The old function keeps working with the new app, only a seventh page and
+  built and tested on a computer, not on a phone (checks 147 to 188). It needs **the function deployed again** (ten
+  pages, languages, feedback, serving size) and no SQL. The old function keeps working with the new app, only a seventh page and
   feedback are refused. Feedback also needs the secret `GITHUB_ISSUES_TOKEN` (docs/SUPABASE.md); without it the app
   says that it is not set up yet and keeps the words.
 - Issues 10, 11 and 12 are solved on that branch and close by themselves when it reaches `main`.
 - The update from the published state (`main`) to this branch was tried in a browser: the recipe stayed, and its
   "Mehl" became plain flour. On a phone it is check 150.
+- **The repository is protected** (2026-12-27, all looked up afterwards): GitHub looks for leaked keys and stops a push
+  that has one, warns of weak packages, takes private reports (SECURITY.md), runs nothing from a stranger's pull request
+  before the owner agrees, allows only GitHub's own actions, and locks published releases. `main` cannot be deleted
+  or overwritten and changes only by pull request (the owner's rule "Protect main"). Not switched on, because they have a drawback: a green CI as a condition for merging, and limits on who may write issues or open pull requests.
+- GitHub names ten weak packages (cross-spawn, glob, minimatch, parse5, esbuild). They belong to the tools that build
+  and test; none is in the finished app (looked up in the source map). Update them with the Expo packages below.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
 - The owner's Android phone runs the release 1.0.0. It does not load from Metro. To try changes there again, make a
@@ -46,7 +52,7 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
 
 ## What is open
 
-1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 181). With 1.0.0 on the
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 188). With 1.0.0 on the
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
@@ -79,6 +85,7 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
 | Suggestions in the form | `src/features/suggestions/`                                                     | ADR-0005, 0009, 0038 |
 | Drafts                  | `src/features/drafts/`, `src/db/repositories/drafts.ts`                         | ADR-0037             |
 | Updating the data       | `src/db/upgrade.ts`, `src/db/seed/convert.ts`                                   | ADR-0036             |
+| What is new             | `src/features/news/`, `app/news/`, `src/features/welcome/Pager.tsx`             | ADR-0044             |
 | Search                  | `src/features/search/`                                                          |                      |
 | Pantry, homes, barcodes | `src/features/pantry/`, `src/features/barcode/`, `src/db/repositories/homes.ts` | ADR-0008, 0012, 0019 |
 | Receipts, prices, shops | `src/features/receipt/`, `src/features/prices/`                                 | ADR-0013             |

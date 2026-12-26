@@ -57,8 +57,9 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 
 - Ingredients with groups, preparations, optional lines and alternatives, matched to 907 known ingredients
 - Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
-- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, special equipment, notes and source
+- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, how much one serving is, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
+- Large photos or a compact list on the overview, whichever you like better
 - Variants as linked recipes side by side at the top of the page; any of them can become the main recipe
 
 </td>
@@ -252,6 +253,7 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 - **A guide that takes you by the hand** in the real app, one small example per chapter, with chapters of their own for the AI
 - **A "?" on every important screen** that explains it in three lines
 - **Guided tour** through all features in twelve short steps, available again in the settings
+- **What is new** with pictures once after every update, and in the settings whenever you like
 - **Light and dark** look, large text and screen reader support
 
 ## How it works
@@ -370,6 +372,7 @@ Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 | [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
 | [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
 | [PRIVACY](docs/PRIVACY.md)             | What leaves the phone, and when        |
+| [SECURITY](SECURITY.md)                | How to report a hole, privately        |
 | [CONTEXT](CONTEXT.md)                  | The words used in the project          |
 
 ## Credits

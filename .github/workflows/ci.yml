@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# It only reads the code, whoever opened the pull request.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
