@@ -52,5 +52,6 @@ export const SETTING_KEYS = {
   updateCheck: 'settings.updateCheck',
   updateKnown: 'updates.known',
   updateTold: 'updates.told',
+  feedbackAskedAt: 'feedback.askedAt',
   dismissedPhotoSuggestions: 'suggestions.dismissedPhotos',
 } as const;

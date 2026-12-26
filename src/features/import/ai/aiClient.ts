@@ -24,6 +24,12 @@ import { inventorySchema, type SeenInventory } from './inventory';
 import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
+import {
+  feedbackPreviewSchema,
+  type FeedbackPreview,
+  type FeedbackRequest,
+  type FeedbackSend,
+} from './feedback';
 import type { ExtractFile } from './extract';
 import type { TranslateInput } from './translate';
 
@@ -392,4 +398,43 @@ export async function dictateRecipeWithAi(
     client,
   );
   return result.ok ? { ok: true, data: result.data.recipe } : result;
+}
+
+/** What feedback would look like in public, for the person to read first. Never throws. */
+export async function previewFeedbackWithAi(
+  request: FeedbackRequest,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<{ ok: true; preview: FeedbackPreview } | { ok: false; error: AiError }> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'feedback', ...request },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = z.object({ preview: feedbackPreviewSchema }).safeParse(data);
+    if (!parsed.success) return { ok: false, error: 'ai_invalid' };
+    return { ok: true, preview: parsed.data.preview };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}
+
+/** Sends confirmed feedback. May be tried again: the server knows it by its id. Never throws. */
+export async function sendFeedbackToProject(
+  send: FeedbackSend,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<{ ok: true; number: number } | { ok: false; error: AiError }> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'feedback_send', ...send },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = z.object({ number: z.number().int().positive() }).safeParse(data);
+    return parsed.success
+      ? { ok: true, number: parsed.data.number }
+      : { ok: false, error: 'ai_invalid' };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
 }

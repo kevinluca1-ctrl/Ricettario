@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { ProfileCard } from '@/features/profile/ProfileCard';
 import { LegalRow } from '@/features/settings/LegalRow';
 import { SETTINGS_SECTIONS, settingsHref } from '@/features/settings/sections';
@@ -16,6 +17,7 @@ export default function SettingsScreen() {
   const { t: tg } = useTranslation('guide');
   const theme = useTheme();
   const { release } = useUpdate();
+  const { unlimited } = useAiAccess();
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -37,6 +39,16 @@ export default function SettingsScreen() {
           onPress={() => router.push('/tour')}
           testID="settings-tour"
         />
+        {unlimited ? (
+          <ListRow
+            divider
+            icon="message-text-outline"
+            title={t('feedback.title')}
+            description={t('feedback.entry')}
+            onPress={() => router.push('/feedback')}
+            testID="settings-feedback"
+          />
+        ) : null}
       </CardGroup>
 
       <CardGroup title={t('settings.sections.title')}>

@@ -253,6 +253,10 @@
       "title": "Dettatura",
       "body": "Se la lingua è installata sul telefono, la voce viene riconosciuta solo lì. Altrimenti lo fa il servizio vocale del telefono, che può inviare l'audio al suo fornitore, per esempio Google. L'app te lo chiede una volta prima e puoi disattivarlo nelle impostazioni. Ricettario non salva l'audio."
     },
+    "feedback": {
+      "title": "Feedback",
+      "body": "Solo per gli account di famiglia e amici, e solo quando ne dai uno. Quello che dici passa dal nostro server a Cloudflare, che scrive un breve riassunto senza nomi e lo confronta con le voci aperte. Prima lo leggi tu. Solo quando tocchi «Invia» va sulla pagina pubblica del progetto su GitHub (USA), dove tutti possono leggerlo: il riassunto, la pagina dell'app di cui si parla e la versione, mai il tuo nome o il tuo indirizzo email. Poi l'app chiede a GitHub una volta al giorno se è fatto. GitHub vede l'indirizzo IP."
+    },
     "lookups": {
       "title": "Ricerche online",
       "body": "Wikidata e Wikimedia Commons ricevono il nome del piatto digitato, Wikimedia Commons e Openverse le parole per cercare foto, Open Food Facts il numero di un codice a barre, TheMealDB la parola cercata. L'importazione carica direttamente la pagina della ricetta. Questi servizi vedono il tuo indirizzo IP, tranne le ricerche su TheMealDB, fatte dal nostro server; le immagini da lì le carica il tuo telefono."
@@ -458,5 +462,54 @@
   "aiAccess": {
     "title": "IA solo su invito",
     "body": "Per ora l'IA è aperta solo agli account invitati, per tutti gli altri arriverà più avanti. Ricette, dispensa e spesa funzionano anche senza."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "entry": "Di' che cosa si può migliorare",
+    "question": "Che cosa si può migliorare?",
+    "hint": "Dillo e basta, con parole tue e nella tua lingua.",
+    "label": "Le tue parole",
+    "page": "Pagina: {{page}}",
+    "next": "Avanti",
+    "busy": "Un momento. Le tue parole vengono messe in ordine.",
+    "earlier": "Quello che hai detto finora",
+    "status": {
+      "confirmed": "Non ancora inviato. Parte da solo.",
+      "sent": "Arrivato, ancora aperto",
+      "done": "Fatto. Arriva con la prossima versione.",
+      "doneIn": "Fatto nella versione {{version}}",
+      "declined": "Non previsto"
+    },
+    "check": "Va bene così?",
+    "english": "Come si legge in inglese",
+    "similar": {
+      "title": "Qualcuno ha detto una cosa simile",
+      "body": "«{{title}}». La tua si aggiunge lì.",
+      "notMine": "Io intendo un'altra cosa",
+      "other": "Allora la tua diventa una voce a parte."
+    },
+    "note": "Va sulla pagina pubblica del progetto, senza il tuo nome.",
+    "send": "Invia",
+    "change": "Modifica",
+    "thanks": {
+      "title": "Grazie!",
+      "sent": "È arrivato. L'app ti avvisa quando è fatto.",
+      "waiting": "In questo momento non si è potuto inviare. Resta sul telefono e parte da solo più tardi.",
+      "close": "Chiudi",
+      "more": "Di' un'altra cosa"
+    },
+    "news": "Fatto nella versione {{version}}: «{{title}}»",
+    "look": "Guarda",
+    "closed": {
+      "title": "Per famiglia e amici",
+      "body": "Il feedback nell'app è aperto agli account invitati."
+    },
+    "problems": {
+      "ai_offline": "Al momento non c'è connessione. Le tue parole restano qui. Riprova quando sei online.",
+      "ai_not_known": "Non era abbastanza chiaro. Di' in una o due frasi che cosa ti disturba o che cosa vorresti.",
+      "ai_limit": "Per oggi basta. Le tue parole restano qui fino a domani.",
+      "ai_unavailable": "Il feedback non è ancora attivo. Le tue parole restano qui.",
+      "other": "Non ha funzionato. Le tue parole restano qui. Riprova tra un momento."
+    }
   }
 }

@@ -45,3 +45,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0039 | ["Flour" means plain flour](0039-general-names-mean-the-usual-food.md)                                                                         | Accepted |
 | 0040 | [One library of tags in eight groups](0040-one-library-of-tags.md)                                                                             | Accepted |
 | 0041 | [Several recipes are collected first and checked one by one](0041-several-recipes-are-collected-then-checked.md)                               | Accepted |
+| 0042 | [Feedback is read by the person before it becomes public](0042-feedback-is-read-before-it-becomes-public.md)                                   | Accepted |

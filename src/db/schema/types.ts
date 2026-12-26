@@ -148,6 +148,13 @@ export type DraftKind = (typeof DRAFT_KINDS)[number];
 export const BATCH_STATES = ['collecting', 'waiting', 'read', 'failed'] as const;
 export type BatchState = (typeof BATCH_STATES)[number];
 
+/**
+ * Feedback to the project (docs/adr/0042): being said, read and confirmed but not sent yet, sent,
+ * and what became of it.
+ */
+export const FEEDBACK_STATUSES = ['draft', 'confirmed', 'sent', 'done', 'declined'] as const;
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+
 /** What can lie in the recycle bin. */
 export const TRASH_KINDS = [
   'recipe',

@@ -24,6 +24,7 @@ import type {
   Difficulty,
   BatchState,
   DraftKind,
+  FeedbackStatus,
   SpiceLevel,
   I18nText,
   IngredientAlternative,
@@ -773,6 +774,28 @@ export const recipeDrafts = sqliteTable(
   },
   (t) => [index('recipe_drafts_recipe_idx').on(t.recipeId)],
 );
+
+/** Feedback somebody gave with this phone (docs/adr/0042). Not in a backup. */
+export const feedback = sqliteTable('feedback', {
+  /** Goes along when it is sent, so that a second try is recognized. */
+  id: text('id').primaryKey(),
+  /** The person's own words. They never leave the phone except for the summary. */
+  said: text('said').notNull(),
+  /** Help topic of the page it is about. */
+  page: text('page'),
+  status: text('status').$type<FeedbackStatus>().notNull(),
+  /** As the person read and confirmed it. */
+  title: text('title').notNull().default(''),
+  payload: text('payload').notNull().default(''),
+  /** Its number on the project page. */
+  issue: integer('issue'),
+  /** The version it was done in. */
+  version: text('version'),
+  /** The app has said that it is done. */
+  told: integer('told', { mode: 'boolean' }).notNull().default(false),
+  createdAt: timestamp('created_at').notNull(),
+  updatedAt: timestamp('updated_at').notNull(),
+});
 
 // ---------- App bookkeeping ----------
 

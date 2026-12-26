@@ -13,6 +13,7 @@ const PARTS = [
   'account',
   'ai',
   'speech',
+  'feedback',
   'lookups',
   'updates',
   'crash',
