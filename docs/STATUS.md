@@ -29,10 +29,12 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
 - For 1.0.1 the SQL file `20261224000000_delete_own_account.sql` has run and sign-ups are off (both looked up on the
   server on 2026-12-25). `delete_own_account()` exists with the right permissions, but **has never been called**: its
   first real use is check 142.
-- **Phase 19 (easier editing)**, branch `feature/easier-editing`, on top of `feature/ai-diet-consent`: 19.1 to 19.7 are
-  built and tested on a computer, not on a phone (checks 147 to 163). 19.8 to 19.11 wait for decisions. It needs
-  **the function deployed again** (ten pages, the language of the optimizer's reasons) and no SQL. The old function
-  keeps working with the new app, only a seventh page is refused.
+- **Phase 19 (easier editing)**, branch `feature/easier-editing`, on top of `feature/ai-diet-consent`: all of it is
+  built and tested on a computer, not on a phone (checks 147 to 181). It needs **the function deployed again** (ten
+  pages, languages, feedback) and no SQL. The old function keeps working with the new app, only a seventh page and
+  feedback are refused. Feedback also needs the secret `GITHUB_ISSUES_TOKEN` (docs/SUPABASE.md); without it the app
+  says that it is not set up yet and keeps the words.
+- Issues 10, 11 and 12 are solved on that branch and close by themselves when it reaches `main`.
 - The update from the published state (`main`) to this branch was tried in a browser: the recipe stayed, and its
   "Mehl" became plain flour. On a phone it is check 150.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
@@ -44,7 +46,7 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
 
 ## What is open
 
-1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 163). With 1.0.0 on the
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 181). With 1.0.0 on the
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
@@ -117,7 +119,8 @@ Last updated: 2026-12-26 (1.0.1 is being prepared as the first public release)
   `maxFontSizeMultiplier={PAIRED_LABEL}`.
 - The browser returns at most 1 MB per query, the phone has no such limit. Around 700 recipes the web
   version starts to fail; that is not a bug of the app.
-- Text fields are `StableTextInput`. Android keyboards rewrite what is typed, so test typing on the phone.
+- Text fields are `StableTextInput`. Android keyboards rewrite what is typed, so test typing on the phone. The field
+  takes a text from outside only if it is no late echo of its own; echoes come in the order of typing.
 - The windows for a step, an ingredient and a group keep the edits when closed by a tap beside them. The
   other windows of the app do not.
 - `RecipeForm` needs a `draft`: whoever shows the form says where unfinished work is kept (`useFormDraft`). A new field

@@ -46,7 +46,7 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **One start for every new recipe**
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
-- **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
+- **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe, and up to ten recipes can be read in one go.
 - **Coming from another app?** Bring your recipes along from its export file; the screen names the kinds it can read.
 - **As a variant or a translation:** the same ways also fill a variant or a translation of a recipe you already have.
 - **Share into the app** from the browser, the gallery or your files.
@@ -219,8 +219,8 @@ The app itself checks your words against each value, so the AI cannot pass off a
 - **What is in season** in nine European countries, starting with yours
 - **Collections** by cuisine, season, food and time, different ones every week. Pin the ones you like and make your own
 - **Arrange it:** choose which sections you see and in which order
-- **270 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
-- **40 themes:** traditions, seasons, festivals and occasions
+- **334 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
+- **102 tags in eight groups:** occasions, feasts, seasons, ways of cooking, traditions and more, plus your own
 - **Dish families:** how a dish travels and changes, with disputed origins stated openly
 - **Good to know:** the story behind a dish, one tap below the recipe
 

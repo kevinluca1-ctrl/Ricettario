@@ -14,8 +14,13 @@ _Avoid_: Entry, Item.
 **Draft**:
 A recipe that is not saved yet: imported, read by the AI, started from a database or typed. It is kept
 by itself while the user works, also when the app closes (ADR-0037), and becomes a Recipe only when the
-user taps Save. Changes to a Recipe and an unfinished Translation are Drafts too.
+user taps Save. Changes to a Recipe, an unfinished Translation and each recipe of a Batch are Drafts too.
 _Avoid_: Preview, Import (an import is the process, a Draft is its result).
+
+**Batch**:
+Up to ten recipes collected in one go, by photo or link, that the app reads one after the other and the
+user checks one after the other (ADR-0041). In the app: "Several recipes".
+_Avoid_: Queue, Bulk import.
 
 **Variant**:
 A new Recipe linked to a parent (regional, dietary or personal). Made by copying the parent
@@ -43,7 +48,7 @@ green frame until the user changes it (ADR-0038). It only ever fills an empty fi
 _Avoid_: Autofill, Prediction.
 
 **Enrichment**:
-AI filling the empty fields of a Draft or Recipe (tags, themes, times, origin, local name).
+AI filling the empty fields of a Draft or Recipe (tags, times, origin, local name).
 A kind of Suggestion; never replaces Supplied data.
 _Avoid_: Auto-complete, Enhancement.
 
@@ -70,14 +75,11 @@ A culinary style (Italian, Spanish) from the curated term catalogue.
 _Avoid_: Tag, Region (that is a place).
 
 **Tag**:
-An open keyword. Matched to a catalogue Tag by name when the app has it; otherwise kept as
-an unplaced hint, never silently created.
-_Avoid_: Label, Keyword.
-
-**Theme**:
-A cultural, historical or seasonal frame (cucina povera, Christmas, Roman cuisine). Many to
-many with recipes.
-_Avoid_: Collection (that would be a user-made list, not a fact about the dish).
+A word a Recipe is found by: an occasion, a feast, a season, a way of cooking, a tradition. The library
+sorts them into eight groups, the user's own come last (ADR-0040). A word from outside is matched to a
+Tag by name; otherwise it stays an unplaced hint, never silently created.
+_Avoid_: Label, Keyword, Theme (the former second library; only old tables and the online function still
+say it).
 
 **Origin**:
 The place a dish comes from, as a hierarchy from country down to town. A disputed origin
@@ -130,7 +132,7 @@ A Collection that always stands on Discover. The opposite is hidden: never sugge
 
 **Season calendar**:
 The usual months of foods in one country, from the source named in docs/SOURCES.md.
-_Avoid_: Season theme (that is a Theme).
+_Avoid_: Season (a Tag such as winter).
 
 **Top 10**:
 Up to ten Recipes in the user's own order, in the Profile. The star marks favourites without limit
@@ -172,6 +174,11 @@ _Avoid_: Tag, Link.
 **Name at home**:
 What a dish is called where it comes from. The other name is the one in the app's language.
 _Avoid_: Subtitle.
+
+**Feedback**:
+What an account without AI limits says about the app. The AI makes a short summary without names, the
+person reads it, and only then it becomes an entry on the public project page (ADR-0042).
+_Avoid_: Report, Ticket, Issue (only in code and on GitHub).
 
 ## AI
 
