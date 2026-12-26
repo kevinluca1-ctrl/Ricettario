@@ -97,10 +97,10 @@ describe('how much one serving is', () => {
     expect(emptyFields({ ...values, servingSize: '' })).not.toContain('servingSize');
   });
 
-  it('stands where servings are read: in the facts, at the stepper and per portion', async () => {
+  it('stands beside the servings, and only there: the facts above do not say it a second time', async () => {
     const { recipe } = macaroons();
     await show(<RecipeHeader recipe={recipe} />);
-    expect(screen.getByText('1 Portion = ca. 4 Kekse')).toBeTruthy();
+    expect(screen.queryByText('1 Portion = ca. 4 Kekse')).toBeNull();
     await show(
       <ServingsStepper base={10} value={12} size={recipe.servingSize} onChange={() => {}} />,
     );
