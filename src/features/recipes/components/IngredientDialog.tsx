@@ -22,6 +22,7 @@ import { Check, Chip, RevealScroll, Segmented, SwitchRow } from '@/ui';
 import { numberToInput, parseQuantity } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
+import type { Language } from '@/i18n/languages';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { EditDialogActions } from './form/EditDialogActions';
 
@@ -36,9 +37,11 @@ type Props = {
   onRemove?: () => void;
   /** Servings of the recipe, to suggest a usual amount for linked ingredients. */
   servings?: number | null;
+  /** Language the recipe is written in: foods are offered and written in it. */
+  language?: Language;
 };
 
-export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings }: Props) {
+export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings, language }: Props) {
   if (item === undefined) return null;
   // Remount per row so the fields start from that row's values.
   return (
@@ -49,6 +52,7 @@ export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings }
       onSave={onSave}
       onRemove={onRemove}
       servings={servings}
+      language={language}
     />
   );
 }
@@ -59,10 +63,12 @@ function IngredientDialogContent({
   onSave,
   onRemove,
   servings = null,
+  language: written,
 }: Props & { item: IngredientFormItem | null }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { language, unitLabel } = useRecipeFormat();
+  const { language: appLanguage, unitLabel } = useRecipeFormat();
+  const language = written ?? appLanguage;
   const [start] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
   const [draft, setDraft] = useState(start);
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
@@ -200,7 +206,7 @@ function IngredientDialogContent({
                 offerPreparation={draft.preparation.trim() === ''}
                 onAmount={(amount) =>
                   update({
-                    quantity: numberToInput(amount.quantity, language),
+                    quantity: numberToInput(amount.quantity, appLanguage),
                     unit: amount.unit && isUnitCode(amount.unit) ? amount.unit : null,
                   })
                 }

@@ -100,6 +100,8 @@ import { normalizeName } from '@/features/suggestions/match';
 import { usePhotoPicker } from '@/features/photos/usePhotoPicker';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { ingredientNames } from '@/features/recipes/fillWithAi';
+import { ingredientGlossary } from '@/features/translation/recipeTexts';
 import { isLanguage, type Language } from '@/i18n/languages';
 import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
 import { documentFromFile } from '@/features/import/filePrep';
@@ -456,7 +458,17 @@ export default function ImportRecipeScreen() {
     const { texts, apply } = translatableTexts(stage.values);
     if (texts.length === 0) return;
     setTranslation({ status: 'busy', error: null });
-    const result = await translateWithAi({ texts, to: language });
+    const glossary = ingredientGlossary(
+      ingredientNames(stage.values),
+      new Map(listIngredients(db).map((food) => [food.id, food])),
+      stage.draft.language,
+      language,
+    );
+    const result = await translateWithAi({
+      texts,
+      to: language,
+      ...(glossary.length > 0 ? { glossary } : {}),
+    });
     if (!result.ok) {
       setTranslation({ status: 'idle', error: result.error });
       return;
@@ -843,6 +855,7 @@ export default function ImportRecipeScreen() {
       <RecipeForm
         key={formVersion}
         initialValues={stage.values}
+        language={draftLanguage === 'other' ? language : draftLanguage}
         initialSuggested={aiSuggestions(stage.values, [...stage.aiFields, 'origins', 'themeIds'])}
         onSubmit={onSubmit}
         unsaved

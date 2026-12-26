@@ -7,7 +7,7 @@ import { z } from 'zod';
 import type { CallModel } from './extract';
 import { askStructured } from './structured';
 
-export const VARIANT_PROMPT_VERSION = 'variant-1';
+export const VARIANT_PROMPT_VERSION = 'variant-2';
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 
 export const variantRequestSchema = z.object({
@@ -31,7 +31,10 @@ export const variantRequestSchema = z.object({
   }),
   /** What the app found wrong with an earlier proposal; empty on the first try. */
   feedback: z.string().max(1200).default(''),
+  /** Language of what goes into the recipe: the recipe's own. */
   uiLanguage: z.enum(['de', 'en', 'it']).default('en'),
+  /** Language of the reasons, which only the reader sees; the recipe's own when left out. */
+  reasonLanguage: z.enum(['de', 'en', 'it']).optional(),
   /** Ingredient names the app knows, for the model to pick from. */
   catalog: z.array(z.string().max(80)).max(400).default([]),
 });
@@ -65,7 +68,7 @@ export function variantSystemPrompt(request: VariantRequest): string {
       return `${metric}: ${parts.join(', ')}`;
     })
     .join('; ');
-  return `You adapt a recipe to a diet by replacing or removing ingredient lines. Write names and reasons in ${LANGUAGE_NAMES[request.uiLanguage]}. Reply with one JSON object only:
+  return `You adapt a recipe to a diet by replacing or removing ingredient lines. Write every "name", "preparation" and the "summary" in ${LANGUAGE_NAMES[request.uiLanguage]}, every "reason" in ${LANGUAGE_NAMES[request.reasonLanguage ?? request.uiLanguage]}. Reply with one JSON object only:
 {"substitutions":[{"index": integer, "action": "replace"|"remove", "name": string, "quantity": number, "unit": string|null, "preparation": string|null, "reason": string}], "summary": string}
 
 Diet: ${request.diet.name}.

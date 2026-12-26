@@ -127,6 +127,14 @@ function RecipeDetail({ id, lang, share }: Params) {
   const inTop = topIds.includes(recipe.id);
   const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
     router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
+  /** Edits what is on screen: the words of the translation, or the recipe itself. */
+  const edit = () => {
+    if (!view.current) return go('edit');
+    router.push({
+      pathname: '/recipe/[id]/translate',
+      params: { id: recipe.id, to: view.current.language },
+    });
+  };
   const newVariant = () => {
     setVariantFailed(false);
     setVariantOpen(true);
@@ -233,7 +241,7 @@ function RecipeDetail({ id, lang, share }: Params) {
               key: 'edit',
               icon: 'pencil-outline',
               title: t('detail.edit'),
-              onPress: () => go('edit'),
+              onPress: edit,
               testID: 'menu-edit',
             },
             {

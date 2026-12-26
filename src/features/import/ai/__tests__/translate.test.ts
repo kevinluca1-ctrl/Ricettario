@@ -1,5 +1,11 @@
 /** @jest-environment node */
-import { checkTranslation, numbersIn, translateTexts, translateSystemPrompt } from '../translate';
+import {
+  checkTranslation,
+  glossaryFrom,
+  numbersIn,
+  translateTexts,
+  translateSystemPrompt,
+} from '../translate';
 
 const source = ['Speck in Streifen schneiden.', 'Bei 180 °C 25 Minuten backen.', 'Eier'];
 
@@ -35,6 +41,37 @@ describe('translating with the model', () => {
     const result = await translateTexts({ texts: source, to: 'en' }, call);
     expect(result.ok && result.texts[2]).toBe('Eggs');
     expect(call.mock.calls[0]?.[0]).toBe(translateSystemPrompt('en'));
+  });
+
+  it('tells the model what known ingredients are called, and that they stay things', async () => {
+    const call = jest.fn(async (_system: string) => '["powdered sugar for dusting"]');
+    await translateTexts(
+      {
+        texts: ['zucchero a velo per spolverare'],
+        to: 'en',
+        glossary: [{ from: 'zucchero a velo', to: 'powdered sugar' }],
+      },
+      call,
+    );
+    const system = call.mock.calls[0]?.[0] ?? '';
+    expect(system).toContain('"zucchero a velo" = "powdered sugar"');
+    expect(system).toContain('An ingredient stays the name of a thing');
+  });
+
+  it('takes only short, complete pairs from a request', () => {
+    expect(
+      glossaryFrom([
+        { from: 'burro', to: 'butter' },
+        { from: 'burro' },
+        { from: 'x'.repeat(200), to: 'y' },
+        'burro',
+        { from: ' ', to: 'z' },
+      ]),
+    ).toEqual([{ from: 'burro', to: 'butter' }]);
+    expect(glossaryFrom('nope')).toEqual([]);
+    expect(
+      glossaryFrom(Array.from({ length: 200 }, (_, i) => ({ from: `a${i}`, to: `b${i}` }))),
+    ).toHaveLength(80);
   });
 
   it('retries once when the first answer changes a number', async () => {

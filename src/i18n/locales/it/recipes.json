@@ -965,6 +965,8 @@
   "translate": {
     "title": "Traduzione: {{language}}",
     "body": "L'originale resta com'è. Quantità, tempi e temperature li riprende l'app.",
+    "editBody": "Stai modificando solo i testi in {{language}}. Quantità, tempi e foto appartengono all'originale.",
+    "editOriginal": "Modifica quantità, tempi o foto",
     "busy": "L'IA sta traducendo. Poi controlla i testi e salva.",
     "fill_one": "Traduci {{count}} campo vuoto con l'IA",
     "fill_other": "Traduci {{count}} campi vuoti con l'IA",

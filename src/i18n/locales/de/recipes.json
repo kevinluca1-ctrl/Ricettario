@@ -965,6 +965,8 @@
   "translate": {
     "title": "Übersetzung: {{language}}",
     "body": "Das Original bleibt unverändert. Mengen, Zeiten und Temperaturen übernimmt die App selbst.",
+    "editBody": "Du änderst nur die Texte auf {{language}}. Mengen, Zeiten und Fotos gehören zum Original.",
+    "editOriginal": "Mengen, Zeiten oder Fotos ändern",
     "busy": "Die KI übersetzt. Prüfe die Texte danach und speichere.",
     "fill_one": "{{count}} leeres Feld mit KI übersetzen",
     "fill_other": "{{count}} leere Felder mit KI übersetzen",

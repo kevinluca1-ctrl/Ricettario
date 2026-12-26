@@ -10,7 +10,7 @@ import { listTerms } from '@/db/repositories/terms';
 import { useAiAccess } from '@/features/account/useAiAccess';
 import { suggestIngredientsWithAi, type AiError } from '@/features/import/ai/aiClient';
 import type { Catalog } from '@/features/import/mapDraft';
-import { useLanguage } from '@/i18n/LanguageProvider';
+import type { Language } from '@/i18n/languages';
 import { spacing } from '@/theme';
 import { ListRow } from '@/ui';
 
@@ -29,6 +29,8 @@ type Props = {
   steps: string[];
   /** Names of the ingredients the recipe already has. */
   existing: string[];
+  /** Language the recipe is written in: the new lines are written in it too. */
+  language: Language;
   onAdd: (rows: IngredientFormItem[]) => void;
   onDismiss: () => void;
 };
@@ -47,13 +49,12 @@ type State =
 export function SuggestIngredientsDialog(props: Props) {
   const db = useDb();
   const { blocked } = useAiAccess();
-  const { language, unitLabel } = useRecipeFormat();
-  const { language: uiLanguage } = useLanguage();
+  const { language: appLanguage, unitLabel } = useRecipeFormat();
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const [state, setState] = useState<State>({ status: 'idle' });
   const [picked, setPicked] = useState<Record<string, boolean>>({});
-  const { visible, title, servings, steps, existing, onAdd, onDismiss } = props;
+  const { visible, title, servings, steps, existing, language, onAdd, onDismiss } = props;
 
   const close = () => {
     setState({ status: 'idle' });
@@ -68,7 +69,7 @@ export function SuggestIngredientsDialog(props: Props) {
       servings,
       steps: steps.map((step) => step.trim()).filter(Boolean),
       existing,
-      uiLanguage,
+      uiLanguage: language,
     });
     if (!result.ok) {
       setState({ status: 'error', error: result.error });
@@ -83,6 +84,7 @@ export function SuggestIngredientsDialog(props: Props) {
     const proposals = proposalsFromSuggestion(withoutExisting(result.data.ingredients, existing), {
       title: title.trim(),
       language,
+      appLanguage,
       catalog,
     });
     setPicked(Object.fromEntries(proposals.map((proposal) => [proposal.row.key, true])));

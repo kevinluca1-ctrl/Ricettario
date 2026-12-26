@@ -18,6 +18,8 @@ import { SuggestedField } from '@/features/suggestions/components/SuggestedField
 import { SuggestionPanel } from '@/features/suggestions/components/SuggestionPanel';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
 import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
+import type { Language } from '@/i18n/languages';
+import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
 import { FormScroll, Card, Chip, ConfirmDialog, ListRow } from '@/ui';
 import { parseQuantity } from '../format';
@@ -46,6 +48,8 @@ type Props = {
   header?: ReactNode;
   /** Fields that start out as unconfirmed suggestions, e.g. what the AI filled in on import. */
   initialSuggested?: SuggestedBy;
+  /** Language the recipe is written in; the app's own when left out. */
+  language?: Language;
   /** Lets the AI fill the empty fields as soon as the form is open. */
   autoFill?: boolean;
 };
@@ -89,10 +93,13 @@ export function RecipeForm({
   header,
   initialSuggested,
   autoFill = false,
+  language: written,
 }: Props) {
   const { t } = useTranslation('recipes');
   const { t: tAtlas } = useTranslation('atlas');
   const theme = useTheme();
+  const { language: appLanguage } = useLanguage();
+  const language = written ?? appLanguage;
   const errorText = useErrorText();
   // Set once the form is valid; saving happens in an effect so the leave guard is off by then.
   const [saved, setSaved] = useState<RecipeInput | null>(null);
@@ -107,7 +114,7 @@ export function RecipeForm({
     formState: { errors, isDirty },
   } = form;
   const suggestions = useFormSuggestions(form, initialSuggested);
-  const filler = useGapFiller(form, suggestions, autoFill);
+  const filler = useGapFiller(form, suggestions, autoFill, language);
   const values = useWatch({ control }) as RecipeFormValues;
   const missing = emptyFields(values);
   const nothingToAdd = filler.state.status === 'done' && filler.state.count === 0;
@@ -305,6 +312,7 @@ export function RecipeForm({
                 servings={servings}
                 title={title}
                 stepTexts={stepRows.map((step) => step.text)}
+                language={language}
               />,
             )
           }
@@ -485,6 +493,7 @@ export function RecipeForm({
             {suggestable('notes', textField('notes', t('form.fields.notes'), { multiline: true }))}
             <GoodToKnowField
               title={title}
+              language={language}
               onWritten={(text) => suggestions.fill({ goodToKnow: text }, 'ai')}
               empty={values.goodToKnow.trim() === ''}
             >

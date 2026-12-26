@@ -10,6 +10,7 @@ import { composeWithAi, enrichWithAi, type AiError } from '@/features/import/ai/
 import { composedToDraft, composeRequestFor } from '@/features/import/composed';
 import { composeCatalog, enrichCatalog, loadCatalog } from '@/features/import/enrichCatalog';
 import type { FormSuggestions } from '@/features/suggestions/useFormSuggestions';
+import type { Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 
 import {
@@ -38,11 +39,13 @@ export function useGapFiller(
   form: UseFormReturn<RecipeFormValues>,
   suggestions: FormSuggestions,
   auto: boolean,
+  /** Language the recipe is written in. */
+  language: Language,
 ) {
   const { t } = useTranslation('recipes');
   const db = useDb();
   const { blocked } = useAiAccess();
-  const { language } = useLanguage();
+  const { language: appLanguage } = useLanguage();
   const diet = useDietConsent();
   const [state, setState] = useState<GapFillerState>({ status: 'idle' });
   const alive = useRef(true);
@@ -99,7 +102,7 @@ export function useGapFiller(
       if (!result.ok) return setState({ status: 'error', error: result.error });
       draft = enrichmentDraft(result.data, language);
     }
-    const count = latest.current.fill(draftValues(draft, language, loadCatalog(db)), 'ai');
+    const count = latest.current.fill(draftValues(draft, appLanguage, loadCatalog(db)), 'ai');
     setState({ status: 'done', count });
   };
 

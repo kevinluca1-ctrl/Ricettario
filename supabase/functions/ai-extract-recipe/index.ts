@@ -37,7 +37,7 @@ import {
   type UsageMode,
 } from '../_shared/quota.ts';
 import { checkMealRequest, mealDbUrl } from '../_shared/mealDbRequest.ts';
-import { translateTexts } from '../_shared/translate.ts';
+import { glossaryFrom, translateTexts } from '../_shared/translate.ts';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -137,6 +137,7 @@ Deno.serve(async (request) => {
     files?: unknown;
     texts?: unknown;
     to?: unknown;
+    glossary?: unknown;
     url?: unknown;
     uiLanguage?: unknown;
   };
@@ -261,7 +262,10 @@ Deno.serve(async (request) => {
       return reply({ error: 'bad_request' }, 400);
     }
     const to = body.to === 'de' || body.to === 'it' ? body.to : 'en';
-    const translated = await translateTexts({ texts: texts as string[], to }, callModel);
+    const translated = await translateTexts(
+      { texts: texts as string[], to, glossary: glossaryFrom(body.glossary) },
+      callModel,
+    );
     if (!translated.ok) {
       return reply({ error: translated.reason }, translated.reason === 'model_error' ? 502 : 422);
     }

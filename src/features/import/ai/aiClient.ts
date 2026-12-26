@@ -25,6 +25,7 @@ import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
 import type { ExtractFile } from './extract';
+import type { TranslateInput } from './translate';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
 
@@ -125,7 +126,7 @@ const translationSchema = z.object({ texts: z.array(z.string()) });
  * here only the count is checked again. Never throws; the result is a draft for the user.
  */
 export async function translateWithAi(
-  input: { texts: string[]; to: 'de' | 'en' | 'it' },
+  input: TranslateInput,
   client: SupabaseClient | null = getSupabase(),
 ): Promise<TranslateAiResult> {
   if (!client) return { ok: false, error: 'ai_unavailable' };
@@ -197,6 +198,8 @@ export async function optimizeWithAi(
     ingredients: string[];
     steps: { text: string; temperatureC: number | null; durationMin: number | null }[];
     uiLanguage: 'de' | 'en' | 'it';
+    /** Language of the reasons; what goes into the recipe is in `uiLanguage`. */
+    reasonLanguage?: 'de' | 'en' | 'it';
   },
   client: SupabaseClient | null = getSupabase(),
 ): Promise<CallResult<OptimizedMethod>> {
@@ -219,6 +222,8 @@ export async function proposeVariantWithAi(
     };
     feedback: string;
     uiLanguage: 'de' | 'en' | 'it';
+    /** Language of the reasons; what goes into the recipe is in `uiLanguage`. */
+    reasonLanguage?: 'de' | 'en' | 'it';
     catalog: string[];
   },
   client: SupabaseClient | null = getSupabase(),

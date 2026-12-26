@@ -6,6 +6,7 @@ import { parseDraft } from '@/features/import/draft';
 import type { SuggestedIngredient } from '@/features/import/ai/ingredients';
 import { mapDraft, type Catalog } from '@/features/import/mapDraft';
 import { normalizeName } from '@/features/suggestions/match';
+import type { Language } from '@/i18n/languages';
 
 import { toFormValues, type IngredientFormItem } from './form';
 
@@ -43,7 +44,14 @@ export function withoutExisting(
 /** Form rows for the suggested lines, placed in the library; order and count are kept. */
 export function proposalsFromSuggestion(
   lines: readonly SuggestedIngredient[],
-  options: { title: string; language: 'de' | 'en' | 'it'; catalog: Catalog },
+  options: {
+    title: string;
+    /** Language of the names. */
+    language: Language;
+    /** Language the form's numbers are typed in. */
+    appLanguage: Language;
+    catalog: Catalog;
+  },
 ): IngredientProposal[] {
   if (lines.length === 0) return [];
   const parsed = parseDraft({
@@ -64,7 +72,7 @@ export function proposalsFromSuggestion(
   if (!parsed.ok) return [];
   const mapped = mapDraft(parsed.draft, options.catalog);
   const input = applyAnswers(mapped, emptyAnswers(mapped.questions));
-  const rows = toFormValues(input, options.language).ingredients;
+  const rows = toFormValues(input, options.appLanguage).ingredients;
   const items = rows.filter((row): row is IngredientFormItem => row.kind === 'ingredient');
   if (items.length !== lines.length) return [];
   return items.map((row, index) => ({ row, basis: lines[index]?.amountBasis ?? 'estimate' }));

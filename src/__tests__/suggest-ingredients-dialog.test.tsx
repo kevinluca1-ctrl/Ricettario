@@ -40,6 +40,7 @@ function Harness({ title }: { title: string }) {
       servings={2}
       steps={['Fry the guanciale.']}
       existing={['Spaghetti']}
+      language="en"
       onAdd={(rows) => {
         added = rows;
       }}

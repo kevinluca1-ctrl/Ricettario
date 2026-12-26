@@ -18,7 +18,12 @@ import { translateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { AiHint } from '@/features/import/components/AiHint';
 import { useLeaveGuard } from '@/features/recipes/components/form/useLeaveGuard';
 import { targetParams } from '@/features/import/target';
-import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
+import {
+  ingredientGlossary,
+  ingredientLines,
+  knownTexts,
+  recipeTexts,
+} from '@/features/translation/recipeTexts';
 import {
   clearPendingTranslation,
   pendingTranslation,
@@ -65,12 +70,9 @@ function Translate({ detail, to, share }: Props) {
   // Words an import found in a source in this language.
   const [source] = useState(() => pendingTranslation(id, to) ?? {});
   useEffect(clearPendingTranslation, []);
+  const [foods] = useState(() => new Map(listIngredients(db).map((food) => [food.id, food])));
   const [values, setValues] = useState<Record<string, string>>(() =>
-    startValues(
-      knownTexts(detail, new Map(listIngredients(db).map((food) => [food.id, food])), to),
-      saved,
-      source,
-    ),
+    startValues(knownTexts(detail, foods, to), saved, source),
   );
   const taken = Object.keys(source).length;
   /** No text was typed by hand: the translation is the AI's. */
@@ -98,7 +100,17 @@ function Translate({ detail, to, share }: Props) {
     if (wanted.length === 0 || busy) return;
     setBusy(true);
     setError(null);
-    const result = await translateWithAi({ texts: wanted, to });
+    const glossary = ingredientGlossary(
+      ingredientLines(detail),
+      foods,
+      detail.recipe.languageOriginal,
+      to,
+    );
+    const result = await translateWithAi({
+      texts: wanted,
+      to,
+      ...(glossary.length > 0 ? { glossary } : {}),
+    });
     if (!alive.current) return;
     setBusy(false);
     if (!result.ok) return setError(result.error);
@@ -170,7 +182,9 @@ function Translate({ detail, to, share }: Props) {
       />
       <FormScroll contentContainerStyle={styles.content}>
         <Card padded testID="translate-status">
-          <Text variant="bodyMedium">{t('translate.body')}</Text>
+          <Text variant="bodyMedium">
+            {t(saved ? 'translate.editBody' : 'translate.body', { language: tc(`language.${to}`) })}
+          </Text>
           {taken > 0 ? (
             <Text variant="bodyMedium" testID="translate-from-source">
               {t('translate.fromSource', { count: taken })}
@@ -215,6 +229,16 @@ function Translate({ detail, to, share }: Props) {
               testID="translate-import"
             >
               {t('translate.import')}
+            </Button>
+          ) : null}
+          {saved && !busy ? (
+            <Button
+              mode="text"
+              icon="pencil-outline"
+              onPress={() => router.replace({ pathname: '/recipe/[id]/edit', params: { id } })}
+              testID="translate-edit-original"
+            >
+              {t('translate.editOriginal')}
             </Button>
           ) : null}
           {error ? (

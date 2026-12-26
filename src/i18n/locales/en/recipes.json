@@ -965,6 +965,8 @@
   "translate": {
     "title": "Translation: {{language}}",
     "body": "The original stays as it is. The app takes over amounts, times and temperatures itself.",
+    "editBody": "You are changing the texts in {{language}} only. Amounts, times and photos belong to the original.",
+    "editOriginal": "Change amounts, times or photos",
     "busy": "The AI is translating. Check the texts afterwards and save.",
     "fill_one": "Translate {{count}} empty field with AI",
     "fill_other": "Translate {{count}} empty fields with AI",

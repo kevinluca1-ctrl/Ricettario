@@ -80,7 +80,10 @@ export function textsFromSource(
   return texts;
 }
 
-/** The source's words win over the AI's, but never over what the user wrote or corrected. */
+/**
+ * The source's words win over the AI's, and so do the names of the ingredient list, but neither
+ * over what the user wrote or corrected.
+ */
 export function startValues(
   known: Readonly<Record<string, string>>,
   saved: { texts: Readonly<Record<string, string>>; fromAi: boolean } | null,
@@ -88,7 +91,7 @@ export function startValues(
 ): Record<string, string> {
   return saved && !saved.fromAi
     ? { ...known, ...source, ...saved.texts }
-    : { ...known, ...saved?.texts, ...source };
+    : { ...saved?.texts, ...known, ...source };
 }
 
 // ---- Hand-over from the import to the translation screen ----

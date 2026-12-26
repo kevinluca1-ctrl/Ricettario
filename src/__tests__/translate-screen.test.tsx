@@ -95,7 +95,11 @@ describe('translating a recipe', () => {
     setPendingTranslation({ recipeId: id, to: 'it', texts: { Soup: 'Zuppa', 'Cook.': 'Cuoci.' } });
     await show(<TranslateScreen />);
     await waitFor(() => expect(mockTranslate).toHaveBeenCalled());
-    expect(mockTranslate).toHaveBeenCalledWith({ texts: ['Moon root'], to: 'it' });
+    expect(mockTranslate).toHaveBeenCalledWith({
+      texts: ['Moon root'],
+      to: 'it',
+      glossary: [{ from: 'tomato', to: 'pomodoro' }],
+    });
     expect(screen.getByTestId('translate-from-source')).toHaveTextContent(/2 texts/);
     await press('save-translation');
     expect(listTranslations(db, id)[0]).toMatchObject({
@@ -112,6 +116,8 @@ describe('translating a recipe', () => {
     expect(mockTranslate).toHaveBeenCalledWith({
       texts: ['Soup', 'Moon root', 'Cook.'],
       to: 'it',
+      // The steps call the tomato what the ingredient list calls it.
+      glossary: [{ from: 'tomato', to: 'pomodoro' }],
     });
     expect(listTranslations(db, id)).toEqual([]);
     await press('save-translation');

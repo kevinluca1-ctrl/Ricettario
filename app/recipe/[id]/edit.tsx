@@ -7,6 +7,7 @@ import { getRecipe, toRecipeInput, updateRecipe } from '@/db/repositories/recipe
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
+import { writtenLanguage } from '@/features/recipes/writtenLanguage';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { deletePhotoFiles } from '@/lib/photoFiles';
 
@@ -21,9 +22,14 @@ export default function EditRecipeScreen() {
   const db = useDb();
   const mutate = useDbMutation();
   // Read once: the form owns the values while editing.
-  const [values] = useState(() => {
+  const [start] = useState(() => {
     const detail = getRecipe(db, id);
-    return detail ? toFormValues(toRecipeInput(detail), language) : null;
+    return detail
+      ? {
+          values: toFormValues(toRecipeInput(detail), language),
+          written: writtenLanguage(detail.recipe, language),
+        }
+      : null;
   });
 
   const onSubmit = useCallback(
@@ -35,8 +41,15 @@ export default function EditRecipeScreen() {
     [mutate, id],
   );
 
-  if (!values) {
+  if (!start) {
     return <MissingPage kind="recipe" />;
   }
-  return <RecipeForm initialValues={values} autoFill={ai === '1'} onSubmit={onSubmit} />;
+  return (
+    <RecipeForm
+      initialValues={start.values}
+      language={start.written}
+      autoFill={ai === '1'}
+      onSubmit={onSubmit}
+    />
+  );
 }

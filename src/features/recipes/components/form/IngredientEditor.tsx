@@ -14,6 +14,7 @@ import { ReorderSheet } from '../ReorderSheet';
 import { SuggestIngredientsDialog } from '../SuggestIngredientsDialog';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useAiPaused } from '@/features/guide/store';
+import type { Language } from '@/i18n/languages';
 import { FormSectionHeader, formStyles } from './FormSection';
 
 type IngredientEditing =
@@ -71,6 +72,7 @@ export function IngredientEditor({
   servings,
   title,
   stepTexts,
+  language,
 }: {
   rows: IngredientFormRow[];
   onChange: (rows: IngredientFormRow[]) => void;
@@ -80,6 +82,8 @@ export function IngredientEditor({
   /** For "Suggest ingredients with AI": what the model is told about the dish. */
   title: string;
   stepTexts: string[];
+  /** Language the recipe is written in. */
+  language: Language;
 }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
@@ -167,6 +171,7 @@ export function IngredientEditor({
         servings={servings}
         steps={stepTexts}
         existing={rows.flatMap((row) => (row.kind === 'ingredient' ? [row.rawText] : []))}
+        language={language}
         onAdd={(added) => onChange([...rows, ...added])}
         onDismiss={() => setSuggesting(false)}
       />
@@ -177,6 +182,7 @@ export function IngredientEditor({
         onSave={saveRow}
         onRemove={editing?.index != null ? removeRow : undefined}
         servings={servings}
+        language={language}
       />
       <GroupDialog
         group={editing?.kind === 'group' ? editing.item : undefined}
