@@ -1,5 +1,6 @@
 // The app's side of a recipe the AI wrote (docs/adr/0015): what is asked, the answer as a
 // normal import draft, and the checks our own code makes on it. Pure.
+import type { DietWords } from '@/features/diets/dietWords';
 import { validateOptimized } from '@/features/optimize/foodSafety';
 import type { Language } from '@/i18n/languages';
 
@@ -14,8 +15,6 @@ export type ComposeWishes = {
   /** Respect the diet profile from Settings. */
   useProfile: boolean;
 };
-
-export type DietWords = { diets: string[]; without: string[] };
 
 type RequestInput = {
   name: string;

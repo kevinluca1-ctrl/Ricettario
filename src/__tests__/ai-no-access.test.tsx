@@ -119,11 +119,7 @@ describe('an account without access to the AI', () => {
     ['step images', <IllustrateScreen key="s" />, 'illustrate-sign-in'],
     ['better method', <OptimizeScreen key="s" />, 'optimize-sign-in'],
     ['translation', <TranslateScreen key="s" />, 'translate-sign-in'],
-    [
-      'ideas',
-      <IdeasCard key="s" foods={['Rice']} diets={[]} without={[]} known={[]} />,
-      'ideas-sign-in',
-    ],
+    ['ideas', <IdeasCard key="s" foods={['Rice']} known={[]} />, 'ideas-sign-in'],
   ])('is told so where it matters: %s', async (_name, node, hint) => {
     await show(node);
     expect(screen.getByTestId(`${hint}-no-access`)).toBeTruthy();

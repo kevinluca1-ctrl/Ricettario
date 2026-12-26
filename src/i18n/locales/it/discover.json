@@ -21,7 +21,9 @@
     "ask": "Idee dall'IA",
     "more": "Altre idee",
     "working": "Cerco idee...",
-    "hint": "Vengono inviati solo i nomi della dispensa, i titoli delle ricette e la tua dieta.",
+    "hint": "Vengono inviati i nomi della dispensa e i titoli delle ricette.",
+    "hintDiet": "Vengono inviati i nomi della dispensa, i titoli delle ricette, la tua dieta e le tue allergie.",
+    "unfit": "La tua dieta e le tue allergie non vengono inviate. Le idee possono contenere qualcosa che eviti.",
     "noStock": "Serve qualcosa in dispensa."
   },
   "random": {

@@ -21,7 +21,9 @@
     "ask": "Ideen von der KI",
     "more": "Andere Ideen",
     "working": "Suche Ideen...",
-    "hint": "Gesendet werden nur die Namen deiner Vorräte, die Titel deiner Rezepte und deine Ernährung.",
+    "hint": "Gesendet werden die Namen deiner Vorräte und die Titel deiner Rezepte.",
+    "hintDiet": "Gesendet werden die Namen deiner Vorräte, die Titel deiner Rezepte, deine Ernährung und deine Allergien.",
+    "unfit": "Deine Ernährung und deine Allergien gehen nicht mit. Die Ideen können etwas enthalten, das du meidest.",
     "noStock": "Dafür muss etwas im Vorrat stehen."
   },
   "random": {

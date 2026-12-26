@@ -35,6 +35,7 @@ place, on your phone, in German, English and Italian.
 
 - No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
 - For now accounts are by invitation only. Everything else works for everybody.
+- The app asks before your diet and your allergies go to the AI. Without a yes everything still works.
 - You can delete your account in the app, under Settings, Account and AI. Your recipes stay on the phone.
 - Settings names who is responsible for the app and how to reach them.
 - The app looks for new versions once a day and can install them itself. You can switch that off under

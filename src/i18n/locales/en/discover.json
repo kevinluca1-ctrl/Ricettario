@@ -21,7 +21,9 @@
     "ask": "Ideas from the AI",
     "more": "Other ideas",
     "working": "Looking for ideas...",
-    "hint": "Only the names of your stock, your recipe titles and your diet are sent.",
+    "hint": "The names of your stock and your recipe titles are sent.",
+    "hintDiet": "The names of your stock, your recipe titles, your diet and your allergies are sent.",
+    "unfit": "Your diet and your allergies are not sent. The ideas may contain something you avoid.",
     "noStock": "This needs something in your stock."
   },
   "random": {

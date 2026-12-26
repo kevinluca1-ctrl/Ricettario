@@ -363,6 +363,22 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
     ],
   },
   {
+    id: 'aiDiet',
+    kind: 'setting',
+    icon: 'food-apple-outline',
+    target: { type: 'route', href: settingsHref('online') },
+    keywords: [
+      'einwilligung',
+      'zustimmung',
+      'allergien ki',
+      'consent',
+      'allergies ai',
+      'consenso',
+      'allergie ia',
+      'datenschutz',
+    ],
+  },
+  {
     id: 'speechService',
     kind: 'setting',
     icon: 'microphone-outline',
