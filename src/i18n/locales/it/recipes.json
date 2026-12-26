@@ -201,7 +201,7 @@
       "remove": "Rimuovi {{name}}"
     },
     "tagPicker": {
-      "search": "Cerca o crea un'etichetta",
+      "search": "Cerca o crea",
       "inRecipe": "In questa ricetta"
     },
     "reorder": "Riordina",

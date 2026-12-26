@@ -4,7 +4,7 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { FeedbackPreview } from '@/features/import/ai/feedback';
-import { spacing } from '@/theme';
+import { PAIRED_LABEL, spacing } from '@/theme';
 import { BottomBar, Card, FormScroll, ListRow } from '@/ui';
 
 type Props = {
@@ -76,7 +76,13 @@ export function CheckStep({ preview, page, sending, onSend, onChange }: Props) {
         </Text>
       </FormScroll>
       <BottomBar>
-        <Button mode="outlined" disabled={sending} onPress={onChange} testID="feedback-change">
+        <Button
+          mode="outlined"
+          disabled={sending}
+          onPress={onChange}
+          maxFontSizeMultiplier={PAIRED_LABEL}
+          testID="feedback-change"
+        >
           {t('feedback.change')}
         </Button>
         <Button
@@ -85,6 +91,7 @@ export function CheckStep({ preview, page, sending, onSend, onChange }: Props) {
           style={styles.grow}
           loading={sending}
           disabled={sending}
+          maxFontSizeMultiplier={PAIRED_LABEL}
           onPress={() => onSend(similar && !other ? similar.number : null)}
           testID="feedback-send"
         >

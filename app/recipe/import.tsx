@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -971,6 +971,7 @@ function ImportRecipe() {
   }
   return (
     <>
+      {place?.next ? <Stack.Screen options={{ title: t('batch.readyOpen') }} /> : null}
       <RecipeForm
         key={formVersion}
         initialValues={stage.values}

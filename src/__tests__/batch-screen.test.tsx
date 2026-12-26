@@ -31,6 +31,7 @@ let mockBlocked: string | null = null;
 let mockParams: Record<string, string> = {};
 let mockPath = '/recipe/batch';
 let mockShots = 0;
+let mockTitle: string | undefined;
 
 const mockShot = () => {
   mockShots += 1;
@@ -79,8 +80,10 @@ jest.mock('expo-router', () => ({
     canGoBack: () => true,
   },
   Stack: {
-    Screen: ({ options }: { options: { headerRight?: () => ReactElement } }) =>
-      options.headerRight?.() ?? null,
+    Screen: ({ options }: { options: { title?: string; headerRight?: () => ReactElement } }) => {
+      mockTitle = options.title ?? mockTitle;
+      return options.headerRight?.() ?? null;
+    },
   },
 }));
 
@@ -171,6 +174,7 @@ describe('collecting', () => {
     await press('batch-links-add');
     expect(screen.getByText('Recipe 1 · a.example')).toBeTruthy();
     expect(screen.getByText('Read 2 recipes')).toBeTruthy();
+    expect(screen.getByTestId('batch-links-text').props.value).toBe('');
   });
 
   it('says so when a text holds no link', async () => {
@@ -265,6 +269,8 @@ describe('reading and checking', () => {
     // It was never opened before, so there is nothing to carry on with.
     expect(screen.queryByTestId('draft-banner')).toBeNull();
     expect(screen.getByText('Save and next')).toBeTruthy();
+    // A long title would have no room beside this button.
+    expect(mockTitle).toBe('Check');
     await press('save-recipe');
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/recipe/import',

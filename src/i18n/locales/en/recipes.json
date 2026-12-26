@@ -201,7 +201,7 @@
       "remove": "Remove {{name}}"
     },
     "tagPicker": {
-      "search": "Search or create a tag",
+      "search": "Search or create",
       "inRecipe": "In this recipe"
     },
     "reorder": "Reorder",

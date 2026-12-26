@@ -14,7 +14,7 @@ type Props = Omit<
   accept?: (text: string) => string;
 };
 
-/** Recent texts this field reported, so a late echo of one is not taken as a new value. */
+/** How many reported texts may wait for their echo, so a late one is not taken as a new value. */
 const ECHO_MEMORY = 50;
 
 /**
@@ -30,7 +30,9 @@ const ECHO_MEMORY = 50;
  *   the cursor jump and overwrite typed text.
  * - The field is never remounted, so the keyboard never closes while typing.
  * - A parent value that is a late echo of something typed here is ignored; any
- *   other value (a picked suggestion, a reset) replaces the text.
+ *   other value (a picked suggestion, a reset) replaces the text. Echoes come in
+ *   the order of typing, so what the parent has passed is a new value again:
+ *   "Add" empties a field that had started empty.
  */
 export function StableTextInput({
   value,
@@ -44,12 +46,14 @@ export function StableTextInput({
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(value);
+  /** What the parent holds, then what it was told since and has not echoed yet. */
   const [known, setKnown] = useState<readonly string[]>([value]);
 
-  if (!known.includes(value)) {
+  if (known[0] !== value) {
     // Adjusting state during render is React's pattern for this; it runs before drawing.
-    setKnown([value]);
-    setText(value);
+    const echo = known.indexOf(value);
+    if (echo === -1) setText(value);
+    setKnown(echo === -1 ? [value] : known.slice(echo));
   }
 
   // Paper draws the label beside the field, so a screen reader would only say "edit box". Once
@@ -89,7 +93,7 @@ export function StableTextInput({
       onChangeText={(typed) => {
         const next = accept ? accept(typed) : typed;
         setText(next);
-        setKnown((current) => [...current.slice(-ECHO_MEMORY), next]);
+        setKnown(([held = next, ...waiting]) => [held, ...waiting.slice(-ECHO_MEMORY), next]);
         if (onChangeText) {
           startTransition(() => {
             onChangeText(next);
