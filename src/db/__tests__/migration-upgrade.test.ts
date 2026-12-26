@@ -1,5 +1,6 @@
 // Upgrades databases created at every past migration to the current schema and seed,
 // the way a phone with an older app version does, and checks that no user data is lost.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -184,5 +185,32 @@ describe('migration upgrade', () => {
       .where(eq(schema.recipeNutrition.recipeId, 'r1'))
       .get();
     expect(facts?.completeness).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * The rule of docs/ENGINEERING.md, "Updates never cost a recipe": what is already on phones
+ * is never edited, and a migration adds or converts, it does not throw away.
+ */
+describe('migration files', () => {
+  const sqlOf = (tag: string) => fs.readFileSync(path.join(MIGRATIONS, `${tag}.sql`), 'utf8');
+
+  it('are never changed once they exist', () => {
+    const sums = Object.fromEntries(
+      journal.entries.map(({ tag }) => [
+        tag,
+        createHash('sha256').update(sqlOf(tag)).digest('hex').slice(0, 16),
+      ]),
+    );
+    // A new migration adds one line here (npx jest migration-upgrade -u). Any other change is a bug.
+    expect(sums).toMatchSnapshot();
+  });
+
+  it.each(journal.entries.map(({ tag }) => tag))('%s deletes no data', (tag) => {
+    const statements = sqlOf(tag).split('--> statement-breakpoint');
+    const destructive = statements.filter((statement) =>
+      /\bDROP\s+(TABLE|COLUMN)\b|\bDELETE\s+FROM\b|\bTRUNCATE\b/i.test(statement),
+    );
+    expect(destructive).toEqual([]);
   });
 });

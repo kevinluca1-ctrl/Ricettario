@@ -220,7 +220,10 @@
   },
   "database": {
     "errorTitle": "Die Datenbank konnte nicht geöffnet werden",
-    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung."
+    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung.",
+    "converting": "Deine Rezepte werden für die neue Version vorbereitet. Einen Moment bitte.",
+    "updateTitle": "Das Update hat nicht geklappt",
+    "updateBody": "Deine Rezepte sind sicher. Es ist alles so wie vor dem Update. Tippe auf \"Erneut versuchen\". Klappt es wieder nicht, melde das Problem mit der technischen Meldung."
   },
   "tabs": {
     "recipes": "Rezepte",

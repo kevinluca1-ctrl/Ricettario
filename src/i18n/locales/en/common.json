@@ -220,7 +220,10 @@
   },
   "database": {
     "errorTitle": "The database could not be opened",
-    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message."
+    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message.",
+    "converting": "Your recipes are being prepared for the new version. One moment please.",
+    "updateTitle": "The update did not work",
+    "updateBody": "Your recipes are safe. Everything is as it was before the update. Tap \"Try again\". If it fails again, report the problem with the technical message."
   },
   "tabs": {
     "recipes": "Recipes",

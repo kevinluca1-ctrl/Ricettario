@@ -220,7 +220,10 @@
   },
   "database": {
     "errorTitle": "Impossibile aprire il database",
-    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, segnala il problema con il messaggio tecnico."
+    "errorBody": "I tuoi dati non sono stati modificati. Riavvia l'app. Se l'errore persiste, segnala il problema con il messaggio tecnico.",
+    "converting": "Le tue ricette vengono preparate per la nuova versione. Un momento, per favore.",
+    "updateTitle": "L'aggiornamento non è riuscito",
+    "updateBody": "Le tue ricette sono al sicuro. È tutto come prima dell'aggiornamento. Tocca \"Riprova\". Se non riesce ancora, segnala il problema con il messaggio tecnico."
   },
   "tabs": {
     "recipes": "Ricette",
