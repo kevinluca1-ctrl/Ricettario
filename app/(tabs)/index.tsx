@@ -35,6 +35,7 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterSheet } from '@/features/recipes/components/FilterSheet';
 import { RecipeCard } from '@/features/recipes/components/RecipeCard';
+import { RecipeRow } from '@/features/recipes/components/RecipeRow';
 import { groupVariants } from '@/features/recipes/groupVariants';
 import { VariantSheet } from '@/features/recipes/components/VariantSheet';
 import { getVariantGroup } from '@/db/repositories/variants';
@@ -102,7 +103,7 @@ export default function RecipeListScreen() {
   // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
   // The diet profile from Settings (F47) narrows the list until its chip is removed.
-  const { dietProfile, avoidAllergens } = usePreferences();
+  const { dietProfile, avoidAllergens, recipeView, setPreference } = usePreferences();
   const [profileOff, setProfileOff] = useState(false);
   const profileOn = !profileOff && (dietProfile.length > 0 || avoidAllergens.length > 0);
   const allergens = useDbQuery(listRecipeAllergens);
@@ -280,7 +281,8 @@ export default function RecipeListScreen() {
     },
   ];
   const width = useWindowDimensions().width;
-  const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const asList = recipeView === 'list';
+  const columns = asList ? (width >= 600 ? 2 : 1) : width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
@@ -591,38 +593,52 @@ export default function RecipeListScreen() {
       ) : null}
 
       <FlashList
-        key={columns}
+        key={`${recipeView}-${columns}`}
         data={entries}
         extraData={selection.ids}
         numColumns={columns}
         keyExtractor={(item) => item.recipe.id}
-        contentContainerStyle={styles.list}
+        // A row brings its own margin, so its photo stands below the title of the screen.
+        contentContainerStyle={asList ? styles.rows : styles.list}
         ListHeaderComponent={
-          <>
+          <View style={asList ? styles.aboveRows : null}>
             {searching ? null : <GuideCard />}
             {searching ? null : <DraftCards style={styles.drafts} />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
-              <Text
-                variant="labelMedium"
-                style={[styles.count, { color: theme.colors.onSurfaceVariant }]}
-                testID="recipe-count"
-              >
-                {t('list.count', { count: entries.length })}
-              </Text>
+              <View style={styles.count}>
+                <Text
+                  variant="labelMedium"
+                  style={[styles.flex, { color: theme.colors.onSurfaceVariant }]}
+                  testID="recipe-count"
+                >
+                  {t('list.count', { count: entries.length })}
+                </Text>
+                <Button
+                  compact
+                  icon={asList ? 'view-grid-outline' : 'view-list-outline'}
+                  onPress={() => setPreference('recipeView', asList ? 'photos' : 'list')}
+                  testID="recipe-view"
+                >
+                  {t(asList ? 'list.asPhotos' : 'list.asList')}
+                </Button>
+              </View>
             ) : null}
-          </>
+          </View>
         }
-        renderItem={({ item }) => (
-          <RecipeCard
-            entry={item}
-            row={selection.row(item.recipe.id, () =>
-              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
-            )}
-            marked={selection.active ? selection.has(item.recipe.id) : undefined}
-            onVariants={() => setVariantsOf(item.recipe.id)}
-          />
-        )}
+        renderItem={({ item }) => {
+          const Entry = asList ? RecipeRow : RecipeCard;
+          return (
+            <Entry
+              entry={item}
+              row={selection.row(item.recipe.id, () =>
+                router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
+              )}
+              marked={selection.active ? selection.has(item.recipe.id) : undefined}
+              onVariants={() => setVariantsOf(item.recipe.id)}
+            />
+          );
+        }}
         ListEmptyComponent={
           isEmptyArchive ? (
             <EmptyState
@@ -758,6 +774,9 @@ const styles = StyleSheet.create({
   chips: { gap: spacing.sm, paddingHorizontal: spacing.md },
   // FlashList positions the cards itself; each card has its own margin.
   list: { paddingHorizontal: spacing.sm, paddingBottom: 96 },
-  count: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+  rows: { paddingBottom: 96 },
+  aboveRows: { paddingHorizontal: spacing.sm },
+  count: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.sm },
+  flex: { flex: 1 },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });

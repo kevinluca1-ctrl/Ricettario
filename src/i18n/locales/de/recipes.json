@@ -44,6 +44,8 @@
     "count_one": "{{count}} Rezept",
     "count_other": "{{count}} Rezepte",
     "addTitle": "Neues Rezept",
+    "asList": "Als Liste",
+    "asPhotos": "Große Bilder",
     "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
     "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
     "nothingMissing": "Alles dafür ist schon zu Hause.",

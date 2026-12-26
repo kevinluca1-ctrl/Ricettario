@@ -27,6 +27,8 @@ export const SETTING_KEYS = {
   autoBackup: 'backup.auto',
   showWwPoints: 'settings.showWwPoints',
   titleFirst: 'settings.titleFirst',
+  recipeView: 'settings.recipeView',
+  newsSeen: 'news.seen',
   ingredientPills: 'settings.ingredientPills',
   unitSystem: 'settings.unitSystem',
   onlineSuggestions: 'settings.onlineSuggestions',
