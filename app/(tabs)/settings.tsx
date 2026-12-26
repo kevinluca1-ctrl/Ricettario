@@ -15,6 +15,7 @@ import { useUpdate } from '@/features/updates/updates';
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { t: tg } = useTranslation('guide');
+  const { t: tn } = useTranslation('news');
   const theme = useTheme();
   const { release } = useUpdate();
   const { unlimited } = useAiAccess();
@@ -38,6 +39,14 @@ export default function SettingsScreen() {
           description={t('settings.about.tourDescription')}
           onPress={() => router.push('/tour')}
           testID="settings-tour"
+        />
+        <ListRow
+          divider
+          icon="new-box"
+          title={tn('title')}
+          description={tn('entry')}
+          onPress={() => router.push('/news')}
+          testID="settings-news"
         />
         {unlimited ? (
           <ListRow

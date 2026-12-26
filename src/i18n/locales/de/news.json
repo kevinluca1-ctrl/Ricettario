@@ -1,0 +1,61 @@
+{
+  "title": "Das ist neu",
+  "entry": "Was zuletzt dazugekommen ist",
+  "pictures": "Mit Bildern ansehen",
+  "skip": "Überspringen",
+  "progress": "{{step}} von {{count}}",
+  "cover": {
+    "title": "Neu in Version {{version}}",
+    "body": "Deine Rezepte sind alle noch da. Schau dir kurz an, was dazugekommen ist.",
+    "show": "Zeig mir das Neue",
+    "again": "Du findest es später wieder: Einstellungen, Das ist neu."
+  },
+  "picture": {
+    "dish": "Kokosmakronen",
+    "goOn": "Hier weitermachen",
+    "cookies": "4 Kekse",
+    "idea": "Die Schrift könnte größer sein."
+  },
+  "items": {
+    "batch": {
+      "title": "Zehn Rezepte auf einmal",
+      "body": "Fotografiere mehrere Rezepte hintereinander oder füge Links ein. Die App liest sie alle, und du prüfst eins nach dem anderen.",
+      "where": "Rezepte, dann das Plus, dann „Mehrere Rezepte auf einmal“"
+    },
+    "green": {
+      "title": "Grün heißt: für dich ausgefüllt",
+      "body": "Was einen grünen Rahmen hat, gehört schon zum Rezept. Du musst nichts bestätigen. Ändere einfach, was nicht passt.",
+      "where": "Immer, wenn die App ein Rezept für dich ausfüllt"
+    },
+    "draft": {
+      "title": "Nichts geht verloren",
+      "body": "Was du tippst, bleibt von selbst erhalten. Wenn das Telefon klingelt, machst du später an derselben Stelle weiter.",
+      "where": "Angefangenes steht ganz oben bei deinen Rezepten"
+    },
+    "tags": {
+      "title": "Schlagwörter mit Ordnung",
+      "body": "Themen und Schlagwörter sind jetzt eine Sammlung in acht Gruppen, von Eintopf bis Weihnachten. Was zum Rezept gehört, ist grün.",
+      "where": "Rezept bearbeiten, dann Schlagwörter"
+    },
+    "serving": {
+      "title": "So groß ist eine Portion",
+      "body": "Schreib dazu, was eine Portion ist, zum Beispiel vier Kekse. Das steht dann auch bei den Nährwerten.",
+      "where": "Rezept bearbeiten, direkt unter den Portionen"
+    },
+    "list": {
+      "title": "Deine Rezepte als Liste",
+      "body": "Große Bilder, oder eine Liste mit mehr Rezepten auf einen Blick. Die App merkt sich, was du magst.",
+      "where": "Rezepte, dann „Als Liste“ über den Bildern"
+    },
+    "world": {
+      "title": "Mehr aus aller Welt",
+      "body": "Über 700 Gerichte mit ihrer Herkunft und über 900 Zutaten, die meisten mit Nährwerten.",
+      "where": "Entdecken, unten in der Leiste"
+    },
+    "feedback": {
+      "title": "Sag, was besser sein könnte",
+      "body": "Sprich oder tippe, was dir auffällt. Du liest es noch einmal, bevor es abgeschickt wird.",
+      "where": "Einstellungen, dann Feedback"
+    }
+  }
+}
