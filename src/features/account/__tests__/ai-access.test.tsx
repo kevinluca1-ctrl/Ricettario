@@ -1,8 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { PaperProvider } from 'react-native-paper';
 
+import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
+import { ProfileHead } from '@/features/profile/ProfileHead';
 import { AiHint } from '@/features/import/components/AiHint';
 import { initI18n } from '@/i18n';
 import { lightTheme } from '@/theme';
@@ -43,7 +46,8 @@ const show = (element: React.ReactElement) =>
   render(<PaperProvider theme={lightTheme}>{element}</PaperProvider>);
 
 beforeAll(() => initI18n('en'));
-beforeEach(() => {
+beforeEach(async () => {
+  await AsyncStorage.clear();
   forgetAiAccess();
   mockAccount.email = 'a@example.test';
   mockAsked = 0;
@@ -126,7 +130,47 @@ describe('who may use the AI (ADR-0033)', () => {
   });
 });
 
+describe('an account of family and friends', () => {
+  const profile = { name: 'Rita', photo: null };
+  const ring = () => screen.queryByTestId('profile-ring');
+
+  it('has a ring around the photo and the kind of account under the name', async () => {
+    mockAnswer = APPROVED;
+    await show(<ProfileHead profile={{ ...profile, about: '' }} />);
+    expect(ring()).toBeTruthy();
+    expect(screen.getByTestId('profile-plan')).toHaveTextContent('AI unlimited');
+  });
+
+  it('is recognised without the internet as well', async () => {
+    mockAnswer = APPROVED;
+    await act(() => checkAiAccess('a@example.test', mockClient));
+    forgetAiAccess();
+    mockAnswer = async () => Promise.reject(new Error('offline'));
+    await show(<ProfileAvatar profile={profile} size={48} />);
+    await waitFor(() => expect(ring()).toBeTruthy());
+  });
+
+  it('is no other account: not one with a limit, and nobody who is not signed in', async () => {
+    mockAnswer = async () => ({ data: { plan: 'free' }, error: null });
+    await show(<ProfileHead profile={{ ...profile, about: '' }} />);
+    expect(seen).toBeDefined();
+    expect(ring()).toBeNull();
+    expect(screen.queryByTestId('profile-plan')).toBeNull();
+    await act(async () => screen.unmount());
+
+    mockAccount.email = null;
+    await show(<ProfileAvatar profile={profile} size={48} />);
+    expect(ring()).toBeNull();
+  });
+});
+
 describe('the account page', () => {
+  it('names the kind of account when it has no limit', async () => {
+    mockAnswer = APPROVED;
+    await show(<AccountSection />);
+    expect(screen.getByText('AI unlimited')).toBeTruthy();
+  });
+
   it('says whether the AI is open for this account', async () => {
     mockAnswer = APPROVED;
     await show(<AccountSection />);

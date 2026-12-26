@@ -33,6 +33,7 @@ export const SETTING_KEYS = {
   onlineNoticeSeen: 'settings.onlineNoticeSeen',
   aiOnImport: 'settings.aiOnImport',
   speechService: 'settings.speechService',
+  aiUnlimited: 'account.aiUnlimited',
   aiDietConsent: 'settings.aiDietConsent',
   askPriceOnCheck: 'settings.askPriceOnCheck',
   scanRegion: 'settings.scanRegion',

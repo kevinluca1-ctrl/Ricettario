@@ -96,6 +96,8 @@
       "verify": "Mit dem Code anmelden",
       "aiOpen": "KI freigeschaltet",
       "aiOpenHint": "Du kannst alle KI-Funktionen nutzen.",
+      "unlimited": "KI unbegrenzt",
+      "unlimitedHint": "Konto für Familie und Freunde: alle KI-Funktionen ohne Limit.",
       "delete": "Konto löschen",
       "deleteTitle": "Konto löschen?",
       "deleteBody": "Deine E-Mail-Adresse, die Zählung der KI-Aufrufe und die KI-Freischaltung werden gelöscht. Das lässt sich nicht rückgängig machen, und ein neues Konto gibt es im Moment nur mit Einladung. Deine Rezepte und alles andere auf diesem Handy bleiben.",

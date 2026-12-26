@@ -13,7 +13,7 @@ export function AccountSection() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { configured, email: signedIn, ready } = useAccount();
-  const { open, blocked } = useAiAccess();
+  const { open, blocked, unlimited } = useAiAccess();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -85,8 +85,10 @@ export function AccountSection() {
             <ListRow
               divider
               icon="creation-outline"
-              title={t('settings.account.aiOpen')}
-              description={t('settings.account.aiOpenHint')}
+              title={t(unlimited ? 'settings.account.unlimited' : 'settings.account.aiOpen')}
+              description={t(
+                unlimited ? 'settings.account.unlimitedHint' : 'settings.account.aiOpenHint',
+              )}
               testID="account-ai-open"
             />
           ) : blocked === 'ai_no_access' ? (

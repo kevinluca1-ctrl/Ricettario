@@ -101,6 +101,10 @@ export const darkTheme: MD3Theme = {
   },
 };
 
+/** The ring and label of an account without AI limits. */
+export const unlimitedColor = (theme: MD3Theme) =>
+  theme.dark ? palette.violetLight : palette.violet;
+
 /** Green for what is part of the recipe now: chosen tags, and fields that were filled in. */
 export const addedColors = (theme: MD3Theme) =>
   theme.dark

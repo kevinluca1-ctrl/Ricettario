@@ -96,6 +96,8 @@
       "verify": "Sign in with the code",
       "aiOpen": "AI is open for you",
       "aiOpenHint": "You can use all AI features.",
+      "unlimited": "AI unlimited",
+      "unlimitedHint": "Family and friends account: all AI features without a limit.",
       "delete": "Delete account",
       "deleteTitle": "Delete account?",
       "deleteBody": "Your email address, the count of your AI calls and your access to the AI are deleted. This cannot be undone, and for now a new account needs an invitation. Your recipes and everything else on this phone stay.",

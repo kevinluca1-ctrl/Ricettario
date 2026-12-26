@@ -3,17 +3,24 @@ import { Icon, Text, useTheme } from 'react-native-paper';
 
 import type { Profile } from '@/db/repositories/profile';
 import { CroppedImage } from '@/features/photos/CroppedImage';
+import { useAiAccess } from '@/features/account/useAiAccess';
 import { resolvePhotoUri } from '@/lib/photoFiles';
+import { radius, unlimitedColor } from '@/theme';
 
 type Props = { profile: Pick<Profile, 'name' | 'photo'>; size: number };
 
-/** The round photo, else the first letter of the name, else a figure. */
+/**
+ * The round photo, else the first letter of the name, else a figure. An account of family and
+ * friends has a ring around it; it lies outside the photo and takes no room.
+ */
 export function ProfileAvatar({ profile, size }: Props) {
   const theme = useTheme();
+  const { unlimited } = useAiAccess();
   const { photo } = profile;
   const letter = [...profile.name.trim()][0]?.toLocaleUpperCase();
   const colour = theme.colors.onPrimaryContainer;
-  return (
+  const line = size > 60 ? 4 : 2.5;
+  const circle = (
     <View
       style={[
         styles.circle,
@@ -43,8 +50,23 @@ export function ProfileAvatar({ profile, size }: Props) {
       )}
     </View>
   );
+  if (!unlimited) return circle;
+  return (
+    <View>
+      {circle}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.ring,
+          { inset: -2 * line, borderWidth: line, borderColor: unlimitedColor(theme) },
+        ]}
+        testID="profile-ring"
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  ring: { position: 'absolute', borderRadius: radius.full },
 });

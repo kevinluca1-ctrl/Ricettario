@@ -96,6 +96,8 @@
       "verify": "Accedi con il codice",
       "aiOpen": "IA attiva per te",
       "aiOpenHint": "Puoi usare tutte le funzioni IA.",
+      "unlimited": "IA illimitata",
+      "unlimitedHint": "Account famiglia e amici: tutte le funzioni IA senza limiti.",
       "delete": "Elimina account",
       "deleteTitle": "Eliminare l'account?",
       "deleteBody": "Vengono eliminati il tuo indirizzo email, il conteggio delle chiamate IA e il tuo accesso all'IA. Non si può annullare e per ora un nuovo account richiede un invito. Le tue ricette e tutto il resto su questo telefono restano.",
