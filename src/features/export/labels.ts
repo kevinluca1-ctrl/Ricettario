@@ -22,6 +22,7 @@ export function exportLabels(
   };
   return {
     servings: (count) => t('labels.servings', { count }),
+    servingSize: (size) => r('detail.servingSize', { size }),
     minutes,
     difficulty: recipe?.difficulty ? r(`difficulty.${recipe.difficulty}`) : null,
     spice: recipe?.spiceLevel

@@ -103,6 +103,7 @@ export const recipeInputSchema = z
     description: optionalText,
     servingsBase: z.number().positive('validation.positive').default(4),
     yieldNote: optionalText,
+    servingSize: optionalText,
     cuisine: optionalText,
     course: optionalText,
     tags: z

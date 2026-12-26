@@ -11,7 +11,13 @@ import {
 } from './recipeHtml';
 import { isWide } from '@/lib/photoSize';
 
-import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './recipeText';
+import {
+  macroLine,
+  servingsFact,
+  stepExtras,
+  type ExportLabels,
+  type RecipeExport,
+} from './recipeText';
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -152,7 +158,7 @@ function recipeParts(
     ),
     quiet(
       [
-        labels.servings(recipe.servings),
+        servingsFact(recipe, labels),
         recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
         labels.difficulty,
         labels.spice,

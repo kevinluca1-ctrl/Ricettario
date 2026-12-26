@@ -701,6 +701,7 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     description: draft.source.kind === 'url' ? null : draft.description,
     servingsBase: draft.servings.value ?? 4,
     yieldNote: draft.yieldNote,
+    servingSize: draft.servingSize,
     cuisine,
     course,
     tags: tags.ids,

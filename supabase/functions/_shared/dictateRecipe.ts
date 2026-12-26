@@ -27,6 +27,7 @@ export const QUOTED_FIELDS = [
   'description',
   'servings',
   'yieldNote',
+  'servingSize',
   'prepMin',
   'cookMin',
   'restMin',
@@ -86,6 +87,7 @@ JSON shape (fill every field you can):
 {
   "title": string, "localDishName": string|null, "description": string|null,
   "servings": number|null, "yieldNote": string|null,
+  "servingSize": string|null,   // how much one serving is, e.g. "4 cookies"; only when it was said
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "difficulty": "easy"|"medium"|"hard"|null, "cuisine": string|null, "course": string|null,
   "tags": string[],           // feasts, seasons and traditions included

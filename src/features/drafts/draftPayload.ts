@@ -60,6 +60,7 @@ const FIELDS = {
   description: z.string(),
   servings: z.string(),
   yieldNote: z.string(),
+  servingSize: z.string(),
   cuisine: z.string(),
   course: z.string(),
   // Merged since the draft was written: the tag of today.

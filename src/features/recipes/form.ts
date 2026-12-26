@@ -56,6 +56,7 @@ export type RecipeFormValues = {
   description: string;
   servings: string;
   yieldNote: string;
+  servingSize: string;
   cuisine: string;
   course: string;
   tags: string[];
@@ -114,6 +115,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       description: '',
       servings: '4',
       yieldNote: '',
+      servingSize: '',
       cuisine: '',
       course: '',
       tags: [],
@@ -162,6 +164,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     description: input.description ?? '',
     servings: num(input.servingsBase),
     yieldNote: input.yieldNote ?? '',
+    servingSize: input.servingSize ?? '',
     cuisine: input.cuisine ?? '',
     course: input.course ?? '',
     tags: input.tags,
@@ -254,6 +257,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     // An empty servings field is an error, not "use the default".
     servingsBase: servings ?? Number.NaN,
     yieldNote: values.yieldNote,
+    servingSize: values.servingSize,
     cuisine: values.cuisine,
     course: values.course,
     tags: values.tags,

@@ -224,6 +224,16 @@ function readYield(value: Json | undefined): {
   return { servings: { value: null, confidence: 'low' }, yieldNote: note };
 }
 
+/** "4 cookies" from the page's nutrition facts. "1 serving" or "100 g" explains nothing. */
+function readServingSize(nutrition: Json | undefined): string | null {
+  const facts = Array.isArray(nutrition) ? nutrition[0] : nutrition;
+  if (typeof facts !== 'object' || facts === null || Array.isArray(facts)) return null;
+  const size = textOf(facts.servingSize);
+  if (!size || size.length > 60 || !/\p{L}/u.test(size)) return null;
+  const onlyCounts = /^[\d\s.,]*\p{L}+$/u.test(size) && PEOPLE.test(size);
+  return onlyCounts || /^100\s*(?:g|ml)\b/i.test(size) ? null : size;
+}
+
 /** Recipe categories and keywords: a list or comma-separated text. */
 function list(value: Json | undefined): string[] {
   const items = Array.isArray(value) ? value : [value];
@@ -402,6 +412,7 @@ export function jsonLdToDraft(html: string, { url, questions }: Options): JsonLd
     ),
     servings,
     yieldNote,
+    servingSize: readServingSize(recipe.nutrition),
     // Only a total: it counts as preparation, so the recipe still shows the right total time.
     prepMin: prep ?? (cook === null ? total : total !== null && total > cook ? total - cook : null),
     cookMin: cook,

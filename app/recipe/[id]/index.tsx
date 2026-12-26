@@ -404,6 +404,7 @@ function RecipeDetail({ id, lang, share }: Params) {
               <ServingsStepper
                 base={recipe.servingsBase}
                 value={servings}
+                size={shown.recipe.servingSize}
                 onChange={setChosenServings}
               />
               <IngredientList
@@ -459,6 +460,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             inputs={nutritionInputs}
             baseServings={recipe.servingsBase}
             servings={servings}
+            servingSize={shown.recipe.servingSize}
           />
           <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
         </Section>

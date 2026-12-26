@@ -13,6 +13,7 @@ export const SUGGESTIBLE_FIELDS = [
   'description',
   'servings',
   'yieldNote',
+  'servingSize',
   'prepMin',
   'cookMin',
   'restMin',

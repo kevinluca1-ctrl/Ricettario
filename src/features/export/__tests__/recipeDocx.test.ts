@@ -7,6 +7,7 @@ import type { ExportLabels, RecipeExport } from '../recipeText';
 
 const labels: ExportLabels = {
   servings: (n) => `${n} servings`,
+  servingSize: (size) => `1 serving = ${size}`,
   minutes: (m) => `${m} min`,
   difficulty: null,
   spice: null,

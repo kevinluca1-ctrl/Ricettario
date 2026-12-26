@@ -340,6 +340,7 @@ export function RecipeForm({
             {suggestable('yieldNote', textField('yieldNote', t('form.fields.yieldNote')))}
           </View>
         </View>
+        {suggestable('servingSize', textField('servingSize', t('form.fields.servingSize')))}
         <Controller
           control={control}
           name="ingredients"

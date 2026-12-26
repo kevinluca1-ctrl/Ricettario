@@ -108,6 +108,7 @@ JSON shape (omit nothing; use null where the text does not say):
   "language": "de"|"en"|"it"|"other",   // language the recipe is written in
   "servings": {"value": number|null, "confidence": ...},
   "yieldNote": string|null,              // e.g. "1 loaf", when it is not people
+  "servingSize": string|null,            // how much one serving is, only when the text says so, e.g. "4 cookies"
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "difficulty": "easy"|"medium"|"hard"|null,
   "cuisine": string|null, "course": string|null, "tags": string[],

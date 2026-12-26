@@ -3,6 +3,7 @@ import { recipeToText, shoppingToText, type ExportLabels, type RecipeExport } fr
 
 const labels: ExportLabels = {
   servings: (n) => `${n} servings`,
+  servingSize: (size) => `1 serving = ${size}`,
   minutes: (m) => `${m} min`,
   difficulty: 'Easy',
   spice: 'Spice 3 of 5 (Hot)',

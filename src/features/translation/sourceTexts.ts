@@ -51,7 +51,14 @@ export function textsFromSource(
   detail: RecipeDetail,
   source: Pick<
     RecipeInput,
-    'title' | 'description' | 'yieldNote' | 'notes' | 'goodToKnow' | 'ingredients' | 'steps'
+    | 'title'
+    | 'description'
+    | 'yieldNote'
+    | 'servingSize'
+    | 'notes'
+    | 'goodToKnow'
+    | 'ingredients'
+    | 'steps'
   >,
 ): Record<string, string> {
   const texts: Record<string, string> = {};
@@ -63,6 +70,7 @@ export function textsFromSource(
   add(recipe.title, source.title);
   add(recipe.description, source.description);
   add(recipe.yieldNote, source.yieldNote);
+  add(recipe.servingSize, source.servingSize);
   add(recipe.notes, source.notes);
   add(recipe.goodToKnow, source.goodToKnow);
   for (const [line, other] of pairLines(detail.ingredients, source.ingredients)) {

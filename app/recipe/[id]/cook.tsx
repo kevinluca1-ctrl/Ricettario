@@ -29,6 +29,7 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import { IngredientList } from '@/features/recipes/components/IngredientList';
+import { ServingSize } from '@/features/recipes/components/ServingSize';
 import { StepText } from '@/features/recipes/components/StepText';
 import { formatNumber } from '@/features/recipes/format';
 import { useMentions } from '@/features/recipes/useMentions';
@@ -249,6 +250,7 @@ export default function CookingModeScreen() {
           </Dialog.Title>
           <Dialog.ScrollArea>
             <ScrollView contentContainerStyle={styles.dialogContent}>
+              <ServingSize size={detail.recipe.servingSize} />
               <IngredientList
                 ingredients={detail.ingredients}
                 baseServings={base}

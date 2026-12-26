@@ -334,6 +334,7 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
     description: recipe.description,
     servingsBase: recipe.servingsBase,
     yieldNote: recipe.yieldNote,
+    servingSize: recipe.servingSize,
     cuisine: recipe.cuisine,
     course: recipe.course,
     tags: recipe.tags,

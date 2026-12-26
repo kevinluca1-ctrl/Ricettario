@@ -11,6 +11,7 @@ import { radius, spacing } from '@/theme';
 import { Pill, PILL_GAP, PILL_ICON_SIZE, usePillIconColor } from '@/ui';
 import { formatNumber } from '../format';
 import { termIcon } from '../termIcons';
+import { ServingSize } from './ServingSize';
 import { TermGlyph } from './TermGlyph';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { useTerms } from '../useTerms';
@@ -173,6 +174,7 @@ export function RecipeHeader({
           {recipe.yieldNote}
         </Text>
       ) : null}
+      <ServingSize size={recipe.servingSize} />
 
       {tags.length > 0 ? (
         <View style={styles.tags}>

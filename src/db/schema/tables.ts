@@ -224,6 +224,8 @@ export const recipes = sqliteTable(
     languageOriginal: text('language_original'),
     servingsBase: real('servings_base').notNull().default(4),
     yieldNote: prose('yield_note'),
+    /** How much one serving is, in the user's words: "about 4 cookies". Never calculated with. */
+    servingSize: prose('serving_size'),
     cuisine: text('cuisine'),
     course: text('course'),
     tags: json<string[]>('tags')

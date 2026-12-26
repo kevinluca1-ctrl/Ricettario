@@ -19,6 +19,7 @@ const EMPTY: SuggestibleValues = {
   description: '',
   servings: '4',
   yieldNote: '',
+  servingSize: '',
   restMin: '',
   tags: [],
   ingredients: [],

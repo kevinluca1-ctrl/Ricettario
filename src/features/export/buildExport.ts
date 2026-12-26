@@ -72,6 +72,7 @@ export function buildRecipeExport(detail: RecipeDetail, options: ExportOptions):
     title: options.titles?.title ?? recipe.title,
     otherTitle: options.titles?.otherTitle ?? null,
     servings: options.servings,
+    servingSize: recipe.servingSize,
     totalMin: total > 0 ? total : null,
     origin: options.origin ? options.originName : null,
     author: options.author ?? null,

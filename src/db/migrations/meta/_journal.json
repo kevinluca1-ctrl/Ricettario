@@ -197,6 +197,13 @@
       "when": 1798315854030,
       "tag": "0027_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1798326034460,
+      "tag": "0028_serving_size",
+      "breakpoints": true
     }
   ]
 }

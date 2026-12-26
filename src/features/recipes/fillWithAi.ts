@@ -26,6 +26,7 @@ const NEVER_MISSING = [
   'title',
   'description',
   'yieldNote',
+  'servingSize',
   'restMin',
   'dishLocalName',
   'appliances',

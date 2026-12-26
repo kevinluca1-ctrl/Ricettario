@@ -95,6 +95,7 @@ export const composedSchema = z.object({
   localDishName: optionalText(120),
   description: optionalText(600),
   yieldNote: optionalText(120),
+  servingSize: optionalText(120),
   prepMin: minutes,
   cookMin: minutes,
   restMin: minutes,
@@ -169,6 +170,7 @@ JSON shape (fill every field you can; use null or [] only where nothing fits):
   "localDishName": string|null,   // the dish's name in its home language, when it differs
   "description": string|null,     // one or two plain sentences: what it is and how it tastes
   "yieldNote": string|null,       // only when it is not counted in people, e.g. "one 26 cm tart"
+  "servingSize": string|null,     // only for small pieces: how many of them are one serving, e.g. "about 4 cookies"
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "difficulty": "easy"|"medium"|"hard",
   "cuisine": string|null, "course": string|null,
