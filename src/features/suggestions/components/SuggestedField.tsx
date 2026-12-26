@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { addedColors, radius } from '@/theme';
+import { addedColors, radius, spacing } from '@/theme';
 
 import type { SuggestionSource } from '../merge';
 
@@ -12,6 +12,8 @@ const FILLED_ICON = 'auto-fix';
 type Props = {
   /** Set while the field holds what was filled in for the user, unchanged. */
   source: SuggestionSource | undefined;
+  /** More than one text field: a heading with a list or with chips. The frame keeps its distance. */
+  block?: boolean;
   testID?: string;
   children: ReactNode;
 };
@@ -21,7 +23,7 @@ type Props = {
  * as part of the recipe; the frame goes with the first change. It lies over the field and takes
  * no room, so nothing jumps and an open keyboard stays open when it goes.
  */
-export function SuggestedField({ source, testID, children }: Props) {
+export function SuggestedField({ source, block = false, testID, children }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { line, glow } = addedColors(theme);
@@ -31,7 +33,11 @@ export function SuggestedField({ source, testID, children }: Props) {
       {source ? (
         <View
           pointerEvents="none"
-          style={[styles.frame, { borderColor: line, boxShadow: `0px 0px 8px 1px ${glow}` }]}
+          style={[
+            styles.frame,
+            block && styles.block,
+            { borderColor: line, boxShadow: `0px 0px 8px 1px ${glow}` },
+          ]}
           testID={testID}
         >
           <View
@@ -56,12 +62,20 @@ const styles = StyleSheet.create({
     bottom: -3,
     left: -3,
     borderWidth: 2,
+    // Follows the round ends of a text field.
+    borderRadius: radius.lg + 4,
+  },
+  block: {
+    top: -6,
+    right: -spacing.sm,
+    bottom: -6,
+    left: -spacing.sm,
     borderRadius: radius.md,
   },
   badge: {
     position: 'absolute',
     top: -9,
-    right: 12,
+    right: 20,
     paddingHorizontal: 3,
     borderRadius: radius.full,
   },

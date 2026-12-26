@@ -394,7 +394,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             ) : undefined
           }
         />
-        <DraftCards recipeId={recipe.id} />
+        <DraftCards recipeId={recipe.id} style={styles.drafts} />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 
@@ -578,6 +578,7 @@ const styles = StyleSheet.create({
   aboveBar: { bottom: 80 + spacing.md },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
+  drafts: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   headerButton: { margin: 2 },
   cookButton: { flex: 1 },
   cookContent: { minHeight: 48 },

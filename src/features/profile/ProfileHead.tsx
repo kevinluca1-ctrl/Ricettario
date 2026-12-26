@@ -23,7 +23,9 @@ export function ProfileHead({
   const violet = unlimitedColor(theme);
   return (
     <View style={styles.head}>
-      <ProfileAvatar profile={profile} size={112} />
+      <View style={unlimited && styles.ringed}>
+        <ProfileAvatar profile={profile} size={112} />
+      </View>
       {profile.name ? (
         <Text variant="headlineSmall" style={styles.center}>
           {profile.name}
@@ -51,6 +53,8 @@ export function ProfileHead({
 
 const styles = StyleSheet.create({
   head: { alignItems: 'center', gap: 12, padding: spacing.md, paddingTop: spacing.lg },
+  /** Room for the ring, which lies outside the photo. */
+  ringed: { marginBottom: spacing.sm },
   center: { textAlign: 'center' },
   plan: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

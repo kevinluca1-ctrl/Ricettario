@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,8 @@ import { Card, ListRow } from '@/ui';
 import { tellDrafts } from '../draftEvents';
 import { draftHref, translationLanguage } from '../draftIds';
 
+type Props = { recipeId?: string; except?: string; style?: StyleProp<ViewStyle> };
+
 /** More than these wait behind one more row. */
 const SHOWN = 3;
 
@@ -21,7 +23,7 @@ const SHOWN = 3;
  * What was begun and not saved: all of it on the start screen, or that of one recipe on its page.
  * Nothing when everything is saved.
  */
-export function DraftCards({ recipeId, except }: { recipeId?: string; except?: string }) {
+export function DraftCards({ recipeId, except, style }: Props) {
   const { t } = useTranslation('recipes');
   const { t: tc } = useTranslation();
   const { language } = useLanguage();
@@ -43,8 +45,19 @@ export function DraftCards({ recipeId, except }: { recipeId?: string; except?: s
       : t(`draft.kinds.${draft.kind === 'edit' ? 'edit' : 'new'}`);
   };
 
+  /** On the page of the recipe its name is known already. */
+  const wordsFor = (draft: DraftListItem) => {
+    const moment = momentOf(draft.updatedAt, language);
+    return recipeId
+      ? { title: kindOf(draft), description: moment }
+      : {
+          title: draft.title.trim() || t('draft.unnamed'),
+          description: `${kindOf(draft)} · ${moment}`,
+        };
+  };
+
   return (
-    <View style={styles.wrap}>
+    <View style={style}>
       <Card testID="draft-cards">
         <Text variant="titleSmall" style={styles.title}>
           {t('draft.title')}
@@ -54,8 +67,7 @@ export function DraftCards({ recipeId, except }: { recipeId?: string; except?: s
             <View style={styles.grow}>
               <ListRow
                 icon="pencil-outline"
-                title={draft.title.trim() || t('draft.unnamed')}
-                description={`${kindOf(draft)} · ${momentOf(draft.updatedAt, language)}`}
+                {...wordsFor(draft)}
                 onPress={() => router.push(draftHref(draft))}
                 testID={`draft-open-${index}`}
               />
@@ -84,7 +96,6 @@ export function DraftCards({ recipeId, except }: { recipeId?: string; except?: s
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
   title: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },

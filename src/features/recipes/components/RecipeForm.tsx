@@ -93,6 +93,19 @@ function useErrorText() {
       : undefined;
 }
 
+/** Parts of the form with a heading of their own; the others are single text fields. */
+const BLOCKS: readonly SuggestibleField[] = [
+  'ingredients',
+  'steps',
+  'difficulty',
+  'course',
+  'cuisine',
+  'tags',
+  'origins',
+  'themeIds',
+  'appliances',
+];
+
 export function RecipeForm({
   initialValues,
   onSubmit,
@@ -141,7 +154,11 @@ export function RecipeForm({
 
   /** Frames a field while it holds what was filled in for the user. */
   const suggestable = (name: SuggestibleField, node: ReactNode) => (
-    <SuggestedField source={suggestions.suggested[name]} testID={`suggested-${name}`}>
+    <SuggestedField
+      source={suggestions.suggested[name]}
+      block={BLOCKS.includes(name)}
+      testID={`suggested-${name}`}
+    >
       {node}
     </SuggestedField>
   );

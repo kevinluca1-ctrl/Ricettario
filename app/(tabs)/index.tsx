@@ -597,7 +597,7 @@ export default function RecipeListScreen() {
         ListHeaderComponent={
           <>
             {searching ? null : <GuideCard />}
-            {searching ? null : <DraftCards />}
+            {searching ? null : <DraftCards style={styles.drafts} />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
               <Text
@@ -746,6 +746,8 @@ export default function RecipeListScreen() {
 const PLUS_STEPS: readonly StepId[] = ['recipe.plus', 'aiDraft.plus', 'aiText.plus'];
 
 const styles = StyleSheet.create({
+  // As wide as the card of the first steps above it.
+  drafts: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
   actions: { flexDirection: 'row' },
   screen: { flex: 1 },
   header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
