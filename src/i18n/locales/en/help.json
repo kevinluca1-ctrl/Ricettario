@@ -19,7 +19,7 @@
       "title": "Filling in a recipe",
       "a": "Title, ingredients and steps are enough. Everything else is optional.",
       "b": "Tap an ingredient or a step to change or delete it.",
-      "c": "The recipe is only in the app once you tap \"Save\" at the top right."
+      "c": "Everything is kept as a draft until you tap \"Save\" at the top right."
     },
     "recipe": {
       "title": "A recipe",
