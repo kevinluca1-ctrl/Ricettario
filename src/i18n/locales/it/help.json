@@ -15,6 +15,12 @@
       "b": "Inserisci un nome e lascia che l'IA scriva una bozza. Serve un account invitato.",
       "c": "Hai già la ricetta? Usa un link, una foto, un file o dettala."
     },
+    "batch": {
+      "title": "Più ricette in una volta",
+      "a": "Fotografa le pagine di una ricetta. Con «Ricetta successiva» inizia la prossima.",
+      "b": "L'IA le legge una dopo l'altra. Intanto puoi fare altro.",
+      "c": "Controlla ogni ricetta e salvala. Subito dopo arriva la prossima."
+    },
     "form": {
       "title": "Compilare una ricetta",
       "a": "Bastano titolo, ingredienti e passaggi. Il resto è facoltativo.",

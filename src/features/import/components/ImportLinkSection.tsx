@@ -29,6 +29,8 @@ type Props = {
   onReadWithAi: (text: string, pasted: string) => void;
   onOpenSettings: () => void;
   onTypeInstead: () => void;
+  /** The link of a recipe that could not be read among several. */
+  initialText?: string;
 };
 
 /** The link or pasted text of a recipe, and what to do when the page cannot be read. */
@@ -41,11 +43,12 @@ export function ImportLinkSection({
   onReadWithAi,
   onOpenSettings,
   onTypeInstead,
+  initialText = '',
 }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { t: tg } = useTranslation('guide');
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   useGuideFact('startText', text);
   // The AI reads the page text of a page without recipe data, or text the user pasted.
   const pasted = text.trim();

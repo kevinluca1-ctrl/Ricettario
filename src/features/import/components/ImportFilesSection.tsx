@@ -1,11 +1,10 @@
-import { Image } from 'expo-image';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, HelperText, IconButton, Text, useTheme } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { AiBlock } from '@/features/account/useAiAccess';
-import { resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
-import { radius, spacing } from '@/theme';
+import type { StoredPhoto } from '@/lib/photoFiles';
+import { spacing } from '@/theme';
 import { Chip } from '@/ui';
 
 import type { AiError } from '../ai/aiClient';
@@ -13,6 +12,7 @@ import { MAX_FILES } from '../ai/extract';
 import type { DocumentError } from '../filePrep';
 import type { UrlImportError } from '../urlImport';
 import { AiHint } from './AiHint';
+import { PageStrip } from './PageStrip';
 
 /** `too_many`: more pages were chosen than one recipe can have. */
 export type FilesProblem = DocumentError | 'too_many';
@@ -130,39 +130,13 @@ export function ImportFilesSection({
         </Text>
       ) : null}
       {pages.length > 0 ? (
-        <ScrollView horizontal contentContainerStyle={styles.strip} testID="import-pages">
-          {pages.map((page, index) => (
-            <View key={page.path} style={styles.page}>
-              <Image
-                source={{ uri: resolvePhotoUri(page.thumbPath ?? page.path) }}
-                style={styles.thumb}
-                contentFit="cover"
-                accessibilityLabel={t('import.files.page', { index: index + 1 })}
-              />
-              <Text variant="labelSmall" style={muted}>
-                {t('import.files.page', { index: index + 1 })}
-              </Text>
-              <View style={styles.pageActions}>
-                <IconButton
-                  icon="arrow-left"
-                  size={18}
-                  disabled={index === 0 || loading}
-                  accessibilityLabel={t('import.files.moveEarlier')}
-                  onPress={() => onMovePage(index, -1)}
-                  testID={`import-page-earlier-${index}`}
-                />
-                <IconButton
-                  icon="close"
-                  size={18}
-                  disabled={loading}
-                  accessibilityLabel={t('import.files.remove')}
-                  onPress={() => onRemovePage(index)}
-                  testID={`import-page-remove-${index}`}
-                />
-              </View>
-            </View>
-          ))}
-        </ScrollView>
+        <PageStrip
+          pages={pages}
+          disabled={loading}
+          onMoveEarlier={(index) => onMovePage(index, -1)}
+          onRemove={onRemovePage}
+          id="import-page"
+        />
       ) : null}
       {documentName ? (
         <Chip
@@ -200,8 +174,4 @@ export function ImportFilesSection({
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   sources: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  strip: { gap: spacing.sm },
-  page: { alignItems: 'center', gap: spacing.xs },
-  thumb: { width: 84, height: 112, borderRadius: radius.sm },
-  pageActions: { flexDirection: 'row' },
 });

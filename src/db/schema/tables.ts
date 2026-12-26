@@ -22,6 +22,7 @@ import type {
   DietFlag,
   DietStatus,
   Difficulty,
+  BatchState,
   DraftKind,
   SpiceLevel,
   I18nText,
@@ -764,6 +765,11 @@ export const recipeDrafts = sqliteTable(
     payload: text('payload').notNull(),
     createdAt: timestamp('created_at').notNull(),
     updatedAt: timestamp('updated_at').notNull(),
+    /** One of several recipes collected at once: its place among them, else null. */
+    batchPosition: integer('batch_position'),
+    batchState: text('batch_state').$type<BatchState>(),
+    /** Why it could not be read. */
+    batchProblem: text('batch_problem'),
   },
   (t) => [index('recipe_drafts_recipe_idx').on(t.recipeId)],
 );

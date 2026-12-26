@@ -122,6 +122,8 @@ it('keeps what an import needs to go on', () => {
     translated: false,
     recipe: null,
     aiFields: ['tags' as const],
+    link: '',
+    questions: 0,
   };
   const target = { target: 'variant', of: 'r1', variantType: 'personal', summary: '' };
   expect(through(payload({ source, target }))).toEqual({ files: [], source, target });

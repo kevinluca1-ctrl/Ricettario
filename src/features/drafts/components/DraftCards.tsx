@@ -5,7 +5,10 @@ import { IconButton, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
+import { listBatch } from '@/db/repositories/batch';
 import { listDrafts, listDraftsOf, type DraftListItem } from '@/db/repositories/drafts';
+import { batchCounts } from '@/features/batch/batch';
+import { useReaderState } from '@/features/batch/status';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { momentOf } from '@/lib/days';
 import { spacing } from '@/theme';
@@ -31,11 +34,16 @@ export function DraftCards({ recipeId, except, style }: Props) {
   const drafts = useDbQuery(
     useCallback(
       (db) =>
-        (recipeId ? listDraftsOf(db, recipeId) : listDrafts(db)).filter(({ id }) => id !== except),
+        (recipeId ? listDraftsOf(db, recipeId) : listDrafts(db)).filter(
+          ({ id, batchPosition }) => id !== except && batchPosition === null,
+        ),
       [except, recipeId],
     ),
   );
-  if (drafts.length === 0) return null;
+  const several = useDbQuery(listBatch);
+  const { reading } = useReaderState();
+  const showSeveral = !recipeId && several.length > 0;
+  if (drafts.length === 0 && !showSeveral) return null;
   const shown = all ? drafts : drafts.slice(0, SHOWN);
 
   const kindOf = (draft: DraftListItem) => {
@@ -43,6 +51,14 @@ export function DraftCards({ recipeId, except, style }: Props) {
     return to
       ? t('draft.kinds.translation', { language: tc(`language.${to}`) })
       : t(`draft.kinds.${draft.kind === 'edit' ? 'edit' : 'new'}`);
+  };
+
+  const severalWords = () => {
+    const counts = batchCounts(several, reading);
+    return (['toCheck', 'open', 'collecting', 'failed'] as const)
+      .filter((key) => counts[key] > 0)
+      .map((key) => t(`batch.overview.${key}`, { count: counts[key] }))
+      .join(' · ');
   };
 
   /** On the page of the recipe its name is known already. */
@@ -62,6 +78,15 @@ export function DraftCards({ recipeId, except, style }: Props) {
         <Text variant="titleSmall" style={styles.title}>
           {t('draft.title')}
         </Text>
+        {showSeveral ? (
+          <ListRow
+            icon="layers-outline"
+            title={t('batch.title')}
+            description={severalWords()}
+            onPress={() => router.push('/recipe/batch')}
+            testID="draft-batch"
+          />
+        ) : null}
         {shown.map((draft, index) => (
           <View key={draft.id} style={styles.row}>
             <View style={styles.grow}>

@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
 import { useAiAccess } from '@/features/account/useAiAccess';
-import { useCatalogQuery, useDb, useDbMutation } from '@/db/DatabaseProvider';
+import { useCatalogQuery, useDb, useDbMutation, useDbQuery } from '@/db/DatabaseProvider';
+import { listBatch } from '@/db/repositories/batch';
 import { listDishes, listHabitRows } from '@/db/repositories/dishes';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
@@ -94,6 +96,7 @@ import { ImportAppsSection } from '@/features/import/components/ImportAppsSectio
 import type { ExportRead } from '@/features/import/otherApps';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
+import { placeOf, type Place } from '@/features/batch/batch';
 import { DraftBanner } from '@/features/drafts/components/DraftBanner';
 import { DraftCards } from '@/features/drafts/components/DraftCards';
 import { resumeForm, type SourceWork } from '@/features/drafts/draftPayload';
@@ -186,6 +189,12 @@ const DRAFT_FIELDS = SUGGESTIBLE_FIELDS.filter((field) => field !== 'title');
  * A translation goes on to the translation screen instead.
  */
 export default function ImportRecipeScreen() {
+  // The next of several recipes has the same address and starts from its own draft.
+  const { draft } = useLocalSearchParams<{ draft?: string }>();
+  return <ImportRecipe key={draft ?? ''} />;
+}
+
+function ImportRecipe() {
   const { t } = useTranslation('recipes');
   const { language } = useLanguage();
   const db = useDb();
@@ -201,12 +210,16 @@ export default function ImportRecipeScreen() {
   const [draftId] = useState(() => params.draft ?? newId());
   const work = useDraft({ id: draftId, kind: 'import' });
   const kept = work.start?.payload;
+  /** Set for one of several recipes collected at once (docs/adr/0041). */
+  const place = useDbQuery(useCallback((base) => placeOf(listBatch(base), draftId), [draftId]));
   const source = kept?.source;
   const [useCover, setUseCover] = useState(source?.useCover ?? false);
   const [useStepPhotos, setUseStepPhotos] = useState(source?.useStepPhotos ?? false);
   const [photoLoad, setPhotoLoad] = useState<PhotoLoad | null>(null);
   /** The form hands over its recipe again whenever this screen draws anew: save it once. */
   const savedId = useRef<string | null>(null);
+  /** Its place when it was saved: it has none any more afterwards. */
+  const savedAt = useRef<Place | null>(null);
   /** Ends the loading of step photos early; the recipe itself is saved already. */
   const stopPhotos = useRef<() => void>(() => undefined);
   const [translation, setTranslation] = useState<{
@@ -233,6 +246,7 @@ export default function ImportRecipeScreen() {
   });
   const [open, setOpen] = useState<StartMethod | null>(() => {
     if (source?.spoken.trim()) return 'dictate';
+    if (source?.link) return 'link';
     return source?.pages.length ? 'files' : (params.start ?? null);
   });
   /** The library dish behind the name, for its English name and its known facts. */
@@ -257,6 +271,8 @@ export default function ImportRecipeScreen() {
   /** Counts the requests, so an answer that was cancelled is ignored. */
   const writingId = useRef(0);
   const [spoken, setSpoken] = useState(source?.spoken ?? '');
+  /** Of one of several recipes collected at once. */
+  const link = source?.link ?? '';
   const [meals, setMeals] = useState<Meal[] | null>(null);
   const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
     loading: false,
@@ -322,15 +338,18 @@ export default function ImportRecipeScreen() {
       useCover,
       useStepPhotos,
       translated: translation.status === 'done',
+      link,
       recipe: 'draft' in stage ? stage.draft : null,
       aiFields: 'draft' in stage ? [...stage.aiFields] : [],
+      questions: stage.step === 'questions' ? questionsToAsk(stage.mapped.questions).length : 0,
     }),
-    [name, spoken, pages, keepScans, useCover, useStepPhotos, translation.status, stage],
+    [name, spoken, pages, link, keepScans, useCover, useStepPhotos, translation.status, stage],
   );
   const inForm = stage.step === 'review';
   const keepWork = useCallback(() => {
     const { recipe } = sourceWork;
-    if (!recipe && sourceWork.pages.length === 0 && sourceWork.spoken.trim() === '') {
+    const nothing = sourceWork.pages.length === 0 && !sourceWork.spoken.trim() && !sourceWork.link;
+    if (!recipe && nothing) {
       work.keep(null);
       return;
     }
@@ -348,7 +367,8 @@ export default function ImportRecipeScreen() {
   useEffect(keepWork, [keepWork]);
   const formDraft = useMemo<FormDraft>(
     () => ({
-      keptAt: work.start?.at ?? null,
+      // One of several was read by the app: nobody has worked on it before.
+      keptAt: place && !kept?.form ? null : (work.start?.at ?? null),
       keep: (values, suggested) => {
         formWork.current = { values, suggested };
         keepWork();
@@ -356,7 +376,7 @@ export default function ImportRecipeScreen() {
       addFiles: work.addFiles,
       discard: work.discard,
     }),
-    [keepWork, work],
+    [keepWork, kept, place, work],
   );
 
   const setTarget = (next: ImportTarget) => {
@@ -672,6 +692,14 @@ export default function ImportRecipeScreen() {
   const stepPhotos = stage.step === 'review' ? stepPictures(stage.draft) : [];
   const reviewed = stage.step === 'review' ? stage : null;
   const scans = stage.step === 'review' && !document ? pages : NO_SCANS;
+  const goOn = useCallback((id: string) => {
+    const at = savedAt.current;
+    if (!at) router.replace({ pathname: '/recipe/[id]', params: { id } });
+    else if (at.next) router.replace({ pathname: '/recipe/import', params: { draft: at.next } });
+    // Back to the list, which says what is left.
+    else if (router.canGoBack()) router.back();
+    else router.replace('/recipe/batch');
+  }, []);
   const onSubmit = useCallback(
     async (input: RecipeInput) => {
       if (savedId.current) return;
@@ -690,6 +718,7 @@ export default function ImportRecipeScreen() {
         }),
       );
       savedId.current = id;
+      savedAt.current = place;
       // Scans that were not wanted go with the draft.
       work.finish();
       if (cover && useCover) {
@@ -733,9 +762,11 @@ export default function ImportRecipeScreen() {
           }
         }
       }
-      router.replace({ pathname: '/recipe/[id]', params: { id } });
+      goOn(id);
     },
     [
+      goOn,
+      place,
       mutate,
       db,
       target,
@@ -849,6 +880,7 @@ export default function ImportRecipeScreen() {
           blocked={blocked}
           onRead={(text) => void read(text)}
           onReadWithAi={(text, pasted) => void readAi(text, pasted)}
+          initialText={link}
           onOpenSettings={openSettings}
           onTypeInstead={write}
         />
@@ -908,6 +940,7 @@ export default function ImportRecipeScreen() {
           onNameChange={setName}
           open={open}
           onOpen={openMethod}
+          onSeveral={() => router.push('/recipe/batch')}
           busy={stage.loading || mealState.loading || writing.busy || appsBusy}
           onWrite={write}
           onRecognize={() =>
@@ -945,8 +978,14 @@ export default function ImportRecipeScreen() {
         initialSuggested={stage.suggested}
         draft={formDraft}
         onSubmit={onSubmit}
+        saveLabel={place?.next ? t('batch.saveNext') : undefined}
         header={
           <>
+            {place && place.left > 0 ? (
+              <Text variant="bodyMedium" testID="batch-left">
+                {t('batch.left', { count: place.left })}
+              </Text>
+            ) : null}
             <ImportTargetCard target={target} onChange={setTarget} reviewing />
             {stage.draft.source.kind === 'ai' ? (
               <AiDraftPanel
@@ -995,9 +1034,7 @@ export default function ImportRecipeScreen() {
           {...photoLoad}
           onSkip={() => stopPhotos.current()}
           onContinue={() => {
-            if (savedId.current) {
-              router.replace({ pathname: '/recipe/[id]', params: { id: savedId.current } });
-            }
+            if (savedId.current) goOn(savedId.current);
           }}
         />
       ) : null}

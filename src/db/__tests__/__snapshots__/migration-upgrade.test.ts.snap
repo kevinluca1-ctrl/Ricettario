@@ -28,5 +28,6 @@ exports[`migration files are never changed once they exist 1`] = `
   "0023_recipe_title_names": "739871669a390be5",
   "0024_recipe_spice_level": "11744e6b3622140e",
   "0025_recipe_drafts": "3cf37bcfbbcf1b04",
+  "0026_recipe_batch": "6838b71219404455",
 }
 `;

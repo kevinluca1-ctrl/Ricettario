@@ -59,6 +59,8 @@ type Props = {
   language?: Language;
   /** Lets the AI fill the empty fields as soon as the form is open. */
   autoFill?: boolean;
+  /** On the save button, when saving leads on to something else. */
+  saveLabel?: string;
 };
 
 /** Fields that wait behind "More details" in an empty form. */
@@ -111,6 +113,7 @@ export function RecipeForm({
   header,
   initialSuggested,
   autoFill = false,
+  saveLabel,
   language: written,
 }: Props) {
   const { t } = useTranslation('recipes');
@@ -271,7 +274,7 @@ export function RecipeForm({
               <HelpButton topic="form" />
               <GuideTarget at={['recipe.save', 'aiDraft.save', 'aiText.save']} shape="pill">
                 <Button mode="contained-tonal" onPress={() => void submit()} testID="save-recipe">
-                  {t('form.save')}
+                  {saveLabel ?? t('form.save')}
                 </Button>
               </GuideTarget>
             </View>

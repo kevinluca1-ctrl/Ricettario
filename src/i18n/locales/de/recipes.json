@@ -586,7 +586,7 @@
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
-      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
+      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten oder eine kleinere Datei.",
       "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
       "ai_limit": "Das KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
       "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
@@ -1081,5 +1081,67 @@
     "spoken": "Schärfe {{level}} von 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Mehrere Rezepte",
+    "entry": "Mehrere Rezepte auf einmal",
+    "entryHint": "Bis zu zehn fotografieren oder Links einfügen",
+    "intro": "Fotografiere alle Seiten eines Rezepts. Tippe dann auf „Nächstes Rezept“ und mach mit dem nächsten weiter.",
+    "recipe": "Rezept {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
+    "firstPage": "Erste Seite fotografieren",
+    "next": "Nächstes Rezept",
+    "full": "Das sind zehn Rezepte, mehr geht nicht auf einmal.",
+    "remove": "{{name}} entfernen",
+    "read_one": "{{count}} Rezept lesen lassen",
+    "read_other": "{{count}} Rezepte lesen lassen",
+    "links": {
+      "title": "Links einfügen",
+      "hint": "Auch mehrere, einfach untereinander",
+      "label": "Links",
+      "add": "Links hinzufügen",
+      "none": "Keine Webadresse gefunden. Sie beginnt mit https://",
+      "left": "Zehn Rezepte passen auf einmal. Diese Links sind übrig."
+    },
+    "list": {
+      "title_one": "Dein Rezept",
+      "title_other": "Deine {{count}} Rezepte",
+      "leave": "Du kannst diese Seite verlassen. Es geht nichts verloren."
+    },
+    "state": {
+      "waiting": "Wartet",
+      "reading": "Wird gelesen, {{inside}}",
+      "questions_one": "Eine Frage",
+      "questions_other": "{{count}} Fragen",
+      "ready": "Bereit zum Prüfen"
+    },
+    "paused": {
+      "ai_offline": "Gerade keine Verbindung. Es geht von selbst weiter, sobald wieder eine da ist.",
+      "ai_busy": "Die KI hat gerade viel zu tun. Es geht gleich von selbst weiter.",
+      "ai_limit": "Die KI hat für jetzt so viel gelesen, wie dein Konto erlaubt. Später geht es von selbst weiter."
+    },
+    "now": "Jetzt versuchen",
+    "again": "Noch einmal versuchen",
+    "check": "Das erste prüfen",
+    "more": "Weitere Rezepte sammeln",
+    "done": {
+      "title": "Alles fertig",
+      "body": "Was du gespeichert hast, steht bei deinen Rezepten.",
+      "open": "Zu meinen Rezepten"
+    },
+    "saveNext": "Speichern und weiter",
+    "left_one": "Danach ist noch eins zu prüfen.",
+    "left_other": "Danach sind noch {{count}} zu prüfen.",
+    "ready_one": "{{count}} Rezept ist bereit zum Prüfen",
+    "ready_other": "{{count}} Rezepte sind bereit zum Prüfen",
+    "readyOpen": "Prüfen",
+    "overview": {
+      "toCheck": "{{count}} bereit zum Prüfen",
+      "open": "{{count}} noch zu lesen",
+      "collecting": "{{count}} gesammelt",
+      "failed": "{{count}} nicht lesbar"
+    }
   }
 }

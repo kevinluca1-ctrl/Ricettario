@@ -40,6 +40,8 @@ const LISTED = {
   recipeId: recipeDrafts.recipeId,
   title: recipeDrafts.title,
   updatedAt: recipeDrafts.updatedAt,
+  /** Set for one of several recipes collected at once (batch.ts). */
+  batchPosition: recipeDrafts.batchPosition,
 };
 export type DraftListItem = Pick<DraftRow, keyof typeof LISTED>;
 

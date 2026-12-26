@@ -42,6 +42,8 @@ type Props = {
   busy: boolean;
   onWrite: () => void;
   onRecognize: () => void;
+  /** Many recipes at once (docs/adr/0041). */
+  onSeveral: () => void;
   onOpenRecipe: (id: string) => void;
   /** Content of the open method. */
   children: ReactNode;
@@ -70,6 +72,7 @@ export function StartStep({
   busy,
   onWrite,
   onRecognize,
+  onSeveral,
   onOpenRecipe,
   children,
 }: Props) {
@@ -172,6 +175,17 @@ export function StartStep({
       )}
       <CardGroup title={translating ? t('target.source') : t('start.haveTitle')}>
         {offered(SOURCE_METHODS).map((key, index) => method(key, index > 0))}
+        {target.kind === 'recipe' && !aiPaused ? (
+          <ListRow
+            divider
+            icon="layers-outline"
+            title={t('batch.entry')}
+            description={t('batch.entryHint')}
+            disabled={busy}
+            onPress={onSeveral}
+            testID="start-batch"
+          />
+        ) : null}
         {translating ? (
           <ListRow
             divider

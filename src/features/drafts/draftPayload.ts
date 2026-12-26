@@ -124,6 +124,8 @@ const payloadSchema = z.object({
       name: text,
       spoken: text,
       pages: rows(storedPhoto).catch([]),
+      /** The page to read, for one of several recipes collected at once. */
+      link: text,
       keepScans: z.boolean().catch(true),
       useCover: flag,
       useStepPhotos: flag,
@@ -131,6 +133,8 @@ const payloadSchema = z.object({
       /** What the source gave: questions and form are made from it again. */
       recipe: draftRecipeSchema.nullable().catch(null),
       aiFields: rows(z.enum(SUGGESTIBLE_FIELDS)).catch([]),
+      /** Still to be answered before the form, for the list of several recipes. */
+      questions: z.number().catch(0),
     })
     .optional()
     .catch(undefined),

@@ -586,7 +586,7 @@
       "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
       "ai_busy": "The AI reader is busy. Try again in a moment.",
       "ai_offline": "No connection to the AI reader. Check your connection and try again.",
-      "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
+      "ai_too_large": "These files are too large. Use fewer pages or a smaller file.",
       "ai_not_a_dish": "That does not look like the name of a dish.",
       "ai_limit": "The AI allowance is used up for now. It becomes available again within a day at the latest.",
       "ai_not_a_receipt": "That does not look like a receipt.",
@@ -1081,5 +1081,67 @@
     "spoken": "Spice {{level}} of 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Several recipes",
+    "entry": "Several recipes at once",
+    "entryHint": "Photograph up to ten, or paste links",
+    "intro": "Photograph all pages of one recipe. Then tap “Next recipe” and go on with the next one.",
+    "recipe": "Recipe {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "firstPage": "Photograph the first page",
+    "next": "Next recipe",
+    "full": "That is ten recipes, as many as fit at once.",
+    "remove": "Remove {{name}}",
+    "read_one": "Read {{count}} recipe",
+    "read_other": "Read {{count}} recipes",
+    "links": {
+      "title": "Paste links",
+      "hint": "Several are fine, one below the other",
+      "label": "Links",
+      "add": "Add links",
+      "none": "No web address found. It starts with https://",
+      "left": "Ten recipes fit at once. These links are left over."
+    },
+    "list": {
+      "title_one": "Your recipe",
+      "title_other": "Your {{count}} recipes",
+      "leave": "You can leave this page. Nothing gets lost."
+    },
+    "state": {
+      "waiting": "Waiting",
+      "reading": "Being read, {{inside}}",
+      "questions_one": "One question",
+      "questions_other": "{{count}} questions",
+      "ready": "Ready to check"
+    },
+    "paused": {
+      "ai_offline": "No connection right now. It goes on by itself as soon as there is one.",
+      "ai_busy": "The AI has a lot to do right now. It goes on by itself in a moment.",
+      "ai_limit": "The AI has read as much as your account allows for now. It goes on by itself later."
+    },
+    "now": "Try now",
+    "again": "Try again",
+    "check": "Check the first one",
+    "more": "Collect more recipes",
+    "done": {
+      "title": "All done",
+      "body": "What you saved is in your recipes.",
+      "open": "To my recipes"
+    },
+    "saveNext": "Save and next",
+    "left_one": "After this one there is one more to check.",
+    "left_other": "After this one there are {{count}} more to check.",
+    "ready_one": "{{count}} recipe is ready to check",
+    "ready_other": "{{count}} recipes are ready to check",
+    "readyOpen": "Check",
+    "overview": {
+      "toCheck": "{{count}} ready to check",
+      "open": "{{count}} still to be read",
+      "collecting": "{{count}} collected",
+      "failed": "{{count}} not readable"
+    }
   }
 }

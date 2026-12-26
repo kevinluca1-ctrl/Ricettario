@@ -13,6 +13,7 @@ import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
+import { BatchWatcher } from '@/features/batch/BatchWatcher';
 import { DraftHost } from '@/features/drafts/DraftHost';
 import { GuideFrame } from '@/features/guide/GuideFrame';
 import { HelpButton } from '@/features/help/HelpButton';
@@ -107,6 +108,7 @@ function AppStack() {
       <WelcomeGate />
       <TrashHost />
       <DraftHost />
+      <BatchWatcher />
       <GuideFrame>
         <Stack
           screenLayout={catchErrors}
@@ -134,6 +136,10 @@ function AppStack() {
           <Stack.Screen
             name="recipe/recognize"
             options={{ title: t('recognize.title'), headerRight: help('recognize') }}
+          />
+          <Stack.Screen
+            name="recipe/batch"
+            options={{ title: t('batch.title'), headerRight: help('batch') }}
           />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
           <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />

@@ -141,6 +141,13 @@ export type RecipeAppliance = { termId: string; optional: boolean; alternatives:
 export const DRAFT_KINDS = ['new', 'edit', 'import', 'translation'] as const;
 export type DraftKind = (typeof DRAFT_KINDS)[number];
 
+/**
+ * How far one of several recipes collected at once has come (docs/adr/0041). That one is being
+ * read right now is not stored: when the app closes meanwhile, it waits again.
+ */
+export const BATCH_STATES = ['collecting', 'waiting', 'read', 'failed'] as const;
+export type BatchState = (typeof BATCH_STATES)[number];
+
 /** What can lie in the recycle bin. */
 export const TRASH_KINDS = [
   'recipe',

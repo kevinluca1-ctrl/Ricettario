@@ -586,7 +586,7 @@
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
-      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
+      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine o un file più piccolo.",
       "ai_not_a_dish": "Non sembra il nome di un piatto.",
       "ai_limit": "Per ora la quota IA è esaurita. Torna disponibile al più tardi entro un giorno.",
       "ai_not_a_receipt": "Non sembra uno scontrino.",
@@ -1081,5 +1081,67 @@
     "spoken": "Piccantezza {{level}} su 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Più ricette",
+    "entry": "Più ricette in una volta",
+    "entryHint": "Fotografane fino a dieci o incolla i link",
+    "intro": "Fotografa tutte le pagine di una ricetta. Poi tocca «Ricetta successiva» e continua con la prossima.",
+    "recipe": "Ricetta {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagine",
+    "firstPage": "Fotografa la prima pagina",
+    "next": "Ricetta successiva",
+    "full": "Sono dieci ricette, di più insieme non si può.",
+    "remove": "Rimuovi {{name}}",
+    "read_one": "Fai leggere {{count}} ricetta",
+    "read_other": "Fai leggere {{count}} ricette",
+    "links": {
+      "title": "Incolla link",
+      "hint": "Anche più di uno, uno sotto l'altro",
+      "label": "Link",
+      "add": "Aggiungi link",
+      "none": "Nessun indirizzo web trovato. Inizia con https://",
+      "left": "Insieme ci stanno dieci ricette. Questi link sono rimasti."
+    },
+    "list": {
+      "title_one": "La tua ricetta",
+      "title_other": "Le tue {{count}} ricette",
+      "leave": "Puoi lasciare questa pagina. Non si perde niente."
+    },
+    "state": {
+      "waiting": "In attesa",
+      "reading": "In lettura, {{inside}}",
+      "questions_one": "Una domanda",
+      "questions_other": "{{count}} domande",
+      "ready": "Pronta da controllare"
+    },
+    "paused": {
+      "ai_offline": "Al momento non c'è connessione. Continua da sola appena torna.",
+      "ai_busy": "L'IA ha molto da fare in questo momento. Tra poco continua da sola.",
+      "ai_limit": "Per ora l'IA ha letto quanto permette il tuo account. Più tardi continua da sola."
+    },
+    "now": "Prova ora",
+    "again": "Riprova",
+    "check": "Controlla la prima",
+    "more": "Raccogli altre ricette",
+    "done": {
+      "title": "Tutto fatto",
+      "body": "Quello che hai salvato è tra le tue ricette.",
+      "open": "Alle mie ricette"
+    },
+    "saveNext": "Salva e continua",
+    "left_one": "Dopo ce n'è ancora una da controllare.",
+    "left_other": "Dopo ce ne sono ancora {{count}} da controllare.",
+    "ready_one": "{{count}} ricetta è pronta da controllare",
+    "ready_other": "{{count}} ricette sono pronte da controllare",
+    "readyOpen": "Controlla",
+    "overview": {
+      "toCheck": "{{count}} da controllare",
+      "open": "{{count}} ancora da leggere",
+      "collecting": "{{count}} raccolte",
+      "failed": "{{count}} non leggibili"
+    }
   }
 }
