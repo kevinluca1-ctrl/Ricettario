@@ -218,14 +218,33 @@ function compoundParts(index: IngredientIndex, word: string): string[] {
   return [];
 }
 
-/** German adjectives lose their ending when they stand in the preparation: "durchwachsener" -> "durchwachsen". */
-function baseModifier(token: string): string {
+/** Short German adjectives, as they stand in a preparation; longer ones are known by their end. */
+const GERMAN_ADJECTIVES = [
+  'braun dick dünn fein fest frisch ganz glatt grob groß grün halb hart hell jung kalt klein kurz',
+  'lang leicht mager mild neutral reif scharf schwarz stark süß warm weich weiß zart',
+]
+  .join(' ')
+  .split(' ');
+/** Not "en": "geschnitten" is a whole word. */
+const GERMAN_ENDINGS = ['er', 'es', 'em', 'e'];
+/** "gehackt", "durchwachsen", "blättrig", "handelsüblich", "essbar", "kernlos" */
+const LONG_ADJECTIVE = /(?:[^aeiou]t|en|ig|lich|isch|bar|los|sam|haft|arm|reich)$/;
+
+/**
+ * A word that goes behind the comma, with every letter it has. Only a German adjective loses its
+ * ending there ("durchwachsener Speck": "Speck, durchwachsen"), and only when what is left is a
+ * known form: the same rule on other words made "juic" of "juice".
+ */
+function baseModifier(token: string, language: string): string {
   const lower = token.length > 1 && token === token.toUpperCase() ? token : token.toLowerCase();
-  if (lower !== token || !/^\p{Ll}/u.test(token)) return lower;
-  for (const ending of ['er', 'es', 'em', 'e']) {
-    if (token.endsWith(ending) && token.length - ending.length >= 4) {
-      return token.slice(0, -ending.length);
-    }
+  if (language !== 'de' || lower !== token || !/^\p{Ll}/u.test(token)) return lower;
+  for (const ending of GERMAN_ENDINGS) {
+    if (!token.endsWith(ending)) continue;
+    const stem = token.slice(0, -ending.length);
+    if (stem.length < 4) continue;
+    // "mittelgroß", "lauwarm": the end of the word is the adjective.
+    if (GERMAN_ADJECTIVES.some((adjective) => stem.endsWith(adjective))) return stem;
+    if (stem.length >= 6 && LONG_ADJECTIVE.test(stem)) return stem;
   }
   return token;
 }
@@ -262,7 +281,7 @@ export function matchIngredientName(
       usedText: used.map((token) => token.text).join(' '),
       modifiers: tokens
         .filter((token) => !usedSet.has(token) && !LINK_WORDS.has(token.word))
-        .map((token) => baseModifier(token.text)),
+        .map((token) => baseModifier(token.text, language)),
     };
   };
   if (words.length === 0) return { ingredientId: null, kind: 'none', candidates: [] };

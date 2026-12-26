@@ -14,6 +14,7 @@ import {
   themes,
 } from '../schema/tables';
 import type { AppDb } from '../types';
+import { repairCutWords } from './cutWords';
 import { DIET_SEED } from './diets';
 import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
@@ -27,7 +28,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 16;
+export const SEED_VERSION = 17;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -177,6 +178,8 @@ export function runSeed(db: AppDb): boolean {
     }
     // Version 2 introduced the term library: convert older free-text values.
     migrateRecipeTermsToIds(tx);
+    // Version 17: words the import had cut get their letters back.
+    repairCutWords(tx);
     tx.insert(appMeta)
       .values({ key: SEED_VERSION_KEY, value: String(SEED_VERSION) })
       .onConflictDoUpdate({ target: appMeta.key, set: { value: String(SEED_VERSION) } })

@@ -289,6 +289,31 @@ describe('ingredient names: closest library ingredient, adjectives to the prepar
     expect(asked).toBe(false);
   });
 
+  // "juice" became "juic": the rule for German adjectives also cut words of other languages.
+  it.each([
+    ['lemon juice', 'en', 'juice'],
+    ['whole lemon', 'en', 'whole'],
+    ['large onion', 'en', 'large'],
+    ['cipolle tritate', 'it', 'tritate'],
+    ['cipolle grandi intere', 'it', 'grandi, intere'],
+    ['lemon powder', 'other', 'powder'],
+  ] as const)('keeps every letter of what follows the comma: %s', (name, language, preparation) => {
+    expect(one(name, { language }).row?.preparation).toBe(preparation);
+  });
+
+  it.each([
+    ['gehackte Zwiebel', 'gehackt'],
+    ['große Zwiebel', 'groß'],
+    ['fein geriebener Zitrone', 'fein, gerieben'],
+    ['Zitrone wahlweise', 'wahlweise'],
+    ['Zwiebel sauber', 'sauber'],
+    ['dunkler Zwiebel', 'dunkler'],
+    ['Zwiebel geschnitten', 'geschnitten'],
+    ['Zwiebel in dünne Scheiben geschnitten', 'in, dünn, scheiben, geschnitten'],
+  ])('trims only the ending of a German adjective: %s', (name, preparation) => {
+    expect(one(name, { language: 'de' }).row?.preparation).toBe(preparation);
+  });
+
   it('does the same in English and keeps what the source already said', () => {
     const { row } = one('streaky bacon', { language: 'en' }, { preparation: 'diced' });
     expect(row).toMatchObject({
