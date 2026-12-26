@@ -134,6 +134,10 @@ export type ApplianceGroup = (typeof APPLIANCE_GROUPS)[number];
 /** Special equipment a recipe needs, optional or replaceable by alternatives. */
 export type RecipeAppliance = { termId: string; optional: boolean; alternatives: string[] };
 
+/** Unfinished work: a new recipe, changes to one, an import to check, a translation. */
+export const DRAFT_KINDS = ['new', 'edit', 'import', 'translation'] as const;
+export type DraftKind = (typeof DRAFT_KINDS)[number];
+
 /** What can lie in the recycle bin. */
 export const TRASH_KINDS = [
   'recipe',

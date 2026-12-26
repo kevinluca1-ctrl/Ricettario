@@ -7,6 +7,7 @@ import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { listOwnFoods } from '@/db/repositories/ownFoods';
 import { createRecipe } from '@/db/repositories/recipes';
 import { listTranslations } from '@/db/repositories/translations';
+import { listDrafts } from '@/db/repositories/drafts';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -107,6 +108,27 @@ describe('translating a recipe', () => {
       fromAi: false,
       texts: { 'Cook.': 'Cuoci.' },
     });
+  });
+
+  it('goes on with the words of an earlier visit, without asking the AI again', async () => {
+    await show(<TranslateScreen />);
+    await waitFor(() => expect(screen.queryByTestId('translate-busy')).toBeNull());
+    await type('translate-text-0', 'Zuppa della nonna');
+    await act(async () => screen.unmount());
+    expect(listDrafts(db)).toMatchObject([{ kind: 'translation', recipeId: id, title: 'Soup' }]);
+    expect(listTranslations(db, id)).toEqual([]);
+
+    await show(<TranslateScreen />);
+    expect(mockTranslate).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('translate-text-0').props.value).toBe('Zuppa della nonna');
+    expect(screen.getByTestId('draft-banner')).toBeTruthy();
+    await press('save-translation');
+    expect(listTranslations(db, id)[0]).toMatchObject({
+      title: 'Zuppa della nonna',
+      fromAi: false,
+      texts: { 'Cook.': 'it Cook.' },
+    });
+    expect(listDrafts(db)).toEqual([]);
   });
 
   it('lets the AI fill what the ingredient list does not know, and saves on tap', async () => {

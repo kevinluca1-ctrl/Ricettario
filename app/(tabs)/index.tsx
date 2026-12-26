@@ -15,6 +15,7 @@ import {
   setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { DraftCards } from '@/features/drafts/components/DraftCards';
 import { GuideCard } from '@/features/guide/GuideCard';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import type { StepId } from '@/features/guide/chapters';
@@ -596,6 +597,7 @@ export default function RecipeListScreen() {
         ListHeaderComponent={
           <>
             {searching ? null : <GuideCard />}
+            {searching ? null : <DraftCards />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
               <Text

@@ -8,6 +8,7 @@ import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
+import { noDraft } from '@/features/drafts/testing';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues } from '@/features/recipes/form';
 import { initI18n } from '@/i18n';
@@ -51,7 +52,11 @@ async function openForm(db: AppDb, onSubmit = jest.fn()) {
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={db}>
-            <RecipeForm initialValues={toFormValues(null, 'en')} onSubmit={onSubmit} />
+            <RecipeForm
+              draft={noDraft}
+              initialValues={toFormValues(null, 'en')}
+              onSubmit={onSubmit}
+            />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>

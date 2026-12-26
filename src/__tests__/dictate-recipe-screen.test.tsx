@@ -5,6 +5,7 @@ import { PaperProvider } from 'react-native-paper';
 import ImportRecipeScreen from '../../app/recipe/import';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { getRecipe, listRecipes } from '@/db/repositories/recipes';
+import { listDrafts } from '@/db/repositories/drafts';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -144,6 +145,16 @@ describe('telling a recipe', () => {
       });
     }
     expect(listRecipes(db)).toHaveLength(0);
+  });
+
+  it('keeps what was said when the app is closed in between', async () => {
+    mockParams = { start: 'dictate' };
+    await open();
+    await type('dictate-text', SPEECH);
+    await act(async () => screen.unmount());
+    mockParams = { draft: listDrafts(db)[0]?.id ?? '' };
+    await open();
+    expect(screen.getByTestId('dictate-text').props.value).toBe(SPEECH);
   });
 
   it('saves only what was said when nothing is ticked', async () => {

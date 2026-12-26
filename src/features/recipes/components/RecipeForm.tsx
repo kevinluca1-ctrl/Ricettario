@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, Surface, Text, useTheme } from 'react-native-paper';
@@ -10,6 +10,7 @@ import { StableTextInput } from '@/components/StableTextInput';
 import { DIFFICULTIES } from '@/db/schema/types';
 import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
 import { DietConsentDialog } from '@/features/diets/DietConsentDialog';
+import { DraftBanner } from '@/features/drafts/components/DraftBanner';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
@@ -21,7 +22,7 @@ import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/use
 import type { Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
-import { FormScroll, Card, Chip, ConfirmDialog, ListRow } from '@/ui';
+import { FormScroll, Card, Chip, ListRow } from '@/ui';
 import { parseQuantity } from '../format';
 import { emptyFields, needsWriting, type GapField } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
@@ -34,16 +35,23 @@ import { GoodToKnowField } from './form/GoodToKnowField';
 import { IngredientEditor } from './form/IngredientEditor';
 import { SpiceField } from './form/SpiceField';
 import { StepEditor } from './form/StepEditor';
-import { useLeaveGuard } from './form/useLeaveGuard';
-import { useStepPhotoCleanup } from './form/useStepPhotoCleanup';
 import { TermField } from './TermPicker';
+
+/** Keeps what is typed until the recipe is saved (docs/adr/0037): the screen says where. */
+export type FormDraft = {
+  /** When the values were left unfinished; null for a fresh start. Stable functions, please. */
+  keptAt: number | null;
+  keep: (values: RecipeFormValues, suggested: SuggestedBy) => void;
+  /** Photo files stored while the form is open. */
+  addFiles: (paths: readonly string[]) => void;
+  discard: () => void;
+};
 
 type Props = {
   initialValues: RecipeFormValues;
-  /** Persist the recipe and navigate away. Called once, after the leave guard is off. */
+  /** Persist the recipe and navigate away. */
   onSubmit: (input: RecipeInput) => void;
-  /** The values are not saved anywhere yet (an import): ask before leaving even if untouched. */
-  unsaved?: boolean;
+  draft: FormDraft;
   /** Shown above the fields, e.g. the source of an import. */
   header?: ReactNode;
   /** Fields that start out as unconfirmed suggestions, e.g. what the AI filled in on import. */
@@ -89,7 +97,7 @@ function useErrorText() {
 export function RecipeForm({
   initialValues,
   onSubmit,
-  unsaved = false,
+  draft,
   header,
   initialSuggested,
   autoFill = false,
@@ -101,7 +109,6 @@ export function RecipeForm({
   const { language: appLanguage } = useLanguage();
   const language = written ?? appLanguage;
   const errorText = useErrorText();
-  // Set once the form is valid; saving happens in an effect so the leave guard is off by then.
   const [saved, setSaved] = useState<RecipeInput | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
 
@@ -111,7 +118,7 @@ export function RecipeForm({
     handleSubmit,
     setError,
     clearErrors,
-    formState: { errors, isDirty },
+    formState: { errors },
   } = form;
   const suggestions = useFormSuggestions(form, initialSuggested);
   const filler = useGapFiller(form, suggestions, autoFill, language);
@@ -159,8 +166,28 @@ export function RecipeForm({
   if (more === null && needed) setMore(true);
   const showMore = more ?? needed;
 
-  const leave = useLeaveGuard((isDirty || unsaved) && !saved);
-  const onPhotosStored = useStepPhotoCleanup(saved);
+  // Every change goes into the draft, also what is still being typed in an open window.
+  const { keep } = draft;
+  const { suggested } = suggestions;
+  const open = useRef<Partial<Pick<RecipeFormValues, 'ingredients' | 'steps'>>>({});
+  useEffect(() => {
+    keep({ ...values, ...open.current }, suggested);
+  }, [keep, suggested, values]);
+  const typingIn = useCallback(
+    (list: 'ingredients' | 'steps', rows: RecipeFormValues[typeof list] | null) => {
+      open.current = rows ? { [list]: rows } : {};
+      keep({ ...form.getValues(), ...open.current }, suggested);
+    },
+    [form, keep, suggested],
+  );
+  const typingIngredient = useCallback(
+    (rows: RecipeFormValues['ingredients'] | null) => typingIn('ingredients', rows),
+    [typingIn],
+  );
+  const typingStep = useCallback(
+    (rows: RecipeFormValues['steps'] | null) => typingIn('steps', rows),
+    [typingIn],
+  );
 
   useEffect(() => {
     if (saved) onSubmit(saved);
@@ -247,6 +274,7 @@ export function RecipeForm({
           </Surface>
         ) : null}
 
+        {draft.keptAt !== null ? <DraftBanner at={draft.keptAt} onDiscard={draft.discard} /> : null}
         {header}
         <Text variant="titleMedium">{t('form.sections.basics')}</Text>
         <GuideTarget at="recipe.name" shape="pill">
@@ -308,6 +336,7 @@ export function RecipeForm({
               <IngredientEditor
                 rows={field.value}
                 onChange={field.onChange}
+                onTyping={typingIngredient}
                 error={fieldError('ingredients')}
                 servings={servings}
                 title={title}
@@ -328,8 +357,9 @@ export function RecipeForm({
                 title={title}
                 steps={field.value}
                 onChange={field.onChange}
+                onTyping={typingStep}
                 error={fieldError('steps')}
-                onPhotosStored={onPhotosStored}
+                onPhotosStored={draft.addFiles}
               />,
             )
           }
@@ -512,17 +542,6 @@ export function RecipeForm({
       </FormScroll>
 
       <DietConsentDialog question={filler.question} />
-      <ConfirmDialog
-        visible={leave.asking}
-        title={t('form.discardTitle')}
-        body={t('form.discardBody')}
-        cancelLabel={t('form.keepEditing')}
-        confirmLabel={t('form.discard')}
-        onCancel={leave.keepEditing}
-        onConfirm={leave.discard}
-        destructive
-        confirmTestID="discard-changes"
-      />
     </>
   );
 }

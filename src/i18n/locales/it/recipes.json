@@ -101,8 +101,6 @@
     "editTitle": "Modifica ricetta",
     "save": "Salva",
     "saveError": "Non è stato possibile salvare la ricetta. Controlla i campi evidenziati.",
-    "discardTitle": "Scartare le modifiche?",
-    "discardBody": "Le modifiche a questa ricetta andranno perse.",
     "discard": "Scarta",
     "keepEditing": "Continua a modificare",
     "sections": {
@@ -214,6 +212,24 @@
       "hint": "Tempi, difficoltà, piccantezza, cucina, origine, utensili, note"
     },
     "keep": "Applica"
+  },
+  "draft": {
+    "title": "Da finire",
+    "unnamed": "Ancora senza nome",
+    "all_one": "{{count}} bozza",
+    "all_other": "Tutte le {{count}} bozze",
+    "kinds": {
+      "new": "Nuova ricetta",
+      "edit": "Modifiche",
+      "translation": "Traduzione: {{language}}"
+    },
+    "kept": "Non ancora salvato. La tua bozza resta qui.",
+    "resumedTitle": "Continua da qui",
+    "resumed": "La tua bozza del {{date}}. Tocca «Salva» quando è tutto a posto.",
+    "discard": "Elimina bozza",
+    "discardTitle": "Eliminare la bozza?",
+    "discardBody": "Quello che non hai ancora salvato andrà perso. Le ricette salvate restano come sono.",
+    "stay": "Conserva"
   },
   "difficulty": {
     "easy": "Facile",
@@ -621,7 +637,7 @@
       "stepPhotosNote": "Le foto vengono salvate sul loro passaggio, con il sito come fonte. Serve internet.",
       "translate": "Traduci in {{language}} con l'IA",
       "translating": "Traduzione in corso",
-      "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
+      "translateNote": "Anche quello che hai già modificato viene tradotto. L'originale resta sotto «Mostra l'originale».",
       "translated": "Tradotto dall'IA. Controlla le parole prima di salvare.",
       "languageNames": {
         "de": "tedesco",
@@ -1014,7 +1030,6 @@
     },
     "again": "Torna al testo",
     "next": "Vai al modulo",
-    "leave": "Non è ancora salvato nulla. La ricetta raccontata andrà persa.",
     "kinds": {
       "title": "Titolo",
       "description": "Breve descrizione",

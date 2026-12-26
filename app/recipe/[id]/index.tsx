@@ -13,6 +13,7 @@ import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
 import { differenceOf, getVariantGroup, makeMainRecipe } from '@/db/repositories/variants';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
+import { DraftCards } from '@/features/drafts/components/DraftCards';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
@@ -393,6 +394,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             ) : undefined
           }
         />
+        <DraftCards recipeId={recipe.id} />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 

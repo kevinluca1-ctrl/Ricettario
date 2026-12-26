@@ -13,6 +13,7 @@ import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
+import { DraftHost } from '@/features/drafts/DraftHost';
 import { GuideFrame } from '@/features/guide/GuideFrame';
 import { HelpButton } from '@/features/help/HelpButton';
 import type { HelpTopic } from '@/features/help/topics';
@@ -105,6 +106,7 @@ function AppStack() {
       <UpdateWatcher />
       <WelcomeGate />
       <TrashHost />
+      <DraftHost />
       <GuideFrame>
         <Stack
           screenLayout={catchErrors}

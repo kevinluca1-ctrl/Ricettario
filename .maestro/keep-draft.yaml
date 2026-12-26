@@ -1,0 +1,32 @@
+# Leaving a form without saving keeps the work as a draft, also when the app is closed
+# meanwhile; throwing it away asks first.
+appId: app.ricettario
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: welcome-skip
+- tapOn:
+    id: add-menu
+- tapOn:
+    id: add-recipe
+- tapOn:
+    id: field-title
+- inputText: Noch nicht fertig gekocht
+- hideKeyboard
+- back
+- assertVisible:
+    id: draft-cards
+- stopApp
+- launchApp
+- tapOn:
+    id: draft-open-0
+- assertVisible: Noch nicht fertig gekocht
+- tapOn:
+    id: draft-discard
+- tapOn:
+    id: draft-discard-confirm
+- assertVisible:
+    id: add-menu
+- assertNotVisible:
+    id: draft-cards

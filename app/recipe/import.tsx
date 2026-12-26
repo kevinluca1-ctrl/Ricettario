@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAccount } from '@/features/account/useAccount';
@@ -66,7 +66,6 @@ import {
   type Piece,
 } from '@/features/dictation/recipePieces';
 import type { DictatedRecipe } from '@/features/import/ai/dictateRecipe';
-import { LeaveQuestion } from '@/features/pantry/components/LeaveQuestion';
 import { DraftSection } from '@/features/import/components/DraftSection';
 import { useGuideFact } from '@/features/guide/store';
 import { ImportTargetCard } from '@/features/import/components/ImportTargetCard';
@@ -87,12 +86,17 @@ import { SUGGESTIBLE_FIELDS } from '@/features/suggestions/candidates';
 import { composeCatalog, enrichCatalog, loadCatalog } from '@/features/import/enrichCatalog';
 import { aiFilledFields, aiSuggestions, mergeEnrichment } from '@/features/import/enrichMerge';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
+import type { SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import { mealToDraft, summaryOf, type Meal } from '@/features/import/mealDb';
 import { ImportAppsSection } from '@/features/import/components/ImportAppsSection';
 import type { ExportRead } from '@/features/import/otherApps';
 import { mapDraft, type Catalog, type MappedDraft } from '@/features/import/mapDraft';
 import { findUrl, importFromUrl, type UrlImportError } from '@/features/import/urlImport';
-import { RecipeForm } from '@/features/recipes/components/RecipeForm';
+import { DraftBanner } from '@/features/drafts/components/DraftBanner';
+import { DraftCards } from '@/features/drafts/components/DraftCards';
+import { resumeForm, type SourceWork } from '@/features/drafts/draftPayload';
+import { useDraft } from '@/features/drafts/useDraft';
+import { RecipeForm, type FormDraft } from '@/features/recipes/components/RecipeForm';
 import { toFormValues, type RecipeFormValues } from '@/features/recipes/form';
 import type { RecipeInput } from '@/features/recipes/schema';
 import { usualServings } from '@/features/suggestions/archiveHabits';
@@ -103,11 +107,25 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { ingredientNames } from '@/features/recipes/fillWithAi';
 import { ingredientGlossary } from '@/features/translation/recipeTexts';
 import { isLanguage, type Language } from '@/i18n/languages';
-import { deletePhotoFiles, importPhoto, resolvePhotoUri, type StoredPhoto } from '@/lib/photoFiles';
+import { newId } from '@/lib/id';
+import {
+  deletePhotoFiles,
+  importPhoto,
+  photoFileExists,
+  resolvePhotoUri,
+  type StoredPhoto,
+} from '@/lib/photoFiles';
 import { documentFromFile } from '@/features/import/filePrep';
 import { onPendingShare, takePendingShare, type SharedItem } from '@/features/import/shared';
 
 const NO_SCANS: StoredPhoto[] = [];
+const SCANNED = {
+  source: 'import' as const,
+  license: null,
+  licenseUrl: null,
+  author: null,
+  sourceUrl: null,
+};
 
 type Stage =
   | {
@@ -135,9 +153,25 @@ type Stage =
       draft: DraftRecipe;
       mapped: MappedDraft;
       values: RecipeFormValues;
-      /** Fields the AI filled in: shown as unconfirmed suggestions. */
       aiFields: readonly SuggestibleField[];
+      /** Fields the AI filled in: marked until the user changes them. */
+      suggested: SuggestedBy;
     };
+
+const START: Stage = { step: 'link', loading: false, error: null, pageText: null };
+
+/** What the source gave, with the app's own foods, terms and places. */
+function mapFor(draft: DraftRecipe, catalog: Catalog, aiFields: readonly SuggestibleField[]) {
+  const mapped = mapDraft(draft, catalog);
+  // Servings the AI added are a suggestion in the form, not a question before it.
+  if (aiFields.includes('servings')) {
+    mapped.questions = mapped.questions.filter((question) => question.kind !== 'servings');
+  }
+  return mapped;
+}
+
+const suggestedIn = (values: RecipeFormValues, aiFields: readonly SuggestibleField[]) =>
+  aiSuggestions(values, [...aiFields, 'origins', 'themeIds']);
 
 type PhotoLoad = { total: number; loaded: number; failed: number };
 
@@ -157,8 +191,17 @@ export default function ImportRecipeScreen() {
   const { email } = useAccount();
   const { blocked } = useAiAccess();
   const { aiOnImport } = usePreferences();
-  const [useCover, setUseCover] = useState(false);
-  const [useStepPhotos, setUseStepPhotos] = useState(false);
+  // Discover opens this screen with a dish of the library or only a name; the search with a way.
+  const params = useLocalSearchParams<
+    { dish?: string; title?: string; start?: StartMethod; draft?: string } & TargetParams
+  >();
+  // Everything a source gave and the user did with it stays until it is saved (docs/adr/0037).
+  const [draftId] = useState(() => params.draft ?? newId());
+  const work = useDraft({ id: draftId, kind: 'import' });
+  const kept = work.start?.payload;
+  const source = kept?.source;
+  const [useCover, setUseCover] = useState(source?.useCover ?? false);
+  const [useStepPhotos, setUseStepPhotos] = useState(source?.useStepPhotos ?? false);
   const [photoLoad, setPhotoLoad] = useState<PhotoLoad | null>(null);
   /** The form hands over its recipe again whenever this screen draws anew: save it once. */
   const savedId = useRef<string | null>(null);
@@ -167,27 +210,29 @@ export default function ImportRecipeScreen() {
   const [translation, setTranslation] = useState<{
     status: 'idle' | 'busy' | 'done';
     error: AiError | null;
-  }>({ status: 'idle', error: null });
-  const [pages, setPages] = useState<StoredPhoto[]>([]);
+  }>({ status: source?.translated ? 'done' : 'idle', error: null });
+  const [pages, setPages] = useState<StoredPhoto[]>(
+    () => source?.pages.filter((page) => photoFileExists(page.path)) ?? [],
+  );
   const [document, setDocument] = useState<PickedDocument | null>(null);
   const [fileProblem, setFileProblem] = useState<DocumentError | null>(null);
-  // Discover opens this screen with a dish of the library or only a name; the search with a way.
-  const params = useLocalSearchParams<
-    { dish?: string; title?: string; start?: StartMethod } & TargetParams
-  >();
   const [target, setTargetState] = useState<ImportTarget>(() =>
-    targetFrom(params, (id) => getRecipe(db, id) !== null),
+    targetFrom(kept?.target ?? params, (id) => getRecipe(db, id) !== null),
   );
   const [sameLanguage, setSameLanguage] = useState(false);
   const dishes = useCatalogQuery('dishes', listDishes);
   const titleOf = (id: string) => getRecipe(db, id)?.recipe.title ?? '';
   const [name, setName] = useState(() => {
+    if (source) return source.name;
     const dish = dishes.find((row) => row.id === params.dish);
     if (dish) return localizedName(dish.names, language);
     // A variant is the same dish: the AI and the search start from its name.
     return params.title ?? (target.kind === 'variant' ? titleOf(target.of) : '');
   });
-  const [open, setOpen] = useState<StartMethod | null>(params.start ?? null);
+  const [open, setOpen] = useState<StartMethod | null>(() => {
+    if (source?.spoken.trim()) return 'dictate';
+    return source?.pages.length ? 'files' : (params.start ?? null);
+  });
   /** The library dish behind the name, for its English name and its known facts. */
   const dish = dishes.find((row) =>
     [...Object.values(row.names), ...row.aliases].some(
@@ -209,41 +254,108 @@ export default function ImportRecipeScreen() {
   });
   /** Counts the requests, so an answer that was cancelled is ignored. */
   const writingId = useRef(0);
-  const [spoken, setSpoken] = useState('');
+  const [spoken, setSpoken] = useState(source?.spoken ?? '');
   const [meals, setMeals] = useState<Meal[] | null>(null);
   const [mealState, setMealState] = useState<{ loading: boolean; error: AiError | null }>({
     loading: false,
     error: null,
   });
-  const [keepScans, setKeepScans] = useState(true);
+  const [keepScans, setKeepScans] = useState(source?.keepScans ?? true);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  /** Set once the recipe is saved: the scans then belong to it or were dropped on purpose. */
-  const savedRef = useRef(false);
-  const pagesRef = useRef<StoredPhoto[]>([]);
+  const pagesRef = useRef<StoredPhoto[]>(pages);
   useEffect(() => {
     pagesRef.current = pages;
   }, [pages]);
-  // Scans taken here live in app storage; leaving without saving removes them again.
-  useEffect(
-    () => () => {
-      if (!savedRef.current) deletePhotoFiles(pagesRef.current.map((page) => page.path));
-    },
-    [],
-  );
-  const picker = usePhotoPicker((stored) => {
+  // Scans live in app storage as long as the draft does.
+  const addPages = (stored: readonly StoredPhoto[]) => {
     const room = MAX_FILES - pagesRef.current.length;
     deletePhotoFiles(stored.slice(room).map((page) => page.path));
+    const taken = stored.slice(0, room);
+    work.addFiles(taken.map((page) => page.path));
     setFileProblem(null);
-    setPages([...pagesRef.current, ...stored.slice(0, room)]);
-  });
+    setPages([...pagesRef.current, ...taken]);
+  };
+  const picker = usePhotoPicker(addPages);
   /** Changes when the review values are replaced, so the form starts again from them. */
   const [formVersion, setFormVersion] = useState(0);
-  const [stage, setStage] = useState<Stage>({
-    step: 'link',
-    loading: false,
-    error: null,
-    pageText: null,
+  const formValues = (input: ReturnType<typeof applyAnswers>): RecipeFormValues => {
+    const values = toFormValues(input, language);
+    // A title that was neither said nor taken is for the user to type.
+    return values.title === NO_TITLE ? { ...values, title: name.trim() } : values;
+  };
+  /** The questions a recipe from a source leaves open, or the form when there are none. */
+  const stageFor = (draft: DraftRecipe, aiFields: readonly SuggestibleField[]): Stage => {
+    const catalog = loadCatalog(db);
+    const mapped = mapFor(draft, catalog, aiFields);
+    if (questionsToAsk(mapped.questions).length > 0) {
+      return { step: 'questions', draft, catalog, mapped, aiFields };
+    }
+    const values = formValues(applyAnswers(mapped, emptyAnswers(mapped.questions)));
+    const suggested = suggestedIn(values, aiFields);
+    return { step: 'review', draft, mapped, values, aiFields, suggested };
+  };
+  const [stage, setStage] = useState<Stage>(() => {
+    if (!source?.recipe) return START;
+    const { recipe: draft, aiFields } = source;
+    if (!kept?.form) return stageFor(draft, aiFields);
+    return {
+      step: 'review',
+      draft,
+      mapped: mapFor(draft, loadCatalog(db), aiFields),
+      values: resumeForm(kept.form, toFormValues(null, language)),
+      aiFields,
+      suggested: kept.form.suggested,
+    };
   });
+
+  const [emptyForm] = useState(() => toFormValues(null, language));
+  /** What the form holds now, for the draft and for a translation on the way. */
+  const formWork = useRef<{ values: RecipeFormValues; suggested: SuggestedBy } | null>(null);
+  const sourceWork = useMemo<SourceWork>(
+    () => ({
+      name,
+      spoken,
+      pages,
+      keepScans,
+      useCover,
+      useStepPhotos,
+      translated: translation.status === 'done',
+      recipe: 'draft' in stage ? stage.draft : null,
+      aiFields: 'draft' in stage ? [...stage.aiFields] : [],
+    }),
+    [name, spoken, pages, keepScans, useCover, useStepPhotos, translation.status, stage],
+  );
+  const inForm = stage.step === 'review';
+  const keepWork = useCallback(() => {
+    const { recipe } = sourceWork;
+    if (!recipe && sourceWork.pages.length === 0 && sourceWork.spoken.trim() === '') {
+      work.keep(null);
+      return;
+    }
+    const form = inForm ? formWork.current : null;
+    const found = recipe && recipe.title.value !== NO_TITLE ? recipe.title.value : null;
+    work.keep({
+      title: form?.values.title ?? found ?? sourceWork.name,
+      payload: {
+        source: sourceWork,
+        target: targetParams(target),
+        ...(form ? { form: { ...form, base: emptyForm } } : {}),
+      },
+    });
+  }, [emptyForm, inForm, sourceWork, target, work]);
+  useEffect(keepWork, [keepWork]);
+  const formDraft = useMemo<FormDraft>(
+    () => ({
+      keptAt: work.start?.at ?? null,
+      keep: (values, suggested) => {
+        formWork.current = { values, suggested };
+        keepWork();
+      },
+      addFiles: work.addFiles,
+      discard: work.discard,
+    }),
+    [keepWork, work],
+  );
 
   const setTarget = (next: ImportTarget) => {
     setSameLanguage(false);
@@ -455,11 +567,13 @@ export default function ImportRecipeScreen() {
 
   const translateReview = async () => {
     if (stage.step !== 'review') return;
-    const { texts, apply } = translatableTexts(stage.values);
+    // What was corrected in the form before counts as well.
+    const now = formWork.current ?? stage;
+    const { texts, apply } = translatableTexts(now.values);
     if (texts.length === 0) return;
     setTranslation({ status: 'busy', error: null });
     const glossary = ingredientGlossary(
-      ingredientNames(stage.values),
+      ingredientNames(now.values),
       new Map(listIngredients(db).map((food) => [food.id, food])),
       stage.draft.language,
       language,
@@ -473,15 +587,10 @@ export default function ImportRecipeScreen() {
       setTranslation({ status: 'idle', error: result.error });
       return;
     }
-    setStage({ ...stage, values: apply(result.texts) });
+    const { suggested } = formWork.current ?? stage;
+    setStage({ ...stage, values: apply(result.texts), suggested });
     setFormVersion((version) => version + 1);
     setTranslation({ status: 'done', error: null });
-  };
-
-  const formValues = (input: ReturnType<typeof applyAnswers>): RecipeFormValues => {
-    const values = toFormValues(input, language);
-    // A title that was neither said nor taken is for the user to type.
-    return values.title === NO_TITLE ? { ...values, title: name.trim() } : values;
   };
 
   /** The source is the same recipe in another language: its words go beside the original's. */
@@ -496,8 +605,11 @@ export default function ImportRecipeScreen() {
     // The source knows best which language it is written in.
     const to = isLanguage(draft.language) ? draft.language : wanted;
     const mapped = mapDraft(draft, loadCatalog(db));
-    const source = applyAnswers(mapped, emptyAnswers(mapped.questions));
-    setPendingTranslation({ recipeId: of, to, texts: textsFromSource(detail, source) });
+    const input = applyAnswers(mapped, emptyAnswers(mapped.questions));
+    setPendingTranslation({ recipeId: of, to, texts: textsFromSource(detail, input) });
+    // From here on it is a draft of the translation.
+    mutate(work.removeIn);
+    work.finish();
     router.replace({ pathname: '/recipe/[id]/translate', params: { id: of, to } });
   };
 
@@ -509,24 +621,7 @@ export default function ImportRecipeScreen() {
     setTranslation({ status: 'idle', error: null });
     setUseCover(false);
     setUseStepPhotos(false);
-    const catalog = loadCatalog(db);
-    const mapped = mapDraft(draft, catalog);
-    // Servings the AI added are a suggestion in the form, not a question before it.
-    if (aiFields.includes('servings')) {
-      mapped.questions = mapped.questions.filter((question) => question.kind !== 'servings');
-    }
-    if (questionsToAsk(mapped.questions).length > 0) {
-      setStage({ step: 'questions', draft, catalog, mapped, aiFields });
-    } else {
-      const input = applyAnswers(mapped, emptyAnswers(mapped.questions));
-      setStage({
-        step: 'review',
-        draft,
-        mapped,
-        values: formValues(input),
-        aiFields,
-      });
-    }
+    setStage(stageFor(draft, aiFields));
   };
 
   /** Something another app shared into Ricettario (F60). Nothing is sent to the AI until the user taps. */
@@ -549,11 +644,7 @@ export default function ImportRecipeScreen() {
       if (!('error' in picked)) setDocument(picked);
     } else {
       try {
-        const stored = await Promise.all(item.paths.map((path) => importPhoto(path)));
-        const room = MAX_FILES - pagesRef.current.length;
-        deletePhotoFiles(stored.slice(room).map((page) => page.path));
-        setFileProblem(null);
-        setPages([...pagesRef.current, ...stored.slice(0, room)]);
+        addPages(await Promise.all(item.paths.map((path) => importPhoto(path))));
       } catch {
         setFileProblem('unreadable');
       }
@@ -583,31 +674,22 @@ export default function ImportRecipeScreen() {
     async (input: RecipeInput) => {
       if (savedId.current) return;
       const languageOriginal = draftLanguage === 'other' ? language : draftLanguage;
-      const id = mutate((tx) =>
-        createRecipe(tx, input, { languageOriginal, ...variantLink(target) }),
+      const id = mutate((db) =>
+        db.transaction((tx) => {
+          const created = createRecipe(tx, input, { languageOriginal, ...variantLink(target) });
+          const kept = keepScans ? scans : NO_SCANS;
+          addRecipePhotos(
+            tx,
+            created,
+            kept.map((scan) => ({ ...scan, attribution: SCANNED })),
+          );
+          work.removeIn(tx);
+          return created;
+        }),
       );
       savedId.current = id;
-      if (scans.length > 0) {
-        savedRef.current = true;
-        if (keepScans) {
-          const attribution = {
-            source: 'import' as const,
-            license: null,
-            licenseUrl: null,
-            author: null,
-            sourceUrl: null,
-          };
-          mutate((tx) =>
-            addRecipePhotos(
-              tx,
-              id,
-              scans.map((scan) => ({ ...scan, attribution })),
-            ),
-          );
-        } else {
-          deletePhotoFiles(scans.map((scan) => scan.path));
-        }
-      }
+      // Scans that were not wanted go with the draft.
+      work.finish();
       if (cover && useCover) {
         try {
           const stored = await downloadCoverPhoto(cover.url, cover.attribution);
@@ -663,10 +745,10 @@ export default function ImportRecipeScreen() {
       useStepPhotos,
       scans,
       keepScans,
+      work,
     ],
   );
 
-  const leaveSpoken = <LeaveQuestion active={spoken.trim() !== ''} body={t('dictate.leave')} />;
   if (stage.step === 'dictated') {
     const { recipe, pieces } = stage;
     const draftOf = (taken: ReadonlySet<string>) =>
@@ -680,7 +762,6 @@ export default function ImportRecipeScreen() {
           onDone={(taken) => proceed(draftOf(taken))}
           onBack={() => setStage({ step: 'link', loading: false, error: null, pageText: null })}
         />
-        {leaveSpoken}
       </>
     );
   }
@@ -808,11 +889,18 @@ export default function ImportRecipeScreen() {
         <StartStep
           target={target}
           header={
-            <ImportTargetCard
-              target={target}
-              onChange={setTarget}
-              error={sameLanguage ? t('target.sameLanguage') : null}
-            />
+            <>
+              {work.start ? (
+                <DraftBanner at={work.start.at} onDiscard={work.discard} />
+              ) : (
+                <DraftCards except={draftId} />
+              )}
+              <ImportTargetCard
+                target={target}
+                onChange={setTarget}
+                error={sameLanguage ? t('target.sameLanguage') : null}
+              />
+            </>
           }
           name={name}
           onNameChange={setName}
@@ -827,20 +915,16 @@ export default function ImportRecipeScreen() {
         >
           {open ? section[open]() : null}
         </StartStep>
-        {leaveSpoken}
       </>
     );
   }
   if (stage.step === 'questions') {
     const { draft, catalog, mapped, aiFields } = stage;
-    const done = (answers: ImportAnswers) =>
-      setStage({
-        step: 'review',
-        draft,
-        mapped,
-        aiFields,
-        values: formValues(applyAnswers(mapped, answers)),
-      });
+    const done = (answers: ImportAnswers) => {
+      const values = formValues(applyAnswers(mapped, answers));
+      const suggested = suggestedIn(values, aiFields);
+      setStage({ step: 'review', draft, mapped, aiFields, values, suggested });
+    };
     return (
       <ImportQuestionsStep
         draft={draft}
@@ -856,9 +940,9 @@ export default function ImportRecipeScreen() {
         key={formVersion}
         initialValues={stage.values}
         language={draftLanguage === 'other' ? language : draftLanguage}
-        initialSuggested={aiSuggestions(stage.values, [...stage.aiFields, 'origins', 'themeIds'])}
+        initialSuggested={stage.suggested}
+        draft={formDraft}
         onSubmit={onSubmit}
-        unsaved
         header={
           <>
             <ImportTargetCard target={target} onChange={setTarget} reviewing />

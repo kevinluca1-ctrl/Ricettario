@@ -19,7 +19,7 @@ https://maestro.mobile.dev.
 | ------------------------ | -------------------------------------------------- |
 | `create-and-cook.yaml`   | create a recipe, list, detail, cooking mode steps  |
 | `reorder-steps.yaml`     | drag in the reorder sheet, order kept after saving |
-| `discard-changes.yaml`   | leave guard asks, discard leaves without saving    |
+| `keep-draft.yaml`        | leaving keeps a draft, also after closing the app  |
 | `typing.yaml`            | long text in the form fields keeps every character |
 | `shopping-to-stock.yaml` | add to the list, check off, move to the stock      |
 | `discover.yaml`          | atlas, dish page, prefilled new recipe             |

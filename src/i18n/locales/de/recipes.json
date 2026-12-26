@@ -101,8 +101,6 @@
     "editTitle": "Rezept bearbeiten",
     "save": "Speichern",
     "saveError": "Das Rezept konnte nicht gespeichert werden. Bitte prüfe die markierten Felder.",
-    "discardTitle": "Änderungen verwerfen?",
-    "discardBody": "Deine Änderungen an diesem Rezept gehen verloren.",
     "discard": "Verwerfen",
     "keepEditing": "Weiter bearbeiten",
     "sections": {
@@ -214,6 +212,24 @@
       "hint": "Zeiten, Schwierigkeit, Schärfe, Küche, Herkunft, Geräte, Notizen"
     },
     "keep": "Übernehmen"
+  },
+  "draft": {
+    "title": "Noch nicht fertig",
+    "unnamed": "Noch ohne Namen",
+    "all_one": "{{count}} Entwurf",
+    "all_other": "Alle {{count}} Entwürfe",
+    "kinds": {
+      "new": "Neues Rezept",
+      "edit": "Änderungen",
+      "translation": "Übersetzung: {{language}}"
+    },
+    "kept": "Noch nicht gespeichert. Dein Entwurf bleibt erhalten.",
+    "resumedTitle": "Hier geht es weiter",
+    "resumed": "Dein Entwurf vom {{date}}. Tippe auf „Speichern“, wenn alles passt.",
+    "discard": "Entwurf verwerfen",
+    "discardTitle": "Entwurf verwerfen?",
+    "discardBody": "Was du noch nicht gespeichert hast, ist dann weg. Gespeicherte Rezepte bleiben, wie sie sind.",
+    "stay": "Behalten"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -621,7 +637,7 @@
       "stepPhotosNote": "Die Fotos stehen dann mit der Website als Quelle am passenden Schritt. Braucht Internet.",
       "translate": "Mit KI ins {{language}} übersetzen",
       "translating": "Wird übersetzt",
-      "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
+      "translateNote": "Was du schon geändert hast, wird mit übersetzt. Das Original bleibt unter „Original anzeigen“.",
       "translated": "Von der KI übersetzt. Prüfe den Wortlaut vor dem Speichern.",
       "languageNames": {
         "de": "Deutsche",
@@ -1014,7 +1030,6 @@
     },
     "again": "Zurück zum Text",
     "next": "Weiter zum Formular",
-    "leave": "Es ist noch nichts gespeichert. Das gesprochene Rezept geht verloren.",
     "kinds": {
       "title": "Titel",
       "description": "Kurzbeschreibung",

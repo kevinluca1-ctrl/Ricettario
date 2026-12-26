@@ -40,6 +40,7 @@ type TableSpec = {
   choices?: boolean;
 };
 
+/** Drafts (docs/adr/0037) are not in a backup: unfinished work stays on its device. */
 const TABLES: readonly TableSpec[] = [
   { name: 'ingredients', table: t.ingredients, own: eq(t.ingredients.isSeeded, false) },
   { name: 'terms', table: t.terms, own: eq(t.terms.isSeeded, false) },

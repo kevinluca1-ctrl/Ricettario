@@ -82,6 +82,11 @@ export type RecipeFormField =
   Exclude<keyof RecipeFormValues, 'ingredients' | 'steps'> | 'ingredients' | 'steps';
 export type RecipeFormErrors = Partial<Record<RecipeFormField, string>>;
 
+/** The list with `row` in its place, or at the end when it is new (`at` is null). */
+export function withRow<T>(rows: readonly T[], at: number | null, row: T): T[] {
+  return at === null ? [...rows, row] : rows.map((current, i) => (i === at ? row : current));
+}
+
 export function emptyIngredient(): IngredientFormItem {
   return {
     key: newId(),
@@ -289,16 +294,4 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
   }
   if (Object.keys(errors).length > 0 || !result.success) return { ok: false, errors };
   return { ok: true, input: result.data };
-}
-
-/**
- * Photo files stored while the form was open that the saved recipe does not use
- * (all of them when nothing was saved). They are deleted when the form closes.
- */
-export function unsavedPhotoFiles(
-  stored: readonly string[],
-  saved: Pick<RecipeInput, 'steps'> | null,
-): string[] {
-  const used = new Set(saved?.steps.flatMap((step) => step.photos.map((photo) => photo.path)));
-  return [...new Set(stored)].filter((path) => !used.has(path));
 }

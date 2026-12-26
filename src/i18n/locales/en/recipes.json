@@ -101,8 +101,6 @@
     "editTitle": "Edit recipe",
     "save": "Save",
     "saveError": "The recipe could not be saved. Please check the highlighted fields.",
-    "discardTitle": "Discard changes?",
-    "discardBody": "Your changes to this recipe will be lost.",
     "discard": "Discard",
     "keepEditing": "Keep editing",
     "sections": {
@@ -214,6 +212,24 @@
       "hint": "Times, difficulty, spice level, cuisine, origin, equipment, notes"
     },
     "keep": "Keep changes"
+  },
+  "draft": {
+    "title": "Not finished yet",
+    "unnamed": "No name yet",
+    "all_one": "{{count}} draft",
+    "all_other": "All {{count}} drafts",
+    "kinds": {
+      "new": "New recipe",
+      "edit": "Changes",
+      "translation": "Translation: {{language}}"
+    },
+    "kept": "Not saved yet. Your draft is kept.",
+    "resumedTitle": "Carry on here",
+    "resumed": "Your draft from {{date}}. Tap “Save” when everything is right.",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "What you have not saved yet will be gone. Saved recipes stay as they are.",
+    "stay": "Keep"
   },
   "difficulty": {
     "easy": "Easy",
@@ -621,7 +637,7 @@
       "stepPhotosNote": "The photos are then saved on their steps, with the site as credit. Needs internet.",
       "translate": "Translate to {{language}} with AI",
       "translating": "Translating",
-      "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
+      "translateNote": "What you have already changed is translated too. The original stays under “Show the original”.",
       "translated": "Translated by AI. Check the wording before you save.",
       "languageNames": {
         "de": "German",
@@ -1014,7 +1030,6 @@
     },
     "again": "Back to the text",
     "next": "On to the form",
-    "leave": "Nothing is saved yet. The recipe you told will be lost.",
     "kinds": {
       "title": "Title",
       "description": "Short description",

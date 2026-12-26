@@ -1,12 +1,17 @@
 // Ingredient list of the recipe form. A plain list: it scrolls with the form;
 // reordering happens in ReorderSheet.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { ingredientLineParts, parseQuantity } from '../../format';
-import type { GroupFormItem, IngredientFormItem, IngredientFormRow } from '../../form';
+import {
+  withRow,
+  type GroupFormItem,
+  type IngredientFormItem,
+  type IngredientFormRow,
+} from '../../form';
 import { useRecipeFormat } from '../../useRecipeFormat';
 import { GroupDialog } from '../GroupDialog';
 import { IngredientDialog } from '../IngredientDialog';
@@ -69,6 +74,7 @@ function useIngredientLabel(written: Language | undefined) {
 export function IngredientEditor({
   rows,
   onChange,
+  onTyping,
   error,
   servings,
   title,
@@ -77,6 +83,8 @@ export function IngredientEditor({
 }: {
   rows: IngredientFormRow[];
   onChange: (rows: IngredientFormRow[]) => void;
+  /** The list with the ingredient of the open window in it; null when no window is open. */
+  onTyping: (rows: IngredientFormRow[] | null) => void;
   error: string | undefined;
   /** Current servings of the recipe, or null while the field is empty or invalid. */
   servings: number | null;
@@ -94,15 +102,23 @@ export function IngredientEditor({
   const aiPaused = useAiPaused();
   const [suggesting, setSuggesting] = useState(false);
 
-  const saveRow = (row: IngredientFormRow) => {
-    if (editing?.index === null || editing === null) onChange([...rows, row]);
-    else onChange(rows.map((current, i) => (i === editing.index ? row : current)));
+  const close = () => {
+    onTyping(null);
     setEditing(null);
+  };
+  const at = editing?.index ?? null;
+  const saveRow = (row: IngredientFormRow) => {
+    onChange(withRow(rows, at, row));
+    close();
   };
   const removeRow = () => {
-    if (editing && editing.index !== null) onChange(rows.filter((_, i) => i !== editing.index));
-    setEditing(null);
+    if (at !== null) onChange(rows.filter((_, i) => i !== at));
+    close();
   };
+  const typing = useCallback(
+    (row: IngredientFormItem) => onTyping(row.rawText.trim() ? withRow(rows, at, row) : null),
+    [at, onTyping, rows],
+  );
 
   return (
     <View style={formStyles.gapSm}>
@@ -179,15 +195,16 @@ export function IngredientEditor({
 
       <IngredientDialog
         item={editing?.kind === 'ingredient' ? editing.item : undefined}
-        onDismiss={() => setEditing(null)}
+        onDismiss={close}
         onSave={saveRow}
+        onTyping={typing}
         onRemove={editing?.index != null ? removeRow : undefined}
         servings={servings}
         language={language}
       />
       <GroupDialog
         group={editing?.kind === 'group' ? editing.item : undefined}
-        onDismiss={() => setEditing(null)}
+        onDismiss={close}
         onSave={saveRow}
         onRemove={editing?.index != null ? removeRow : undefined}
       />

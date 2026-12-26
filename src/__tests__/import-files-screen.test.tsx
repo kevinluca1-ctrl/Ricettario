@@ -4,11 +4,13 @@ import { PaperProvider } from 'react-native-paper';
 import ImportRecipeScreen from '../../app/recipe/import';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { getRecipe, listRecipes } from '@/db/repositories/recipes';
+import { listDrafts } from '@/db/repositories/drafts';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { draftEnvelopeSchema } from '@/features/import/draft';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
+import { DraftHost } from '@/features/drafts/DraftHost';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
@@ -23,6 +25,7 @@ const mockScanToFile = jest.fn(async (path: string) => ({
   mediaType: 'image/jpeg' as const,
   data: `data:${path}`,
 }));
+let mockParams: Record<string, string> = {};
 const mockDelete = jest.fn();
 const SCANS = [
   { path: 'photos/a.jpg', thumbPath: 'photos/thumbs/a.jpg', width: 800, height: 1000 },
@@ -51,13 +54,16 @@ jest.mock('@/features/photos/usePhotoPicker', () => ({
 }));
 jest.mock('@/lib/photoFiles', () => ({
   resolvePhotoUri: (path: string) => `file:///${path}`,
+  photoFileExists: () => true,
   deletePhotoFiles: (paths: string[]) => mockDelete(paths),
 }));
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   router: {
     replace: (...args: unknown[]) => mockReplace(...args),
     push: (...args: unknown[]) => mockPush(...args),
+    canGoBack: () => true,
+    back: () => undefined,
   },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
@@ -82,20 +88,21 @@ const AI_DRAFT = draftEnvelopeSchema.parse({
   createdAt: 5,
 });
 
-async function open(db: AppDb) {
+async function open(db: AppDb, fresh = true) {
   await initI18n('en');
   const view = await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={db}>
+            <DraftHost />
             <ImportRecipeScreen />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>
     </LanguageProvider>,
   );
-  await press('start-files');
+  if (fresh) await press('start-files');
   return view;
 }
 
@@ -113,6 +120,7 @@ describe('import from photos and files', () => {
     mockPickDocument.mockReset();
     mockScanToFile.mockClear();
     mockDelete.mockReset();
+    mockParams = {};
     mockEmail = 'me@example.com';
     mockReadFilesWithAi.mockResolvedValue({ ok: true, envelope: AI_DRAFT });
   });
@@ -150,7 +158,7 @@ describe('import from photos and files', () => {
     expect(mockReadFilesWithAi.mock.calls[0]?.[0].files).toHaveLength(2);
   });
 
-  it('deletes a removed page and scans that were never kept', async () => {
+  it('deletes a removed page, and keeps the others until the draft is thrown away', async () => {
     const view = await open(db);
     await press('import-files-gallery');
     await press('import-page-remove-0');
@@ -158,7 +166,15 @@ describe('import from photos and files', () => {
     expect(screen.queryByText('Page 2')).toBeNull();
     mockDelete.mockReset();
     await act(async () => view.unmount());
-    expect(mockDelete).toHaveBeenCalledWith(['photos/b.jpg']);
+    expect(mockDelete).not.toHaveBeenCalled();
+    const [draft] = listDrafts(db);
+    mockParams = { draft: draft?.id ?? '' };
+    await open(db, false);
+    expect(screen.getByText('Page 1')).toBeTruthy();
+    await press('draft-discard');
+    await press('draft-discard-confirm');
+    expect(listDrafts(db)).toEqual([]);
+    expect(mockDelete).toHaveBeenCalledWith(['photos/a.jpg', 'photos/b.jpg']);
   });
 
   it('needs an account to read, and disables the other source while one is chosen', async () => {

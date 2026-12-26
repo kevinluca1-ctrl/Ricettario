@@ -22,6 +22,7 @@ import type {
   DietFlag,
   DietStatus,
   Difficulty,
+  DraftKind,
   SpiceLevel,
   I18nText,
   IngredientAlternative,
@@ -742,6 +743,30 @@ export const trashItems = sqliteTable('trash_items', {
   payload: json<TrashPayload>('payload').notNull(),
   deletedAt: timestamp('deleted_at').notNull(),
 });
+
+// ---------- Unfinished work ----------
+
+/**
+ * What was typed or read and not saved yet (docs/adr/0037). It is written while the user works,
+ * so closing the app loses nothing, and stays on this phone until it is saved or thrown away.
+ * The payload is read tolerantly (features/drafts), so a draft survives an app update.
+ */
+export const recipeDrafts = sqliteTable(
+  'recipe_drafts',
+  {
+    /** `edit:<recipe>` and `translation:<recipe>:<language>`: one per recipe; else a new id. */
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<DraftKind>().notNull(),
+    /** The recipe it belongs to; a draft of a deleted recipe goes with it. */
+    recipeId: text('recipe_id').references(() => recipes.id, { onDelete: 'cascade' }),
+    /** For the list of drafts; empty until there is a name. */
+    title: prose('title').notNull(),
+    payload: text('payload').notNull(),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+  },
+  (t) => [index('recipe_drafts_recipe_idx').on(t.recipeId)],
+);
 
 // ---------- App bookkeeping ----------
 

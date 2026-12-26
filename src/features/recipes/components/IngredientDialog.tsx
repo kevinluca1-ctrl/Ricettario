@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Menu, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +35,8 @@ type Props = {
   item: IngredientFormItem | null | undefined;
   onDismiss: () => void;
   onSave: (item: IngredientFormItem) => void;
+  /** The row as it stands while the window is open, so the draft of the form has it too. */
+  onTyping?: (item: IngredientFormItem) => void;
   onRemove?: () => void;
   /** Servings of the recipe, to suggest a usual amount for linked ingredients. */
   servings?: number | null;
@@ -42,26 +44,17 @@ type Props = {
   language?: Language;
 };
 
-export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings, language }: Props) {
+export function IngredientDialog({ item, ...rest }: Props) {
   if (item === undefined) return null;
   // Remount per row so the fields start from that row's values.
-  return (
-    <IngredientDialogContent
-      key={item?.key ?? 'new'}
-      item={item}
-      onDismiss={onDismiss}
-      onSave={onSave}
-      onRemove={onRemove}
-      servings={servings}
-      language={language}
-    />
-  );
+  return <IngredientDialogContent key={item?.key ?? 'new'} item={item} {...rest} />;
 }
 
 function IngredientDialogContent({
   item,
   onDismiss,
   onSave,
+  onTyping,
   onRemove,
   servings = null,
   language: written,
@@ -116,6 +109,10 @@ function IngredientDialogContent({
   const quantityError = !quantity.ok;
   const update = (patch: Partial<IngredientFormItem>) =>
     setDraft((current) => ({ ...current, ...patch }));
+
+  useEffect(() => {
+    if (draft !== start) onTyping?.(draft);
+  }, [draft, start, onTyping]);
 
   useGuideFact('dialog', 'ingredient');
   useGuideFact('dialogText', draft.rawText);
