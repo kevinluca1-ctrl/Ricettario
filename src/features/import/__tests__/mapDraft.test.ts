@@ -165,7 +165,7 @@ describe('fitting a draft into the app', () => {
     const draft = draftOf({
       servings: { value: null, confidence: 'low' },
       ingredients: [
-        { rawText: '2-3 EL Mehl', name: 'Mehl', quantity: 2, unit: 'tbsp', confidence: 'medium' },
+        { rawText: '2-3 EL Mehl Type 1050', name: 'Mehl Type 1050', quantity: 2, unit: 'tbsp' },
       ],
       origin: { placeName: 'Sardegna', countryCode: 'IT' },
       themes: ['Natale', 'Ferragosto am Mond'],
@@ -339,8 +339,15 @@ describe('ingredient names: closest library ingredient, adjectives to the prepar
   });
 
   it('still asks when several unrelated ingredients fit', () => {
+    const { asked, row } = one('Mehl Type 1050');
+    expect(row?.ingredientId).toBeNull();
+    expect(asked).toBe(true);
+  });
+
+  it('takes "Mehl" for plain flour without a question, as it is written', () => {
     const { asked, row } = one('Mehl');
-    expect(row?.ingredientId === null ? asked : true).toBe(true);
+    expect(row).toMatchObject({ ingredientId: 'flour_405', rawText: 'Mehl' });
+    expect(asked).toBe(false);
   });
 
   describe('Pecorino without a variant', () => {

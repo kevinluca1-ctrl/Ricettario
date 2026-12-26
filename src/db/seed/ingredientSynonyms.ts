@@ -1,7 +1,8 @@
 // Other names recipe sites and cookbooks use for seeded ingredients. They help the
 // ingredient search and the import (Phase 3.3) find the canonical ingredient.
-// Only names that clearly mean the same thing; a vague word ("Mehl", "flour") stays a
-// question in the import instead.
+// Only names that clearly mean the same thing. A general word that people use for the plain kind
+// ("Mehl", "flour") is listed in features/ingredients/generalNames too, so it is never read out
+// of a longer name ("rice flour").
 
 type Synonyms = { de?: string[]; en?: string[]; it?: string[] };
 
@@ -38,4 +39,11 @@ export const INGREDIENT_SYNONYMS: Readonly<Record<string, Synonyms>> = {
     it: ['Zucchero semolato'],
   },
   egg_yolk: { de: ['Eidotter'] },
+  flour_405: {
+    de: ['Mehl', 'Weizenmehl', 'Haushaltsmehl', 'Weißmehl'],
+    en: ['Flour', 'All-purpose flour', 'AP flour', 'Wheat flour', 'White flour'],
+    it: ['Farina', 'Farina bianca', 'Farina di frumento', 'Farina di grano tenero'],
+  },
+  flour_00: { en: ['Tipo 00 flour', 'Type 00 flour'], it: ['Farina tipo 00', 'Farina di tipo 00'] },
+  flour_wholewheat: { de: ['Weizenvollkornmehl'], en: ['Whole wheat flour', 'Wholemeal flour'] },
 };

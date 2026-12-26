@@ -10,10 +10,10 @@ import { bytesSource, readZip, writeZip, ZipError, type ZipEntry, type ZipSource
 import journal from '../migrations/meta/_journal.json';
 import { ensureHomes } from '../repositories/homes';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
-import { migrateRecipeTermsToIds } from '../repositories/terms';
 import { mapTrashPhotos, trashPhotoUris } from '../repositories/trash';
 import * as t from '../schema/tables';
 import type { TrashPayload } from '../schema/types';
+import { convertOwnRows } from '../seed/convert';
 import type { AppDb } from '../types';
 
 export const BACKUP_FORMAT = 'ricettario-backup';
@@ -357,8 +357,8 @@ export function restoreSnapshot(db: AppDb, data: BackupData): { previousPhotos: 
     if (violations.length > 0) {
       throw new BackupError('damaged', `Backup has ${violations.length} broken references`);
     }
-    // Backups older than the term library may still hold free-text values.
-    migrateRecipeTermsToIds(tx);
+    // The backup may come from an older version of the app.
+    convertOwnRows(tx);
     // Backups from before homes have stock without a place.
     ensureHomes(tx);
     rebuildAllRecipeFacts(tx);

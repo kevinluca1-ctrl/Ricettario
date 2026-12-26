@@ -4,6 +4,7 @@
 // cannot be placed with certainty becomes a question; nothing is decided silently.
 import type { I18nText, PlaceLevel, TermKind } from '@/db/schema/types';
 import type { RecipeInputDraft } from '@/features/recipes/schema';
+import { generalFood, isGeneralName, namesFood } from '@/features/ingredients/generalNames';
 import { normalizeName } from '@/features/suggestions/match';
 
 import type { DraftRecipe, Uncertainty } from './draft';
@@ -149,7 +150,8 @@ export function indexIngredients(all: readonly CatalogIngredient[]): IngredientI
     byLanguage.set(language, (byLanguage.get(language) ?? new Set<string>()).add(key));
     index.perLanguage.set(id, byLanguage);
     if (isPrimary) index.primary.set(id, (index.primary.get(id) ?? new Set<string>()).add(key));
-    push(index.names, key, id);
+    // "Flour" is no part of "rice flour": `generalFood` finds it, on its own only.
+    if (!(byWord && isGeneralName(key))) push(index.names, key, id);
     const words = key.split(' ');
     if (byWord && words.length > 1 && words.length <= 3) {
       for (const word of words) if (word.length >= 4) push(index.words, word, id);
@@ -285,6 +287,12 @@ export function matchIngredientName(
     };
   };
   if (words.length === 0) return { ingredientId: null, kind: 'none', candidates: [] };
+
+  const general = generalFood(tokens.map((token) => token.word));
+  if (general && index.perLanguage.has(general)) {
+    const used = tokens.filter((token) => namesFood(token.word));
+    return { ingredientId: general, kind: 'exact', candidates: [general], ...describe(used) };
+  }
 
   const hit = lookupPhrase(index, words.length <= 4 ? words : words.slice(0, 4));
   const exact = narrow(index, hit.ids, hit.phrase, language);

@@ -134,8 +134,8 @@ describe('import from photos and files', () => {
     await press('import-files-document');
     expect(screen.getByText('Oma.pdf')).toBeTruthy();
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    // "farina" is plain flour: nothing to ask before the review.
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     expect(screen.getByTestId('import-source')).toBeTruthy();
     expect(mockReadFilesWithAi).toHaveBeenCalledWith({
       files: [{ kind: 'pdf', data: 'JVBERi0=' }],
@@ -209,8 +209,7 @@ describe('import from photos and files', () => {
     await open(db);
     await press('import-files-gallery');
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     expect(screen.getByTestId('import-scan-1')).toBeTruthy();
     mockDelete.mockReset();
     await press('save-recipe');
@@ -228,8 +227,7 @@ describe('import from photos and files', () => {
     await open(db);
     await press('import-files-gallery');
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     await act(async () => fireEvent(screen.getByTestId('import-keep-scans'), 'valueChange', false));
     await press('save-recipe');
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());

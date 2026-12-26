@@ -1,7 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
 import { ensureHomes } from '../repositories/homes';
-import { migrateRecipeTermsToIds } from '../repositories/terms';
 import {
   appMeta,
   dietDefinitions,
@@ -14,7 +13,7 @@ import {
   themes,
 } from '../schema/tables';
 import type { AppDb } from '../types';
-import { repairCutWords } from './cutWords';
+import { convertOwnRows } from './convert';
 import { DIET_SEED } from './diets';
 import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
@@ -176,10 +175,7 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
-    // Version 2 introduced the term library: convert older free-text values.
-    migrateRecipeTermsToIds(tx);
-    // Version 17: words the import had cut get their letters back.
-    repairCutWords(tx);
+    convertOwnRows(tx);
     tx.insert(appMeta)
       .values({ key: SEED_VERSION_KEY, value: String(SEED_VERSION) })
       .onConflictDoUpdate({ target: appMeta.key, set: { value: String(SEED_VERSION) } })
