@@ -39,3 +39,12 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0033 | [The AI is open to approved accounts](0033-the-ai-is-open-to-approved-accounts.md)                                                             | Accepted |
 | 0034 | [People delete their account themselves, and accounts are by invitation](0034-people-delete-their-account-themselves.md)                       | Accepted |
 | 0035 | [Diet and allergies go to the AI only after a yes](0035-diet-and-allergies-need-a-yes.md)                                                      | Accepted |
+| 0036 | [An update converts the data by itself, and never costs a recipe](0036-an-update-converts-the-data-by-itself.md)                               | Accepted |
+| 0037 | [Unfinished work is kept as a draft](0037-unfinished-work-is-kept-as-a-draft.md)                                                               | Accepted |
+| 0038 | [What was filled in counts, and shows a green frame](0038-a-green-frame-instead-of-a-confirmation.md)                                          | Accepted |
+| 0039 | ["Flour" means plain flour](0039-general-names-mean-the-usual-food.md)                                                                         | Accepted |
+| 0040 | [One library of tags in eight groups](0040-one-library-of-tags.md)                                                                             | Accepted |
+| 0041 | [Several recipes are collected first and checked one by one](0041-several-recipes-are-collected-then-checked.md)                               | Accepted |
+| 0042 | [Feedback is read by the person before it becomes public](0042-feedback-is-read-before-it-becomes-public.md)                                   | Accepted |
+| 0043 | [The American food table for ingredients from further away](0043-american-food-table-for-ingredients-from-further-away.md)                     | Accepted |
+| 0044 | [Every version says in the app what is new](0044-every-version-says-in-the-app-what-is-new.md)                                                 | Accepted |

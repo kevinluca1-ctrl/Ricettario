@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, Menu, Portal, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -19,11 +19,13 @@ import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { tidyText } from '@/lib/tidyText';
 import { radius, spacing } from '@/theme';
 import { Check, Chip, RevealScroll, Segmented, SwitchRow } from '@/ui';
-import { numberToInput, parseQuantity } from '../format';
+import { parseQuantity, quantityToInput } from '../format';
 import { emptyIngredient, type IngredientFormItem } from '../form';
 import { isUnitCode, UNIT_GROUPS, type UnitGroup } from '../units';
+import type { Language } from '@/i18n/languages';
 import { useRecipeFormat } from '../useRecipeFormat';
 import { EditDialogActions } from './form/EditDialogActions';
+import { FractionChips, QuantityInput } from './QuantityInput';
 
 /** "To taste" is set through the unit, so it is not offered here. */
 const SCALING_CHOICES = ['linear', 'sublinear', 'fixed'] as const;
@@ -33,36 +35,34 @@ type Props = {
   item: IngredientFormItem | null | undefined;
   onDismiss: () => void;
   onSave: (item: IngredientFormItem) => void;
+  /** The row as it stands while the window is open, so the draft of the form has it too. */
+  onTyping?: (item: IngredientFormItem) => void;
   onRemove?: () => void;
   /** Servings of the recipe, to suggest a usual amount for linked ingredients. */
   servings?: number | null;
+  /** Language the recipe is written in: foods are offered and written in it. */
+  language?: Language;
 };
 
-export function IngredientDialog({ item, onDismiss, onSave, onRemove, servings }: Props) {
+export function IngredientDialog({ item, ...rest }: Props) {
   if (item === undefined) return null;
   // Remount per row so the fields start from that row's values.
-  return (
-    <IngredientDialogContent
-      key={item?.key ?? 'new'}
-      item={item}
-      onDismiss={onDismiss}
-      onSave={onSave}
-      onRemove={onRemove}
-      servings={servings}
-    />
-  );
+  return <IngredientDialogContent key={item?.key ?? 'new'} item={item} {...rest} />;
 }
 
 function IngredientDialogContent({
   item,
   onDismiss,
   onSave,
+  onTyping,
   onRemove,
   servings = null,
+  language: written,
 }: Props & { item: IngredientFormItem | null }) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { language, unitLabel } = useRecipeFormat();
+  const { language: appLanguage, unitLabel } = useRecipeFormat();
+  const language = written ?? appLanguage;
   const [start] = useState<IngredientFormItem>(() => item ?? emptyIngredient());
   const [draft, setDraft] = useState(start);
   const [unitMenuOpen, setUnitMenuOpen] = useState(false);
@@ -109,6 +109,10 @@ function IngredientDialogContent({
   const quantityError = !quantity.ok;
   const update = (patch: Partial<IngredientFormItem>) =>
     setDraft((current) => ({ ...current, ...patch }));
+
+  useEffect(() => {
+    if (draft !== start) onTyping?.(draft);
+  }, [draft, start, onTyping]);
 
   useGuideFact('dialog', 'ingredient');
   useGuideFact('dialogText', draft.rawText);
@@ -200,7 +204,7 @@ function IngredientDialogContent({
                 offerPreparation={draft.preparation.trim() === ''}
                 onAmount={(amount) =>
                   update({
-                    quantity: numberToInput(amount.quantity, language),
+                    quantity: quantityToInput(amount.quantity, amount.unit, appLanguage),
                     unit: amount.unit && isUnitCode(amount.unit) ? amount.unit : null,
                   })
                 }
@@ -210,10 +214,10 @@ function IngredientDialogContent({
 
             <View style={styles.row}>
               <GuideTarget at="recipe.ingredientAmount" shape="pill" style={styles.quantity}>
-                <StableTextInput
+                <QuantityInput
                   label={t('form.ingredientDialog.quantity')}
                   value={draft.quantity}
-                  keyboardType="decimal-pad"
+                  unit={draft.unit}
                   error={quantityError}
                   testID="ingredient-quantity"
                   onChangeText={(text) => update({ quantity: text })}
@@ -269,6 +273,7 @@ function IngredientDialogContent({
             {quantityError ? (
               <HelperText type="error">{t('validation.invalidNumber')}</HelperText>
             ) : null}
+            <FractionChips value={draft.quantity} onChange={(text) => update({ quantity: text })} />
 
             <StableTextInput
               label={t('form.ingredientDialog.preparation')}

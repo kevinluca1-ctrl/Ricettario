@@ -15,6 +15,13 @@ place, on your phone, in German, English and Italian.
 - Scale servings, cook step by step with timers, and see nutrition, diets and allergens per portion.
 - Keep variants side by side and choose which one is the main recipe.
 - Read a recipe in each of the three languages, with its original name next to the translated one.
+- What you type is kept by itself. If the phone rings or the app closes, you go on where you stopped.
+- What the AI fills in for you has a green frame. Change what does not fit, then save.
+- Photograph up to ten pages of a recipe, or pick them all at once.
+- Collect up to ten recipes in one go, by photo or link. The app reads them, you check one after the other.
+- Tags in eight groups, from "One-pot" to "Christmas", and your own beside them.
+- Say how much one serving is, such as "about 4 cookies". It also stands beside the nutrition values.
+- Look at your recipes as large photos or as a list. The app remembers what you like.
 
 **Kitchen**
 
@@ -24,7 +31,8 @@ place, on your phone, in German, English and Italian.
 
 **Discover**
 
-- Seasonal calendar, collections by rules, and more than 400 dishes with the place they come from.
+- Seasonal calendar, collections by rules, and more than 700 dishes with the place they come from.
+- More than 900 ingredients from all over the world, most of them with nutrition values.
 
 **Share and keep safe**
 
@@ -36,7 +44,11 @@ place, on your phone, in German, English and Italian.
 - No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
 - For now accounts are by invitation only. Everything else works for everybody.
 - The app asks before your diet and your allergies go to the AI. Without a yes everything still works.
+- Invited family and friends can say in the app what could be better, by voice or typed. They read it before
+  it is sent.
+- When you update, the app brings your recipes along by itself. It makes a copy first, just in case.
 - You can delete your account in the app, under Settings, Account and AI. Your recipes stay on the phone.
+- After an update the app shows once, with pictures, what is new. You find it again under Settings, What is new.
 - Settings names who is responsible for the app and how to reach them.
 - The app looks for new versions once a day and can install them itself. You can switch that off under
   Settings, About the app.

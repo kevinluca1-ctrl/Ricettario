@@ -39,7 +39,7 @@
     },
     "about": {
       "title": "Über die App und Quellen",
-      "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
+      "nutrition": "Nährwerte: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, und ANSES (2020), CIQUAL-Nährwerttabelle. Beide unter der Lizenz CC BY 4.0. Für Zutaten, die dort fehlen: U.S. Department of Agriculture, FoodData Central, SR Legacy (2018), gemeinfrei. Die Werte wurden den Zutaten der App zugeordnet, einige sind nahe Entsprechungen.",
       "version": "Version {{version}}",
       "barcodes": "Produktdaten zu Barcodes: Open Food Facts, offene Daten unter der Open Database License (ODbL).",
       "tour": "Rundgang durch die App",
@@ -96,6 +96,8 @@
       "verify": "Mit dem Code anmelden",
       "aiOpen": "KI freigeschaltet",
       "aiOpenHint": "Du kannst alle KI-Funktionen nutzen.",
+      "unlimited": "KI unbegrenzt",
+      "unlimitedHint": "Konto für Familie und Freunde: alle KI-Funktionen ohne Limit.",
       "delete": "Konto löschen",
       "deleteTitle": "Konto löschen?",
       "deleteBody": "Deine E-Mail-Adresse, die Zählung der KI-Aufrufe und die KI-Freischaltung werden gelöscht. Das lässt sich nicht rückgängig machen, und ein neues Konto gibt es im Moment nur mit Einladung. Deine Rezepte und alles andere auf diesem Handy bleiben.",
@@ -220,7 +222,10 @@
   },
   "database": {
     "errorTitle": "Die Datenbank konnte nicht geöffnet werden",
-    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung."
+    "errorBody": "Deine Daten wurden nicht verändert. Bitte starte die App neu. Falls der Fehler bleibt, melde das Problem mit der technischen Meldung.",
+    "converting": "Deine Rezepte werden für die neue Version vorbereitet. Einen Moment bitte.",
+    "updateTitle": "Das Update hat nicht geklappt",
+    "updateBody": "Deine Rezepte sind sicher. Es ist alles so wie vor dem Update. Tippe auf \"Erneut versuchen\". Klappt es wieder nicht, melde das Problem mit der technischen Meldung."
   },
   "tabs": {
     "recipes": "Rezepte",
@@ -247,6 +252,10 @@
     "speech": {
       "title": "Diktieren",
       "body": "Ist die Sprache auf dem Handy geladen, wird deine Stimme nur dort erkannt. Sonst übernimmt das der Sprachdienst des Handys, der den Ton an seinen Anbieter senden kann, zum Beispiel Google. Die App fragt vorher einmal, und du kannst es in den Einstellungen wieder ausschalten. Ricettario speichert keinen Ton."
+    },
+    "feedback": {
+      "title": "Feedback",
+      "body": "Nur für Konten von Familie und Freunden, und nur, wenn du welches gibst. Was du sagst, geht über unseren Server an Cloudflare. Dort entsteht eine kurze Zusammenfassung ohne Namen, die mit den offenen Einträgen verglichen wird. Du liest sie zuerst. Erst wenn du auf „Senden“ tippst, kommt sie auf die öffentliche Projektseite bei GitHub (USA), wo alle sie lesen können: die Zusammenfassung, die Seite der App, um die es geht, und die Version, nie dein Name oder deine E-Mail-Adresse. Danach fragt die App einmal am Tag bei GitHub nach, ob es erledigt ist. GitHub sieht dabei die IP-Adresse."
     },
     "lookups": {
       "title": "Nachschlagen im Internet",
@@ -453,5 +462,54 @@
   "aiAccess": {
     "title": "KI nur mit Einladung",
     "body": "Im Moment ist die KI nur für eingeladene Konten offen, für alle anderen kommt sie später. Rezepte, Vorrat und Einkauf funktionieren auch ohne sie."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "entry": "Sag, was besser sein könnte",
+    "question": "Was könnte besser sein?",
+    "hint": "Sag es einfach, in deinen Worten und deiner Sprache.",
+    "label": "Deine Worte",
+    "page": "Seite: {{page}}",
+    "next": "Weiter",
+    "busy": "Einen Moment. Deine Worte werden geordnet.",
+    "earlier": "Was du bisher gesagt hast",
+    "status": {
+      "confirmed": "Noch nicht gesendet. Das passiert von selbst.",
+      "sent": "Angekommen, noch offen",
+      "done": "Erledigt. Es kommt mit der nächsten Version.",
+      "doneIn": "Erledigt in Version {{version}}",
+      "declined": "Nicht geplant"
+    },
+    "check": "Stimmt das so?",
+    "english": "So steht es auf Englisch",
+    "similar": {
+      "title": "Jemand hat etwas Ähnliches gesagt",
+      "body": "„{{title}}“. Deins kommt dort dazu.",
+      "notMine": "Ich meine etwas anderes",
+      "other": "Dann bekommt deins einen eigenen Eintrag."
+    },
+    "note": "Es kommt auf die öffentliche Projektseite, ohne deinen Namen.",
+    "send": "Senden",
+    "change": "Ändern",
+    "thanks": {
+      "title": "Danke!",
+      "sent": "Es ist angekommen. Die App sagt dir, wenn es erledigt ist.",
+      "waiting": "Es ließ sich gerade nicht senden. Es bleibt auf deinem Handy und geht später von selbst raus.",
+      "close": "Schließen",
+      "more": "Noch etwas sagen"
+    },
+    "news": "Erledigt in Version {{version}}: „{{title}}“",
+    "look": "Ansehen",
+    "closed": {
+      "title": "Für Familie und Freunde",
+      "body": "Feedback in der App ist für Konten offen, die dazu eingeladen wurden."
+    },
+    "problems": {
+      "ai_offline": "Gerade keine Verbindung. Deine Worte bleiben hier. Versuch es wieder, wenn du online bist.",
+      "ai_not_known": "Das war nicht klar genug. Sag in ein, zwei Sätzen, was dich stört oder was du dir wünschst.",
+      "ai_limit": "Das reicht für heute. Deine Worte bleiben bis morgen hier.",
+      "ai_unavailable": "Feedback ist noch nicht eingerichtet. Deine Worte bleiben hier.",
+      "other": "Das hat nicht geklappt. Deine Worte bleiben hier. Versuch es gleich noch einmal."
+    }
   }
 }

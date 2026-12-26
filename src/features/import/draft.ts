@@ -111,6 +111,8 @@ export const draftRecipeSchema = z
     }),
     /** Yield as written when it is not people, e.g. "1 loaf", "24 cookies". */
     yieldNote: optionalText,
+    /** How much one serving is, as written: "4 cookies". */
+    servingSize: optionalText,
     prepMin: minutes,
     cookMin: minutes,
     restMin: minutes,

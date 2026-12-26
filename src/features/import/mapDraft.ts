@@ -1,9 +1,11 @@
 // Phase 3.3: fits a draft into the app (docs/PLAN.md 6.1). Free text from the reader
 // becomes the app's own ids: ingredients (so nutrition and diet badges work), cuisine,
-// course and tag terms, themes and places. Pure: the caller passes the catalog. What
+// course and tag terms and places. Pure: the caller passes the catalog. What
 // cannot be placed with certainty becomes a question; nothing is decided silently.
 import type { I18nText, PlaceLevel, TermKind } from '@/db/schema/types';
+import { otherTagNames } from '@/db/seed/oldTags';
 import type { RecipeInputDraft } from '@/features/recipes/schema';
+import { generalFood, isGeneralName, namesFood } from '@/features/ingredients/generalNames';
 import { normalizeName } from '@/features/suggestions/match';
 
 import type { DraftRecipe, Uncertainty } from './draft';
@@ -24,13 +26,11 @@ export type CatalogPlace = {
   names: I18nText;
   isoCode: string | null;
 };
-export type CatalogTheme = { id: string; names: I18nText };
 
 export type Catalog = {
   ingredients: readonly CatalogIngredient[];
   terms: readonly CatalogTerm[];
   places: readonly CatalogPlace[];
-  themes: readonly CatalogTheme[];
 };
 
 /** How an ingredient line was placed. */
@@ -61,8 +61,8 @@ export type MappedDraft = {
   recipe: RecipeInputDraft;
   ingredients: IngredientMatch[];
   questions: ImportQuestion[];
-  /** Origin and themes are never facts from the source: the form shows them as suggestions. */
-  suggested: { placeId: string | null; themeIds: string[] };
+  /** The origin is never a fact from the source: the form shows it as a suggestion. */
+  suggested: { placeId: string | null };
   /** Words from the source the app has no term for, shown as hints next to the fields. */
   unplaced: { cuisine: string | null; course: string | null; tags: string[] };
 };
@@ -149,7 +149,8 @@ export function indexIngredients(all: readonly CatalogIngredient[]): IngredientI
     byLanguage.set(language, (byLanguage.get(language) ?? new Set<string>()).add(key));
     index.perLanguage.set(id, byLanguage);
     if (isPrimary) index.primary.set(id, (index.primary.get(id) ?? new Set<string>()).add(key));
-    push(index.names, key, id);
+    // "Flour" is no part of "rice flour": `generalFood` finds it, on its own only.
+    if (!(byWord && isGeneralName(key))) push(index.names, key, id);
     const words = key.split(' ');
     if (byWord && words.length > 1 && words.length <= 3) {
       for (const word of words) if (word.length >= 4) push(index.words, word, id);
@@ -218,19 +219,63 @@ function compoundParts(index: IngredientIndex, word: string): string[] {
   return [];
 }
 
-/** German adjectives lose their ending when they stand in the preparation: "durchwachsener" -> "durchwachsen". */
-function baseModifier(token: string): string {
+/** Short German adjectives, as they stand in a preparation; longer ones are known by their end. */
+const GERMAN_ADJECTIVES = [
+  'braun dick dünn fein fest frisch ganz glatt grob groß grün halb hart hell jung kalt klein kurz',
+  'lang leicht mager mild neutral reif scharf schwarz stark süß warm weich weiß zart',
+]
+  .join(' ')
+  .split(' ');
+/** Not "en": "geschnitten" is a whole word. */
+const GERMAN_ENDINGS = ['er', 'es', 'em', 'e'];
+/** "gehackt", "durchwachsen", "blättrig", "handelsüblich", "essbar", "kernlos" */
+const LONG_ADJECTIVE = /(?:[^aeiou]t|en|ig|lich|isch|bar|los|sam|haft|arm|reich)$/;
+
+/**
+ * A word that goes behind the comma, with every letter it has. Only a German adjective loses its
+ * ending there ("durchwachsener Speck": "Speck, durchwachsen"), and only when what is left is a
+ * known form: the same rule on other words made "juic" of "juice".
+ */
+function baseModifier(token: string, language: string): string {
   const lower = token.length > 1 && token === token.toUpperCase() ? token : token.toLowerCase();
-  if (lower !== token || !/^\p{Ll}/u.test(token)) return lower;
-  for (const ending of ['er', 'es', 'em', 'e']) {
-    if (token.endsWith(ending) && token.length - ending.length >= 4) {
-      return token.slice(0, -ending.length);
-    }
+  if (language !== 'de' || lower !== token || !/^\p{Ll}/u.test(token)) return lower;
+  for (const ending of GERMAN_ENDINGS) {
+    if (!token.endsWith(ending)) continue;
+    const stem = token.slice(0, -ending.length);
+    if (stem.length < 4) continue;
+    // "mittelgroß", "lauwarm": the end of the word is the adjective.
+    if (GERMAN_ADJECTIVES.some((adjective) => stem.endsWith(adjective))) return stem;
+    if (stem.length >= 6 && LONG_ADJECTIVE.test(stem)) return stem;
   }
   return token;
 }
 
 type Token = { text: string; word: string };
+
+/**
+ * A name of the list that holds one of the words left out below: "farina di mandorle", "cream
+ * cheese", "dried figs". It is asked for as it is written, the longest first: without the word the
+ * rest is another food (cream cheese is no cream).
+ */
+function writtenName(
+  index: IngredientIndex,
+  tokens: readonly Token[],
+  language: string,
+): { id: string; run: readonly Token[] } | null {
+  for (let size = Math.min(tokens.length, 6); size >= 2; size--) {
+    for (let start = 0; start + size <= tokens.length; start++) {
+      const run = tokens.slice(start, start + size);
+      if (!run.some((token) => DESCRIPTIVE.has(token.word))) continue;
+      const hit = lookupPhrase(
+        index,
+        run.map((token) => token.word),
+      );
+      const [id, other] = narrow(index, hit.ids, hit.phrase, language);
+      if (id && !other) return { id, run };
+    }
+  }
+  return null;
+}
 
 function tokensOf(name: string): Token[] {
   return name
@@ -238,6 +283,14 @@ function tokensOf(name: string): Token[] {
     .filter(Boolean)
     .map((text) => ({ text, word: normalizeName(text) }))
     .filter((token) => token.word !== '');
+}
+
+/** The one food that has exactly this name, no word more or less; null when there is none. */
+export function foodNamed(index: IngredientIndex, name: string, language: string): string | null {
+  const words = tokensOf(name).map((token) => token.word);
+  const hit = lookupPhrase(index, words);
+  const [id, other] = narrow(index, hit.ids, hit.phrase, language);
+  return id && !other ? id : null;
 }
 
 /**
@@ -262,10 +315,22 @@ export function matchIngredientName(
       usedText: used.map((token) => token.text).join(' '),
       modifiers: tokens
         .filter((token) => !usedSet.has(token) && !LINK_WORDS.has(token.word))
-        .map((token) => baseModifier(token.text)),
+        .map((token) => baseModifier(token.text, language)),
     };
   };
   if (words.length === 0) return { ingredientId: null, kind: 'none', candidates: [] };
+
+  const general = generalFood(tokens.map((token) => token.word));
+  if (general && index.perLanguage.has(general)) {
+    const used = tokens.filter((token) => namesFood(token.word));
+    return { ingredientId: general, kind: 'exact', candidates: [general], ...describe(used) };
+  }
+
+  const written = writtenName(index, tokens, language);
+  if (written) {
+    const { id, run } = written;
+    return { ingredientId: id, kind: 'exact', candidates: [id], ...describe(run) };
+  }
 
   const hit = lookupPhrase(index, words.length <= 4 ? words : words.slice(0, 4));
   const exact = narrow(index, hit.ids, hit.phrase, language);
@@ -498,14 +563,18 @@ function matchLabels(
   const known = terms.filter((term) => term.kind === kind && !term.isHidden);
   for (const tag of tags) {
     const key = normalizeName(tag);
-    const term = known.find((item) => termNames(item).some((name) => sameStem(name, key)));
+    const term =
+      known.find((item) => termNames(item).some((name) => sameStem(name, key))) ??
+      known.find((item) =>
+        otherTagNames(item.id).some((name) => sameStem(normalizeName(name), key)),
+      );
     if (term && !ids.includes(term.id)) ids.push(term.id);
     else if (!term) unplaced.push(tag);
   }
   return { ids, unplaced };
 }
 
-// ---------- Places and themes ----------
+// ---------- Places ----------
 
 export function matchPlace(
   places: readonly CatalogPlace[],
@@ -533,18 +602,6 @@ export function matchPlace(
     if (inCountry) return inCountry.id;
   }
   return named[0]?.id ?? country?.id ?? null;
-}
-
-export function matchThemes(themes: readonly CatalogTheme[], names: readonly string[]): string[] {
-  const ids: string[] = [];
-  for (const name of names) {
-    const key = normalizeName(name);
-    const theme = themes.find((item) =>
-      Object.values(item.names).some((value) => value && sameStem(normalizeName(value), key)),
-    );
-    if (theme && !ids.includes(theme.id)) ids.push(theme.id);
-  }
-  return ids;
 }
 
 // ---------- The draft ----------
@@ -630,12 +687,12 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     placeId: draft.origin
       ? matchPlace(catalog.places, draft.origin.placeName, draft.origin.countryCode)
       : null,
-    themeIds: matchThemes(catalog.themes, draft.themes),
   };
 
   const cuisine = matchTerm(catalog.terms, 'cuisine', draft.cuisine);
   const course = matchTerm(catalog.terms, 'course', draft.course);
-  const tags = matchLabels(catalog.terms, 'tag', draft.tags);
+  // An answer of the online function may still name feasts and traditions apart from the tags.
+  const tags = matchLabels(catalog.terms, 'tag', [...draft.tags, ...draft.themes]);
   const appliances = matchLabels(catalog.terms, 'appliance', draft.appliances);
 
   const recipe: RecipeInputDraft = {
@@ -644,6 +701,7 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     description: draft.source.kind === 'url' ? null : draft.description,
     servingsBase: draft.servings.value ?? 4,
     yieldNote: draft.yieldNote,
+    servingSize: draft.servingSize,
     cuisine,
     course,
     tags: tags.ids,
@@ -685,7 +743,6 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     })),
     appliances: appliances.ids.map((termId) => ({ termId })),
     origins: suggested.placeId ? [{ placeId: suggested.placeId, role: 'primary' }] : [],
-    themeIds: suggested.themeIds,
   };
 
   return {

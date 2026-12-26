@@ -1,13 +1,15 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Button, Icon, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
+import { useAiAccess } from '@/features/account/useAiAccess';
 import type { ChapterId } from '@/features/guide/chapters';
 import { startChapter } from '@/features/guide/store';
 import { beginChapter } from '@/features/guide/useGuideProgress';
 import { spacing } from '@/theme';
-import { BottomSheet } from '@/ui';
+import { BottomSheet, ListRow } from '@/ui';
 
 import { HELP_TOPICS, type HelpTopic } from './topics';
 
@@ -86,8 +88,29 @@ export function HelpButton({ topic, containerColor, style }: Props) {
             </View>
           ))}
         </View>
+        <FeedbackEntry topic={topic} onPress={() => setOpen(false)} />
       </BottomSheet>
     </>
+  );
+}
+
+/** Family and friends can say what is wrong with this page right here (docs/adr/0042). */
+function FeedbackEntry({ topic, onPress }: { topic: HelpTopic; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { unlimited } = useAiAccess();
+  if (!unlimited) return null;
+  return (
+    <ListRow
+      divider
+      icon="message-text-outline"
+      title={t('feedback.title')}
+      description={t('feedback.entry')}
+      onPress={() => {
+        onPress();
+        router.push({ pathname: '/feedback', params: { page: topic } });
+      }}
+      testID="help-feedback"
+    />
   );
 }
 

@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -13,12 +13,20 @@ import {
   listTranslations,
   saveTranslation,
 } from '@/db/repositories/translations';
+import type { AppDb } from '@/db/types';
 import { useAiAccess } from '@/features/account/useAiAccess';
 import { translateWithAi, type AiError } from '@/features/import/ai/aiClient';
 import { AiHint } from '@/features/import/components/AiHint';
-import { useLeaveGuard } from '@/features/recipes/components/form/useLeaveGuard';
+import { DraftBanner } from '@/features/drafts/components/DraftBanner';
+import { translationDraftId } from '@/features/drafts/draftIds';
+import { useDraft } from '@/features/drafts/useDraft';
 import { targetParams } from '@/features/import/target';
-import { knownTexts, recipeTexts } from '@/features/translation/recipeTexts';
+import {
+  ingredientGlossary,
+  ingredientLines,
+  knownTexts,
+  recipeTexts,
+} from '@/features/translation/recipeTexts';
 import {
   clearPendingTranslation,
   pendingTranslation,
@@ -65,25 +73,34 @@ function Translate({ detail, to, share }: Props) {
   // Words an import found in a source in this language.
   const [source] = useState(() => pendingTranslation(id, to) ?? {});
   useEffect(clearPendingTranslation, []);
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    startValues(
-      knownTexts(detail, new Map(listIngredients(db).map((food) => [food.id, food])), to),
-      saved,
-      source,
-    ),
-  );
+  const [foods] = useState(() => new Map(listIngredients(db).map((food) => [food.id, food])));
+  const draft = useDraft({
+    id: translationDraftId(id, to),
+    kind: 'translation',
+    recipeId: id,
+  });
+  const kept = draft.start?.payload.translation;
+  const [values, setValues] = useState<Record<string, string>>(() => ({
+    ...startValues(knownTexts(detail, foods, to), saved, source),
+    ...kept?.texts,
+    // A source that was read just now is newer than the draft.
+    ...source,
+  }));
   const taken = Object.keys(source).length;
   /** No text was typed by hand: the translation is the AI's. */
-  const [fromAi, setFromAi] = useState(taken === 0 && (saved?.fromAi ?? true));
-  const [usedAi, setUsedAi] = useState(false);
-  const [changed, setChanged] = useState(taken > 0);
+  const [fromAi, setFromAi] = useState(taken === 0 && (kept?.fromAi ?? saved?.fromAi ?? true));
+  const [usedAi, setUsedAi] = useState(kept?.usedAi ?? false);
+  const [changed, setChanged] = useState(taken > 0 || kept !== undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AiError | null>(null);
   const [asking, setAsking] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const leave = useLeaveGuard(changed && !leaving);
   const muted = { color: theme.colors.onSurfaceVariant };
   const empty = texts.filter(({ text }) => !values[text]?.trim());
+
+  const { title } = detail.recipe;
+  useEffect(() => {
+    if (changed) draft.keep({ title, payload: { translation: { texts: values, fromAi, usedAi } } });
+  }, [changed, draft, fromAi, title, usedAi, values]);
 
   const alive = useRef(true);
   useEffect(() => {
@@ -98,7 +115,17 @@ function Translate({ detail, to, share }: Props) {
     if (wanted.length === 0 || busy) return;
     setBusy(true);
     setError(null);
-    const result = await translateWithAi({ texts: wanted, to });
+    const glossary = ingredientGlossary(
+      ingredientLines(detail),
+      foods,
+      detail.recipe.languageOriginal,
+      to,
+    );
+    const result = await translateWithAi({
+      texts: wanted,
+      to,
+      ...(glossary.length > 0 ? { glossary } : {}),
+    });
     if (!alive.current) return;
     setBusy(false);
     if (!result.ok) return setError(result.error);
@@ -119,33 +146,35 @@ function Translate({ detail, to, share }: Props) {
   useEffect(() => {
     start.current = fill;
   });
-  const started = useRef(false);
+  // A draft goes on as it was left; its empty fields can still be filled with the button.
+  const started = useRef(kept !== undefined);
   useEffect(() => {
     if (!ready || blocked !== null || started.current) return;
     started.current = true;
     void start.current();
   }, [ready, blocked]);
 
-  // Leaves in an effect, when the leave guard is off.
-  const done = useCallback(
-    () =>
-      router.dismissTo({
-        pathname: '/recipe/[id]',
-        params: { id, lang: to, ...(share ? { share: '1' } : {}) },
+  /** Saves or deletes the translation, and with it the draft. */
+  const finish = (write: (tx: AppDb) => void) => {
+    mutate((tx) =>
+      tx.transaction((inner) => {
+        draft.removeIn(inner);
+        write(inner);
       }),
-    [id, share, to],
-  );
-  useEffect(() => {
-    if (leaving) done();
-  }, [leaving, done]);
+    );
+    draft.finish();
+    router.dismissTo({
+      pathname: '/recipe/[id]',
+      params: { id, lang: to, ...(share ? { share: '1' } : {}) },
+    });
+  };
 
   const save = () => {
     // Only what belongs to the recipe as it is now; texts of older versions are dropped.
     const now = Object.fromEntries(texts.map(({ text }) => [text, values[text] ?? '']));
-    mutate((tx) =>
+    finish((tx) =>
       saveTranslation(tx, id, to, { texts: now, fromAi: fromAi && (usedAi || !!saved) }),
     );
-    setLeaving(true);
   };
 
   return (
@@ -169,8 +198,11 @@ function Translate({ detail, to, share }: Props) {
         }}
       />
       <FormScroll contentContainerStyle={styles.content}>
+        {draft.start ? <DraftBanner at={draft.start.at} onDiscard={draft.discard} /> : null}
         <Card padded testID="translate-status">
-          <Text variant="bodyMedium">{t('translate.body')}</Text>
+          <Text variant="bodyMedium">
+            {t(saved ? 'translate.editBody' : 'translate.body', { language: tc(`language.${to}`) })}
+          </Text>
           {taken > 0 ? (
             <Text variant="bodyMedium" testID="translate-from-source">
               {t('translate.fromSource', { count: taken })}
@@ -215,6 +247,16 @@ function Translate({ detail, to, share }: Props) {
               testID="translate-import"
             >
               {t('translate.import')}
+            </Button>
+          ) : null}
+          {saved && !busy ? (
+            <Button
+              mode="text"
+              icon="pencil-outline"
+              onPress={() => router.replace({ pathname: '/recipe/[id]/edit', params: { id } })}
+              testID="translate-edit-original"
+            >
+              {t('translate.editOriginal')}
             </Button>
           ) : null}
           {error ? (
@@ -267,22 +309,10 @@ function Translate({ detail, to, share }: Props) {
         onCancel={() => setAsking(false)}
         onConfirm={() => {
           setAsking(false);
-          mutate((tx) => deleteTranslation(tx, id, to));
-          setLeaving(true);
+          finish((tx) => deleteTranslation(tx, id, to));
         }}
         destructive
         confirmTestID="translate-delete-confirm"
-      />
-      <ConfirmDialog
-        visible={leave.asking}
-        title={t('form.discardTitle')}
-        body={t('form.discardBody')}
-        cancelLabel={t('form.keepEditing')}
-        confirmLabel={t('form.discard')}
-        onCancel={leave.keepEditing}
-        onConfirm={leave.discard}
-        destructive
-        confirmTestID="discard-changes"
       />
     </>
   );

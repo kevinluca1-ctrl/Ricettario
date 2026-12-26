@@ -48,6 +48,19 @@ to Phase 2.5; that work is finished, and this page describes the result.
   (`src/db/repositories/derived.ts`), so list filters are plain SQL. They are built again after a seed
   update and a restore.
 
+### Updates never cost a recipe
+
+The rule for every new version, whatever it changes (ADR-0036): the data on the phone is converted by itself at the
+first start, from any earlier version, and nobody needs a backup for it.
+
+- Before a conversion the database file is copied. Afterwards every recipe, ingredient line and step must be there and
+  readable, or the copy comes back (`src/db/upgrade.ts`).
+- Migrations add or convert. They never drop or delete, and an existing one is never edited. Tests refuse both.
+- Conversions of the user's own rows go into `convertOwnRows` (`src/db/seed/convert.ts`), so that a restored backup of
+  an older version is converted too. Each can run twice, leaves the words of the user alone, and is tested with rows as
+  the older version wrote them.
+- A change of the data is tried once as a real update: the published version with recipes in it, then the new one on top.
+
 ### B. Rendering
 
 - The React Compiler does the memoisation; by hand only where it cannot (queries, providers, hooks).

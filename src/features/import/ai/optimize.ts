@@ -29,7 +29,10 @@ export const optimizeRequestSchema = z.object({
     )
     .min(1)
     .max(40),
+  /** Language of what goes into the recipe: the recipe's own. */
   uiLanguage: z.enum(['de', 'en', 'it']).default('en'),
+  /** Language of the reasons, which only the reader sees; the recipe's own when left out. */
+  reasonLanguage: z.enum(['de', 'en', 'it']).optional(),
 });
 export type OptimizeRequest = z.output<typeof optimizeRequestSchema>;
 
@@ -49,8 +52,11 @@ export const optimizedMethodSchema = z.object({
 });
 export type OptimizedMethod = z.output<typeof optimizedMethodSchema>;
 
-export function optimizeSystemPrompt(language: keyof typeof LANGUAGE_NAMES): string {
-  return `You are a careful cooking-method editor. You get a recipe's ingredients and numbered steps. Suggest a better method: a sensible order (prepare things that wait while others cook), clearer temperatures and times, and a short reason for each change. Write in ${LANGUAGE_NAMES[language]}. Reply with one JSON object only:
+export function optimizeSystemPrompt(
+  language: keyof typeof LANGUAGE_NAMES,
+  reasonLanguage: keyof typeof LANGUAGE_NAMES = language,
+): string {
+  return `You are a careful cooking-method editor. You get a recipe's ingredients and numbered steps. Suggest a better method: a sensible order (prepare things that wait while others cook), clearer temperatures and times, and a short reason for each change. Write every step's "text" in ${LANGUAGE_NAMES[language]}, every "reason" and the "summary" in ${LANGUAGE_NAMES[reasonLanguage]}. Reply with one JSON object only:
 {"steps":[{"from": integer|null, "text": string, "temperatureC": number|null, "durationMin": number|null, "reason": string}], "summary": string}
 
 Rules:
@@ -110,7 +116,7 @@ export async function optimizeMethod(
     steps: request.steps.map((step, index) => ({ index, ...step })),
   });
   const result = await askStructured({
-    system: optimizeSystemPrompt(request.uiLanguage),
+    system: optimizeSystemPrompt(request.uiLanguage, request.reasonLanguage),
     user,
     schema: optimizedMethodSchema,
     check: (data) => checkOptimized(request, data),

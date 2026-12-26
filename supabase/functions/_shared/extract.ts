@@ -10,16 +10,16 @@ import { parseDraft, type DraftRecipe, type DraftSource } from './draft.ts';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 
-export const PROMPT_VERSION = 'extract-3';
+export const PROMPT_VERSION = 'extract-5';
 /** Prompt for scans and documents (images, PDF), see `systemPrompt`. */
-export const FILES_PROMPT_VERSION = 'extract-4';
+export const FILES_PROMPT_VERSION = 'extract-6';
 export const MODEL = 'claude-sonnet-5-5';
 /** Longest text sent to the model; recipe pages are far shorter once markup is removed. */
 export const MAX_INPUT_CHARS = 40000;
-export const MAX_OUTPUT_TOKENS = 6000;
+export const MAX_OUTPUT_TOKENS = 8000;
 
 /** Most pages of one recipe (photos), and the size caps of the base64 text sent. */
-export const MAX_FILES = 6;
+export const MAX_FILES = 10;
 export const MAX_FILE_CHARS = 7_000_000;
 export const MAX_TOTAL_FILE_CHARS = 12_000_000;
 
@@ -42,7 +42,7 @@ export type ModelFile = Exclude<ExtractFile, { kind: 'docx' }>;
 export type FilesProblem = 'bad_request' | 'too_many' | 'too_large';
 
 /**
- * Checks the files of a request: photos of one recipe (up to 6 pages), or exactly one PDF,
+ * Checks the files of a request: photos of one recipe (up to 10 pages), or exactly one PDF,
  * or exactly one Word file; each and all together within the size caps.
  */
 export function checkFiles(
@@ -109,6 +109,7 @@ JSON shape (omit nothing; use null where the text does not say):
   "language": "de"|"en"|"it"|"other",   // language the recipe is written in
   "servings": {"value": number|null, "confidence": ...},
   "yieldNote": string|null,              // e.g. "1 loaf", when it is not people
+  "servingSize": string|null,            // how much one serving is, only when the text says so, e.g. "4 cookies"
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "difficulty": "easy"|"medium"|"hard"|null,
   "cuisine": string|null, "course": string|null, "tags": string[],
@@ -125,7 +126,6 @@ JSON shape (omit nothing; use null where the text does not say):
   "notes": string|null,
   "localDishName": string|null,
   "origin": {"placeName": string, "countryCode": "XX"|null, "confidence": ...}|null,
-  "themes": string[],
   "source": {"name": string|null, "author": string|null},
   "uncertainties": [{"id": string, "field": string, "question": string, "options": string[], "suggested": string|null}]
 }
@@ -135,7 +135,7 @@ Rules:
 - Every unclear value gets an entry in "uncertainties". Write its "question" in ${LANGUAGE_NAMES[uiLanguage]}.
 - Keep the recipe's own language in titles, ingredients and steps. Do not translate.
 - Ingredient "name" is the plain food as a dictionary would list it. Adjectives, size, freshness, cut and state go to "preparation", in the recipe's language: "durchwachsener Speck" gives name "Speck" and preparation "durchwachsen"; "streaky bacon" gives name "bacon" and preparation "streaky"; "frische große Eier" gives name "Eier" and preparation "frisch, groß". Keep a variant that is a different product in the name ("Pecorino Romano", "Gemüsezwiebel").
-- "origin" and "themes" are only suggestions; use null and [] when the text does not mention them.
+- "origin" is only a suggestion; use null when the text does not mention it. "tags" are words of the source, feasts and seasons included; [] when it names none.
 - Never convert units or compute nutrition, prices or scaled amounts.${withFiles ? FILES_RULES : ''}`;
 }
 

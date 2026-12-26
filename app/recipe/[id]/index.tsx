@@ -13,6 +13,7 @@ import { dishTextFor } from '@/db/repositories/discover';
 import { getRecipeFamily } from '@/db/repositories/families';
 import { differenceOf, getVariantGroup, makeMainRecipe } from '@/db/repositories/variants';
 import { AlsoKnownAs } from '@/features/recipes/components/AlsoKnownAs';
+import { DraftCards } from '@/features/drafts/components/DraftCards';
 import { DietSummary } from '@/features/diets/DietSummary';
 import { NutritionPanel } from '@/features/nutrition/NutritionPanel';
 import { RecipePhotos } from '@/features/recipes/components/RecipePhotos';
@@ -127,6 +128,14 @@ function RecipeDetail({ id, lang, share }: Params) {
   const inTop = topIds.includes(recipe.id);
   const go = (screen: 'edit' | 'optimize' | 'illustrate' | 'diet' | 'family') =>
     router.push({ pathname: `/recipe/[id]/${screen}`, params: { id: recipe.id } });
+  /** Edits what is on screen: the words of the translation, or the recipe itself. */
+  const edit = () => {
+    if (!view.current) return go('edit');
+    router.push({
+      pathname: '/recipe/[id]/translate',
+      params: { id: recipe.id, to: view.current.language },
+    });
+  };
   const newVariant = () => {
     setVariantFailed(false);
     setVariantOpen(true);
@@ -233,7 +242,7 @@ function RecipeDetail({ id, lang, share }: Params) {
               key: 'edit',
               icon: 'pencil-outline',
               title: t('detail.edit'),
-              onPress: () => go('edit'),
+              onPress: edit,
               testID: 'menu-edit',
             },
             {
@@ -385,6 +394,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             ) : undefined
           }
         />
+        <DraftCards recipeId={recipe.id} style={styles.drafts} />
         <RecipeLanguages recipeId={recipe.id} view={view} />
         <AlsoKnownAs recipe={recipe} family={family} />
 
@@ -394,6 +404,7 @@ function RecipeDetail({ id, lang, share }: Params) {
               <ServingsStepper
                 base={recipe.servingsBase}
                 value={servings}
+                size={shown.recipe.servingSize}
                 onChange={setChosenServings}
               />
               <IngredientList
@@ -449,6 +460,7 @@ function RecipeDetail({ id, lang, share }: Params) {
             inputs={nutritionInputs}
             baseServings={recipe.servingsBase}
             servings={servings}
+            servingSize={shown.recipe.servingSize}
           />
           <DietSummary inputs={nutritionInputs} rules={dietRules} servings={recipe.servingsBase} />
         </Section>
@@ -568,6 +580,7 @@ const styles = StyleSheet.create({
   aboveBar: { bottom: 80 + spacing.md },
   headerActions: { flexDirection: 'row' },
   content: { paddingBottom: spacing.xl },
+  drafts: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   headerButton: { margin: 2 },
   cookButton: { flex: 1 },
   cookContent: { minHeight: 48 },

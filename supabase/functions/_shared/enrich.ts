@@ -1,6 +1,6 @@
 // GENERATED from src/features/import/ai/enrich.ts by scripts/sync-functions.mjs. Do not edit here.
 // Fills in what a recipe source leaves empty (docs/PLAN.md 6.10, TheMealDB plus AI): cuisine,
-// course, tags, themes (including historical and seasonal ones), origin, local name,
+// course, tags (historical and seasonal ones included), origin, local name,
 // difficulty and times. The model sees the title, the source's own labels, the ingredient
 // names and the start of the method, plus the names the app's library already has, so it
 // prefers those. A suggestion only: every value is marked "AI draft" until the user keeps it.
@@ -10,7 +10,7 @@ import { z } from 'zod';
 import type { CallModel } from './extract.ts';
 import { askStructured } from './structured.ts';
 
-export const ENRICH_PROMPT_VERSION = 'enrich-3';
+export const ENRICH_PROMPT_VERSION = 'enrich-4';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 type Language = keyof typeof LANGUAGE_NAMES;
@@ -95,8 +95,7 @@ JSON shape (use null or [] where you do not know; never invent):
   "localDishName": string|null,   // the dish's name in its home language, when it differs from the title
   "cuisine": string|null,
   "course": string|null,         // the kind of meal, e.g. main course, starter, dessert, side dish; always give it when you can tell
-  "tags": string[],              // up to 12: diet, main ingredient, technique, occasion, season
-  "themes": string[],            // up to 6 cultural, historical or seasonal themes, e.g. "Roman cuisine", "cucina povera", "Christmas", "Street food"
+  "tags": string[],              // up to 12: main ingredient, cooking method, occasion, feast such as "Christmas", season, history and tradition such as "cucina povera"
   "difficulty": "easy"|"medium"|"hard"|null,
   "servings": integer|null,
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
@@ -106,9 +105,9 @@ JSON shape (use null or [] where you do not know; never invent):
 }
 
 The app's library already has these names. Use one of them exactly whenever it fits; only when none fits, write a plain, common name:
-${lists('Themes', request.catalog.themes)}${lists('Tags', request.catalog.tags)}${lists('Cuisines', request.catalog.cuisines)}${lists('Courses', request.catalog.courses)}
+${lists('Tags', [...request.catalog.tags, ...request.catalog.themes])}${lists('Cuisines', request.catalog.cuisines)}${lists('Courses', request.catalog.courses)}
 Rules:
-- Only state what is commonly known about the dish. If you are unsure, use null or [] and "low" confidence. Themes and tags must be true of this dish, not just plausible.
+- Only state what is commonly known about the dish. If you are unsure, use null or [] and "low" confidence. Tags must be true of this dish, not just plausible.
 - The database's category is usually a main ingredient or a diet (Pork, Pasta, Vegan), not the course: decide the course from the dish itself.
 - Times and servings are typical for the dish at home, read from the method if it says them.
 - These are suggestions the user will check. Never give nutrition, prices or scaled amounts.`;

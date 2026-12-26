@@ -103,6 +103,7 @@ export const recipeInputSchema = z
     description: optionalText,
     servingsBase: z.number().positive('validation.positive').default(4),
     yieldNote: optionalText,
+    servingSize: optionalText,
     cuisine: optionalText,
     course: optionalText,
     tags: z
@@ -131,10 +132,6 @@ export const recipeInputSchema = z
         }),
       )
       .default([]),
-    themeIds: z
-      .array(z.string().min(1))
-      .default([])
-      .transform((ids) => [...new Set(ids)]),
   })
   .refine((recipe) => recipe.origins.filter((o) => o.role === 'primary').length <= 1, {
     message: 'validation.onePrimaryOrigin',

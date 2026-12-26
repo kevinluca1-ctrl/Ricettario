@@ -1,6 +1,6 @@
 // What the user answered on the questions screen, applied to the mapped draft. Pure.
-// An unanswered question changes nothing: the line stays as written. Origin and themes are not
-// asked: the review form shows them as suggestions (ADR-0015). Everything can still be edited there.
+// An unanswered question changes nothing: the line stays as written. The origin is not
+// asked: the review form shows it as a suggestion (ADR-0015). Everything can still be edited there.
 import { parseQuantity } from '@/features/recipes/format';
 import { recipeInputSchema, type RecipeInput } from '@/features/recipes/schema';
 

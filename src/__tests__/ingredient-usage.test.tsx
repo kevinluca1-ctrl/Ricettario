@@ -6,6 +6,7 @@ import { createRecipe } from '@/db/repositories/recipes';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
+import { noDraft } from '@/features/drafts/testing';
 import { RecipeForm } from '@/features/recipes/components/RecipeForm';
 import { toFormValues } from '@/features/recipes/form';
 import { initI18n } from '@/i18n';
@@ -28,7 +29,11 @@ async function openForm(db: AppDb) {
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PaperProvider theme={lightTheme}>
         <StaticDatabaseProvider db={db}>
-          <RecipeForm initialValues={toFormValues(null, 'en')} onSubmit={jest.fn()} />
+          <RecipeForm
+            draft={noDraft}
+            initialValues={toFormValues(null, 'en')}
+            onSubmit={jest.fn()}
+          />
         </StaticDatabaseProvider>
       </PaperProvider>
     </LanguageProvider>,

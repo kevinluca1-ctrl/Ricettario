@@ -2,13 +2,15 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 
-import { radius, spacing } from '@/theme';
+import { addedColors, radius, spacing } from '@/theme';
 
 type Props = {
   children: ReactNode;
   icon?: string;
   /** Chosen: filled in the accent colour with a check. Not chosen: only an outline. */
   selected?: boolean;
+  /** Part of what is being edited (a tag of the recipe): green, usually with `onClose`. */
+  added?: boolean;
   /** Opens a menu or sheet: shows a small arrow at the end. */
   opensMenu?: boolean;
   /** Smaller, for facts inside a text (time, temperature). */
@@ -28,6 +30,7 @@ export function Chip({
   children,
   icon,
   selected = false,
+  added = false,
   opensMenu = false,
   compact = false,
   disabled = false,
@@ -40,14 +43,21 @@ export function Chip({
 }: Props) {
   const theme = useTheme();
   const pressable = onPress !== undefined;
-  const color = selected ? theme.colors.onPrimaryContainer : theme.colors.onSurface;
-  const iconColor = selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant;
+  const green = addedColors(theme);
+  const filled = selected ? theme.colors.onPrimaryContainer : added ? green.onContainer : null;
+  const color = filled ?? theme.colors.onSurface;
+  const iconColor = filled ?? theme.colors.onSurfaceVariant;
   const look: ViewStyle = selected
     ? { backgroundColor: theme.colors.primaryContainer, borderColor: theme.colors.primaryContainer }
-    : pressable || onClose
-      ? { backgroundColor: 'transparent', borderColor: theme.colors.outlineVariant }
-      : { backgroundColor: theme.colors.surfaceVariant, borderColor: theme.colors.surfaceVariant };
-  const shownIcon = selected && !onClose ? 'check' : icon;
+    : added
+      ? { backgroundColor: green.container, borderColor: green.line }
+      : pressable || onClose
+        ? { backgroundColor: 'transparent', borderColor: theme.colors.outlineVariant }
+        : {
+            backgroundColor: theme.colors.surfaceVariant,
+            borderColor: theme.colors.surfaceVariant,
+          };
+  const shownIcon = (selected && !onClose) || (added && !icon) ? 'check' : icon;
   const box = [styles.chip, compact && styles.compact, look, disabled && styles.disabled, style];
   const content = (
     <>
@@ -88,7 +98,7 @@ export function Chip({
       hitSlop={compact ? { top: 10, bottom: 10 } : { top: 6, bottom: 6 }}
       android_ripple={{ color: theme.colors.outlineVariant, foreground: true }}
       accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ selected: selected || added, disabled }}
       accessibilityLabel={accessibilityLabel}
       style={box}
       testID={testID}

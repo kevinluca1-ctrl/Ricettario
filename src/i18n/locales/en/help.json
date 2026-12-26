@@ -15,11 +15,17 @@
       "b": "Enter a name and let the AI write a draft. You need an invited account for that.",
       "c": "Already have the recipe? Use a link, a photo, a file or say it."
     },
+    "batch": {
+      "title": "Several recipes at once",
+      "a": "Photograph the pages of one recipe. “Next recipe” starts the next one.",
+      "b": "The AI reads one after the other. You can do something else meanwhile.",
+      "c": "Look through each recipe and save it. The next one follows right away."
+    },
     "form": {
       "title": "Filling in a recipe",
       "a": "Title, ingredients and steps are enough. Everything else is optional.",
       "b": "Tap an ingredient or a step to change or delete it.",
-      "c": "The recipe is only in the app once you tap \"Save\" at the top right."
+      "c": "Everything is kept as a draft until you tap \"Save\" at the top right."
     },
     "recipe": {
       "title": "A recipe",

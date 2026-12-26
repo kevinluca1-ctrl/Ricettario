@@ -14,7 +14,13 @@ import {
   type PreviewPictures,
 } from '../preview';
 import { pdfTokens, type PdfFont, type PdfStyle } from '../recipeHtml';
-import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from '../recipeText';
+import {
+  macroLine,
+  servingsFact,
+  stepExtras,
+  type ExportLabels,
+  type RecipeExport,
+} from '../recipeText';
 
 const FONT: Record<PdfFont, string | undefined> = {
   serif: Platform.select({ android: 'serif', default: 'Georgia' }),
@@ -124,7 +130,7 @@ function Paper({ kind, recipe, labels, style, pictures }: ExportContent) {
   );
 
   const facts = [
-    labels.servings(recipe.servings),
+    servingsFact(recipe, labels),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
     labels.spice,

@@ -80,7 +80,7 @@ describe('edit screen with "Fill in details with AI"', () => {
 
   it('fills only the empty fields as marked suggestions and saves nothing by itself', async () => {
     const db = await open('1');
-    await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('suggestion-legend')).toBeTruthy());
     expect(mockEnrich).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Carbonara',
@@ -94,6 +94,33 @@ describe('edit screen with "Fill in details with AI"', () => {
     // The cook time was already there: not suggested, not changed.
     expect(screen.queryByTestId('suggested-cookMin')).toBeNull();
     expect(getRecipe(db, mockParams.id)?.recipe.cuisine).toBeNull();
+  });
+
+  // Asked for: no box to confirm on top; a green frame that goes with the first change.
+  it('takes what the AI filled in as part of the recipe, with a frame until it is changed', async () => {
+    await open('1');
+    await waitFor(() => expect(screen.getByTestId('suggested-prepMin')).toBeTruthy());
+    expect(screen.queryByTestId('suggestions-keep-all')).toBeNull();
+    expect(screen.queryByTestId('suggested-area-basics')).toBeNull();
+    const field = screen.getByTestId('field-prepMin');
+    await act(async () => fireEvent.changeText(field, '12'));
+    expect(screen.queryByTestId('suggested-prepMin')).toBeNull();
+    expect(screen.getByTestId('suggested-cuisine')).toBeTruthy();
+    // The same field, not a new one: the keyboard stays open.
+    expect(screen.getByTestId('field-prepMin')).toBe(field);
+  });
+
+  it('takes back with one tap what the AI filled in, but not what was changed since', async () => {
+    const db = await open('1');
+    await waitFor(() => expect(screen.getByTestId('suggestions-undo')).toBeTruthy());
+    await act(async () => fireEvent.changeText(screen.getByTestId('field-prepMin'), '12'));
+    await act(async () => fireEvent.press(screen.getByTestId('suggestions-undo')));
+    expect(screen.queryByTestId('suggested-cuisine')).toBeNull();
+    expect(screen.queryByTestId('suggestion-legend')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByTestId('save-recipe')));
+    await waitFor(() => expect(getRecipe(db, mockParams.id)?.recipe.prepMin).toBe(12));
+    expect(getRecipe(db, mockParams.id)?.recipe.cuisine).toBeNull();
+    expect(getRecipe(db, mockParams.id)?.recipe.cookMin).toBe(40);
   });
 
   it('writes Good to know with AI and saves it with the recipe', async () => {
@@ -125,14 +152,14 @@ describe('edit screen with "Fill in details with AI"', () => {
     await open('1');
     await waitFor(() => expect(screen.getByTestId('fill-error')).toBeTruthy());
     await act(async () => fireEvent.press(screen.getByTestId('fill-gaps')));
-    await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('suggestion-legend')).toBeTruthy());
     expect(mockEnrich).toHaveBeenCalledTimes(2);
   });
 
   it('asks nothing for a plain edit and nothing without an account', async () => {
     await open(undefined);
     expect(mockEnrich).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('suggestion-bar')).toBeNull();
+    expect(screen.queryByTestId('suggestion-legend')).toBeNull();
   });
 
   it('says the user must sign in, without calling the AI', async () => {

@@ -63,13 +63,6 @@ export function confirmField<V>(fields: FieldStates<V>, key: keyof V): FieldStat
   return { ...fields, [key]: { value: field.value } };
 }
 
-/** "Accept all suggestions". */
-export function confirmAll<V>(fields: FieldStates<V>): FieldStates<V> {
-  let next = fields;
-  for (const key of Object.keys(fields) as (keyof V)[]) next = confirmField(next, key);
-  return next;
-}
-
 /**
  * Removes every unconfirmed suggestion, back to `empty` values; confirmed and typed
  * fields stay. Used for "remove suggestions" and before suggesting for a new title.

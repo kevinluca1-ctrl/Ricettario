@@ -39,6 +39,15 @@ describe('swaps at home', () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ['vegetable_oil', 'sunflower_oil'],
+    ['chili_pepper', 'jalapeno'],
+    ['minced_meat', 'pork_minced'],
+    ['pasta', 'farfalle'],
+  ])('a recipe that asks for %s is content with %s', (general, kind) => {
+    expect(INGREDIENT_PARENTS.get(kind)).toBe(general);
+  });
+
   it('knows every food it names', () => {
     const ids = new Set(INGREDIENT_SEED.map((item) => item.id));
     const named = [...SWAP_GROUPS.flat(), ...[...INGREDIENT_PARENTS].flat()];

@@ -5,7 +5,11 @@ import {
   numberToInput,
   parseOptionalNumber,
   parseQuantity,
+  quantityChars,
+  quantityToInput,
   splitMinutes,
+  tidyQuantity,
+  withFraction,
 } from '../format';
 
 describe('parseQuantity', () => {
@@ -28,6 +32,52 @@ describe('parseQuantity', () => {
 
   it.each(['abc', '1/0', '1 1/0', '1,2,3', '1..5', '2 eggs', '1 000'])('rejects %j', (text) => {
     expect(parseQuantity(text)).toEqual({ ok: false });
+  });
+});
+
+describe('typing an amount', () => {
+  it.each([
+    ['1/2', '½'],
+    ['0.5', '½'],
+    ['0,5', '½'],
+    ['½', '½'],
+    ['1/4', '¼'],
+    ['0,25', '¼'],
+    ['3/4', '¾'],
+    ['0.75', '¾'],
+    ['1 1/2', '1½'],
+    ['2,5', '2½'],
+    ['200', '200'],
+    ['1,3', '1,3'],
+    ['', ''],
+    ['1/', '1/'],
+  ])('%j is written as %j', (typed, shown) => {
+    expect(tidyQuantity(typed, null, 'de')).toBe(shown);
+  });
+
+  it('means the same number however it was written', () => {
+    for (const text of ['1/2', '0.5', '0,5', '½']) {
+      expect(parseQuantity(text)).toEqual({ ok: true, value: 0.5 });
+    }
+  });
+
+  it('takes no letters', () => {
+    expect(quantityChars('2 eggs')).toBe('2 ');
+    expect(quantityChars('1½')).toBe('1½');
+    expect(quantityChars('1⁄2')).toBe('1/2');
+    expect(quantityChars('abc')).toBe('');
+  });
+
+  it.each([
+    ['', '½', '½'],
+    ['1', '½', '1½'],
+    ['1¼', '½', '1½'],
+    ['0,5', '¼', '¼'],
+    // A second tap takes it away again.
+    ['1½', '½', '1'],
+    ['½', '½', ''],
+  ])('%j and a tap on %s gives %j', (typed, tapped, text) => {
+    expect(withFraction(typed, tapped)).toBe(text);
   });
 });
 
@@ -57,6 +107,9 @@ describe('formatNumber', () => {
       }
     }
     expect(numberToInput(null, 'de')).toBe('');
+    for (const value of [0.25, 0.5, 0.75, 1 / 3, 1.5, 1.3, 200]) {
+      expect(parseQuantity(quantityToInput(value, null, 'de'))).toEqual({ ok: true, value });
+    }
   });
 });
 
@@ -91,6 +144,17 @@ describe('ingredientLineParts', () => {
 
   it('hides the piece unit', () => {
     expect(ingredientLineParts({ ...base, quantity: 2, unit: 'pc' }, options).amount).toBe('2');
+  });
+
+  it('writes one egg and two eggs, with the words behind the comma', () => {
+    const eggs = { ...base, rawText: 'uova', quantity: 1, preparation: 'grandi, sbattute' };
+    expect(ingredientLineParts(eggs, { ...options, written: 'it' })).toEqual({
+      amount: '1',
+      name: 'uovo',
+      notes: ['grande, sbattuto'],
+    });
+    expect(ingredientLineParts({ ...base, quantity: 0.5 }, options).name).toBe('tomato');
+    expect(ingredientLineParts({ ...base, quantity: 3 }, options).name).toBe('tomatoes');
   });
 
   it('moves "to taste" to the notes', () => {
@@ -135,8 +199,16 @@ describe('formatAmount', () => {
     [0.25, 'cup', '¼'],
     [1 / 3, 'oz', '⅓'],
     [2, 'tsp', '2'],
-    [0.5, 'g', '0.5'],
-    [1.5, 'pc', '1.5'],
+    // Halves and quarters are always written as such, whatever the unit.
+    [0.5, 'kg', '½'],
+    [1.5, 'pc', '1½'],
+    [0.25, null, '¼'],
+    [2.75, null, '2¾'],
+    [1 / 3, null, '⅓'],
+    [0.33, 'l', '0.33'],
+    [1.2, 'kg', '1.2'],
+    [0.3, null, '0.3'],
+    [2.005, 'g', '2.01'],
   ])('%p %s -> %p', (value, unit, text) => {
     expect(formatAmount(value, unit, 'en')).toBe(text);
   });

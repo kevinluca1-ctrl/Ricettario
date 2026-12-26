@@ -6,6 +6,7 @@ import { PaperProvider } from 'react-native-paper';
 import ImportRecipeScreen from '../../app/recipe/import';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { countRecipes, createRecipe, getRecipe, listRecipes } from '@/db/repositories/recipes';
+import { listDrafts } from '@/db/repositories/drafts';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
@@ -23,7 +24,6 @@ const mockLoadStepPhotos = jest.fn();
 const mockPush = jest.fn();
 let mockEmail: string | null = null;
 const mockReadWithAi = jest.fn();
-let mockGuardEnabled = false;
 let mockParams: Record<string, string> = {};
 
 jest.mock('@/features/recipes/components/ReorderSheet', () => ({ ReorderSheet: () => null }));
@@ -48,9 +48,6 @@ jest.mock('expo-router', () => ({
       options.headerRight?.() ?? null,
   },
   useNavigation: () => ({ dispatch: jest.fn() }),
-  usePreventRemove: (enabled: boolean) => {
-    mockGuardEnabled = enabled;
-  },
 }));
 
 function page(name: string): string {
@@ -99,7 +96,6 @@ describe('website import screen', () => {
     mockPush.mockClear();
     mockReadWithAi.mockReset();
     mockEmail = null;
-    mockGuardEnabled = false;
     mockParams = {};
   });
   afterEach(() => {
@@ -114,8 +110,6 @@ describe('website import screen', () => {
     await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
     expect(screen.getByTestId('field-title').props.value).toBe('Spaghetti alla Carbonara');
     expect(countRecipes(db).originals).toBe(0);
-    // Nothing was typed, but leaving would lose the import, so the guard is on.
-    expect(mockGuardEnabled).toBe(true);
 
     await press('save-recipe');
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
@@ -130,6 +124,37 @@ describe('website import screen', () => {
       'pecorino_romano',
       'black_pepper',
     ]);
+  });
+
+  it('comes back with the corrections after the app was closed, and is saved once', async () => {
+    serve(page('giallozafferano-carbonara.html'));
+    await open(db);
+    await paste('https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html');
+    await waitFor(() => expect(screen.getByTestId('import-source')).toBeTruthy());
+    await act(async () =>
+      fireEvent.changeText(screen.getByTestId('field-title'), 'Carbonara della mamma'),
+    );
+    await act(async () => screen.unmount());
+    const [draft] = listDrafts(db);
+    expect(draft).toMatchObject({ kind: 'import', title: 'Carbonara della mamma' });
+
+    // Without the internet: the page is not read again.
+    global.fetch = jest.fn(() => Promise.reject(new Error('offline')));
+    mockParams = { draft: draft?.id ?? '' };
+    await open(db);
+    expect(screen.getByTestId('field-title').props.value).toBe('Carbonara della mamma');
+    expect(screen.getByTestId('import-source')).toBeTruthy();
+    expect(screen.getByTestId('draft-banner')).toBeTruthy();
+    await press('save-recipe');
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    expect(listDrafts(db)).toEqual([]);
+    expect(countRecipes(db).originals).toBe(1);
+    const detail = getRecipe(db, listRecipes(db, {})[0]?.id ?? '');
+    expect(detail?.recipe).toMatchObject({
+      title: 'Carbonara della mamma',
+      languageOriginal: 'it',
+    });
+    expect(detail?.ingredients).toHaveLength(5);
   });
 
   // Asked for on the phone: a variant could only be typed by hand, never imported.

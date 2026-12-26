@@ -21,8 +21,8 @@ export type CollectionRule = {
   minMinutes?: number;
   /** Fits every one of these diets for certain. */
   dietIds?: readonly string[];
-  /** A dish or recipe with this theme always belongs. */
-  themeId?: string;
+  /** A dish or recipe with this tag always belongs. */
+  tagId?: string;
   /** Picked by hand: exactly these recipes, whatever else the rule says. */
   recipeIds?: readonly string[];
   /** Months it is made for; empty for all year. */
@@ -116,7 +116,7 @@ export const COLLECTIONS: readonly CollectionRule[] = [
     group: 'season',
     icon: 'pine-tree',
     names: { de: 'Advent und Weihnachten', en: 'Advent and Christmas', it: 'Avvento e Natale' },
-    themeId: 'christmas',
+    tagId: 'tag.christmas',
     months: [11, 12],
   },
   {
@@ -124,7 +124,7 @@ export const COLLECTIONS: readonly CollectionRule[] = [
     group: 'season',
     icon: 'party-popper',
     names: { de: 'Silvester und Neujahr', en: 'New Year', it: 'Capodanno' },
-    themeId: 'new_year',
+    tagId: 'tag.new_year',
     months: [12, 1],
   },
   {
@@ -132,7 +132,7 @@ export const COLLECTIONS: readonly CollectionRule[] = [
     group: 'season',
     icon: 'drama-masks',
     names: { de: 'Karneval', en: 'Carnival', it: 'Carnevale' },
-    themeId: 'carnival',
+    tagId: 'tag.carnival',
     months: [1, 2, 3],
   },
   {
@@ -140,7 +140,7 @@ export const COLLECTIONS: readonly CollectionRule[] = [
     group: 'season',
     icon: 'egg-easter',
     names: { de: 'Ostern', en: 'Easter', it: 'Pasqua' },
-    themeId: 'easter',
+    tagId: 'tag.easter',
     months: [3, 4],
   },
   {
@@ -303,7 +303,7 @@ export type Matchable = {
   cuisine: string | null;
   course: string | null;
   ingredientIds: readonly string[];
-  themeIds: readonly string[];
+  tagIds: readonly string[];
   minutes: number | null;
   /** Diets it fits for certain. */
   dietIds: readonly string[];
@@ -311,9 +311,9 @@ export type Matchable = {
 
 export function inCollection(rule: CollectionRule, item: Matchable, recipeId?: string): boolean {
   if (rule.recipeIds) return recipeId !== undefined && rule.recipeIds.includes(recipeId);
-  if (rule.themeId && item.themeIds.includes(rule.themeId)) return true;
+  if (rule.tagId && item.tagIds.includes(rule.tagId)) return true;
   const { cuisines, courses, ingredientIds, maxMinutes, minMinutes, dietIds } = rule;
-  // A rule that is only a theme has nothing else to match on.
+  // A rule that is only a tag has nothing else to match on.
   if (!cuisines && !courses && !ingredientIds && !maxMinutes && !minMinutes && !dietIds) {
     return false;
   }

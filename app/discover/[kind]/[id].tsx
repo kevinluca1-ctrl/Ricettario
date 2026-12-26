@@ -115,9 +115,10 @@ export default function DiscoverListScreen() {
         <View style={styles.padded}>
           <LearnCard subject="place" refId={id} name={title} context={placePath(id)} />
         </View>
-      ) : collection?.themeId ? (
+      ) : collection?.tagId ? (
         <View style={styles.padded}>
-          <LearnCard subject="theme" refId={collection.themeId} name={title} />
+          {/* Saved texts are kept under the name without its kind. */}
+          <LearnCard subject="theme" refId={collection.tagId.replace(/^tag\./, '')} name={title} />
         </View>
       ) : null}
       {kind === 'food' ? (

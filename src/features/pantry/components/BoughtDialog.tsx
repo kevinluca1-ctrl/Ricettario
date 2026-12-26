@@ -10,7 +10,12 @@ import { StableTextInput } from '@/components/StableTextInput';
 import type { ShoppingRow } from '@/db/repositories/pantry';
 import type { StoreRow } from '@/db/repositories/prices';
 import { unitPriceOf } from '@/features/prices/prices';
-import { formatAmount, numberToInput, parseQuantity } from '@/features/recipes/format';
+import {
+  formatAmount,
+  numberToInput,
+  parseQuantity,
+  quantityToInput,
+} from '@/features/recipes/format';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
 
@@ -67,7 +72,7 @@ function Content({
   const { language, unitLabel } = useRecipeFormat();
   const startQuantity = item.boughtQuantity ?? item.quantity;
   const startUnit = item.boughtUnit ?? item.unit;
-  const [quantity, setQuantity] = useState(numberToInput(startQuantity, language));
+  const [quantity, setQuantity] = useState(quantityToInput(startQuantity, item.unit, language));
   const [unit, setUnit] = useState<string | null>(startUnit);
   const [price, setPrice] = useState(
     item.priceCents === null ? '' : numberToInput(item.priceCents / 100, language),

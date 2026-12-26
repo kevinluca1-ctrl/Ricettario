@@ -1116,6 +1116,25 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 18.3 Delete the account in the app, accounts by invitation, legal notice and contact (ADR-0034)
 - [x] 18.4 The app asks before diet and allergies go to the AI (ADR-0035)
 
+### Phase 19: Easier editing (asked for and built 2026-12-26, phone checks 147 to 188 open)
+
+- [x] 19.1 Issues 10, 11 and 12: write into a recipe in its own language, edit the translation on screen, reasons of
+      the optimizer in the language of the app
+- [x] 19.2 An update converts the data by itself, with a copy first (ADR-0036)
+- [x] 19.3 No cut letters in ingredients; one egg, two eggs; amounts as ½ ¼ ¾, no letters in the amount
+- [x] 19.4 Unfinished work is kept as a draft (ADR-0037)
+- [x] 19.5 Green frames instead of the confirmation box, green tags (ADR-0038)
+- [x] 19.6 "Flour" means plain flour, also in saved recipes (ADR-0039); up to 10 pages at once
+- [x] 19.7 "AI unlimited" and a violet ring for accounts without limits
+- [x] 19.8 One library of tags in eight groups, themes included; saved recipes are converted (ADR-0040)
+- [x] 19.9 Feedback from inside the app, spoken or typed, read once before it is public (ADR-0042)
+- [x] 19.10 Up to 10 recipes in one go: collect, let them be read, check one by one (ADR-0041)
+- [x] 19.11 286 more dishes, 447 more ingredients, most with nutrition values (ADR-0043)
+- [x] 19.12 How much one serving is, in the user's own words
+- [x] 19.13 The recipes as large photos or as a list
+- [x] 19.14 What is new: once after an update with pictures, and in the settings (ADR-0044)
+- [x] 19.15 The repository protected against misuse (SECURITY.md, docs/STATUS.md)
+
 ## 10. What you need to know (and what you can ignore)
 
 ### Need to know
@@ -1151,7 +1170,7 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 | D6 | App name and branding | Phase 10 | Working title |
 | D7 | Which countries get a detailed place hierarchy at launch? | Phase 1 | Germany + Italy in depth, other countries at country/region level |
 | D8 | How deep should educational content go (short card vs. long article)? | Phase 9 | Short cards (max ~120 words) with optional "read more" sources |
-| D9 | Primary nutrition database | Phase 2 | **Decided 2026-11-30: European sources.** Primary: German BLS 4.0 (Max Rubner-Institut, Dec 2025, 7,140 foods, CC BY 4.0, attribution required). Gaps: French CIQUAL (ANSES, Etalab open licence). Italian CREA only after its license is confirmed. Switch to EFSA's open EU food composition database (EU FCDB) once published. WHO/FAO publish standards (INFOODS), not a general database. Open Food Facts stays for barcodes (Phase 5). The mapping table records source and version per ingredient |
+| D9 | Primary nutrition database | Phase 2 | **Decided 2026-11-30: European sources.** Primary: German BLS 4.0 (Max Rubner-Institut, Dec 2025, 7,140 foods, CC BY 4.0, attribution required). Gaps: French CIQUAL (ANSES, Etalab open licence). Italian CREA only after its license is confirmed. Switch to EFSA's open EU food composition database (EU FCDB) once published. WHO/FAO publish standards (INFOODS), not a general database. Since 2026-12-26 FoodData Central SR Legacy (USDA, public domain) covers ingredients no European table has (ADR-0043). Open Food Facts stays for barcodes (Phase 5). The mapping table records source and version per ingredient |
 | D10 | Default thresholds for keto, low carb, low sugar, high protein (per portion) | Phase 2 | Sensible defaults shipped, editable in settings |
 | D11 | Which macros are always visible on the card vs. in the details? | Phase 2 | Card: kcal, protein, carbs, fat. Details: sugar, fiber, saturated fat, salt |
 | D12 | Online suggestions (Wikidata, Wikimedia Commons): on by default, or opt-in? Only the typed dish name is sent | Phase 3b | **Decided 2026-12-07:** on, with a one-time notice and a switch in settings |

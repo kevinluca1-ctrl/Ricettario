@@ -2,13 +2,19 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, useTheme } from 'react-native-paper';
 
 import { photoCrop } from '@/db/repositories/photos';
-import type { VariantGroupMember } from '@/db/repositories/variants';
+import type { PhotoRow } from '@/db/repositories/recipes';
+
 import { CroppedImage } from '@/features/photos/CroppedImage';
 import { resolvePhotoUri } from '@/lib/photoFiles';
 import { radius } from '@/theme';
 
-/** Small square cover of the original or a variant, with a plain sign when it has no photo. */
-export function VariantThumb({ cover }: { cover: VariantGroupMember['cover'] }) {
+type Cover = Pick<
+  PhotoRow,
+  'uriLocal' | 'thumbUri' | 'width' | 'height' | 'cropX' | 'cropY' | 'cropW' | 'cropH'
+>;
+
+/** Small square cover of a recipe, with a plain sign when it has no photo. */
+export function VariantThumb({ cover }: { cover: Cover | null }) {
   const theme = useTheme();
   if (!cover) {
     return (

@@ -1,4 +1,4 @@
-import { fromFormValues, toFormValues, unsavedPhotoFiles, type RecipeFormValues } from '../form';
+import { fromFormValues, toFormValues, type RecipeFormValues } from '../form';
 import { recipeInputSchema, type RecipeInput } from '../schema';
 
 const recipe: RecipeInput = recipeInputSchema.parse({
@@ -32,7 +32,6 @@ const recipe: RecipeInput = recipeInputSchema.parse({
     { text: 'Bake.', temperatureC: 180, durationSec: 2700 },
   ],
   origins: [{ placeId: 'it-emr' }],
-  themeIds: ['sunday'],
 });
 
 function valid(values: RecipeFormValues): RecipeInput {
@@ -74,7 +73,7 @@ describe('recipe form conversion', () => {
   it('shows step times in minutes and parses decimal commas', () => {
     const values = toFormValues(recipe, 'de');
     expect(values.steps[0]?.minutes).toBe('90');
-    expect(values.ingredients[3]).toMatchObject({ quantity: '0,5' });
+    expect(values.ingredients[3]).toMatchObject({ quantity: '½' });
     const steps = values.steps.map((step, i) => (i === 0 ? { ...step, minutes: '1,5' } : step));
     expect(valid({ ...values, steps }).steps[0]?.durationSec).toBe(90);
   });
@@ -103,22 +102,5 @@ describe('recipe form conversion', () => {
       ok: false,
       errors: { prepMin: 'validation.invalidNumber', cookMin: 'validation.wholeNumber' },
     });
-  });
-});
-
-describe('unsaved step photo files', () => {
-  const saved = valid(toFormValues(recipe, 'en'));
-
-  it('deletes everything stored when nothing was saved', () => {
-    expect(unsavedPhotoFiles(['photos/a.jpg', 'photos/a.jpg', 'photos/b.jpg'], null)).toEqual([
-      'photos/a.jpg',
-      'photos/b.jpg',
-    ]);
-  });
-
-  it('keeps files the saved recipe uses', () => {
-    expect(unsavedPhotoFiles(['photos/new.jpg', 'photos/dropped.jpg'], saved)).toEqual([
-      'photos/dropped.jpg',
-    ]);
   });
 });

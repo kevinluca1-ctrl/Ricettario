@@ -18,6 +18,17 @@ function Harness() {
   );
 }
 
+/** Like the shopping list: "Add" takes the text and empties the field. */
+function ClearingHarness() {
+  const [text, setText] = useState('');
+  return (
+    <PaperProvider theme={lightTheme}>
+      <StableTextInput testID="clearing" label="Item" value={text} onChangeText={setText} />
+      <Button onPress={() => setText('')}>add</Button>
+    </PaperProvider>
+  );
+}
+
 /** Like a slow form: the parent catches up with typed text one tick late. */
 function LaggingHarness() {
   const [text, setText] = useState('Ri');
@@ -51,6 +62,17 @@ describe('StableTextInput', () => {
     expect(screen.getByTestId('field')).toBe(field);
   });
 
+  // "Add" empties the field, but it kept the text: empty is also what it had started with.
+  it('is empty again when the parent empties it', async () => {
+    await render(<ClearingHarness />);
+    for (const text of ['Milk', 'Bread']) {
+      await act(async () => fireEvent.changeText(screen.getByTestId('clearing'), text));
+      expect(screen.getByTestId('clearing').props.value).toBe(text);
+      await act(async () => fireEvent.press(screen.getByText('add')));
+      expect(screen.getByTestId('clearing').props.value).toBe('');
+    }
+  });
+
   it('never shows an older text when the parent lags behind typing', async () => {
     jest.useFakeTimers();
     await render(<LaggingHarness />);
@@ -64,6 +86,22 @@ describe('StableTextInput', () => {
     });
     expect(screen.getByTestId('lagging').props.value).toBe('Risot');
     expect(screen.getByTestId('lagging')).toBe(field);
+    jest.useRealTimers();
+  });
+
+  it('stays right when the same text was typed twice and the parent lags behind', async () => {
+    jest.useFakeTimers();
+    await render(<LaggingHarness />);
+    const typed = ['R', 'Ri', 'R', 'Re', 'R'];
+    for (const text of typed) {
+      await act(async () => fireEvent.changeText(screen.getByTestId('lagging'), text));
+    }
+    for (let i = 0; i < typed.length; i++) {
+      await act(async () => {
+        jest.advanceTimersToNextTimer();
+      });
+      expect(screen.getByTestId('lagging').props.value).toBe('R');
+    }
     jest.useRealTimers();
   });
 

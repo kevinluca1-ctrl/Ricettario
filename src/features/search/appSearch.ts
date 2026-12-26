@@ -1,5 +1,5 @@
 // What the search bar finds besides recipes: settings, actions and library entries
-// (ingredients, places, themes). Each result says where it leads; the screen carries it out.
+// (ingredients, places, tags). Each result says where it leads; the screen carries it out.
 // Pure. The words people may type are in all three languages, whatever the UI language is.
 import { settingsHref, type SettingsHref } from '@/features/settings/sections';
 
@@ -34,7 +34,7 @@ export type AppTarget =
   | { type: 'nutritionFilter' }
   | { type: 'ingredient'; name: string }
   | { type: 'place'; id: string }
-  | { type: 'theme'; id: string };
+  | { type: 'tag'; id: string };
 
 export type AppEntryDef = {
   id: string;
@@ -623,7 +623,7 @@ export const APP_ENTRIES: readonly AppEntryDef[] = [
 
 export type AppResult = {
   id: string;
-  kind: 'setting' | 'action' | 'ingredient' | 'place' | 'theme';
+  kind: 'setting' | 'action' | 'ingredient' | 'place' | 'tag';
   label: string;
   icon: string;
   target: AppTarget;
@@ -651,21 +651,21 @@ export function searchApp(query: string, labelOf: (id: string) => string): AppRe
 
 export type LibraryItem = {
   id: string;
-  kind: 'ingredient' | 'place' | 'theme';
+  kind: 'ingredient' | 'place' | 'tag';
   /** Name in the UI language. */
   label: string;
   /** Every name it may be typed as, in all languages. */
   names: readonly string[];
 };
 
-const LIBRARY_LIMITS = { ingredient: 4, place: 3, theme: 3 } as const;
+const LIBRARY_LIMITS = { ingredient: 4, place: 3, tag: 3 } as const;
 const LIBRARY_ICONS = {
   ingredient: 'food-apple-outline',
   place: 'map-marker-outline',
-  theme: 'calendar-star',
+  tag: 'tag-outline',
 } as const;
 
-/** Ingredients, places and themes for what was typed: a few of each kind, best first. */
+/** Ingredients, places and tags for what was typed: a few of each kind, best first. */
 export function searchLibrary(query: string, items: readonly LibraryItem[]): AppResult[] {
   const words = wordsOf(query);
   if (words.length === 0 || query.trim().length < 2) return [];
@@ -677,7 +677,7 @@ export function searchLibrary(query: string, items: readonly LibraryItem[]): App
     .filter((entry) => entry.score > 0)
     // Shorter names first when scores tie: "Egg" before "Egg noodles".
     .sort((a, b) => b.score - a.score || a.item.label.length - b.item.label.length);
-  const taken = { ingredient: 0, place: 0, theme: 0 };
+  const taken = { ingredient: 0, place: 0, tag: 0 };
   const results: AppResult[] = [];
   for (const { item, score } of scored) {
     if (taken[item.kind] >= LIBRARY_LIMITS[item.kind]) continue;
@@ -687,7 +687,7 @@ export function searchLibrary(query: string, items: readonly LibraryItem[]): App
         ? { type: 'ingredient', name: item.label }
         : item.kind === 'place'
           ? { type: 'place', id: item.id }
-          : { type: 'theme', id: item.id };
+          : { type: 'tag', id: item.id };
     results.push({
       id: `${item.kind}:${item.id}`,
       kind: item.kind,

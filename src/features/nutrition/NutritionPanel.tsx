@@ -4,6 +4,7 @@ import { Icon, Surface, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import type { Nutrients } from '@/db/schema/types';
+import { ServingSize } from '@/features/recipes/components/ServingSize';
 import { formatNumber } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { radius, spacing } from '@/theme';
@@ -12,7 +13,12 @@ import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { computeNutrition, type NutritionInput } from './computeNutrition';
 import { wwSmartPoints } from './wwPoints';
 
-type Props = { inputs: NutritionInput[]; baseServings: number; servings: number };
+type Props = {
+  inputs: NutritionInput[];
+  baseServings: number;
+  servings: number;
+  servingSize?: string | null;
+};
 
 /** Card values (decision D11) and the ones one tap deeper. */
 const MAIN = ['kcal', 'proteinG', 'carbsG', 'fatG'] as const;
@@ -25,7 +31,7 @@ function rounded(key: Key, value: number): number {
   return value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
 }
 
-export function NutritionPanel({ inputs, baseServings, servings }: Props) {
+export function NutritionPanel({ inputs, baseServings, servings, servingSize }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
   const { language } = useLanguage();
@@ -65,6 +71,7 @@ export function NutritionPanel({ inputs, baseServings, servings }: Props) {
           { value: 'recipe', label: t('nutrition.wholeRecipe') },
         ]}
       />
+      {scope === 'portion' ? <ServingSize size={servingSize} /> : null}
       <Surface
         mode="flat"
         elevation={0}

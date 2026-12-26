@@ -20,6 +20,7 @@ import {
 } from '@/db/repositories/translations';
 import { createVariant } from '@/db/repositories/variants';
 import { dishTextFor, saveLearnCard } from '@/db/repositories/discover';
+import { recipeIngredients } from '@/db/schema/tables';
 import { runSeed } from '@/db/seed';
 import { moveToTrash } from '@/db/repositories/trash';
 import { createTestDb } from '@/db/testing/testDb';
@@ -27,7 +28,14 @@ import type { AppDb } from '@/db/types';
 import { ownFoodName } from '@/features/ingredients/ownFoods';
 
 import { nameBatches } from '../nameBatches';
-import { knownTexts, missingTexts, recipeTexts, translateDetail } from '../recipeTexts';
+import {
+  ingredientGlossary,
+  ingredientLines,
+  knownTexts,
+  missingTexts,
+  recipeTexts,
+  translateDetail,
+} from '../recipeTexts';
 import { availableLanguages } from '../useRecipeView';
 
 let db: AppDb;
@@ -150,6 +158,35 @@ describe('a recipe in other languages', () => {
     const detail = getRecipe(db, id)!;
     expect(knownTexts(detail, foods, 'it')).toEqual({ tomato: 'pomodoro' });
     expect(knownTexts(detail, foods, 'de')).toEqual({ tomato: 'Tomate' });
+  });
+
+  // GitHub issue 12: "zucchero a velo" became "sugar dusting" in English.
+  it('knows a name nobody linked, and tells the AI the names inside longer lines', () => {
+    const id = createRecipe(
+      db,
+      {
+        title: 'Canestrelli',
+        ingredients: [
+          { rawText: 'zucchero a velo' },
+          { rawText: 'zucchero a velo per spolverare' },
+          { rawText: 'burro freddo', ingredientId: 'butter' },
+          { rawText: 'polvere di stelle' },
+        ],
+      },
+      { languageOriginal: 'it' },
+    );
+    // A line written by an older app version: no link to a food.
+    db.update(recipeIngredients).set({ ingredientId: null }).run();
+    const foods = new Map(listIngredients(db).map((food) => [food.id, food]));
+    const detail = getRecipe(db, id)!;
+    expect(knownTexts(detail, foods, 'en')).toEqual({ 'zucchero a velo': 'powdered sugar' });
+    const lines = ingredientLines(detail);
+    expect(ingredientGlossary(lines, foods, 'it', 'en')).toEqual([
+      { from: 'zucchero a velo', to: 'powdered sugar' },
+      { from: 'burro', to: 'butter' },
+    ]);
+    // Nobody knows which language it is written in: no guessing.
+    expect(ingredientGlossary(lines, foods, null, 'en')).toEqual([]);
   });
 });
 

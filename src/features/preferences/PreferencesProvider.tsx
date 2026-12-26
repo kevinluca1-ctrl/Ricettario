@@ -24,6 +24,8 @@ export type Preferences = {
   showWwPoints: boolean;
   /** Which name of a recipe is shown large: in the language of the app, or the local one. */
   titleFirst: TitleFirst;
+  /** The recipes on the first page: large photos, or a list. */
+  recipeView: 'photos' | 'list';
   /** Mark the ingredients in the steps, with their icon. */
   ingredientPills: boolean;
   /** How amounts are shown. Recipes are always stored in metric. */
@@ -70,6 +72,7 @@ export type Preferences = {
 const DEFAULTS: Preferences = {
   showWwPoints: false,
   titleFirst: 'translated',
+  recipeView: 'photos',
   ingredientPills: true,
   unitSystem: 'metric',
   onlineSuggestions: true,
@@ -103,6 +106,7 @@ const PreferencesContext = createContext<ContextValue | null>(null);
 const STORAGE: Record<keyof Preferences, string> = {
   showWwPoints: SETTING_KEYS.showWwPoints,
   titleFirst: SETTING_KEYS.titleFirst,
+  recipeView: SETTING_KEYS.recipeView,
   ingredientPills: SETTING_KEYS.ingredientPills,
   unitSystem: SETTING_KEYS.unitSystem,
   onlineSuggestions: SETTING_KEYS.onlineSuggestions,
@@ -169,36 +173,40 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       readSetting(STORAGE.seasonCountry),
       readSetting(STORAGE.avoidAllergens),
       readSetting(STORAGE.aiDietConsent),
+      readSetting(STORAGE.recipeView),
       Promise.all(LIST_KEYS.map((key) => readSetting(STORAGE[key]))),
       ...BOOLEAN_KEYS.map((key) => readSetting(STORAGE[key])),
-    ]).then(([first, units, region, household, shop, season, avoid, consent, lists, ...flags]) => {
-      if (!active) return;
-      const stored: Partial<Preferences> = {};
-      BOOLEAN_KEYS.forEach((key, index) => {
-        const value = flags[index];
-        if (value !== null && value !== undefined) stored[key] = value === 'true';
-      });
-      const order = TITLE_FIRST.find((option) => option === first);
-      if (order) stored.titleFirst = order;
-      const known = LOOKUP_REGIONS.find((r) => r === region);
-      if (known) stored.scanRegion = known;
-      if (household === 'ask' || household === 'on' || household === 'off') {
-        stored.householdItems = household;
-      }
-      if (consent === 'yes' || consent === 'no') stored.aiDietConsent = consent;
-      if (season && isSeasonCountry(season)) stored.seasonCountry = season;
-      LIST_KEYS.forEach((key, index) => {
-        const value = lists[index];
-        if (value !== null && value !== undefined) stored[key] = value ? value.split(',') : [];
-      });
-      if (avoid !== null) {
-        const listed = avoid.split(',');
-        stored.avoidAllergens = ALLERGENS.filter((allergen) => listed.includes(allergen));
-      }
-      if (shop) stored.shoppingStoreId = shop;
-      if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
-      setPrefs((p) => ({ ...p, ...stored }));
-    });
+    ]).then(
+      ([first, units, region, household, shop, season, avoid, consent, view, lists, ...flags]) => {
+        if (!active) return;
+        const stored: Partial<Preferences> = {};
+        BOOLEAN_KEYS.forEach((key, index) => {
+          const value = flags[index];
+          if (value !== null && value !== undefined) stored[key] = value === 'true';
+        });
+        const order = TITLE_FIRST.find((option) => option === first);
+        if (order) stored.titleFirst = order;
+        const known = LOOKUP_REGIONS.find((r) => r === region);
+        if (known) stored.scanRegion = known;
+        if (household === 'ask' || household === 'on' || household === 'off') {
+          stored.householdItems = household;
+        }
+        if (view === 'list') stored.recipeView = view;
+        if (consent === 'yes' || consent === 'no') stored.aiDietConsent = consent;
+        if (season && isSeasonCountry(season)) stored.seasonCountry = season;
+        LIST_KEYS.forEach((key, index) => {
+          const value = lists[index];
+          if (value !== null && value !== undefined) stored[key] = value ? value.split(',') : [];
+        });
+        if (avoid !== null) {
+          const listed = avoid.split(',');
+          stored.avoidAllergens = ALLERGENS.filter((allergen) => listed.includes(allergen));
+        }
+        if (shop) stored.shoppingStoreId = shop;
+        if (units === 'imperial' || units === 'metric') stored.unitSystem = units;
+        setPrefs((p) => ({ ...p, ...stored }));
+      },
+    );
     return () => {
       active = false;
     };

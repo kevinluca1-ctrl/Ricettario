@@ -7,7 +7,7 @@ import type {
 } from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
-import { numberToInput, parseOptionalNumber, parseQuantity } from './format';
+import { numberToInput, parseOptionalNumber, parseQuantity, quantityToInput } from './format';
 import {
   recipeInputSchema,
   type RecipeInput,
@@ -56,6 +56,7 @@ export type RecipeFormValues = {
   description: string;
   servings: string;
   yieldNote: string;
+  servingSize: string;
   cuisine: string;
   course: string;
   tags: string[];
@@ -73,7 +74,6 @@ export type RecipeFormValues = {
   ingredients: IngredientFormRow[];
   steps: StepFormRow[];
   origins: RecipeInput['origins'];
-  themeIds: string[];
   appliances: RecipeAppliance[];
 };
 
@@ -81,6 +81,11 @@ export type RecipeFormValues = {
 export type RecipeFormField =
   Exclude<keyof RecipeFormValues, 'ingredients' | 'steps'> | 'ingredients' | 'steps';
 export type RecipeFormErrors = Partial<Record<RecipeFormField, string>>;
+
+/** The list with `row` in its place, or at the end when it is new (`at` is null). */
+export function withRow<T>(rows: readonly T[], at: number | null, row: T): T[] {
+  return at === null ? [...rows, row] : rows.map((current, i) => (i === at ? row : current));
+}
 
 export function emptyIngredient(): IngredientFormItem {
   return {
@@ -110,6 +115,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       description: '',
       servings: '4',
       yieldNote: '',
+      servingSize: '',
       cuisine: '',
       course: '',
       tags: [],
@@ -126,7 +132,6 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       ingredients: [],
       steps: [],
       origins: [],
-      themeIds: [],
       appliances: [],
     };
   }
@@ -144,7 +149,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       kind: 'ingredient',
       ingredientId: item.ingredientId,
       rawText: item.rawText,
-      quantity: num(item.quantity),
+      quantity: quantityToInput(item.quantity, item.unit, language),
       unit: item.unit,
       preparation: item.preparation ?? '',
       optional: item.optional,
@@ -159,6 +164,7 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
     description: input.description ?? '',
     servings: num(input.servingsBase),
     yieldNote: input.yieldNote ?? '',
+    servingSize: input.servingSize ?? '',
     cuisine: input.cuisine ?? '',
     course: input.course ?? '',
     tags: input.tags,
@@ -184,7 +190,6 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       photos: step.photos,
     })),
     origins: input.origins,
-    themeIds: input.themeIds,
     appliances: input.appliances,
   };
 }
@@ -252,6 +257,7 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     // An empty servings field is an error, not "use the default".
     servingsBase: servings ?? Number.NaN,
     yieldNote: values.yieldNote,
+    servingSize: values.servingSize,
     cuisine: values.cuisine,
     course: values.course,
     tags: values.tags,
@@ -268,7 +274,6 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     ingredients,
     steps,
     origins: values.origins,
-    themeIds: values.themeIds,
     appliances: values.appliances,
   };
 
@@ -289,16 +294,4 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
   }
   if (Object.keys(errors).length > 0 || !result.success) return { ok: false, errors };
   return { ok: true, input: result.data };
-}
-
-/**
- * Photo files stored while the form was open that the saved recipe does not use
- * (all of them when nothing was saved). They are deleted when the form closes.
- */
-export function unsavedPhotoFiles(
-  stored: readonly string[],
-  saved: Pick<RecipeInput, 'steps'> | null,
-): string[] {
-  const used = new Set(saved?.steps.flatMap((step) => step.photos.map((photo) => photo.path)));
-  return [...new Set(stored)].filter((path) => !used.has(path));
 }

@@ -1,7 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 
 import { ensureHomes } from '../repositories/homes';
-import { migrateRecipeTermsToIds } from '../repositories/terms';
 import {
   appMeta,
   dietDefinitions,
@@ -14,6 +13,7 @@ import {
   themes,
 } from '../schema/tables';
 import type { AppDb } from '../types';
+import { convertOwnRows } from './convert';
 import { DIET_SEED } from './diets';
 import { DISH_SEED } from './dishes';
 import { INGREDIENT_SEED } from './ingredients';
@@ -27,7 +27,7 @@ import { THEME_SEED } from './themes';
  * Bump when seed data changes. Seeded rows are upserted, so updates reach
  * existing installs; rows the user created are never touched.
  */
-export const SEED_VERSION = 16;
+export const SEED_VERSION = 17;
 const SEED_VERSION_KEY = 'seed_version';
 const CHUNK = 50;
 
@@ -93,7 +93,7 @@ export function runSeed(db: AppDb): boolean {
         },
       })
       .run();
-    // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020). Values the user changed stay.
+    // Nutrition per 100 g (BLS 4.0 / CIQUAL 2020 / USDA). Values the user changed stay.
     for (const chunk of chunks(NUTRITION_SEED, CHUNK)) {
       tx.insert(ingredientNutrition)
         .values(chunk)
@@ -175,8 +175,7 @@ export function runSeed(db: AppDb): boolean {
         })
         .run();
     }
-    // Version 2 introduced the term library: convert older free-text values.
-    migrateRecipeTermsToIds(tx);
+    convertOwnRows(tx);
     tx.insert(appMeta)
       .values({ key: SEED_VERSION_KEY, value: String(SEED_VERSION) })
       .onConflictDoUpdate({ target: appMeta.key, set: { value: String(SEED_VERSION) } })

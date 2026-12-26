@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Dialog, HelperText, Portal } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,8 @@ type Props = {
   title: string;
   onDismiss: () => void;
   onSave: (step: StepFormRow) => void;
+  /** The row as it stands while the window is open, so the draft of the form has it too. */
+  onTyping?: (step: StepFormRow) => void;
   onRemove?: () => void;
   /** Photo files stored while editing; deleted by the form if never saved. */
   onPhotosStored: (paths: string[]) => void;
@@ -37,6 +39,7 @@ function StepDialogContent({
   title,
   onDismiss,
   onSave,
+  onTyping,
   onRemove,
   onPhotosStored,
 }: Props & { step: StepFormRow | null }) {
@@ -45,6 +48,10 @@ function StepDialogContent({
   const [draft, setDraft] = useState(start);
   const [image, setImage] = useState<AiImageState>('none');
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (draft !== start) onTyping?.(draft);
+  }, [draft, start, onTyping]);
 
   useGuideFact('dialog', 'step');
   useGuideFact('dialogText', draft.text);

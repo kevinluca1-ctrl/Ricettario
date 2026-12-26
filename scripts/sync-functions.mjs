@@ -32,6 +32,7 @@ const FILES = [
   'src/features/import/ai/dictateStock.ts',
   'src/features/import/ai/dictateRecipe.ts',
   'src/features/import/ai/modes.ts',
+  'src/features/import/ai/feedback.ts',
 ];
 const target = join(root, 'supabase/functions/_shared');
 

@@ -16,6 +16,7 @@ import { buildSteps, isChange, type OriginalStep } from '@/features/optimize/app
 import type { RecipeInput } from '@/features/recipes/schema';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
 import { useReplaceRecipe } from '@/features/recipes/useReplaceRecipe';
+import { writtenLanguage } from '@/features/recipes/writtenLanguage';
 import { spacing } from '@/theme';
 import { Card, ConfirmDialog, ListRow, SwitchRow } from '@/ui';
 
@@ -68,7 +69,9 @@ export default function OptimizeScreen() {
         temperatureC: step.temperatureC,
         durationMin: step.durationSec === null ? null : Math.round(step.durationSec / 60),
       })),
-      uiLanguage: language,
+      // The steps join the recipe, so they are written in its language.
+      uiLanguage: writtenLanguage(detail.recipe, language),
+      reasonLanguage: language,
     });
     setBusy(false);
     if (!result.ok) {

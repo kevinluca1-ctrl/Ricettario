@@ -5,9 +5,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, Menu } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { StableTextInput } from '@/components/StableTextInput';
 import type { StepId } from '@/features/guide/chapters';
 import { GuideTarget } from '@/features/guide/GuideTarget';
+import { QuantityInput } from '@/features/recipes/components/QuantityInput';
 import { UNIT_GROUPS } from '@/features/recipes/units';
 import { useRecipeFormat } from '@/features/recipes/useRecipeFormat';
 import { spacing } from '@/theme';
@@ -53,10 +53,10 @@ export function AmountFields({
   return (
     <View style={styles.row}>
       <GuideTarget at={guide ?? []} shape="pill" style={styles.quantity}>
-        <StableTextInput
+        <QuantityInput
           label={label}
           value={quantity}
-          keyboardType="decimal-pad"
+          unit={unit}
           error={error}
           testID={`${testID}-quantity`}
           onChangeText={onQuantity}

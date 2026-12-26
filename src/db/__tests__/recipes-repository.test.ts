@@ -56,11 +56,7 @@ describe('recipes repository', () => {
   });
 
   it('creates and reads back a full recipe in order', () => {
-    const id = createRecipe(
-      db,
-      { ...carbonara, origins: [{ placeId: 'it.lazio' }], themeIds: ['cucina_povera'] },
-      { now },
-    );
+    const id = createRecipe(db, { ...carbonara, origins: [{ placeId: 'it.lazio' }] }, { now });
     const detail = getRecipe(db, id);
     expect(detail).not.toBeNull();
     expect(detail?.recipe).toMatchObject({
@@ -85,7 +81,6 @@ describe('recipes repository', () => {
     expect(detail?.origins).toEqual([
       expect.objectContaining({ placeId: 'it.lazio', role: 'primary', confirmed: true }),
     ]);
-    expect(detail?.themeIds).toEqual(['cucina_povera']);
   });
 
   it('round-trips through toRecipeInput', () => {
@@ -126,7 +121,6 @@ describe('recipes repository', () => {
         title: 'Carbonara',
         ingredients: [{ rawText: 'Spaghetti', quantity: 500, unit: 'g' }],
         steps: [{ text: 'Cook.' }],
-        themeIds: ['christmas'],
       },
       { now },
     );
@@ -139,7 +133,6 @@ describe('recipes repository', () => {
     });
     expect(detail?.ingredients).toHaveLength(1);
     expect(detail?.steps).toHaveLength(1);
-    expect(detail?.themeIds).toEqual(['christmas']);
     expect(db.select().from(recipeIngredients).all()).toHaveLength(1);
   });
 
@@ -214,11 +207,7 @@ describe('recipes repository', () => {
     let stollenId: string;
 
     beforeEach(() => {
-      carbonaraId = createRecipe(
-        db,
-        { ...carbonara, origins: [{ placeId: 'it.lazio' }], themeIds: ['cucina_povera'] },
-        { now },
-      );
+      carbonaraId = createRecipe(db, { ...carbonara, origins: [{ placeId: 'it.lazio' }] }, { now });
       culurgionesId = createRecipe(
         db,
         {
@@ -226,10 +215,9 @@ describe('recipes repository', () => {
           dishLocalName: 'Culurgionis',
           cuisine: 'Sardinian',
           course: 'Primo',
-          tags: ['handmade'],
+          tags: ['handmade', 'tag.christmas'],
           ingredients: [{ rawText: 'Pecorino sardo' }, { rawText: 'Potatoes 50% mashed' }],
           origins: [{ placeId: 'it.sardegna.gallura' }],
-          themeIds: ['christmas', 'cucina_povera'],
         },
         { now },
       );
@@ -239,8 +227,7 @@ describe('recipes repository', () => {
           title: 'Stollen',
           cuisine: 'German',
           course: 'Dessert',
-          tags: ['baking'],
-          themeIds: ['christmas'],
+          tags: ['baking', 'tag.christmas'],
         },
         { now },
       );
@@ -281,9 +268,9 @@ describe('recipes repository', () => {
       expect(ids({ placeId: 'it.lazio' })).toEqual([carbonaraId]);
     });
 
-    it('filters by theme and combines with place', () => {
-      expect(ids({ themeId: 'christmas' })).toEqual([culurgionesId, stollenId]);
-      expect(ids({ themeId: 'christmas', placeId: 'it.sardegna' })).toEqual([culurgionesId]);
+    it('filters by tag and combines with place', () => {
+      expect(ids({ tag: 'tag.christmas' })).toEqual([culurgionesId, stollenId]);
+      expect(ids({ tag: 'tag.christmas', placeId: 'it.sardegna' })).toEqual([culurgionesId]);
     });
 
     it('shows the cover photo', () => {
@@ -302,18 +289,17 @@ describe('recipes repository', () => {
 
     it('collects facets', () => {
       expect(listRecipeFacets(db)).toEqual({
-        tags: ['baking', 'classic', 'handmade', 'quick'],
+        tags: ['baking', 'classic', 'handmade', 'quick', 'tag.christmas'],
         cuisines: ['German', 'Italian', 'Sardinian'],
         courses: ['Dessert', 'Primo'],
         spiceLevels: [],
-        themeIds: expect.arrayContaining(['christmas', 'cucina_povera']),
       });
     });
 
     it('picks a random recipe within the filter', () => {
       expect(pickRandomRecipeId(db, {}, () => 0)).toBeTruthy();
       const picks = new Set(
-        [0, 0.5, 0.99].map((r) => pickRandomRecipeId(db, { themeId: 'christmas' }, () => r)),
+        [0, 0.5, 0.99].map((r) => pickRandomRecipeId(db, { tag: 'tag.christmas' }, () => r)),
       );
       expect([...picks].sort()).toEqual([culurgionesId, stollenId].sort());
       expect(pickRandomRecipeId(db, { cuisine: 'Japanese' })).toBeNull();

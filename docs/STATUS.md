@@ -4,7 +4,7 @@ Read this first in a new session, together with CLAUDE.md, docs/PLAN.md and docs
 it at the end of every working session. What changed when is in the git history; why it is the way it
 is, in `docs/adr/`. This page only says where things stand and what is easy to get wrong.
 
-Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
+Last updated: 2026-12-27 (1.0.1 is being prepared as the first public release)
 
 ## Where we are
 
@@ -19,16 +19,29 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
   Still open: the rest of checks 133 to 137.
 - GitHub's machines differ a lot in speed. A test may take 20 seconds (`testTimeout` in `package.json`), because
   one ran past the usual 5 on a slow machine although nothing was wrong. The release build runs the same tests.
-- **Version 1.0.0 is built and waits as a draft release on GitHub, not published** (2026-12-23, internal version
-  3, from `55d5123`). It installed over the development build on the owner's phone and kept everything (check
-  119). The tag `v1.0.0` was set too early once and moved before anything was built. **It stays unpublished**:
-  1.0.1 is to be the first public version.
-- **1.0.1 is written, not built**: people delete their account in the app, accounts are by invitation, and the app
+- **Version 1.0.0 is published on GitHub since 2026-12-25** (built 2026-12-23, internal version 3, from
+  `55d5123`). It installed over the development build on the owner's phone and kept everything (check
+  119). The tag `v1.0.0` was set too early once and moved before anything was built. It was meant as a trial;
+  1.0.1 is to be the first version for everybody.
+- **1.0.1 is released from the tag `v1.0.1`** (started 2026-12-27; the releases page says whether it is out): people delete their account in the app, accounts are by invitation, and the app
   links to a page with the legal notice and contact (ADR-0034, merged). The app asks before diet and allergies go to
   the AI (ADR-0035, branch `feature/ai-diet-consent`).
 - For 1.0.1 the SQL file `20261224000000_delete_own_account.sql` has run and sign-ups are off (both looked up on the
   server on 2026-12-25). `delete_own_account()` exists with the right permissions, but **has never been called**: its
   first real use is check 142.
+- **Phase 19 (easier editing)**, branch `feature/easier-editing`, on top of `feature/ai-diet-consent`: all of it is
+  built and tested on a computer, not on a phone (checks 147 to 188). The function is deployed with it (version 24,
+  2026-12-27) and also serves 1.0.0; no SQL was needed. Feedback needs the secret `GITHUB_ISSUES_TOKEN`
+  (docs/SUPABASE.md); without it the app says that it is not set up yet and keeps the words.
+- Issues 10, 11 and 12 are solved on that branch and close by themselves when it reaches `main`.
+- The update from the published state (`main`) to this branch was tried in a browser: the recipe stayed, and its
+  "Mehl" became plain flour. On a phone it is check 150.
+- **The repository is protected** (2026-12-27, all looked up afterwards): GitHub looks for leaked keys and stops a push
+  that has one, warns of weak packages, takes private reports (SECURITY.md), runs nothing from a stranger's pull request
+  before the owner agrees, allows only GitHub's own actions, and locks published releases. `main` cannot be deleted
+  or overwritten and changes only by pull request (the owner's rule "Protect main"). Not switched on, because they have a drawback: a green CI as a condition for merging, and limits on who may write issues or open pull requests.
+- GitHub names ten weak packages (cross-spawn, glob, minimatch, parse5, esbuild). They belong to the tools that build
+  and test; none is in the finished app (looked up in the source map). Update them with the Expo packages below.
 - Phase 15 (suggestions from the app) is planned but not approved. Phase 13 (groups and a feed) must
   not be started. Cloud sync is not built (ADR-0007 stays proposed).
 - The owner's Android phone runs the release 1.0.0. It does not load from Metro. To try changes there again, make a
@@ -38,12 +51,12 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
 
 ## What is open
 
-1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 146). With 1.0.0 on the
+1. **The phone checks still open** are listed at the top of docs/AUDIT.md (between 89 and 188). With 1.0.0 on the
    phone these passed: updating over the old app, backup, restore, offline, large text, dark mode, the back
    gesture, the first guide. **Not yet tried there: the automatic backup (122) and installing a new version from
    inside the app (124).**
-2. Before 1.0.1 can be built, the owner has the page with the legal notice checked and puts it online (it is filled
-   in), and its address goes into `.env` (`EXPO_PUBLIC_LEGAL_URL`). Still to decide: a licence for the repository.
+2. The page with the legal notice is online and its address stands in `.env` (`EXPO_PUBLIC_LEGAL_URL`). Its file is
+   outside this repository; a change is uploaded again by hand. Still to decide: a licence for the repository.
    **"Sign out" does nothing without a connection** (`signOut` in `src/features/account/account.ts`): the library
    keeps the sign-in if it cannot reach the server, unlike the comment there says. Older than 1.0.1, not fixed.
 3. 14 Expo packages are a few patches behind (`npx expo install --check`). Left alone right before the
@@ -68,7 +81,10 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
 | Step photos of websites | `src/features/import/stepImages.ts`                                             | ADR-0026             |
 | Titles, marks in steps  | `src/features/titles/`, `src/features/recipes/mentions.ts`                      | ADR-0023, 0024       |
 | Translations            | `src/features/translation/`, `src/db/repositories/translations.ts`              | ADR-0016, 0028       |
-| Suggestions in the form | `src/features/suggestions/`                                                     | ADR-0005, 0009       |
+| Suggestions in the form | `src/features/suggestions/`                                                     | ADR-0005, 0009, 0038 |
+| Drafts                  | `src/features/drafts/`, `src/db/repositories/drafts.ts`                         | ADR-0037             |
+| Updating the data       | `src/db/upgrade.ts`, `src/db/seed/convert.ts`                                   | ADR-0036             |
+| What is new             | `src/features/news/`, `app/news/`, `src/features/welcome/Pager.tsx`             | ADR-0044             |
 | Search                  | `src/features/search/`                                                          |                      |
 | Pantry, homes, barcodes | `src/features/pantry/`, `src/features/barcode/`, `src/db/repositories/homes.ts` | ADR-0008, 0012, 0019 |
 | Receipts, prices, shops | `src/features/receipt/`, `src/features/prices/`                                 | ADR-0013             |
@@ -94,6 +110,7 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
 - `user_override` of a diet has no screen yet, and a restore would drop it.
 - A backup carries the recipes with photos, stock, shops, prices, profile, recycle bin and a few personal
   settings (ADR-0021, ADR-0022), not the settings that belong to the phone.
+- Anything that converts rows of the user belongs into `convertOwnRows`, never into a deleting migration (ADR-0036).
 - Written text is tidied by the column types in `tables.ts` when it is saved (ADR-0027).
 
 **Screens**
@@ -108,9 +125,12 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
   `maxFontSizeMultiplier={PAIRED_LABEL}`.
 - The browser returns at most 1 MB per query, the phone has no such limit. Around 700 recipes the web
   version starts to fail; that is not a bug of the app.
-- Text fields are `StableTextInput`. Android keyboards rewrite what is typed, so test typing on the phone.
+- Text fields are `StableTextInput`. Android keyboards rewrite what is typed, so test typing on the phone. The field
+  takes a text from outside only if it is no late echo of its own; echoes come in the order of typing.
 - The windows for a step, an ingredient and a group keep the edits when closed by a tap beside them. The
   other windows of the app do not.
+- `RecipeForm` needs a `draft`: whoever shows the form says where unfinished work is kept (`useFormDraft`). A new field
+  of the recipe also goes into `FIELDS` in `draftPayload.ts`, or it is missing after a restart.
 - The web version is only for design checks. It has no keyboard functions, no camera and no share target.
 - **The web preview talks to the real Supabase project.** Expo reads the address from `.env` itself, whatever is
   passed at the start, so a test sign-in there creates a real account. To try signing in, copy the project to a
@@ -129,7 +149,7 @@ Last updated: 2026-12-25 (1.0.1 is being prepared as the first public release)
 
 **Library data**
 
-- 460 ingredients, 423 dishes, 270 places, 40 themes; `SEED_VERSION` 16. Dish times and key foods were
+- 907 ingredients, 709 dishes, 334 places, 102 tags; `SEED_VERSION` 17. Dish times and key foods were
   written from general knowledge and checked by tests for form only. Corrections are welcome.
 - The nutrition values of most cheeses are those of a close relative (`close` or `proxy` in
   `mapping.csv`), because the source files are not in the repository.

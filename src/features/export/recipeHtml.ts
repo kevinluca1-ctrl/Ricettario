@@ -1,7 +1,13 @@
 // A recipe as a printable page (PDF through the system print service). Pure: it returns an
 // HTML string with all styles inline, three themes, and a colour and font the user may
 // change. Text is escaped; the cover photo comes in as a data URI.
-import { macroLine, stepExtras, type ExportLabels, type RecipeExport } from './recipeText';
+import {
+  macroLine,
+  servingsFact,
+  stepExtras,
+  type ExportLabels,
+  type RecipeExport,
+} from './recipeText';
 
 export const PDF_THEMES = ['classic', 'modern', 'rustic'] as const;
 export type PdfTheme = (typeof PDF_THEMES)[number];
@@ -126,7 +132,7 @@ export function recipeToHtml(
   const e = escapeHtml;
 
   const facts = [
-    labels.servings(recipe.servings),
+    servingsFact(recipe, labels),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
     labels.spice,

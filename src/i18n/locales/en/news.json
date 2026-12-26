@@ -1,0 +1,61 @@
+{
+  "title": "What is new",
+  "entry": "What was added lately",
+  "pictures": "See it with pictures",
+  "skip": "Skip",
+  "progress": "{{step}} of {{count}}",
+  "cover": {
+    "title": "New in version {{version}}",
+    "body": "All your recipes are still here. Take a quick look at what has been added.",
+    "show": "Show me what is new",
+    "again": "You can find it again later: Settings, What is new."
+  },
+  "picture": {
+    "dish": "Coconut macaroons",
+    "goOn": "Go on here",
+    "cookies": "4 cookies",
+    "idea": "The text could be larger."
+  },
+  "items": {
+    "batch": {
+      "title": "Ten recipes in one go",
+      "body": "Photograph several recipes one after the other, or paste links. The app reads them all, and you check one at a time.",
+      "where": "Recipes, then the plus, then “Several recipes at once”"
+    },
+    "green": {
+      "title": "Green means: filled in for you",
+      "body": "What has a green frame is already part of the recipe. There is nothing to confirm. Just change what does not fit.",
+      "where": "Whenever the app fills in a recipe for you"
+    },
+    "draft": {
+      "title": "Nothing gets lost",
+      "body": "What you type is kept by itself. If the phone rings, you go on later in the same place.",
+      "where": "What you began is at the top of your recipes"
+    },
+    "tags": {
+      "title": "Tags in good order",
+      "body": "Themes and tags are now one library in eight groups, from one-pot to Christmas. What belongs to the recipe is green.",
+      "where": "Edit a recipe, then Tags"
+    },
+    "serving": {
+      "title": "This is one serving",
+      "body": "Write down how much one serving is, such as four cookies. It also shows with the nutrition values.",
+      "where": "Edit a recipe, right below the servings"
+    },
+    "list": {
+      "title": "Your recipes as a list",
+      "body": "Large photos, or a list with more recipes at a glance. The app remembers what you like.",
+      "where": "Recipes, then “As a list” above the photos"
+    },
+    "world": {
+      "title": "More from around the world",
+      "body": "More than 700 dishes with the place they come from, and more than 900 ingredients, most with nutrition values.",
+      "where": "Discover, in the bar at the bottom"
+    },
+    "feedback": {
+      "title": "Say what could be better",
+      "body": "Speak or type what you notice. You read it once more before it is sent.",
+      "where": "Settings, then Feedback"
+    }
+  }
+}

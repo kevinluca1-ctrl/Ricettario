@@ -1,4 +1,4 @@
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
+import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { NavigationContext } from 'expo-router/react-navigation';
 import {
   createContext,
@@ -10,17 +10,21 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { ErrorScreen } from '@/components/ErrorScreen';
+import { spacing } from '@/theme';
 import { trackerFor, type ChangeTracker } from './changes';
-import { openAppDatabase } from './client';
+import { openAppDatabase, safetyCopy } from './client';
 import migrations from './migrations/migrations';
 import { ensureRecipeFacts } from './repositories/derived';
 import { linkKnownFoods } from './repositories/pantry';
 import { foodResolver } from './repositories/spellings';
 import { runSeed } from './seed';
 import type { AppDb } from './types';
+import { needsUpgrade, upgradeDatabase, UpgradeError } from './upgrade';
 
 type DatabaseContextValue = {
   db: AppDb;
@@ -29,18 +33,65 @@ type DatabaseContextValue = {
 
 const DatabaseContext = createContext<DatabaseContextValue | null>(null);
 
+type State = { status: 'working' } | { status: 'ready' } | { status: 'failed'; error: Error };
+
+/**
+ * Opens the database and brings it to the version this app needs, without the user doing
+ * anything (upgrade.ts). Nothing else of the app runs before that is done.
+ */
 export function DatabaseProvider({ children }: { children: ReactNode }) {
   const db = useMemo(() => openAppDatabase(), []);
-  const migration = useMigrations(db, migrations);
-
-  // Seeding is idempotent and synchronous, so it can run as soon as migrations succeed.
-  const seed = useMemo(() => (migration.success ? trySeed(db) : null), [db, migration.success]);
+  const [converting] = useState(() => isConverting(db));
+  const [state, setState] = useState<State>({ status: 'working' });
+  const [attempt, setAttempt] = useState(0);
   const value = useMemo(() => contextFor(db), [db]);
 
-  const error = migration.error ?? seed?.error;
-  if (error) return <DatabaseError error={error} />;
-  if (!seed) return null;
+  useEffect(() => {
+    let current = true;
+    const update = async () => {
+      // One frame for the message: the work itself keeps the screen busy.
+      if (converting) await new Promise((resolve) => setTimeout(resolve, 50));
+      if (!current) return;
+      try {
+        await upgradeDatabase(db, {
+          migrate: () => migrate(db, migrations),
+          seed: () => seedDatabase(db),
+          copy: safetyCopy(db),
+        });
+        if (current) setState({ status: 'ready' });
+      } catch (error) {
+        const failure = error instanceof Error ? error : new Error(String(error));
+        if (current) setState({ status: 'failed', error: failure });
+      }
+    };
+    void update();
+    return () => {
+      current = false;
+    };
+  }, [attempt, converting, db]);
+
+  if (state.status === 'failed') {
+    return (
+      <DatabaseError
+        error={state.error}
+        onRetry={() => {
+          setState({ status: 'working' });
+          setAttempt((count) => count + 1);
+        }}
+      />
+    );
+  }
+  if (state.status === 'working') return converting ? <Converting /> : null;
   return <DatabaseContext.Provider value={value}>{children}</DatabaseContext.Provider>;
+}
+
+function isConverting(db: AppDb): boolean {
+  try {
+    return needsUpgrade(db);
+  } catch {
+    // The update reports what is wrong.
+    return false;
+  }
 }
 
 /** Provides an already prepared database, e.g. an in-memory one in tests. */
@@ -55,27 +106,42 @@ function contextFor(db: AppDb): DatabaseContextValue {
   return { db, tracker };
 }
 
-function trySeed(db: AppDb): { error: Error | null } {
-  try {
-    if (runSeed(db)) linkKnownFoods(db, foodResolver(db));
-    // Backfill, and rebuild after new seed data or engine changes.
-    ensureRecipeFacts(db);
-    return { error: null };
-  } catch (error) {
-    return { error: error instanceof Error ? error : new Error(String(error)) };
-  }
+function seedDatabase(db: AppDb): void {
+  if (runSeed(db)) linkKnownFoods(db, foodResolver(db));
+  // Backfill, and rebuild after new seed data or engine changes.
+  ensureRecipeFacts(db);
 }
 
-function DatabaseError({ error }: { error: Error }) {
+/** Shown once after an app update, while the recipes are converted. */
+function Converting() {
   const { t } = useTranslation();
   return (
+    <View style={styles.converting} testID="database-converting">
+      <ActivityIndicator />
+      <Text variant="bodyLarge" style={styles.convertingText}>
+        {t('database.converting')}
+      </Text>
+    </View>
+  );
+}
+
+function DatabaseError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const updating = error instanceof UpgradeError;
+  return (
     <ErrorScreen
-      title={t('database.errorTitle')}
-      body={t('database.errorBody')}
+      title={t(updating ? 'database.updateTitle' : 'database.errorTitle')}
+      body={t(updating ? 'database.updateBody' : 'database.errorBody')}
       message={error.message}
+      onRetry={onRetry}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  converting: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  convertingText: { textAlign: 'center', paddingHorizontal: spacing.xl },
+});
 
 function useDatabaseContext(): DatabaseContextValue {
   const context = useContext(DatabaseContext);

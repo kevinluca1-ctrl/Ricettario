@@ -91,6 +91,11 @@ delete it at the provider and make a new one.
   (ADR-0010). The token needs the Workers AI permission.
 - `THEMEALDB_KEY`: the supporter key. Without it the function uses the free test key, which is for development
   only.
+- `GITHUB_ISSUES_TOKEN`: for the feedback of family and friends (ADR-0042). Without it the app says that feedback
+  is not set up. On GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new
+  token. Repository access: "Only select repositories" with this one. Permissions, Repositories: "Issues", "Read and
+  write"; nothing else. It ends on the date chosen there. Then make a new one and replace the secret; feedback waits
+  on the phones until then.
 - `AI_PROVIDER_<MODE>` (optional, for example `AI_PROVIDER_ENRICH=anthropic`): moves one mode to the other
   provider without a code change. There is no automatic paid fallback: when the free allowance is gone, the
   app says so.
@@ -128,6 +133,8 @@ One deploy covers every mode. It is needed again after changes in `supabase/func
 | `variant`        | ingredient lines, the chosen diet's rule                                                              | which lines to replace or remove (the app recalculates the result)                                                                                                                |
 | `illustrate`     | dish title and one step's text                                                                        | one image (base64) without any writing, or 422 `writing` after three attempts; a draft the app labels as an AI image. About 100 to 185 Neurons each (estimated), at most 40 a day |
 | `family`         | title, local name, cuisine, ingredient names, names of the user's families                            | dish family, local names, places, origin status and claims                                                                                                                        |
+| `feedback`       | what somebody of the family said, name of the page, app language                                      | kind, title and text in English and in that language, without names, and an open issue that says the same; only plan `family`; cost 3                                             |
+| `feedback_send`  | exactly what the person confirmed, with an id made by the phone                                       | the number of the issue it became or was added to; about 20 a day per person; cost 1                                                                                              |
 
 All modes need a signed-in user. Nothing is stored or logged. Answers are checked with Zod and asked for
 once more if they do not fit.

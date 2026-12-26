@@ -44,6 +44,8 @@
     "count_one": "{{count}} recipe",
     "count_other": "{{count}} recipes",
     "addTitle": "New recipe",
+    "asList": "As a list",
+    "asPhotos": "Large photos",
     "addedMissing_one": "{{count}} missing ingredient added to the shopping list",
     "addedMissing_other": "{{count}} missing ingredients added to the shopping list",
     "nothingMissing": "Everything for this is already at home.",
@@ -52,6 +54,7 @@
   "detail": {
     "servings_one": "{{value}} serving",
     "servings_other": "{{value}} servings",
+    "servingSize": "1 serving = {{size}}",
     "prep": "Prep",
     "cook": "Cook",
     "rest": "Rest",
@@ -101,8 +104,6 @@
     "editTitle": "Edit recipe",
     "save": "Save",
     "saveError": "The recipe could not be saved. Please check the highlighted fields.",
-    "discardTitle": "Discard changes?",
-    "discardBody": "Your changes to this recipe will be lost.",
     "discard": "Discard",
     "keepEditing": "Keep editing",
     "sections": {
@@ -117,6 +118,7 @@
       "description": "Short description",
       "servings": "Servings",
       "yieldNote": "Makes, e.g. 1 tart",
+      "servingSize": "1 serving is, e.g. 4 cookies",
       "cuisine": "Cuisine",
       "course": "Course",
       "tags": "Tags",
@@ -199,7 +201,12 @@
       "done": "Done",
       "custom": "Custom",
       "usual": "Your usual",
-      "all": "All"
+      "all": "All",
+      "remove": "Remove {{name}}"
+    },
+    "tagPicker": {
+      "search": "Search or create",
+      "inRecipe": "In this recipe"
     },
     "reorder": "Reorder",
     "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",
@@ -214,6 +221,24 @@
       "hint": "Times, difficulty, spice level, cuisine, origin, equipment, notes"
     },
     "keep": "Keep changes"
+  },
+  "draft": {
+    "title": "Not finished yet",
+    "unnamed": "No name yet",
+    "all_one": "{{count}} draft",
+    "all_other": "All {{count}} drafts",
+    "kinds": {
+      "new": "New recipe",
+      "edit": "Changes",
+      "translation": "Translation: {{language}}"
+    },
+    "kept": "Not saved yet. Your draft is kept.",
+    "resumedTitle": "Carry on here",
+    "resumed": "Your draft from {{date}}. Tap “Save” when everything is right.",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "What you have not saved yet will be gone. Saved recipes stay as they are.",
+    "stay": "Keep"
   },
   "difficulty": {
     "easy": "Easy",
@@ -284,11 +309,14 @@
     "invalidValue": "Invalid value"
   },
   "tagGroups": {
-    "effort": "Time and effort",
+    "effort": "Everyday and effort",
     "occasion": "Occasion",
-    "technique": "Technique",
+    "feast": "Feasts of the year",
+    "season": "Season",
+    "technique": "Cooking method",
     "character": "Character",
     "main_ingredient": "Main ingredient",
+    "history": "History and tradition",
     "custom": "Your own tags"
   },
   "photos": {
@@ -406,7 +434,7 @@
       "noAmount": "no amount",
       "unknownWeight": "weight unknown for this unit"
     },
-    "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut) and CIQUAL 2020 (ANSES). Cooking, frying fat and water loss change the real values.",
+    "note": "Estimates per 100 g of raw ingredients from BLS 4.0 (Max Rubner-Institut), CIQUAL 2020 (ANSES) and FoodData Central (USDA). Cooking, frying fat and water loss change the real values.",
     "empty": "Link ingredients to the ingredient list and add amounts to see nutrition values.",
     "wwPoints_one": "≈ {{count}} WW point ({{scope}})",
     "wwPoints_other": "≈ {{count}} WW points ({{scope}})",
@@ -521,8 +549,6 @@
       "wikidata": "From Wikidata",
       "ai": "Suggested by the AI"
     },
-    "acceptAll": "Keep all",
-    "removeAll": "Remove all",
     "usage": {
       "title": "Usually in your recipes",
       "amount_one": "{{amount}} for {{count}} serving",
@@ -535,32 +561,8 @@
       "notNow": "Not now"
     },
     "fromWikidata": "From Wikidata",
-    "panel": {
-      "title": "Suggestions to check",
-      "body": "The coloured fields below are suggestions. Keep or remove them by area, or change a field directly. Saving keeps what is still there.",
-      "keep": "Keep {{area}}",
-      "remove": "Remove {{area}}"
-    },
-    "areas": {
-      "basics": "Basics",
-      "kind": "Category and origin",
-      "ingredients": "Ingredients",
-      "steps": "Method",
-      "notes": "Notes"
-    },
-    "fields": {
-      "yieldNote": "Yield",
-      "origins": "Origin",
-      "themeIds": "Themes"
-    },
-    "count": {
-      "ingredients_one": "{{count}} ingredient",
-      "ingredients_other": "{{count}} ingredients",
-      "groups_one": "{{count}} group",
-      "groups_other": "{{count}} groups",
-      "steps_one": "{{count}} step",
-      "steps_other": "{{count}} steps"
-    }
+    "legend": "Green frame: filled in for you. Just change what does not fit.",
+    "undo": "Undo"
   },
   "import": {
     "title": "New recipe",
@@ -588,7 +590,7 @@
       "ai_invalid": "The AI could not read this text reliably. Try a clearer text or type the recipe in.",
       "ai_busy": "The AI reader is busy. Try again in a moment.",
       "ai_offline": "No connection to the AI reader. Check your connection and try again.",
-      "ai_too_large": "These files are too large. Use fewer pages (up to 6) or a smaller file.",
+      "ai_too_large": "These files are too large. Use fewer pages or a smaller file.",
       "ai_not_a_dish": "That does not look like the name of a dish.",
       "ai_limit": "The AI allowance is used up for now. It becomes available again within a day at the latest.",
       "ai_not_a_receipt": "That does not look like a receipt.",
@@ -621,7 +623,7 @@
       "stepPhotosNote": "The photos are then saved on their steps, with the site as credit. Needs internet.",
       "translate": "Translate to {{language}} with AI",
       "translating": "Translating",
-      "translateNote": "Translate before you edit: changes made so far are replaced. The original stays under \"Show the original\".",
+      "translateNote": "What you have already changed is translated too. The original stays under “Show the original”.",
       "translated": "Translated by AI. Check the wording before you save.",
       "languageNames": {
         "de": "German",
@@ -632,7 +634,7 @@
       "keepScans": "Keep the scans with the recipe"
     },
     "files": {
-      "body": "Up to {{count}} pages of one recipe, in order, or one file.",
+      "body": "Up to {{count}} pages of one recipe at once, or one file.",
       "document": "PDF or Word file",
       "page": "Page {{index}}",
       "moveEarlier": "Move page earlier",
@@ -640,9 +642,14 @@
       "errors": {
         "unsupported": "Only PDF and Word (.docx) files can be read.",
         "too_large": "This file is too large. Choose a smaller one.",
-        "unreadable": "The file could not be opened."
+        "unreadable": "The file could not be opened.",
+        "too_many": "A recipe can have {{count}} pages. The first {{count}} pages were taken."
       },
-      "openPage": "Open page {{index}}"
+      "openPage": "Open page {{index}}",
+      "nextPage": "Photograph the next page",
+      "counted_one": "{{count}} page of {{most}}",
+      "counted_other": "{{count}} pages of {{most}}",
+      "order": "Is the order right? The arrow moves a page forward."
     },
     "meals": {
       "body": "Search TheMealDB, an open recipe collection with English names.",
@@ -862,7 +869,7 @@
         "action": "Action",
         "ingredient": "Ingredient",
         "place": "Origin",
-        "theme": "Theme"
+        "tag": "Tag"
       }
     },
     "entry": {
@@ -965,6 +972,8 @@
   "translate": {
     "title": "Translation: {{language}}",
     "body": "The original stays as it is. The app takes over amounts, times and temperatures itself.",
+    "editBody": "You are changing the texts in {{language}} only. Amounts, times and photos belong to the original.",
+    "editOriginal": "Change amounts, times or photos",
     "busy": "The AI is translating. Check the texts afterwards and save.",
     "fill_one": "Translate {{count}} empty field with AI",
     "fill_other": "Translate {{count}} empty fields with AI",
@@ -976,6 +985,7 @@
       "title": "Title",
       "description": "Description",
       "yieldNote": "Yield",
+      "servingSize": "Serving size",
       "group": "Groups",
       "ingredient": "Ingredients",
       "preparation": "Preparation of ingredients",
@@ -1012,12 +1022,12 @@
     },
     "again": "Back to the text",
     "next": "On to the form",
-    "leave": "Nothing is saved yet. The recipe you told will be lost.",
     "kinds": {
       "title": "Title",
       "description": "Short description",
       "servings": "Servings",
       "yieldNote": "Makes",
+      "servingSize": "Serving size",
       "prepMin": "Preparation time",
       "cookMin": "Cooking time",
       "restMin": "Resting time",
@@ -1029,7 +1039,7 @@
       "notes": "Notes",
       "goodToKnow": "Good to know",
       "tag": "Tag",
-      "theme": "Theme",
+      "theme": "Tag",
       "appliance": "Equipment",
       "group": "Ingredient heading",
       "ingredient": "Ingredient",
@@ -1077,5 +1087,67 @@
     "spoken": "Spice {{level}} of 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Several recipes",
+    "entry": "Several recipes at once",
+    "entryHint": "Photograph up to ten, or paste links",
+    "intro": "Photograph all pages of one recipe. Then tap “Next recipe” and go on with the next one.",
+    "recipe": "Recipe {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "firstPage": "Photograph the first page",
+    "next": "Next recipe",
+    "full": "That is ten recipes, as many as fit at once.",
+    "remove": "Remove {{name}}",
+    "read_one": "Read {{count}} recipe",
+    "read_other": "Read {{count}} recipes",
+    "links": {
+      "title": "Paste links",
+      "hint": "Several are fine, one below the other",
+      "label": "Links",
+      "add": "Add links",
+      "none": "No web address found. It starts with https://",
+      "left": "Ten recipes fit at once. These links are left over."
+    },
+    "list": {
+      "title_one": "Your recipe",
+      "title_other": "Your {{count}} recipes",
+      "leave": "You can leave this page. Nothing gets lost."
+    },
+    "state": {
+      "waiting": "Waiting",
+      "reading": "Being read, {{inside}}",
+      "questions_one": "One question",
+      "questions_other": "{{count}} questions",
+      "ready": "Ready to check"
+    },
+    "paused": {
+      "ai_offline": "No connection right now. It goes on by itself as soon as there is one.",
+      "ai_busy": "The AI has a lot to do right now. It goes on by itself in a moment.",
+      "ai_limit": "The AI has read as much as your account allows for now. It goes on by itself later."
+    },
+    "now": "Try now",
+    "again": "Try again",
+    "check": "Check the first one",
+    "more": "Collect more recipes",
+    "done": {
+      "title": "All done",
+      "body": "What you saved is in your recipes.",
+      "open": "To my recipes"
+    },
+    "saveNext": "Save and next",
+    "left_one": "After this one there is one more to check.",
+    "left_other": "After this one there are {{count}} more to check.",
+    "ready_one": "{{count}} recipe is ready to check",
+    "ready_other": "{{count}} recipes are ready to check",
+    "readyOpen": "Check",
+    "overview": {
+      "toCheck": "{{count}} ready to check",
+      "open": "{{count}} still to be read",
+      "collecting": "{{count}} collected",
+      "failed": "{{count}} not readable"
+    }
   }
 }

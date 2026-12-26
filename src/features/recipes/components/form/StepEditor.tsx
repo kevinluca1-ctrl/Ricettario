@@ -1,11 +1,11 @@
 // Step list of the recipe form. A plain list: it scrolls with the form;
 // reordering happens in ReorderSheet.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import type { StepFormRow } from '../../form';
+import { withRow, type StepFormRow } from '../../form';
 import { ReorderSheet } from '../ReorderSheet';
 import { StepDialog } from '../StepDialog';
 import { GuideTarget } from '@/features/guide/GuideTarget';
@@ -15,6 +15,7 @@ export function StepEditor({
   title,
   steps,
   onChange,
+  onTyping,
   error,
   onPhotosStored,
 }: {
@@ -22,6 +23,8 @@ export function StepEditor({
   title: string;
   steps: StepFormRow[];
   onChange: (steps: StepFormRow[]) => void;
+  /** The list with the step of the open window in it; null when no window is open. */
+  onTyping: (steps: StepFormRow[] | null) => void;
   error: string | undefined;
   onPhotosStored: (paths: string[]) => void;
 }) {
@@ -32,15 +35,23 @@ export function StepEditor({
   );
   const [reordering, setReordering] = useState(false);
 
-  const save = (step: StepFormRow) => {
-    if (!editing || editing.index === null) onChange([...steps, step]);
-    else onChange(steps.map((current, i) => (i === editing.index ? step : current)));
+  const close = () => {
+    onTyping(null);
     setEditing(null);
+  };
+  const at = editing?.index ?? null;
+  const save = (step: StepFormRow) => {
+    onChange(withRow(steps, at, step));
+    close();
   };
   const remove = () => {
-    if (editing && editing.index !== null) onChange(steps.filter((_, i) => i !== editing.index));
-    setEditing(null);
+    if (at !== null) onChange(steps.filter((_, i) => i !== at));
+    close();
   };
+  const typing = useCallback(
+    (step: StepFormRow) => onTyping(step.text.trim() ? withRow(steps, at, step) : null),
+    [at, onTyping, steps],
+  );
 
   const stepLabel = (item: StepFormRow, index: number) => {
     const extras = [
@@ -104,8 +115,9 @@ export function StepEditor({
       <StepDialog
         step={editing ? editing.step : undefined}
         title={title}
-        onDismiss={() => setEditing(null)}
+        onDismiss={close}
         onSave={save}
+        onTyping={typing}
         onRemove={editing?.index != null ? remove : undefined}
         onPhotosStored={onPhotosStored}
       />

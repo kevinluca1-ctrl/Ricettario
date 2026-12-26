@@ -1,5 +1,7 @@
 import type { Language } from '@/i18n/languages';
 
+import { countedName, countedPreparation } from './counted';
+
 export type ParsedNumber = { ok: true; value: number | null } | { ok: false };
 
 const UNICODE_FRACTIONS: Record<string, number> = {
@@ -57,6 +59,11 @@ function parseDecimal(input: string, add: number): ParsedNumber {
   return Number.isFinite(value) ? { ok: true, value: value + add } : { ok: false };
 }
 
+/** What may stand in an amount: digits, a decimal sign, a fraction. No letters. */
+export function quantityChars(text: string): string {
+  return text.replace(/⁄/g, '/').replace(/[^\d.,/\s¼½¾⅓⅔⅕⅛]/gu, '');
+}
+
 const formatters = new Map<string, Intl.NumberFormat>();
 
 /** Locale-aware number with at most 2 decimals (decimal comma in DE and IT). */
@@ -87,32 +94,69 @@ export type IngredientLineParts = {
   notes: string[];
 };
 
+type Fraction = readonly [number, string];
+const QUARTERS: readonly Fraction[] = [
+  [0.25, '¼'],
+  [0.5, '½'],
+  [0.75, '¾'],
+];
+const THIRDS: readonly Fraction[] = [
+  [1 / 3, '⅓'],
+  [2 / 3, '⅔'],
+];
+/** The fractions offered for a tap next to an amount. */
+export const FRACTION_CHIPS = QUARTERS.map(([, sign]) => sign);
+
+/** Units usually written with fractions, where scaling also gives thirds: spoons, cups, ounces. */
+const FRACTION_UNITS = new Set(['tsp', 'tbsp', 'cup', 'oz', 'lb', 'fl_oz']);
+
+/**
+ * An amount as the app always writes it: halves and quarters as ½, ¼ and ¾, with every unit
+ * ("½ kg", "1½ eggs"). Thirds only for spoons, cups and pieces: a bottle holds 0.33 l.
+ */
+export function formatAmount(value: number, unit: string | null, language: Language): string {
+  const rounded = unit !== null && FRACTION_UNITS.has(unit);
+  const pieces = unit === null || unit === 'pc';
+  const whole = Math.floor(value + 1e-9);
+  const rest = value - whole;
+  if (rounded && rest < 0.01) return String(whole);
+  const known = rounded || pieces ? [...QUARTERS, ...THIRDS] : QUARTERS;
+  const fraction = known.find(([part]) => Math.abs(part - rest) < (rounded ? 0.02 : 0.004));
+  if (fraction) return whole > 0 ? `${whole}${fraction[1]}` : fraction[1];
+  return formatNumber(value, language);
+}
+
+/** An amount for its input field, or '' for null. Round-trips through `parseQuantity`. */
+export function quantityToInput(
+  value: number | null,
+  unit: string | null,
+  language: Language,
+): string {
+  return value === null ? '' : formatAmount(value, unit, language);
+}
+
+const ENDS_IN_FRACTION = /[¼½¾⅓⅔]$/;
+
+/** "1/2", "0.5" and "0,5" become "½" once the field is left; other text stays as typed. */
+export function tidyQuantity(text: string, unit: string | null, language: Language): string {
+  const parsed = parseQuantity(text);
+  if (!parsed.ok || parsed.value === null) return text;
+  const shown = formatAmount(parsed.value, unit, language);
+  return ENDS_IN_FRACTION.test(shown) ? shown : text;
+}
+
+/** A tap on ½ next to "1" gives "1½"; the same tap again takes it away. */
+export function withFraction(text: string, sign: string): string {
+  const parsed = parseQuantity(text);
+  const whole = parsed.ok && parsed.value !== null ? Math.floor(parsed.value + 1e-9) : 0;
+  const head = whole > 0 ? String(whole) : '';
+  return text.trim().endsWith(sign) ? head : `${head}${sign}`;
+}
+
 /**
  * Builds the parts of an ingredient line. Units come translated from the caller;
  * the "piece" unit is not shown ("2 eggs", not "2 pcs eggs").
  */
-/** Units usually written with fractions: spoons, cups and ounces. */
-const FRACTION_UNITS = new Set(['tsp', 'tbsp', 'cup', 'oz', 'lb', 'fl_oz']);
-const FRACTIONS: [number, string][] = [
-  [0.25, '¼'],
-  [1 / 3, '⅓'],
-  [0.5, '½'],
-  [2 / 3, '⅔'],
-  [0.75, '¾'],
-];
-
-/** 1.5 tbsp -> "1½", 0.25 cup -> "¼"; other units use the locale number format. */
-export function formatAmount(value: number, unit: string | null, language: Language): string {
-  if (unit && FRACTION_UNITS.has(unit)) {
-    const whole = Math.floor(value + 1e-9);
-    const rest = value - whole;
-    if (rest < 0.01) return String(whole);
-    const fraction = FRACTIONS.find(([v]) => Math.abs(v - rest) < 0.02);
-    if (fraction) return whole > 0 ? `${whole}${fraction[1]}` : fraction[1];
-  }
-  return formatNumber(value, language);
-}
-
 export function ingredientLineParts(
   row: {
     rawText: string;
@@ -126,6 +170,8 @@ export function ingredientLineParts(
   },
   options: {
     language: Language;
+    /** Language the ingredients are written in, when it is not the one of the numbers. */
+    written?: Language;
     unitLabel: (unit: string, count: number) => string;
     optionalLabel: string;
     /** "or long grain rice"; omitted when there are no alternatives. */
@@ -133,7 +179,10 @@ export function ingredientLineParts(
   },
 ): IngredientLineParts {
   const notes: string[] = [];
-  if (row.preparation) notes.push(row.preparation);
+  const written = options.written ?? options.language;
+  if (row.preparation) {
+    notes.push(countedPreparation(row.preparation, row.rawText, row.quantity, row.unit, written));
+  }
   const show = (quantity: number, unit: string | null) =>
     formatAmount(quantity, unit, options.language);
 
@@ -159,5 +208,5 @@ export function ingredientLineParts(
   if (row.alternatives && row.alternatives.length > 0 && options.alternativesLabel) {
     notes.push(options.alternativesLabel(row.alternatives.map((alt) => alt.rawText).join(', ')));
   }
-  return { amount, name: row.rawText, notes };
+  return { amount, name: countedName(row.rawText, row.quantity, row.unit, written), notes };
 }

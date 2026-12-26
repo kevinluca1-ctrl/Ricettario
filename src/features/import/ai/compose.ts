@@ -11,7 +11,7 @@ import { UNIT_CODES } from '../../recipes/units';
 import type { CallModel } from './extract';
 import { askStructured } from './structured';
 
-export const COMPOSE_PROMPT_VERSION = 'compose-1';
+export const COMPOSE_PROMPT_VERSION = 'compose-2';
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 
@@ -95,6 +95,7 @@ export const composedSchema = z.object({
   localDishName: optionalText(120),
   description: optionalText(600),
   yieldNote: optionalText(120),
+  servingSize: optionalText(120),
   prepMin: minutes,
   cookMin: minutes,
   restMin: minutes,
@@ -169,11 +170,11 @@ JSON shape (fill every field you can; use null or [] only where nothing fits):
   "localDishName": string|null,   // the dish's name in its home language, when it differs
   "description": string|null,     // one or two plain sentences: what it is and how it tastes
   "yieldNote": string|null,       // only when it is not counted in people, e.g. "one 26 cm tart"
+  "servingSize": string|null,     // only for small pieces: how many of them are one serving, e.g. "about 4 cookies"
   "prepMin": integer|null, "cookMin": integer|null, "restMin": integer|null,
   "difficulty": "easy"|"medium"|"hard",
   "cuisine": string|null, "course": string|null,
-  "tags": string[],               // up to 8 that are true of this recipe
-  "themes": string[],             // up to 4 cultural or seasonal themes
+  "tags": string[],               // up to 10 that are true of this recipe, feasts, seasons and traditions included
   "origin": {"placeName": string, "countryCode": "XX"|null}|null,   // place of origin, in English
   "appliances": string[],         // only special equipment; stove, oven, pots, pans and knives are assumed
   "ingredientGroups": [{"label": string|null, "items": [
@@ -196,7 +197,7 @@ ${rules.map((rule) => `- ${rule}`).join('\n')}
 - Never give nutrition, prices or health claims.
 
 The app's library already has these names. Use one of them exactly whenever it fits:
-${lists('Cuisines', request.catalog.cuisines)}${lists('Courses', request.catalog.courses)}${lists('Tags', request.catalog.tags)}${lists('Themes', request.catalog.themes)}${lists('Appliances', request.catalog.appliances)}`;
+${lists('Cuisines', request.catalog.cuisines)}${lists('Courses', request.catalog.courses)}${lists('Tags', [...request.catalog.tags, ...request.catalog.themes])}${lists('Appliances', request.catalog.appliances)}`;
 }
 
 export type ComposeResult =

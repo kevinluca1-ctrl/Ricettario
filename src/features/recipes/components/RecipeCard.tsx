@@ -10,8 +10,7 @@ import { resolvePhotoUri } from '@/lib/photoFiles';
 import { palette, radius, spacing } from '@/theme';
 import { Overline, type RowProps } from '@/ui';
 import type { OverviewEntry } from '../groupVariants';
-import { useRecipeFormat } from '../useRecipeFormat';
-import { useTerms } from '../useTerms';
+import { useEntryTexts } from '../useEntryTexts';
 
 type Props = {
   entry: OverviewEntry;
@@ -26,24 +25,9 @@ type Props = {
 export function RecipeCard({ entry, row, marked, onVariants }: Props) {
   const { t } = useTranslation('recipes');
   const theme = useTheme();
-  const { formatMinutes } = useRecipeFormat();
-  const { shortLabel } = useTerms();
   const { recipe } = entry;
-
-  const totalMin = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0) + (recipe.restMin ?? 0);
-  const facts = [recipe.cuisine, recipe.course]
-    .map((id) => id && shortLabel(id))
-
-    .filter(Boolean)
-    .join(' · ');
-  const pill =
-    entry.variantCount > 0
-      ? t('list.variantCount', { count: entry.variantCount })
-      : entry.variantOf
-        ? t('list.variantOf', { title: entry.variantOf })
-        : entry.isLoneVariant
-          ? t('list.variant')
-          : null;
+  const { time, kind, variants: pill } = useEntryTexts(entry);
+  const facts = kind.join(' · ');
 
   const pillContent = (
     <>
@@ -127,11 +111,11 @@ export function RecipeCard({ entry, row, marked, onVariants }: Props) {
               {pillContent}
             </View>
           ) : null}
-          {totalMin > 0 ? (
+          {time ? (
             <View style={[styles.badge, styles.bottomLeft]}>
               <Icon source="clock-outline" size={14} color={palette.white} />
               <Text variant="labelSmall" style={styles.badgeText}>
-                {formatMinutes(totalMin)}
+                {time}
               </Text>
             </View>
           ) : null}

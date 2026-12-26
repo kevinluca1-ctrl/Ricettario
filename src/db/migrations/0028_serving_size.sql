@@ -1,0 +1,1 @@
+ALTER TABLE `recipes` ADD `serving_size` text;

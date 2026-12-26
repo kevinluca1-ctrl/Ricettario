@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`migration files are never changed once they exist 1`] = `
+{
+  "0000_init": "4cc65f5273a1b9c2",
+  "0001_terms": "a5b916b07d774739",
+  "0002_photo_crop": "e057a9abfeb0e98a",
+  "0003_ingredient_alternatives": "3134095b60c67636",
+  "0004_equipment_and_nutrition_flag": "2d544e7bacb345ac",
+  "0005_ingredient_is_liquid": "b2439d59af74fa33",
+  "0006_photo_thumbnails": "8cba2c7d8c4a9b56",
+  "0007_dish_dictionary": "dfd2dea93de32256",
+  "0008_photo_attribution": "1c64f776016c8670",
+  "0009_online_lookups": "58f6bf1e42fa7f64",
+  "0010_recipe_wikidata_id": "459d8ad66f0c3dde",
+  "0011_pantry_and_shopping": "fea2e77328897851",
+  "0012_stores_and_prices": "397eb96b5360bfca",
+  "0013_barcodes_and_bought": "25fe6562c181fefb",
+  "0014_item_kind": "8962ed7b3524b22b",
+  "0015_ingredient_spellings": "8afe49e1c0e8cf76",
+  "0016_food_aisles": "1b7f5089b22f26a3",
+  "0017_learn_cards": "1151d8f6a0851dbf",
+  "0018_recipe_translations": "59f56bfcfdebd7e6",
+  "0019_recycle_bin": "2da92f08bf4d2955",
+  "0020_homes_and_places": "01baa2967d6584e4",
+  "0021_user_profile": "07186efd5b6c46b9",
+  "0022_my_collections": "9fea56e4aec6fe93",
+  "0023_recipe_title_names": "739871669a390be5",
+  "0024_recipe_spice_level": "11744e6b3622140e",
+  "0025_recipe_drafts": "3cf37bcfbbcf1b04",
+  "0026_recipe_batch": "6838b71219404455",
+  "0027_feedback": "813794c1e302d662",
+  "0028_serving_size": "59be3475ad6e4fe7",
+}
+`;

@@ -51,7 +51,14 @@ export function textsFromSource(
   detail: RecipeDetail,
   source: Pick<
     RecipeInput,
-    'title' | 'description' | 'yieldNote' | 'notes' | 'goodToKnow' | 'ingredients' | 'steps'
+    | 'title'
+    | 'description'
+    | 'yieldNote'
+    | 'servingSize'
+    | 'notes'
+    | 'goodToKnow'
+    | 'ingredients'
+    | 'steps'
   >,
 ): Record<string, string> {
   const texts: Record<string, string> = {};
@@ -63,6 +70,7 @@ export function textsFromSource(
   add(recipe.title, source.title);
   add(recipe.description, source.description);
   add(recipe.yieldNote, source.yieldNote);
+  add(recipe.servingSize, source.servingSize);
   add(recipe.notes, source.notes);
   add(recipe.goodToKnow, source.goodToKnow);
   for (const [line, other] of pairLines(detail.ingredients, source.ingredients)) {
@@ -80,7 +88,10 @@ export function textsFromSource(
   return texts;
 }
 
-/** The source's words win over the AI's, but never over what the user wrote or corrected. */
+/**
+ * The source's words win over the AI's, and so do the names of the ingredient list, but neither
+ * over what the user wrote or corrected.
+ */
 export function startValues(
   known: Readonly<Record<string, string>>,
   saved: { texts: Readonly<Record<string, string>>; fromAi: boolean } | null,
@@ -88,7 +99,7 @@ export function startValues(
 ): Record<string, string> {
   return saved && !saved.fromAi
     ? { ...known, ...source, ...saved.texts }
-    : { ...known, ...saved?.texts, ...source };
+    : { ...saved?.texts, ...known, ...source };
 }
 
 // ---- Hand-over from the import to the translation screen ----

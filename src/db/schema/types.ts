@@ -114,13 +114,16 @@ export type Nutrients = {
 export const TERM_KINDS = ['cuisine', 'course', 'tag', 'appliance'] as const;
 export type TermKind = (typeof TERM_KINDS)[number];
 
-/** Groups that structure the tag picker. */
+/** The sub categories of the tag library, in the order the picker shows them (docs/adr/0040). */
 export const TAG_GROUPS = [
   'effort',
   'occasion',
+  'feast',
+  'season',
   'technique',
   'character',
   'main_ingredient',
+  'history',
 ] as const;
 export type TagGroup = (typeof TAG_GROUPS)[number];
 
@@ -133,6 +136,24 @@ export type ApplianceGroup = (typeof APPLIANCE_GROUPS)[number];
 
 /** Special equipment a recipe needs, optional or replaceable by alternatives. */
 export type RecipeAppliance = { termId: string; optional: boolean; alternatives: string[] };
+
+/** Unfinished work: a new recipe, changes to one, an import to check, a translation. */
+export const DRAFT_KINDS = ['new', 'edit', 'import', 'translation'] as const;
+export type DraftKind = (typeof DRAFT_KINDS)[number];
+
+/**
+ * How far one of several recipes collected at once has come (docs/adr/0041). That one is being
+ * read right now is not stored: when the app closes meanwhile, it waits again.
+ */
+export const BATCH_STATES = ['collecting', 'waiting', 'read', 'failed'] as const;
+export type BatchState = (typeof BATCH_STATES)[number];
+
+/**
+ * Feedback to the project (docs/adr/0042): being said, read and confirmed but not sent yet, sent,
+ * and what became of it.
+ */
+export const FEEDBACK_STATUSES = ['draft', 'confirmed', 'sent', 'done', 'declined'] as const;
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
 
 /** What can lie in the recycle bin. */
 export const TRASH_KINDS = [

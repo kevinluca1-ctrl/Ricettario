@@ -48,12 +48,12 @@ describe('share into the app (F60)', () => {
   });
 
   it('caps photos at the page limit and ignores files it cannot read', () => {
-    const files = Array.from({ length: 9 }, (_, i) => ({
+    const files = Array.from({ length: 12 }, (_, i) => ({
       path: `file:///${i}.jpg`,
       mimeType: 'image/jpeg',
     }));
     const item = classifyShare({ files });
-    expect(item?.kind === 'photos' && item.paths).toHaveLength(6);
+    expect(item?.kind === 'photos' && item.paths).toHaveLength(10);
     expect(classifyShare({ files: [{ path: 'file:///v.mp4', mimeType: 'video/mp4' }] })).toBeNull();
   });
 

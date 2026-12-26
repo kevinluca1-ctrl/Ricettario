@@ -3,6 +3,8 @@
 
 export type ExportLabels = {
   servings: (count: number) => string;
+  /** "1 serving = about 4 cookies". */
+  servingSize: (size: string) => string;
   minutes: (total: number) => string;
   difficulty: string | null;
   /** "Spice 3 of 5 (Hot)", or null when the recipe says nothing about it. */
@@ -40,6 +42,8 @@ export type RecipeExport = {
   /** The dish's other name (ADR-0023). */
   otherTitle?: string | null;
   servings: number;
+  /** How much one serving is, or null. */
+  servingSize?: string | null;
   totalMin: number | null;
   origin: string | null;
   /** Name of the user, on PDFs only and only when they asked for it. */
@@ -56,6 +60,15 @@ export type RecipeExport = {
   goodToKnow: string | null;
   source: string | null;
 };
+
+/** "20 servings (1 serving = about 4 cookies)". */
+export function servingsFact(
+  recipe: Pick<RecipeExport, 'servings' | 'servingSize'>,
+  labels: Pick<ExportLabels, 'servings' | 'servingSize'>,
+): string {
+  const servings = labels.servings(recipe.servings);
+  return recipe.servingSize ? `${servings} (${labels.servingSize(recipe.servingSize)})` : servings;
+}
 
 const round = (value: number) => String(Math.round(value));
 
@@ -77,7 +90,7 @@ export function recipeToText(recipe: RecipeExport, labels: ExportLabels): string
   const out: string[] = [`*🍽 ${recipe.title}*`];
   if (recipe.otherTitle) out.push(`_${recipe.otherTitle}_`);
   const facts = [
-    labels.servings(recipe.servings),
+    servingsFact(recipe, labels),
     recipe.totalMin ? labels.minutes(recipe.totalMin) : null,
     labels.difficulty,
     labels.spice,

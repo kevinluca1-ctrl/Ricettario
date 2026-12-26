@@ -40,14 +40,21 @@ describe('resolveFood', () => {
     ['Salatgurke', 'cucumber'],
     ['Irish cheddar', 'cheddar'],
     ['Vollmilch', 'milk'],
+    // Foods of their own, not the one half of the name says.
+    ['Peanut butter', 'peanut_butter'],
+    ['Erdnussbutter', 'peanut_butter'],
+    ['Kokosmilch', 'coconut_milk'],
+    ['Latte di cocco', 'coconut_milk'],
+    ['Reismehl', 'rice_flour'],
+    ['Ghee', 'clarified_butter'],
   ])('%s is %s', (name, id) => expect(resolve(name)).toBe(id));
 
   it.each([
     'Coca-Cola Zero Sugar',
-    'Peanut butter',
-    'Erdnussbutter',
-    'Kokosmilch',
-    'Butterkekse',
+    'Pistachio butter',
+    'Macadamiabutter',
+    'Reismilch',
+    'Butterkuchen',
     'Zzyzx',
     '',
   ])('%s is not taken for another food', (name) => expect(resolve(name)).toBeNull());

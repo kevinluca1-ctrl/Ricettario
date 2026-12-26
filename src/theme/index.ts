@@ -101,4 +101,24 @@ export const darkTheme: MD3Theme = {
   },
 };
 
+/** The ring and label of an account without AI limits. */
+export const unlimitedColor = (theme: MD3Theme) =>
+  theme.dark ? palette.violetLight : palette.violet;
+
+/** Green for what is part of the recipe now: chosen tags, and fields that were filled in. */
+export const addedColors = (theme: MD3Theme) =>
+  theme.dark
+    ? {
+        line: palette.leafLight,
+        glow: 'rgba(163, 217, 119, 0.45)',
+        container: '#2C4219',
+        onContainer: '#DDF2C8',
+      }
+    : {
+        line: palette.leaf,
+        glow: 'rgba(75, 139, 44, 0.45)',
+        container: '#DDEFCF',
+        onContainer: '#1E3B0D',
+      };
+
 export { PAIRED_LABEL, palette, radius, spacing } from './tokens';

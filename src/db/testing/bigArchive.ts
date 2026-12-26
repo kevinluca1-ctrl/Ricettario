@@ -48,7 +48,7 @@ export function fillBigArchive(db: AppDb, size: BigArchive): string[] {
         description: r % 4 ? null : LONG.repeat(3),
         cuisine: CUISINES[r % CUISINES.length],
         course: COURSES[r % COURSES.length],
-        tags: ['tag.quick', 'tag.classic'].slice(r % 2),
+        tags: ['tag.under_30_min', 'tag.traditional'].slice(r % 2),
         prepMin: 5 + (r % 40),
         cookMin: 10 + (r % 90),
         servingsBase: 2 + (r % 5),

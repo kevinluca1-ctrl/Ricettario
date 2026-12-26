@@ -44,6 +44,8 @@
     "count_one": "{{count}} Rezept",
     "count_other": "{{count}} Rezepte",
     "addTitle": "Neues Rezept",
+    "asList": "Als Liste",
+    "asPhotos": "Große Bilder",
     "addedMissing_one": "{{count}} fehlende Zutat auf der Einkaufsliste",
     "addedMissing_other": "{{count}} fehlende Zutaten auf der Einkaufsliste",
     "nothingMissing": "Alles dafür ist schon zu Hause.",
@@ -52,6 +54,7 @@
   "detail": {
     "servings_one": "{{value}} Portion",
     "servings_other": "{{value}} Portionen",
+    "servingSize": "1 Portion = {{size}}",
     "prep": "Vorbereitung",
     "cook": "Garen",
     "rest": "Ruhen",
@@ -101,8 +104,6 @@
     "editTitle": "Rezept bearbeiten",
     "save": "Speichern",
     "saveError": "Das Rezept konnte nicht gespeichert werden. Bitte prüfe die markierten Felder.",
-    "discardTitle": "Änderungen verwerfen?",
-    "discardBody": "Deine Änderungen an diesem Rezept gehen verloren.",
     "discard": "Verwerfen",
     "keepEditing": "Weiter bearbeiten",
     "sections": {
@@ -117,6 +118,7 @@
       "description": "Kurzbeschreibung",
       "servings": "Portionen",
       "yieldNote": "Ergibt, z. B. 1 Tarte",
+      "servingSize": "1 Portion ist, z. B. 4 Kekse",
       "cuisine": "Küche",
       "course": "Gang",
       "tags": "Schlagwörter",
@@ -199,7 +201,12 @@
       "done": "Fertig",
       "custom": "Eigener Eintrag",
       "usual": "Deine üblichen",
-      "all": "Alle"
+      "all": "Alle",
+      "remove": "{{name}} entfernen"
+    },
+    "tagPicker": {
+      "search": "Suchen oder anlegen",
+      "inRecipe": "In diesem Rezept"
     },
     "reorder": "Sortieren",
     "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",
@@ -214,6 +221,24 @@
       "hint": "Zeiten, Schwierigkeit, Schärfe, Küche, Herkunft, Geräte, Notizen"
     },
     "keep": "Übernehmen"
+  },
+  "draft": {
+    "title": "Noch nicht fertig",
+    "unnamed": "Noch ohne Namen",
+    "all_one": "{{count}} Entwurf",
+    "all_other": "Alle {{count}} Entwürfe",
+    "kinds": {
+      "new": "Neues Rezept",
+      "edit": "Änderungen",
+      "translation": "Übersetzung: {{language}}"
+    },
+    "kept": "Noch nicht gespeichert. Dein Entwurf bleibt erhalten.",
+    "resumedTitle": "Hier geht es weiter",
+    "resumed": "Dein Entwurf vom {{date}}. Tippe auf „Speichern“, wenn alles passt.",
+    "discard": "Entwurf verwerfen",
+    "discardTitle": "Entwurf verwerfen?",
+    "discardBody": "Was du noch nicht gespeichert hast, ist dann weg. Gespeicherte Rezepte bleiben, wie sie sind.",
+    "stay": "Behalten"
   },
   "difficulty": {
     "easy": "Einfach",
@@ -284,11 +309,14 @@
     "invalidValue": "Ungültiger Wert"
   },
   "tagGroups": {
-    "effort": "Zeit und Aufwand",
+    "effort": "Alltag und Aufwand",
     "occasion": "Anlass",
-    "technique": "Zubereitungsart",
+    "feast": "Feste im Jahr",
+    "season": "Jahreszeit",
+    "technique": "Zubereitung",
     "character": "Charakter",
     "main_ingredient": "Hauptzutat",
+    "history": "Geschichte und Tradition",
     "custom": "Deine eigenen Schlagwörter"
   },
   "photos": {
@@ -406,7 +434,7 @@
       "noAmount": "keine Menge",
       "unknownWeight": "Gewicht für diese Einheit unbekannt"
     },
-    "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut) und CIQUAL 2020 (ANSES). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
+    "note": "Schätzwerte pro 100 g roher Zutaten aus dem BLS 4.0 (Max Rubner-Institut), CIQUAL 2020 (ANSES) und FoodData Central (USDA). Garen, Bratfett und Wasserverlust verändern die tatsächlichen Werte.",
     "empty": "Verknüpfe Zutaten mit der Zutatenliste und gib Mengen an, um Nährwerte zu sehen.",
     "wwPoints_one": "≈ {{count}} WW-Punkt ({{scope}})",
     "wwPoints_other": "≈ {{count}} WW-Punkte ({{scope}})",
@@ -521,8 +549,6 @@
       "wikidata": "Aus Wikidata",
       "ai": "Vorschlag der KI"
     },
-    "acceptAll": "Alle behalten",
-    "removeAll": "Alle entfernen",
     "usage": {
       "title": "Meist in deinen Rezepten",
       "amount_one": "{{amount}} für {{count}} Portion",
@@ -535,32 +561,8 @@
       "notNow": "Jetzt nicht"
     },
     "fromWikidata": "Von Wikidata",
-    "panel": {
-      "title": "Vorschläge zum Prüfen",
-      "body": "Die farbigen Felder unten sind Vorschläge. Behalte oder entferne sie bereichsweise, oder ändere ein Feld direkt. Beim Speichern bleibt, was dann noch da steht.",
-      "keep": "{{area}} behalten",
-      "remove": "{{area}} entfernen"
-    },
-    "areas": {
-      "basics": "Grunddaten",
-      "kind": "Einordnung und Herkunft",
-      "ingredients": "Zutaten",
-      "steps": "Zubereitung",
-      "notes": "Notizen"
-    },
-    "fields": {
-      "yieldNote": "Ergibt",
-      "origins": "Herkunft",
-      "themeIds": "Themen"
-    },
-    "count": {
-      "ingredients_one": "{{count}} Zutat",
-      "ingredients_other": "{{count}} Zutaten",
-      "groups_one": "{{count}} Gruppe",
-      "groups_other": "{{count}} Gruppen",
-      "steps_one": "{{count}} Schritt",
-      "steps_other": "{{count}} Schritte"
-    }
+    "legend": "Grün umrandet: für dich ausgefüllt. Ändere einfach, was nicht passt.",
+    "undo": "Rückgängig"
   },
   "import": {
     "title": "Neues Rezept",
@@ -588,7 +590,7 @@
       "ai_invalid": "Die KI konnte diesen Text nicht zuverlässig lesen. Versuche einen klareren Text oder tippe das Rezept ein.",
       "ai_busy": "Der KI-Leser ist beschäftigt. Versuche es gleich noch einmal.",
       "ai_offline": "Keine Verbindung zum KI-Leser. Prüfe deine Verbindung und versuche es erneut.",
-      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten (höchstens 6) oder eine kleinere Datei.",
+      "ai_too_large": "Diese Dateien sind zu groß. Nimm weniger Seiten oder eine kleinere Datei.",
       "ai_not_a_dish": "Das sieht nicht nach dem Namen eines Gerichts aus.",
       "ai_limit": "Das KI-Kontingent ist vorerst aufgebraucht. Spätestens nach einem Tag ist es wieder verfügbar.",
       "ai_not_a_receipt": "Das sieht nicht nach einem Kassenbon aus.",
@@ -621,7 +623,7 @@
       "stepPhotosNote": "Die Fotos stehen dann mit der Website als Quelle am passenden Schritt. Braucht Internet.",
       "translate": "Mit KI ins {{language}} übersetzen",
       "translating": "Wird übersetzt",
-      "translateNote": "Übersetze vor dem Bearbeiten: bisherige Änderungen werden ersetzt. Das Original bleibt unter \"Original anzeigen\".",
+      "translateNote": "Was du schon geändert hast, wird mit übersetzt. Das Original bleibt unter „Original anzeigen“.",
       "translated": "Von der KI übersetzt. Prüfe den Wortlaut vor dem Speichern.",
       "languageNames": {
         "de": "Deutsche",
@@ -632,7 +634,7 @@
       "keepScans": "Scans beim Rezept behalten"
     },
     "files": {
-      "body": "Bis zu {{count}} Seiten eines Rezepts, in der richtigen Reihenfolge, oder eine Datei.",
+      "body": "Bis zu {{count}} Seiten eines Rezepts auf einmal, oder eine Datei.",
       "document": "PDF- oder Word-Datei",
       "page": "Seite {{index}}",
       "moveEarlier": "Seite nach vorn",
@@ -640,9 +642,14 @@
       "errors": {
         "unsupported": "Nur PDF- und Word-Dateien (.docx) können gelesen werden.",
         "too_large": "Diese Datei ist zu groß. Wähle eine kleinere.",
-        "unreadable": "Die Datei konnte nicht geöffnet werden."
+        "unreadable": "Die Datei konnte nicht geöffnet werden.",
+        "too_many": "Ein Rezept kann {{count}} Seiten haben. Übernommen wurden die ersten {{count}} Seiten."
       },
-      "openPage": "Seite {{index}} öffnen"
+      "openPage": "Seite {{index}} öffnen",
+      "nextPage": "Nächste Seite fotografieren",
+      "counted_one": "{{count}} Seite von {{most}}",
+      "counted_other": "{{count}} Seiten von {{most}}",
+      "order": "Stimmt die Reihenfolge? Mit dem Pfeil rückt eine Seite nach vorn."
     },
     "meals": {
       "body": "Durchsuche TheMealDB, eine offene Rezeptsammlung mit englischen Namen.",
@@ -862,7 +869,7 @@
         "action": "Aktion",
         "ingredient": "Zutat",
         "place": "Herkunft",
-        "theme": "Thema"
+        "tag": "Schlagwort"
       }
     },
     "entry": {
@@ -965,6 +972,8 @@
   "translate": {
     "title": "Übersetzung: {{language}}",
     "body": "Das Original bleibt unverändert. Mengen, Zeiten und Temperaturen übernimmt die App selbst.",
+    "editBody": "Du änderst nur die Texte auf {{language}}. Mengen, Zeiten und Fotos gehören zum Original.",
+    "editOriginal": "Mengen, Zeiten oder Fotos ändern",
     "busy": "Die KI übersetzt. Prüfe die Texte danach und speichere.",
     "fill_one": "{{count}} leeres Feld mit KI übersetzen",
     "fill_other": "{{count}} leere Felder mit KI übersetzen",
@@ -976,6 +985,7 @@
       "title": "Titel",
       "description": "Beschreibung",
       "yieldNote": "Ergibt",
+      "servingSize": "Größe einer Portion",
       "group": "Gruppen",
       "ingredient": "Zutaten",
       "preparation": "Vorbereitung der Zutaten",
@@ -1012,12 +1022,12 @@
     },
     "again": "Zurück zum Text",
     "next": "Weiter zum Formular",
-    "leave": "Es ist noch nichts gespeichert. Das gesprochene Rezept geht verloren.",
     "kinds": {
       "title": "Titel",
       "description": "Kurzbeschreibung",
       "servings": "Portionen",
       "yieldNote": "Ergibt",
+      "servingSize": "Größe einer Portion",
       "prepMin": "Vorbereitungszeit",
       "cookMin": "Kochzeit",
       "restMin": "Ruhezeit",
@@ -1028,8 +1038,8 @@
       "localDishName": "Name vor Ort",
       "notes": "Notizen",
       "goodToKnow": "Gut zu wissen",
-      "tag": "Tag",
-      "theme": "Thema",
+      "tag": "Schlagwort",
+      "theme": "Schlagwort",
       "appliance": "Gerät",
       "group": "Überschrift der Zutaten",
       "ingredient": "Zutat",
@@ -1077,5 +1087,67 @@
     "spoken": "Schärfe {{level}} von 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Mehrere Rezepte",
+    "entry": "Mehrere Rezepte auf einmal",
+    "entryHint": "Bis zu zehn fotografieren oder Links einfügen",
+    "intro": "Fotografiere alle Seiten eines Rezepts. Tippe dann auf „Nächstes Rezept“ und mach mit dem nächsten weiter.",
+    "recipe": "Rezept {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
+    "firstPage": "Erste Seite fotografieren",
+    "next": "Nächstes Rezept",
+    "full": "Das sind zehn Rezepte, mehr geht nicht auf einmal.",
+    "remove": "{{name}} entfernen",
+    "read_one": "{{count}} Rezept lesen lassen",
+    "read_other": "{{count}} Rezepte lesen lassen",
+    "links": {
+      "title": "Links einfügen",
+      "hint": "Auch mehrere, einfach untereinander",
+      "label": "Links",
+      "add": "Links hinzufügen",
+      "none": "Keine Webadresse gefunden. Sie beginnt mit https://",
+      "left": "Zehn Rezepte passen auf einmal. Diese Links sind übrig."
+    },
+    "list": {
+      "title_one": "Dein Rezept",
+      "title_other": "Deine {{count}} Rezepte",
+      "leave": "Du kannst diese Seite verlassen. Es geht nichts verloren."
+    },
+    "state": {
+      "waiting": "Wartet",
+      "reading": "Wird gelesen, {{inside}}",
+      "questions_one": "Eine Frage",
+      "questions_other": "{{count}} Fragen",
+      "ready": "Bereit zum Prüfen"
+    },
+    "paused": {
+      "ai_offline": "Gerade keine Verbindung. Es geht von selbst weiter, sobald wieder eine da ist.",
+      "ai_busy": "Die KI hat gerade viel zu tun. Es geht gleich von selbst weiter.",
+      "ai_limit": "Die KI hat für jetzt so viel gelesen, wie dein Konto erlaubt. Später geht es von selbst weiter."
+    },
+    "now": "Jetzt versuchen",
+    "again": "Noch einmal versuchen",
+    "check": "Das erste prüfen",
+    "more": "Weitere Rezepte sammeln",
+    "done": {
+      "title": "Alles fertig",
+      "body": "Was du gespeichert hast, steht bei deinen Rezepten.",
+      "open": "Zu meinen Rezepten"
+    },
+    "saveNext": "Speichern und weiter",
+    "left_one": "Danach ist noch eins zu prüfen.",
+    "left_other": "Danach sind noch {{count}} zu prüfen.",
+    "ready_one": "{{count}} Rezept ist bereit zum Prüfen",
+    "ready_other": "{{count}} Rezepte sind bereit zum Prüfen",
+    "readyOpen": "Prüfen",
+    "overview": {
+      "toCheck": "{{count}} bereit zum Prüfen",
+      "open": "{{count}} noch zu lesen",
+      "collecting": "{{count}} gesammelt",
+      "failed": "{{count}} nicht lesbar"
+    }
   }
 }

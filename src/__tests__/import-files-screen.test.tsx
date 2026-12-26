@@ -4,11 +4,13 @@ import { PaperProvider } from 'react-native-paper';
 import ImportRecipeScreen from '../../app/recipe/import';
 import { StaticDatabaseProvider } from '@/db/DatabaseProvider';
 import { getRecipe, listRecipes } from '@/db/repositories/recipes';
+import { listDrafts } from '@/db/repositories/drafts';
 import { runSeed } from '@/db/seed';
 import { createTestDb } from '@/db/testing/testDb';
 import type { AppDb } from '@/db/types';
 import { draftEnvelopeSchema } from '@/features/import/draft';
 import { PreferencesProvider } from '@/features/preferences/PreferencesProvider';
+import { DraftHost } from '@/features/drafts/DraftHost';
 import { initI18n } from '@/i18n';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { lightTheme } from '@/theme';
@@ -23,6 +25,9 @@ const mockScanToFile = jest.fn(async (path: string) => ({
   mediaType: 'image/jpeg' as const,
   data: `data:${path}`,
 }));
+let mockParams: Record<string, string> = {};
+let mockPickerLimit: number | undefined;
+let mockPicked: typeof SCANS = [];
 const mockDelete = jest.fn();
 const SCANS = [
   { path: 'photos/a.jpg', thumbPath: 'photos/thumbs/a.jpg', width: 800, height: 1000 },
@@ -41,23 +46,29 @@ jest.mock('@/features/import/filePrep', () => ({
   scanToFile: (path: string) => mockScanToFile(path),
 }));
 jest.mock('@/features/photos/usePhotoPicker', () => ({
-  usePhotoPicker: (onStored: (photos: typeof SCANS) => void) => ({
-    fromCamera: async () => onStored([SCANS[0]!]),
-    fromGallery: async () => onStored(SCANS),
-    importing: 0,
-    error: null,
-    clearError: () => undefined,
-  }),
+  usePhotoPicker: (onStored: (photos: typeof SCANS) => void, options: { limit?: number }) => {
+    mockPickerLimit = options.limit;
+    return {
+      fromCamera: async () => onStored([SCANS[0]!]),
+      fromGallery: async () => onStored(mockPicked),
+      importing: 0,
+      error: null,
+      clearError: () => undefined,
+    };
+  },
 }));
 jest.mock('@/lib/photoFiles', () => ({
   resolvePhotoUri: (path: string) => `file:///${path}`,
+  photoFileExists: () => true,
   deletePhotoFiles: (paths: string[]) => mockDelete(paths),
 }));
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   router: {
     replace: (...args: unknown[]) => mockReplace(...args),
     push: (...args: unknown[]) => mockPush(...args),
+    canGoBack: () => true,
+    back: () => undefined,
   },
   Stack: {
     Screen: ({ options }: { options: { headerRight?: () => unknown } }) =>
@@ -82,20 +93,21 @@ const AI_DRAFT = draftEnvelopeSchema.parse({
   createdAt: 5,
 });
 
-async function open(db: AppDb) {
+async function open(db: AppDb, fresh = true) {
   await initI18n('en');
   const view = await render(
     <LanguageProvider initialPreference="en" initialLanguage="en">
       <PreferencesProvider>
         <PaperProvider theme={lightTheme}>
           <StaticDatabaseProvider db={db}>
+            <DraftHost />
             <ImportRecipeScreen />
           </StaticDatabaseProvider>
         </PaperProvider>
       </PreferencesProvider>
     </LanguageProvider>,
   );
-  await press('start-files');
+  if (fresh) await press('start-files');
   return view;
 }
 
@@ -113,6 +125,8 @@ describe('import from photos and files', () => {
     mockPickDocument.mockReset();
     mockScanToFile.mockClear();
     mockDelete.mockReset();
+    mockParams = {};
+    mockPicked = SCANS;
     mockEmail = 'me@example.com';
     mockReadFilesWithAi.mockResolvedValue({ ok: true, envelope: AI_DRAFT });
   });
@@ -126,8 +140,8 @@ describe('import from photos and files', () => {
     await press('import-files-document');
     expect(screen.getByText('Oma.pdf')).toBeTruthy();
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    // "farina" is plain flour: nothing to ask before the review.
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     expect(screen.getByTestId('import-source')).toBeTruthy();
     expect(mockReadFilesWithAi).toHaveBeenCalledWith({
       files: [{ kind: 'pdf', data: 'JVBERi0=' }],
@@ -150,7 +164,7 @@ describe('import from photos and files', () => {
     expect(mockReadFilesWithAi.mock.calls[0]?.[0].files).toHaveLength(2);
   });
 
-  it('deletes a removed page and scans that were never kept', async () => {
+  it('deletes a removed page, and keeps the others until the draft is thrown away', async () => {
     const view = await open(db);
     await press('import-files-gallery');
     await press('import-page-remove-0');
@@ -158,7 +172,39 @@ describe('import from photos and files', () => {
     expect(screen.queryByText('Page 2')).toBeNull();
     mockDelete.mockReset();
     await act(async () => view.unmount());
-    expect(mockDelete).toHaveBeenCalledWith(['photos/b.jpg']);
+    expect(mockDelete).not.toHaveBeenCalled();
+    const [draft] = listDrafts(db);
+    mockParams = { draft: draft?.id ?? '' };
+    await open(db, false);
+    expect(screen.getByText('Page 1')).toBeTruthy();
+    await press('draft-discard');
+    await press('draft-discard-confirm');
+    expect(listDrafts(db)).toEqual([]);
+    expect(mockDelete).toHaveBeenCalledWith(['photos/a.jpg', 'photos/b.jpg']);
+  });
+
+  // Asked for: a long recipe has more than six pages, and picking them one by one is tedious.
+  it('takes ten pages in one go, and says when more were chosen', async () => {
+    await open(db);
+    expect(mockPickerLimit).toBe(10);
+    await press('import-files-camera');
+    expect(mockPickerLimit).toBe(9);
+    expect(screen.getByText('1 page of 10')).toBeTruthy();
+    expect(screen.getByText('Photograph the next page')).toBeTruthy();
+
+    mockPicked = Array.from({ length: 11 }, (_, index) => ({
+      path: `photos/${index}.jpg`,
+      thumbPath: `photos/thumbs/${index}.jpg`,
+      width: 800,
+      height: 1000,
+    }));
+    await press('import-files-gallery');
+    expect(screen.getByText('Page 10')).toBeTruthy();
+    expect(screen.queryByText('Page 11')).toBeNull();
+    expect(screen.getByTestId('import-files-problem')).toHaveTextContent(/first 10 pages/);
+    expect(mockDelete).toHaveBeenCalledWith(['photos/9.jpg', 'photos/10.jpg']);
+    await press('import-read-files');
+    expect(mockReadFilesWithAi.mock.calls[0][0].files).toHaveLength(10);
   });
 
   it('needs an account to read, and disables the other source while one is chosen', async () => {
@@ -193,8 +239,7 @@ describe('import from photos and files', () => {
     await open(db);
     await press('import-files-gallery');
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     expect(screen.getByTestId('import-scan-1')).toBeTruthy();
     mockDelete.mockReset();
     await press('save-recipe');
@@ -212,8 +257,7 @@ describe('import from photos and files', () => {
     await open(db);
     await press('import-files-gallery');
     await press('import-read-files');
-    await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
-    await press('import-continue');
+    await waitFor(() => expect(screen.getByTestId('save-recipe')).toBeTruthy());
     await act(async () => fireEvent(screen.getByTestId('import-keep-scans'), 'valueChange', false));
     await press('save-recipe');
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());

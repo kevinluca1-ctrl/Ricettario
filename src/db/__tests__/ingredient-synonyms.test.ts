@@ -12,8 +12,8 @@ describe('ingredient synonyms', () => {
     for (const row of INGREDIENT_SEED) {
       for (const name of Object.values(row.names)) owner.set(name.toLowerCase(), row.id);
     }
-    for (const [id, synonyms] of Object.entries(INGREDIENT_SYNONYMS)) {
-      expect(ids.has(id)).toBe(true);
+    expect(Object.keys(INGREDIENT_SYNONYMS).filter((id) => !ids.has(id))).toEqual([]);
+    for (const { id, synonyms } of INGREDIENT_SEED) {
       for (const name of Object.values(synonyms).flat()) {
         expect([id, undefined]).toContain(owner.get(name.toLowerCase()));
       }

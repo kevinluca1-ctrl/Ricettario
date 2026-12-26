@@ -9,6 +9,7 @@ What users see about this is in the app under Settings, Privacy, and in `docs/PR
 | Source                           | Used for                             | Licence of what we keep                       | What is sent                      |
 | -------------------------------- | ------------------------------------ | --------------------------------------------- | --------------------------------- |
 | BLS 4.0, CIQUAL 2020             | Nutrition per 100 g, part of the app | CC BY 4.0 (`scripts/nutrition/README.md`)     | Nothing                           |
+| USDA FoodData Central, SR Legacy | Nutrition of further ingredients     | Public domain (CC0 1.0)                       | Nothing                           |
 | Wikidata                         | Dish names, country, picture name    | CC0 1.0                                       | The typed dish name               |
 | Wikimedia Commons                | Photos                               | Per file: public domain, CC0, CC BY, CC BY-SA | File names, search words          |
 | Openverse                        | Photos when Commons has too few      | Per file, as above                            | Search words                      |

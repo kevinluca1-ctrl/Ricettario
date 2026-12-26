@@ -46,19 +46,20 @@ A recipe archive, pantry and culinary atlas for Android, in German, English and 
 **One start for every new recipe**
 
 - **Only have a name?** The AI writes a full draft with grouped ingredients, steps and times, or you look the dish up in TheMealDB.
-- **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe.
+- **Have the recipe already?** Paste a link or text, or read photos, handwritten pages, PDF and Word files. Several pages become one recipe, and up to ten recipes can be read in one go.
 - **Coming from another app?** Bring your recipes along from its export file; the screen names the kinds it can read.
 - **As a variant or a translation:** the same ways also fill a variant or a translation of a recipe you already have.
 - **Share into the app** from the browser, the gallery or your files.
 - **Recognize a dish from a photo** and start from there.
-- **Write it yourself** with suggestions from 423 known dishes, your own habits and Wikidata.
+- **Write it yourself** with suggestions from 709 known dishes from all over the world, your own habits and Wikidata.
 
 **Everything a recipe needs**
 
-- Ingredients with groups, preparations, optional lines and alternatives, matched to 460 known ingredients
+- Ingredients with groups, preparations, optional lines and alternatives, matched to 907 known ingredients
 - Steps with temperature, time, timer and their own photos, also taken over from recipe websites that offer them
-- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, special equipment, notes and source
+- Cuisine, course, tags, difficulty, an optional spice level from 1 (mild) to 5 (brutal), times, yield, how much one serving is, special equipment, notes and source
 - Photos from the camera, the gallery or free web collections, with a crop you can always undo
+- Large photos or a compact list on the overview, whichever you like better
 - Variants as linked recipes side by side at the top of the page; any of them can become the main recipe
 
 </td>
@@ -125,7 +126,7 @@ The app itself checks your words against each value, so the AI cannot pass off a
 <td width="62%" valign="top">
 
 - **Per portion or for the whole recipe:** calories, protein, carbs and fat; sugar, fibre, saturated fat and salt one tap deeper
-- **Real food data** from two open European databases (BLS 4.0 and CIQUAL 2020), and an honest note when an ingredient has none
+- **Real food data** from open databases (BLS 4.0 and CIQUAL 2020 from Europe, FoodData Central for ingredients from further away), and an honest note when an ingredient has none
 - **Eleven diets** worked out from the ingredients: vegetarian, vegan, pescatarian, carnivore, keto, low carb, sugar-free, low sugar, gluten-free, lactose-free and high protein. "Why?" names the reason
 - **The 14 EU allergens**
 - **Your diet profile** filters recipes and ideas for you
@@ -219,8 +220,8 @@ The app itself checks your words against each value, so the AI cannot pass off a
 - **What is in season** in nine European countries, starting with yours
 - **Collections** by cuisine, season, food and time, different ones every week. Pin the ones you like and make your own
 - **Arrange it:** choose which sections you see and in which order
-- **270 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
-- **40 themes:** traditions, seasons, festivals and occasions
+- **334 places** from countries down to towns, with Sardinia in special detail: 24 historic subregions and Sardinian names such as _Gaddura_ and _Casteddu_
+- **102 tags in eight groups:** occasions, feasts, seasons, ways of cooking, traditions and more, plus your own
 - **Dish families:** how a dish travels and changes, with disputed origins stated openly
 - **Good to know:** the story behind a dish, one tap below the recipe
 
@@ -252,6 +253,7 @@ Scaling, units, nutrition, diets and costs always come from tested code, never f
 - **A guide that takes you by the hand** in the real app, one small example per chapter, with chapters of their own for the AI
 - **A "?" on every important screen** that explains it in three lines
 - **Guided tour** through all features in twelve short steps, available again in the settings
+- **What is new** with pictures once after every update, and in the settings whenever you like
 - **Light and dark** look, large text and screen reader support
 
 ## How it works
@@ -370,11 +372,12 @@ Details: [docs/PLAN.md](docs/PLAN.md) and [docs/STATUS.md](docs/STATUS.md).
 | [SUPABASE](docs/SUPABASE.md)           | Backend setup, AI modes and costs      |
 | [SOURCES](docs/SOURCES.md)             | Data sources and their licences        |
 | [PRIVACY](docs/PRIVACY.md)             | What leaves the phone, and when        |
+| [SECURITY](SECURITY.md)                | How to report a hole, privately        |
 | [CONTEXT](CONTEXT.md)                  | The words used in the project          |
 
 ## Credits
 
-- **Nutrition values:** Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table, both CC BY 4.0
+- **Nutrition values:** Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table, both CC BY 4.0; U.S. Department of Agriculture, Agricultural Research Service, [FoodData Central](https://fdc.nal.usda.gov/), SR Legacy (2018), public domain
 - **Products:** Open Food Facts, Open Database License
 - **Recipes to look up:** TheMealDB
 - **Dish names and web photos:** Wikidata, Wikimedia Commons and Openverse. Every saved web photo keeps its author and licence

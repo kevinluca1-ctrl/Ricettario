@@ -17,6 +17,7 @@ import { useReasonText } from '@/features/diets/useReasonText';
 import { indexIngredients, matchIngredientName } from '@/features/import/mapDraft';
 import { formatNumber } from '@/features/recipes/format';
 import { useModifiedVariant } from '@/features/recipes/useModifiedVariant';
+import { writtenLanguage } from '@/features/recipes/writtenLanguage';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { spacing } from '@/theme';
 import { Card, Chip } from '@/ui';
@@ -48,6 +49,8 @@ export default function DietVariantScreen() {
 
   const rule = rules.find((item) => item.id === dietId) ?? null;
   const muted = { color: theme.colors.onSurfaceVariant };
+  // New lines join the recipe, so they are written in its language.
+  const written = writtenLanguage(detail.recipe, language);
   const num = (value: number) => formatNumber(Math.round(value * 10) / 10, language);
 
   const run = async () => {
@@ -64,7 +67,7 @@ export default function DietVariantScreen() {
       servings: detail.recipe.servingsBase,
       rule,
       resolve: (name) => {
-        const match = matchIngredientName(index, name, detail.recipe.title, language);
+        const match = matchIngredientName(index, name, detail.recipe.title, written);
         return match.kind === 'exact' ? match.ingredientId : null;
       },
       inputsOf: (lines) => lineNutritionInputs(db, lines),
@@ -79,8 +82,9 @@ export default function DietVariantScreen() {
             thresholds: rule.thresholds,
           },
           feedback,
-          uiLanguage: language,
-          catalog: catalog.slice(0, 400).map((item) => localizedName(item.names, language)),
+          uiLanguage: written,
+          reasonLanguage: language,
+          catalog: catalog.slice(0, 400).map((item) => localizedName(item.names, written)),
         });
         if (!answer.ok) {
           failure = answer.error;

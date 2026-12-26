@@ -34,6 +34,9 @@ const cloudflareCalls: {
 }[] = [];
 let imageAnswer = 'A'.repeat(200);
 let mealStatus = 200;
+/** What the repository on GitHub was asked and sent. */
+const gitHubCalls: { url: string; method: string; auth: string; sent: unknown }[] = [];
+let gitHubStatus = 201;
 
 jest.mock('@supabase/supabase-js', () => ({
   createClient: (_url: string, _key: string, options?: { global?: { headers?: object } }) =>
@@ -106,6 +109,18 @@ beforeAll(async () => {
         status: modelStatus,
       });
     }
+    if (url.startsWith('https://api.github.com')) {
+      const method = init?.method ?? 'GET';
+      gitHubCalls.push({
+        url,
+        method,
+        auth: (init?.headers as Record<string, string>).authorization ?? '',
+        sent: init?.body ? JSON.parse(String(init.body)) : null,
+      });
+      return method === 'GET'
+        ? new Response(JSON.stringify([{ number: 12, title: 'Larger text', body: 'Small' }]))
+        : new Response(JSON.stringify({ number: 13, title: 'New' }), { status: gitHubStatus });
+    }
     if (url.startsWith('https://api.anthropic.com')) {
       modelBodies.push(JSON.parse(String(init?.body)));
       const text = modelAnswers.shift() ?? '';
@@ -136,7 +151,10 @@ beforeEach(() => {
   cloudflareCalls.length = 0;
   imageAnswer = 'A'.repeat(200);
   mealStatus = 200;
+  gitHubCalls.length = 0;
+  gitHubStatus = 201;
   env.THEMEALDB_KEY = 'meal-key';
+  env.GITHUB_ISSUES_TOKEN = 'issues-only';
 });
 
 function call(body: unknown, token: string | null = 'good', method = 'POST') {
@@ -343,7 +361,7 @@ describe('Edge Function: scans, PDF and Word files', () => {
   // checked by hand against a real .docx (docs/STATUS.md 3.6).
 
   it('answers 413 for too many pages or too much data, 400 for a bad list', async () => {
-    const many = Array.from({ length: 7 }, () => image);
+    const many = Array.from({ length: 11 }, () => image);
     expect((await call({ files: many })).status).toBe(413);
     const big = { ...image, data: 'A'.repeat(7_000_001) };
     expect((await call({ files: [big] })).status).toBe(413);
@@ -547,5 +565,89 @@ describe('Edge Function: free provider and drawings', () => {
     expect(refused.status).toBe(429);
     modelAnswers = [ENRICHED];
     expect((await call(ENRICH)).status).toBe(200);
+  });
+});
+
+describe('Edge Function: feedback of family and friends', () => {
+  const SAID = { mode: 'feedback', said: 'La scritta è troppo piccola.', uiLanguage: 'it' };
+  const TIDY = {
+    kind: 'wish',
+    title: 'Text is too small',
+    text: 'The user finds the text too small.',
+    own: { title: 'Scritta troppo piccola', text: 'La scritta è troppo piccola.' },
+    similar: { number: 12, title: 'Testo più grande' },
+  };
+  const CONFIRMED = {
+    mode: 'feedback_send',
+    id: '0f1e2d3c-0000-4000-8000-000000000001',
+    kind: 'wish',
+    title: TIDY.title,
+    text: TIDY.text,
+    own: TIDY.own,
+    language: 'it',
+    page: null,
+    version: '1.0.1',
+    similar: null,
+  };
+
+  beforeEach(() => {
+    mockAccess = { plan: 'family' };
+  });
+
+  it('is only for them: another account is refused before anything is asked', async () => {
+    mockAccess = { plan: 'limited' };
+    expect((await call(SAID)).status).toBe(403);
+    expect((await call(CONFIRMED)).status).toBe(403);
+    expect(modelBodies).toHaveLength(0);
+    expect(gitHubCalls).toHaveLength(0);
+    expect(mockSpent).toHaveLength(0);
+  });
+
+  it('shows first what would be public, and sends nothing yet', async () => {
+    modelAnswers = [JSON.stringify(TIDY)];
+    const response = await call(SAID);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ preview: TIDY });
+    expect(gitHubCalls.map(({ method }) => method)).toEqual(['GET']);
+    expect(gitHubCalls[0]?.url).toContain('/repos/kevinluca1-ctrl/Ricettario/issues');
+  });
+
+  it('makes the issue with the key of the function', async () => {
+    const response = await call(CONFIRMED);
+    expect(await response.json()).toEqual({ number: 13 });
+    const made = gitHubCalls.find(({ method }) => method === 'POST');
+    expect(made?.auth).toBe('Bearer issues-only');
+    expect(made?.sent).toMatchObject({ title: 'Text is too small' });
+    expect(modelBodies).toHaveLength(0);
+  });
+
+  it('never tells who said it', async () => {
+    await call(CONFIRMED);
+    expect(JSON.stringify(gitHubCalls)).not.toContain('u1');
+  });
+
+  it('says that it is not set up as long as the key is missing', async () => {
+    env.GITHUB_ISSUES_TOKEN = undefined;
+    const response = await call(SAID);
+    expect(response.status).toBe(404);
+    expect(modelBodies).toHaveLength(0);
+  });
+
+  it('says so when GitHub refuses the key', async () => {
+    gitHubStatus = 401;
+    expect((await call(CONFIRMED)).status).toBe(502);
+  });
+
+  it('refuses a text that is no feedback request', async () => {
+    expect((await call({ ...SAID, said: 'a' })).status).toBe(400);
+    expect((await call({ ...CONFIRMED, id: 'x' })).status).toBe(400);
+  });
+
+  it('has a daily limit although the family has none, apart from the AI calls', async () => {
+    const at = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    mockUsageRows = [{ cost: 5000, created_at: at, mode: 'enrich' }];
+    expect((await call(CONFIRMED)).status).toBe(200);
+    mockUsageRows = [{ cost: 80, created_at: at, mode: 'feedback' }];
+    expect((await call(CONFIRMED)).status).toBe(429);
   });
 });

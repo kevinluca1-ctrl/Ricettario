@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
 import { runSeed } from '@/db/seed';
@@ -22,7 +22,6 @@ beforeAll(async () => {
     ingredients: listIngredients(db),
     terms: listTerms(db),
     places: listPlaces(db),
-    themes: listThemes(db),
   };
 });
 
@@ -72,7 +71,6 @@ describe('fitting a draft into the app', () => {
       sourceAttribution:
         'Chefkoch, Alea1972: https://www.chefkoch.de/rezepte/406811130193846/Apfelkuchen-Grossmutters-Art.html',
       origins: [],
-      themeIds: [],
     });
     expect(mapped.recipe.ingredients?.[0]).toMatchObject({
       // "große" is an adjective: the line keeps the ingredient, the preparation the rest.
@@ -139,7 +137,7 @@ describe('fitting a draft into the app', () => {
     expect(mapped.recipe.course).toBeNull();
     expect(mapped.unplaced).toEqual({ cuisine: null, course: 'Abendessen', tags: [] });
     const tagged = mapDraft(draftOf({ tags: ['Schnell', 'Pasta', 'Lieblingsrezept'] }), catalog);
-    expect(tagged.recipe.tags).toEqual(['tag.quick', 'tag.pasta']);
+    expect(tagged.recipe.tags).toEqual(['tag.under_30_min', 'tag.pasta']);
     expect(tagged.unplaced.tags).toEqual(['Lieblingsrezept']);
   });
 
@@ -160,12 +158,11 @@ describe('fitting a draft into the app', () => {
     expect(mapDraft(draftOf({ course: 'Pork' }), catalog).recipe.course).toBeNull();
   });
 
-  it('turns reader uncertainties, and unknown servings into questions, origin and themes into suggestions', () => {
-    const christmas = catalog.themes.find((theme) => theme.names.en === 'Christmas');
+  it('turns reader uncertainties, and unknown servings into questions, the origin into a suggestion, feasts into tags', () => {
     const draft = draftOf({
       servings: { value: null, confidence: 'low' },
       ingredients: [
-        { rawText: '2-3 EL Mehl', name: 'Mehl', quantity: 2, unit: 'tbsp', confidence: 'medium' },
+        { rawText: '2-3 EL Mehl Type 1050', name: 'Mehl Type 1050', quantity: 2, unit: 'tbsp' },
       ],
       origin: { placeName: 'Sardegna', countryCode: 'IT' },
       themes: ['Natale', 'Ferragosto am Mond'],
@@ -189,9 +186,9 @@ describe('fitting a draft into the app', () => {
       kind: 'ingredient',
       candidates: expect.arrayContaining(['flour_405']),
     });
-    expect(mapped.suggested).toEqual({ placeId: 'it.sardegna', themeIds: [christmas?.id] });
+    expect(mapped.suggested).toEqual({ placeId: 'it.sardegna' });
     expect(mapped.recipe.origins).toEqual([{ placeId: 'it.sardegna', role: 'primary' }]);
-    expect(mapped.recipe.themeIds).toEqual([christmas?.id]);
+    expect(mapped.recipe.tags).toEqual(['tag.christmas']);
   });
 
   it('falls back to the country when the place is not in the atlas', () => {
@@ -289,6 +286,31 @@ describe('ingredient names: closest library ingredient, adjectives to the prepar
     expect(asked).toBe(false);
   });
 
+  // "juice" became "juic": the rule for German adjectives also cut words of other languages.
+  it.each([
+    ['lemon juice', 'en', 'juice'],
+    ['whole lemon', 'en', 'whole'],
+    ['large onion', 'en', 'large'],
+    ['cipolle tritate', 'it', 'tritate'],
+    ['cipolle grandi intere', 'it', 'grandi, intere'],
+    ['lemon powder', 'other', 'powder'],
+  ] as const)('keeps every letter of what follows the comma: %s', (name, language, preparation) => {
+    expect(one(name, { language }).row?.preparation).toBe(preparation);
+  });
+
+  it.each([
+    ['gehackte Zwiebel', 'gehackt'],
+    ['große Zwiebel', 'groß'],
+    ['fein geriebener Zitrone', 'fein, gerieben'],
+    ['Zitrone wahlweise', 'wahlweise'],
+    ['Zwiebel sauber', 'sauber'],
+    ['dunkler Zwiebel', 'dunkler'],
+    ['Zwiebel geschnitten', 'geschnitten'],
+    ['Zwiebel in dünne Scheiben geschnitten', 'in, dünn, scheiben, geschnitten'],
+  ])('trims only the ending of a German adjective: %s', (name, preparation) => {
+    expect(one(name, { language: 'de' }).row?.preparation).toBe(preparation);
+  });
+
   it('does the same in English and keeps what the source already said', () => {
     const { row } = one('streaky bacon', { language: 'en' }, { preparation: 'diced' });
     expect(row).toMatchObject({
@@ -304,18 +326,25 @@ describe('ingredient names: closest library ingredient, adjectives to the prepar
   });
 
   it('keeps an unplaced line as written and offers nothing invented', () => {
-    const { row, asked } = one('Drachenfrucht Püree');
+    const { row, asked } = one('Nonifrucht Püree');
     expect(row).toMatchObject({
       ingredientId: null,
-      rawText: 'Drachenfrucht Püree',
+      rawText: 'Nonifrucht Püree',
       alternatives: [],
     });
     expect(asked).toBe(false);
   });
 
   it('still asks when several unrelated ingredients fit', () => {
+    const { asked, row } = one('Mehl Type 1050');
+    expect(row?.ingredientId).toBeNull();
+    expect(asked).toBe(true);
+  });
+
+  it('takes "Mehl" for plain flour without a question, as it is written', () => {
     const { asked, row } = one('Mehl');
-    expect(row?.ingredientId === null ? asked : true).toBe(true);
+    expect(row).toMatchObject({ ingredientId: 'flour_405', rawText: 'Mehl' });
+    expect(asked).toBe(false);
   });
 
   describe('Pecorino without a variant', () => {

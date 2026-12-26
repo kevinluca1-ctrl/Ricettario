@@ -44,14 +44,17 @@
     "count_one": "{{count}} ricetta",
     "count_other": "{{count}} ricette",
     "addTitle": "Nuova ricetta",
+    "asList": "Come elenco",
+    "asPhotos": "Foto grandi",
     "addedMissing_one": "{{count}} ingrediente mancante aggiunto alla lista",
     "addedMissing_other": "{{count}} ingredienti mancanti aggiunti alla lista",
     "nothingMissing": "C'è già tutto in casa.",
-    "showMe": "Mostrami come si fa"
+    "showMe": "Mostrami come si usa"
   },
   "detail": {
     "servings_one": "{{value}} porzione",
     "servings_other": "{{value}} porzioni",
+    "servingSize": "1 porzione = {{size}}",
     "prep": "Preparazione",
     "cook": "Cottura",
     "rest": "Riposo",
@@ -101,8 +104,6 @@
     "editTitle": "Modifica ricetta",
     "save": "Salva",
     "saveError": "Non è stato possibile salvare la ricetta. Controlla i campi evidenziati.",
-    "discardTitle": "Scartare le modifiche?",
-    "discardBody": "Le modifiche a questa ricetta andranno perse.",
     "discard": "Scarta",
     "keepEditing": "Continua a modificare",
     "sections": {
@@ -117,6 +118,7 @@
       "description": "Breve descrizione",
       "servings": "Porzioni",
       "yieldNote": "Resa, es. 1 crostata",
+      "servingSize": "1 porzione è, es. 4 biscotti",
       "cuisine": "Cucina",
       "course": "Portata",
       "tags": "Etichette",
@@ -199,7 +201,12 @@
       "done": "Fatto",
       "custom": "Voce personale",
       "usual": "I tuoi soliti",
-      "all": "Tutti"
+      "all": "Tutti",
+      "remove": "Rimuovi {{name}}"
+    },
+    "tagPicker": {
+      "search": "Cerca o crea",
+      "inRecipe": "In questa ricetta"
     },
     "reorder": "Riordina",
     "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",
@@ -214,6 +221,24 @@
       "hint": "Tempi, difficoltà, piccantezza, cucina, origine, utensili, note"
     },
     "keep": "Applica"
+  },
+  "draft": {
+    "title": "Da finire",
+    "unnamed": "Ancora senza nome",
+    "all_one": "{{count}} bozza",
+    "all_other": "Tutte le {{count}} bozze",
+    "kinds": {
+      "new": "Nuova ricetta",
+      "edit": "Modifiche",
+      "translation": "Traduzione: {{language}}"
+    },
+    "kept": "Non ancora salvato. La tua bozza resta qui.",
+    "resumedTitle": "Continua da qui",
+    "resumed": "La tua bozza del {{date}}. Tocca «Salva» quando è tutto a posto.",
+    "discard": "Elimina bozza",
+    "discardTitle": "Eliminare la bozza?",
+    "discardBody": "Quello che non hai ancora salvato andrà perso. Le ricette salvate restano come sono.",
+    "stay": "Conserva"
   },
   "difficulty": {
     "easy": "Facile",
@@ -284,11 +309,14 @@
     "invalidValue": "Valore non valido"
   },
   "tagGroups": {
-    "effort": "Tempo e impegno",
+    "effort": "Ogni giorno e impegno",
     "occasion": "Occasione",
-    "technique": "Tecnica",
+    "feast": "Feste dell'anno",
+    "season": "Stagione",
+    "technique": "Preparazione",
     "character": "Carattere",
     "main_ingredient": "Ingrediente principale",
+    "history": "Storia e tradizione",
     "custom": "Le tue etichette"
   },
   "photos": {
@@ -406,7 +434,7 @@
       "noAmount": "nessuna quantità",
       "unknownWeight": "peso sconosciuto per questa unità"
     },
-    "note": "Stime per 100 g di ingredienti crudi da BLS 4.0 (Max Rubner-Institut) e CIQUAL 2020 (ANSES). Cottura, grassi di frittura e perdita d'acqua cambiano i valori reali.",
+    "note": "Stime per 100 g di ingredienti crudi da BLS 4.0 (Max Rubner-Institut), CIQUAL 2020 (ANSES) e FoodData Central (USDA). Cottura, grassi di frittura e perdita d'acqua cambiano i valori reali.",
     "empty": "Collega gli ingredienti all'elenco e indica le quantità per vedere i valori nutrizionali.",
     "wwPoints_one": "≈ {{count}} punto WW ({{scope}})",
     "wwPoints_other": "≈ {{count}} punti WW ({{scope}})",
@@ -521,8 +549,6 @@
       "wikidata": "Da Wikidata",
       "ai": "Proposta dell'IA"
     },
-    "acceptAll": "Tieni tutto",
-    "removeAll": "Rimuovi tutto",
     "usage": {
       "title": "Di solito nelle tue ricette",
       "amount_one": "{{amount}} per {{count}} porzione",
@@ -535,32 +561,8 @@
       "notNow": "Non ora"
     },
     "fromWikidata": "Da Wikidata",
-    "panel": {
-      "title": "Proposte da controllare",
-      "body": "I campi colorati qui sotto sono proposte. Tienile o rimuovile per area, oppure modifica direttamente un campo. Salvando resta ciò che c'è ancora.",
-      "keep": "Tieni {{area}}",
-      "remove": "Rimuovi {{area}}"
-    },
-    "areas": {
-      "basics": "Dati di base",
-      "kind": "Categoria e origine",
-      "ingredients": "Ingredienti",
-      "steps": "Preparazione",
-      "notes": "Note"
-    },
-    "fields": {
-      "yieldNote": "Resa",
-      "origins": "Origine",
-      "themeIds": "Temi"
-    },
-    "count": {
-      "ingredients_one": "{{count}} ingrediente",
-      "ingredients_other": "{{count}} ingredienti",
-      "groups_one": "{{count}} gruppo",
-      "groups_other": "{{count}} gruppi",
-      "steps_one": "{{count}} passaggio",
-      "steps_other": "{{count}} passaggi"
-    }
+    "legend": "Bordo verde: compilato per te. Cambia pure quello che non va.",
+    "undo": "Annulla"
   },
   "import": {
     "title": "Nuova ricetta",
@@ -588,7 +590,7 @@
       "ai_invalid": "L'IA non è riuscita a leggere questo testo in modo affidabile. Prova un testo più chiaro o scrivi la ricetta a mano.",
       "ai_busy": "Il lettore IA è occupato. Riprova tra un momento.",
       "ai_offline": "Nessuna connessione al lettore IA. Controlla la connessione e riprova.",
-      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine (al massimo 6) o un file più piccolo.",
+      "ai_too_large": "Questi file sono troppo grandi. Usa meno pagine o un file più piccolo.",
       "ai_not_a_dish": "Non sembra il nome di un piatto.",
       "ai_limit": "Per ora la quota IA è esaurita. Torna disponibile al più tardi entro un giorno.",
       "ai_not_a_receipt": "Non sembra uno scontrino.",
@@ -621,7 +623,7 @@
       "stepPhotosNote": "Le foto vengono salvate sul loro passaggio, con il sito come fonte. Serve internet.",
       "translate": "Traduci in {{language}} con l'IA",
       "translating": "Traduzione in corso",
-      "translateNote": "Traduci prima di modificare: le modifiche fatte finora vengono sostituite. L'originale resta sotto \"Mostra l'originale\".",
+      "translateNote": "Anche quello che hai già modificato viene tradotto. L'originale resta sotto «Mostra l'originale».",
       "translated": "Tradotto dall'IA. Controlla le parole prima di salvare.",
       "languageNames": {
         "de": "tedesco",
@@ -632,7 +634,7 @@
       "keepScans": "Conserva le scansioni con la ricetta"
     },
     "files": {
-      "body": "Fino a {{count}} pagine di una ricetta, in ordine, oppure un file.",
+      "body": "Fino a {{count}} pagine di una ricetta in una volta, oppure un file.",
       "document": "File PDF o Word",
       "page": "Pagina {{index}}",
       "moveEarlier": "Sposta la pagina prima",
@@ -640,9 +642,14 @@
       "errors": {
         "unsupported": "Si possono leggere solo file PDF e Word (.docx).",
         "too_large": "Questo file è troppo grande. Scegline uno più piccolo.",
-        "unreadable": "Impossibile aprire il file."
+        "unreadable": "Impossibile aprire il file.",
+        "too_many": "Una ricetta può avere {{count}} pagine. Sono state prese le prime {{count}} pagine."
       },
-      "openPage": "Apri pagina {{index}}"
+      "openPage": "Apri pagina {{index}}",
+      "nextPage": "Fotografa la pagina successiva",
+      "counted_one": "{{count}} pagina di {{most}}",
+      "counted_other": "{{count}} pagine di {{most}}",
+      "order": "L'ordine è giusto? Con la freccia una pagina va avanti."
     },
     "meals": {
       "body": "Cerca in TheMealDB, una raccolta aperta con nomi in inglese.",
@@ -862,7 +869,7 @@
         "action": "Azione",
         "ingredient": "Ingrediente",
         "place": "Origine",
-        "theme": "Tema"
+        "tag": "Etichetta"
       }
     },
     "entry": {
@@ -965,6 +972,8 @@
   "translate": {
     "title": "Traduzione: {{language}}",
     "body": "L'originale resta com'è. Quantità, tempi e temperature li riprende l'app.",
+    "editBody": "Stai modificando solo i testi in {{language}}. Quantità, tempi e foto appartengono all'originale.",
+    "editOriginal": "Modifica quantità, tempi o foto",
     "busy": "L'IA sta traducendo. Poi controlla i testi e salva.",
     "fill_one": "Traduci {{count}} campo vuoto con l'IA",
     "fill_other": "Traduci {{count}} campi vuoti con l'IA",
@@ -976,6 +985,7 @@
       "title": "Titolo",
       "description": "Descrizione",
       "yieldNote": "Resa",
+      "servingSize": "Quantità per porzione",
       "group": "Gruppi",
       "ingredient": "Ingredienti",
       "preparation": "Preparazione degli ingredienti",
@@ -1012,12 +1022,12 @@
     },
     "again": "Torna al testo",
     "next": "Vai al modulo",
-    "leave": "Non è ancora salvato nulla. La ricetta raccontata andrà persa.",
     "kinds": {
       "title": "Titolo",
       "description": "Breve descrizione",
       "servings": "Porzioni",
       "yieldNote": "Resa",
+      "servingSize": "Quantità per porzione",
       "prepMin": "Tempo di preparazione",
       "cookMin": "Tempo di cottura",
       "restMin": "Tempo di riposo",
@@ -1029,7 +1039,7 @@
       "notes": "Note",
       "goodToKnow": "Buono a sapersi",
       "tag": "Etichetta",
-      "theme": "Tema",
+      "theme": "Etichetta",
       "appliance": "Attrezzatura",
       "group": "Titolo degli ingredienti",
       "ingredient": "Ingrediente",
@@ -1077,5 +1087,67 @@
     "spoken": "Piccantezza {{level}} su 5 ({{name}})",
     "meaning": "{{name}}: {{example}}",
     "short": "{{level}} · {{name}}"
+  },
+  "batch": {
+    "title": "Più ricette",
+    "entry": "Più ricette in una volta",
+    "entryHint": "Fotografane fino a dieci o incolla i link",
+    "intro": "Fotografa tutte le pagine di una ricetta. Poi tocca «Ricetta successiva» e continua con la prossima.",
+    "recipe": "Ricetta {{number}}",
+    "line": "{{name}} · {{inside}}",
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagine",
+    "firstPage": "Fotografa la prima pagina",
+    "next": "Ricetta successiva",
+    "full": "Sono dieci ricette, di più insieme non si può.",
+    "remove": "Rimuovi {{name}}",
+    "read_one": "Fai leggere {{count}} ricetta",
+    "read_other": "Fai leggere {{count}} ricette",
+    "links": {
+      "title": "Incolla link",
+      "hint": "Anche più di uno, uno sotto l'altro",
+      "label": "Link",
+      "add": "Aggiungi link",
+      "none": "Nessun indirizzo web trovato. Inizia con https://",
+      "left": "Insieme ci stanno dieci ricette. Questi link sono rimasti."
+    },
+    "list": {
+      "title_one": "La tua ricetta",
+      "title_other": "Le tue {{count}} ricette",
+      "leave": "Puoi lasciare questa pagina. Non si perde niente."
+    },
+    "state": {
+      "waiting": "In attesa",
+      "reading": "In lettura, {{inside}}",
+      "questions_one": "Una domanda",
+      "questions_other": "{{count}} domande",
+      "ready": "Pronta da controllare"
+    },
+    "paused": {
+      "ai_offline": "Al momento non c'è connessione. Continua da sola appena torna.",
+      "ai_busy": "L'IA ha molto da fare in questo momento. Tra poco continua da sola.",
+      "ai_limit": "Per ora l'IA ha letto quanto permette il tuo account. Più tardi continua da sola."
+    },
+    "now": "Prova ora",
+    "again": "Riprova",
+    "check": "Controlla la prima",
+    "more": "Raccogli altre ricette",
+    "done": {
+      "title": "Tutto fatto",
+      "body": "Quello che hai salvato è tra le tue ricette.",
+      "open": "Alle mie ricette"
+    },
+    "saveNext": "Salva e continua",
+    "left_one": "Dopo ce n'è ancora una da controllare.",
+    "left_other": "Dopo ce ne sono ancora {{count}} da controllare.",
+    "ready_one": "{{count}} ricetta è pronta da controllare",
+    "ready_other": "{{count}} ricette sono pronte da controllare",
+    "readyOpen": "Controlla",
+    "overview": {
+      "toCheck": "{{count}} da controllare",
+      "open": "{{count}} ancora da leggere",
+      "collecting": "{{count}} raccolte",
+      "failed": "{{count}} non leggibili"
+    }
   }
 }

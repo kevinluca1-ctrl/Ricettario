@@ -1,0 +1,61 @@
+{
+  "title": "Novità",
+  "entry": "Che cosa si è aggiunto di recente",
+  "pictures": "Guarda con le immagini",
+  "skip": "Salta",
+  "progress": "{{step}} di {{count}}",
+  "cover": {
+    "title": "Novità della versione {{version}}",
+    "body": "Le tue ricette ci sono ancora tutte. Dai un'occhiata a che cosa si è aggiunto.",
+    "show": "Mostrami le novità",
+    "again": "Le ritrovi più tardi: Impostazioni, Novità."
+  },
+  "picture": {
+    "dish": "Dolcetti al cocco",
+    "goOn": "Continua da qui",
+    "cookies": "4 biscotti",
+    "idea": "Il testo potrebbe essere più grande."
+  },
+  "items": {
+    "batch": {
+      "title": "Dieci ricette in una volta",
+      "body": "Fotografa più ricette una dopo l'altra o incolla dei link. L'app le legge tutte e tu le controlli una alla volta.",
+      "where": "Ricette, poi il più, poi “Più ricette in una volta”"
+    },
+    "green": {
+      "title": "Verde vuol dire: compilato per te",
+      "body": "Quello che ha un bordo verde fa già parte della ricetta. Non devi confermare niente. Cambia solo quello che non va.",
+      "where": "Ogni volta che l'app compila una ricetta per te"
+    },
+    "draft": {
+      "title": "Non si perde niente",
+      "body": "Quello che scrivi resta da solo. Se squilla il telefono, continui più tardi dallo stesso punto.",
+      "where": "Quello che hai iniziato è in cima alle tue ricette"
+    },
+    "tags": {
+      "title": "Etichette in ordine",
+      "body": "Temi ed etichette sono ora una sola raccolta in otto gruppi, dal piatto unico al Natale. Quello che fa parte della ricetta è verde.",
+      "where": "Modifica una ricetta, poi Etichette"
+    },
+    "serving": {
+      "title": "Quanto è una porzione",
+      "body": "Scrivi quanto è una porzione, per esempio quattro biscotti. Lo vedi anche accanto ai valori nutrizionali.",
+      "where": "Modifica una ricetta, subito sotto le porzioni"
+    },
+    "list": {
+      "title": "Le tue ricette in elenco",
+      "body": "Foto grandi, oppure un elenco con più ricette in un colpo d'occhio. L'app ricorda che cosa preferisci.",
+      "where": "Ricette, poi “Come elenco” sopra le foto"
+    },
+    "world": {
+      "title": "Di più da tutto il mondo",
+      "body": "Oltre 700 piatti con il loro luogo d'origine e oltre 900 ingredienti, quasi tutti con i valori nutrizionali.",
+      "where": "Scopri, nella barra in basso"
+    },
+    "feedback": {
+      "title": "Di' che cosa si può migliorare",
+      "body": "Parla o scrivi quello che noti. Lo rileggi prima che venga inviato.",
+      "where": "Impostazioni, poi Feedback"
+    }
+  }
+}

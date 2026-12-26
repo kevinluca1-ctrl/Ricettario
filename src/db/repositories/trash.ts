@@ -8,6 +8,7 @@ import { newId } from '@/lib/id';
 
 import * as schema from '../schema/tables';
 import type { TrashKind, TrashPayload } from '../schema/types';
+import { convertTags } from '../seed/convertTags';
 import type { AppDb } from '../types';
 import { refreshRecipeFacts } from './derived';
 import { ensureHomes } from './homes';
@@ -267,6 +268,8 @@ export function restoreFromTrash(db: AppDb, trashIds: readonly string[]): Restor
       tx.delete(trashItems).where(eq(trashItems.id, item.id)).run();
       result.restored += 1;
     }
+    // They may have been thrown away by an older version.
+    if (recipeIds.length > 0) convertTags(tx, recipeIds);
     refreshRecipeFacts(tx, recipeIds);
     // Their places among the ten best may have been given away meanwhile.
     for (const id of recipeIds) keepTopTen(tx, id);

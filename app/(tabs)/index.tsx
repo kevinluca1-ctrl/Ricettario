@@ -6,7 +6,7 @@ import { Button, FAB, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
   countRecipes,
@@ -15,6 +15,7 @@ import {
   setFavorite,
   type RecipeFilter,
 } from '@/db/repositories/recipes';
+import { DraftCards } from '@/features/drafts/components/DraftCards';
 import { GuideCard } from '@/features/guide/GuideCard';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import type { StepId } from '@/features/guide/chapters';
@@ -26,6 +27,7 @@ import { listRecipeAllergens } from '@/db/repositories/discover';
 import { useCookability } from '@/features/pantry/useCookability';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
+import { otherTagNames } from '@/db/seed/oldTags';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
 import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/diets/recipeFacts';
@@ -33,9 +35,11 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { FilterSheet } from '@/features/recipes/components/FilterSheet';
 import { RecipeCard } from '@/features/recipes/components/RecipeCard';
+import { RecipeRow } from '@/features/recipes/components/RecipeRow';
 import { groupVariants } from '@/features/recipes/groupVariants';
 import { VariantSheet } from '@/features/recipes/components/VariantSheet';
 import { getVariantGroup } from '@/db/repositories/variants';
+import { groupTags } from '@/features/recipes/tagGroups';
 import { useTerms } from '@/features/recipes/useTerms';
 import {
   searchApp,
@@ -89,7 +93,7 @@ export default function RecipeListScreen() {
   const { label } = useTerms();
   const { language } = useLanguage();
   const { t: tAtlas } = useTranslation('atlas');
-  const { placeName, themeName } = useAtlas();
+  const { placeName } = useAtlas();
   const [pickingPlace, setPickingPlace] = useState(false);
   const toOptions = (ids: string[]) =>
     ids
@@ -99,7 +103,7 @@ export default function RecipeListScreen() {
   // Diet and nutrition filters run in SQL on the facts stored at save time.
   const [factFilter, setFactFilter] = useState<FactFilter>(EMPTY_FACT_FILTER);
   // The diet profile from Settings (F47) narrows the list until its chip is removed.
-  const { dietProfile, avoidAllergens } = usePreferences();
+  const { dietProfile, avoidAllergens, recipeView, setPreference } = usePreferences();
   const [profileOff, setProfileOff] = useState(false);
   const profileOn = !profileOff && (dietProfile.length > 0 || avoidAllergens.length > 0);
   const allergens = useDbQuery(listRecipeAllergens);
@@ -277,7 +281,8 @@ export default function RecipeListScreen() {
     },
   ];
   const width = useWindowDimensions().width;
-  const columns = width >= 900 ? 4 : width >= 600 ? 3 : 2;
+  const asList = recipeView === 'list';
+  const columns = asList ? (width >= 600 ? 2 : 1) : width >= 900 ? 4 : width >= 600 ? 3 : 2;
   const rangeCount = Object.keys(factFilter.ranges).length;
   const facets = useDbQuery(listRecipeFacets);
   const total = useDbQuery(countRecipes);
@@ -317,7 +322,6 @@ export default function RecipeListScreen() {
   // Settings, actions and library entries that match the text.
   const ingredientRows = useCatalogQuery('ingredients', listIngredients);
   const placeRows = useCatalogQuery('places', listPlaces);
-  const themeRows = useCatalogQuery('themes', listThemes);
   const libraryItems = useMemo<LibraryItem[]>(() => {
     const names = (n: Parameters<typeof localizedName>[0]) =>
       Object.values(n).filter((name): name is string => !!name);
@@ -334,14 +338,16 @@ export default function RecipeListScreen() {
         label: localizedName(row.names, language),
         names: names(row.names),
       })),
-      ...themeRows.map((row) => ({
-        id: row.id,
-        kind: 'theme' as const,
-        label: localizedName(row.names, language),
-        names: names(row.names),
-      })),
+      ...terms
+        .filter((term) => term.kind === 'tag' && !term.isHidden)
+        .map((term) => ({
+          id: term.id,
+          kind: 'tag' as const,
+          label: localizedName(term.names, language),
+          names: [...names(term.names), ...otherTagNames(term.id)],
+        })),
     ];
-  }, [ingredientRows, placeRows, themeRows, language]);
+  }, [ingredientRows, placeRows, terms, language]);
   const appResults = useMemo(
     () => [
       ...searchApp(deferredSearch, (id) => t(`search.entry.${id}` as 'search.entry.language')),
@@ -368,9 +374,9 @@ export default function RecipeListScreen() {
         onSearchChange('');
         setFilter('placeId')(target.id);
         break;
-      case 'theme':
+      case 'tag':
         onSearchChange('');
-        setFilter('themeId')(target.id);
+        setFilter('tag')(target.id);
         break;
     }
   };
@@ -379,6 +385,15 @@ export default function RecipeListScreen() {
     value: rule.id,
     label: localizedName(rule.names, language),
   }));
+  // Tags in use, in library order and under the names of their groups.
+  const inUse = new Set(facets.tags);
+  const tagOptions = groupTags(terms.filter((term) => inUse.has(term.id))).flatMap((group) =>
+    group.tags.map((tag) => ({
+      value: tag.id,
+      label: label(tag.id),
+      section: t(`tagGroups.${group.key}`),
+    })),
+  );
   const setDiet = (dietId: string | undefined) =>
     setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }));
   const filterGroups = [
@@ -420,18 +435,9 @@ export default function RecipeListScreen() {
     {
       key: 'tag',
       label: t('list.filters.tag'),
-      options: toOptions(facets.tags),
+      options: tagOptions,
       value: filters.tag,
       onChange: setFilter('tag'),
-    },
-    {
-      key: 'theme',
-      label: tAtlas('filters.theme'),
-      options: facets.themeIds
-        .map((id) => ({ value: id, label: themeName(id) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-      value: filters.themeId,
-      onChange: setFilter('themeId'),
     },
   ];
   const nutritionLabel =
@@ -587,37 +593,52 @@ export default function RecipeListScreen() {
       ) : null}
 
       <FlashList
-        key={columns}
+        key={`${recipeView}-${columns}`}
         data={entries}
         extraData={selection.ids}
         numColumns={columns}
         keyExtractor={(item) => item.recipe.id}
-        contentContainerStyle={styles.list}
+        // A row brings its own margin, so its photo stands below the title of the screen.
+        contentContainerStyle={asList ? styles.rows : styles.list}
         ListHeaderComponent={
-          <>
+          <View style={asList ? styles.aboveRows : null}>
             {searching ? null : <GuideCard />}
+            {searching ? null : <DraftCards style={styles.drafts} />}
             <AppResults results={appResults} onPick={pickAppResult} />
             {entries.length > 0 ? (
-              <Text
-                variant="labelMedium"
-                style={[styles.count, { color: theme.colors.onSurfaceVariant }]}
-                testID="recipe-count"
-              >
-                {t('list.count', { count: entries.length })}
-              </Text>
+              <View style={styles.count}>
+                <Text
+                  variant="labelMedium"
+                  style={[styles.flex, { color: theme.colors.onSurfaceVariant }]}
+                  testID="recipe-count"
+                >
+                  {t('list.count', { count: entries.length })}
+                </Text>
+                <Button
+                  compact
+                  icon={asList ? 'view-grid-outline' : 'view-list-outline'}
+                  onPress={() => setPreference('recipeView', asList ? 'photos' : 'list')}
+                  testID="recipe-view"
+                >
+                  {t(asList ? 'list.asPhotos' : 'list.asList')}
+                </Button>
+              </View>
             ) : null}
-          </>
+          </View>
         }
-        renderItem={({ item }) => (
-          <RecipeCard
-            entry={item}
-            row={selection.row(item.recipe.id, () =>
-              router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
-            )}
-            marked={selection.active ? selection.has(item.recipe.id) : undefined}
-            onVariants={() => setVariantsOf(item.recipe.id)}
-          />
-        )}
+        renderItem={({ item }) => {
+          const Entry = asList ? RecipeRow : RecipeCard;
+          return (
+            <Entry
+              entry={item}
+              row={selection.row(item.recipe.id, () =>
+                router.push({ pathname: '/recipe/[id]', params: { id: item.recipe.id } }),
+              )}
+              marked={selection.active ? selection.has(item.recipe.id) : undefined}
+              onVariants={() => setVariantsOf(item.recipe.id)}
+            />
+          );
+        }}
         ListEmptyComponent={
           isEmptyArchive ? (
             <EmptyState
@@ -744,6 +765,8 @@ export default function RecipeListScreen() {
 const PLUS_STEPS: readonly StepId[] = ['recipe.plus', 'aiDraft.plus', 'aiText.plus'];
 
 const styles = StyleSheet.create({
+  // As wide as the card of the first steps above it.
+  drafts: { paddingHorizontal: spacing.xs, paddingBottom: spacing.sm },
   actions: { flexDirection: 'row' },
   screen: { flex: 1 },
   header: { paddingTop: spacing.xs, gap: 12, paddingBottom: spacing.xs },
@@ -751,6 +774,9 @@ const styles = StyleSheet.create({
   chips: { gap: spacing.sm, paddingHorizontal: spacing.md },
   // FlashList positions the cards itself; each card has its own margin.
   list: { paddingHorizontal: spacing.sm, paddingBottom: 96 },
-  count: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
+  rows: { paddingBottom: 96 },
+  aboveRows: { paddingHorizontal: spacing.sm },
+  count: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.sm },
+  flex: { flex: 1 },
   fab: { position: 'absolute', right: spacing.md, bottom: spacing.md },
 });

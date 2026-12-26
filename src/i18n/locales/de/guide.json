@@ -112,7 +112,7 @@
         "menu": "Tippe oben rechts auf die drei Punkte.",
         "fill": "Tippe auf „$t(recipes:fillAi.menu)“ und warte kurz. Fehlt die Zeile, ist das Rezept schon vollständig: Nimm ein anderes."
       },
-      "done": "Oben stehen die Vorschläge der KI. Behalte oder entferne sie und tippe dann auf „$t(recipes:form.save)“."
+      "done": "Was die KI ergänzt hat, ist grün umrandet. Ändere, was nicht passt, und tippe dann auf „$t(recipes:form.save)“."
     }
   },
   "skip": "Überspringen",

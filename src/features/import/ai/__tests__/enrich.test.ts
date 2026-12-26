@@ -41,8 +41,8 @@ const answer = {
 describe('enrichment of an open-database recipe', () => {
   it('tells the model the library names and forbids inventing', () => {
     const prompt = enrichSystemPrompt(request);
-    expect(prompt).toContain('Themes: Römische Küche; Cucina povera');
-    expect(prompt).toContain('Tags: Pasta; Ei');
+    // Older versions of the app send feasts and traditions in a list of their own.
+    expect(prompt).toContain('Tags: Pasta; Ei; Römische Küche; Cucina povera');
     expect(prompt).toContain('Use one of them exactly whenever it fits');
     expect(prompt).toContain('never invent');
     expect(prompt).toContain('German');

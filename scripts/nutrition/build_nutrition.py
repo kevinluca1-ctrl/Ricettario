@@ -5,9 +5,14 @@ Sources (downloaded separately, never committed):
     https://blsdb.de/download  ->  BLS_4_0_Daten_2025_DE.xlsx
   - CIQUAL 2020, ANSES, CC BY 4.0 (Zenodo record 4770202)
     https://zenodo.org/records/4770202  ->  Table Ciqual 2020_ENG_2020 07 07.xls
+  - USDA FoodData Central, SR Legacy (2018), public domain: only the foods in use, committed as
+    scripts/nutrition/usda_sr_legacy.csv
 
-Usage (needs openpyxl and xlrd):
-  python scripts/nutrition/build_nutrition.py <BLS .xlsx> <CIQUAL .xls>
+Usage (needs openpyxl and xlrd only with the two files):
+  python scripts/nutrition/build_nutrition.py [<BLS .xlsx> <CIQUAL .xls>]
+
+Without the two files their foods are taken from the values.json that is there: enough as long as
+the mapping uses no BLS or CIQUAL code for the first time.
 
 Values are per 100 g edible part. Only the ingredients in mapping.csv are exported.
 """
@@ -18,13 +23,11 @@ import re
 import sys
 from pathlib import Path
 
-import openpyxl
-import xlrd
-
 ROOT = Path(__file__).resolve().parents[2]
 MAPPING = ROOT / "src/db/seed/nutrition/mapping.csv"
 OUT = ROOT / "src/db/seed/nutrition/values.json"
-INGREDIENTS = ROOT / "src/db/seed/ingredients.ts"
+INGREDIENTS = [ROOT / "src/db/seed/ingredients.ts", ROOT / "src/db/seed/ingredientsWorld.ts"]
+USDA = ROOT / "scripts/nutrition/usda_sr_legacy.csv"
 
 FIELDS = ["kcal", "proteinG", "fatG", "satFatG", "carbsG", "sugarG", "fiberG", "saltG"]
 BLS_CODES = {"ENERCC": "kcal", "PROT625": "proteinG", "FAT": "fatG", "FASAT": "satFatG",
@@ -42,6 +45,7 @@ CIQUAL_COLUMNS = {
 SOURCES = {
     "BLS 4.0": {"source": "BLS", "version": "4.0 (2025)"},
     "CIQUAL 2020": {"source": "CIQUAL", "version": "2020"},
+    "USDA SR Legacy": {"source": "USDA", "version": "SR Legacy (2018)"},
 }
 
 
@@ -61,6 +65,8 @@ def ciqual_number(value):
 
 
 def load_bls(path):
+    import openpyxl
+
     sheet = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
     rows = sheet.iter_rows(values_only=True)
     header = next(rows)
@@ -81,6 +87,8 @@ def load_bls(path):
 
 
 def load_ciqual(path):
+    import xlrd
+
     sheet = xlrd.open_workbook(path).sheet_by_index(0)
     header = [str(h).strip() for h in sheet.row_values(0)]
     code_i = header.index("alim_code")
@@ -108,9 +116,51 @@ def load_ciqual(path):
     return foods
 
 
-def main(bls_path, ciqual_path):
-    # Rows may be split over several lines by the formatter.
-    ingredient_ids = re.findall(r"\[\s*'([a-z0-9_]+)',", INGREDIENTS.read_text(encoding="utf-8"))
+def load_usda():
+    """US values in the way European tables count: carbohydrate without fibre, salt for sodium."""
+    foods = {}
+    with USDA.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            number = {key: float(value) for key, value in row.items()
+                      if key not in ("fdc_id", "name") and value != ""}
+            carbs = number.get("carbohydrate_by_difference_g")
+            sodium = number.get("sodium_mg")
+            foods[row["fdc_id"]] = {
+                "name": row["name"],
+                "kcal": number.get("kcal"),
+                "proteinG": number.get("protein_g"),
+                "fatG": number.get("fat_g"),
+                "satFatG": number.get("saturated_fat_g"),
+                "carbsG": None if carbs is None else max(0.0, carbs - number.get("fiber_g", 0.0)),
+                "sugarG": number.get("sugar_g"),
+                "fiberG": number.get("fiber_g"),
+                "saltG": None if sodium is None else sodium * 2.5 / 1000,
+            }
+    return foods
+
+
+def load_present(source):
+    """The foods of one source as they are in values.json already."""
+    present = json.loads(OUT.read_text(encoding="utf-8")).values()
+    return {
+        entry["sourceCode"]: {
+            "name": entry["sourceName"],
+            **{field: entry[field] for field in FIELDS},
+            **({"energyComputed": True} if entry.get("energyComputed") else {}),
+        }
+        for entry in present
+        if entry["source"] == source
+    }
+
+
+def main(bls_path=None, ciqual_path=None):
+    # Rows may be split over several lines by the formatter. A name starts with a capital letter,
+    # which tells a row from a list of allergens.
+    ingredient_ids = [
+        found
+        for path in INGREDIENTS
+        for found in re.findall(r"\[\s*'([a-z0-9_]+)',\s*['\"][^a-z]", path.read_text(encoding="utf-8"))
+    ]
     with MAPPING.open(encoding="utf-8") as f:
         mapping = list(csv.DictReader(f))
 
@@ -126,7 +176,11 @@ def main(bls_path, ciqual_path):
     if duplicates:
         problems.append(f"duplicate mapping rows: {duplicates}")
 
-    databases = {"BLS 4.0": load_bls(bls_path), "CIQUAL 2020": load_ciqual(ciqual_path)}
+    databases = {
+        "BLS 4.0": load_bls(bls_path) if bls_path else load_present("BLS"),
+        "CIQUAL 2020": load_ciqual(ciqual_path) if ciqual_path else load_present("CIQUAL"),
+        "USDA SR Legacy": load_usda(),
+    }
     values = {}
     for row in mapping:
         if row["quality"] == "none":
@@ -158,6 +212,6 @@ def main(bls_path, ciqual_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (1, 3):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

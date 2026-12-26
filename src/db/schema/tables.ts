@@ -22,6 +22,9 @@ import type {
   DietFlag,
   DietStatus,
   Difficulty,
+  BatchState,
+  DraftKind,
+  FeedbackStatus,
   SpiceLevel,
   I18nText,
   IngredientAlternative,
@@ -221,6 +224,8 @@ export const recipes = sqliteTable(
     languageOriginal: text('language_original'),
     servingsBase: real('servings_base').notNull().default(4),
     yieldNote: prose('yield_note'),
+    /** How much one serving is, in the user's words: "about 4 cookies". Never calculated with. */
+    servingSize: prose('serving_size'),
     cuisine: text('cuisine'),
     course: text('course'),
     tags: json<string[]>('tags')
@@ -741,6 +746,57 @@ export const trashItems = sqliteTable('trash_items', {
   title: text('title').notNull(),
   payload: json<TrashPayload>('payload').notNull(),
   deletedAt: timestamp('deleted_at').notNull(),
+});
+
+// ---------- Unfinished work ----------
+
+/**
+ * What was typed or read and not saved yet (docs/adr/0037). It is written while the user works,
+ * so closing the app loses nothing, and stays on this phone until it is saved or thrown away.
+ * The payload is read tolerantly (features/drafts), so a draft survives an app update.
+ */
+export const recipeDrafts = sqliteTable(
+  'recipe_drafts',
+  {
+    /** `edit:<recipe>` and `translation:<recipe>:<language>`: one per recipe; else a new id. */
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<DraftKind>().notNull(),
+    /** The recipe it belongs to; a draft of a deleted recipe goes with it. */
+    recipeId: text('recipe_id').references(() => recipes.id, { onDelete: 'cascade' }),
+    /** For the list of drafts; empty until there is a name. */
+    title: prose('title').notNull(),
+    payload: text('payload').notNull(),
+    createdAt: timestamp('created_at').notNull(),
+    updatedAt: timestamp('updated_at').notNull(),
+    /** One of several recipes collected at once: its place among them, else null. */
+    batchPosition: integer('batch_position'),
+    batchState: text('batch_state').$type<BatchState>(),
+    /** Why it could not be read. */
+    batchProblem: text('batch_problem'),
+  },
+  (t) => [index('recipe_drafts_recipe_idx').on(t.recipeId)],
+);
+
+/** Feedback somebody gave with this phone (docs/adr/0042). Not in a backup. */
+export const feedback = sqliteTable('feedback', {
+  /** Goes along when it is sent, so that a second try is recognized. */
+  id: text('id').primaryKey(),
+  /** The person's own words. They never leave the phone except for the summary. */
+  said: text('said').notNull(),
+  /** Help topic of the page it is about. */
+  page: text('page'),
+  status: text('status').$type<FeedbackStatus>().notNull(),
+  /** As the person read and confirmed it. */
+  title: text('title').notNull().default(''),
+  payload: text('payload').notNull().default(''),
+  /** Its number on the project page. */
+  issue: integer('issue'),
+  /** The version it was done in. */
+  version: text('version'),
+  /** The app has said that it is done. */
+  told: integer('told', { mode: 'boolean' }).notNull().default(false),
+  createdAt: timestamp('created_at').notNull(),
+  updatedAt: timestamp('updated_at').notNull(),
 });
 
 // ---------- App bookkeeping ----------

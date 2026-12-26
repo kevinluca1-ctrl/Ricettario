@@ -29,7 +29,7 @@ const mapped: MappedDraft = {
     { kind: 'ingredient', index: 2, name: 'Fett für das Blech', candidates: [] },
     { kind: 'servings' },
   ],
-  suggested: { placeId: null, themeIds: [] },
+  suggested: { placeId: null },
   unplaced: { cuisine: null, course: null, tags: [] },
 };
 

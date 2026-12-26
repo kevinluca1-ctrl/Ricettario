@@ -39,7 +39,7 @@
     },
     "about": {
       "title": "About and sources",
-      "nutrition": "Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table. Both licensed CC BY 4.0. Values were matched to the app's ingredients; some are close substitutes.",
+      "nutrition": "Nutrition values: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, and ANSES (2020), CIQUAL French food composition table. Both licensed CC BY 4.0. For ingredients missing there: U.S. Department of Agriculture, FoodData Central, SR Legacy (2018), public domain. Values were matched to the app's ingredients; some are close substitutes.",
       "version": "Version {{version}}",
       "barcodes": "Product data for barcodes: Open Food Facts, open data under the Open Database License (ODbL).",
       "tour": "Tour of the app",
@@ -96,6 +96,8 @@
       "verify": "Sign in with the code",
       "aiOpen": "AI is open for you",
       "aiOpenHint": "You can use all AI features.",
+      "unlimited": "AI unlimited",
+      "unlimitedHint": "Family and friends account: all AI features without a limit.",
       "delete": "Delete account",
       "deleteTitle": "Delete account?",
       "deleteBody": "Your email address, the count of your AI calls and your access to the AI are deleted. This cannot be undone, and for now a new account needs an invitation. Your recipes and everything else on this phone stay.",
@@ -220,7 +222,10 @@
   },
   "database": {
     "errorTitle": "The database could not be opened",
-    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message."
+    "errorBody": "Your data has not been changed. Please restart the app. If the error persists, report the problem with the technical message.",
+    "converting": "Your recipes are being prepared for the new version. One moment please.",
+    "updateTitle": "The update did not work",
+    "updateBody": "Your recipes are safe. Everything is as it was before the update. Tap \"Try again\". If it fails again, report the problem with the technical message."
   },
   "tabs": {
     "recipes": "Recipes",
@@ -247,6 +252,10 @@
     "speech": {
       "title": "Dictating",
       "body": "If the language is installed on the phone, your voice is recognized only there. Otherwise the phone's speech service does it, which may send the audio to its provider, for example Google. The app asks once first, and you can switch it off again in Settings. Ricettario stores no audio."
+    },
+    "feedback": {
+      "title": "Feedback",
+      "body": "Only for accounts of family and friends, and only when you give some. What you say goes through our server to Cloudflare, which writes a short summary without names and compares it with what is open. You read it first. Only when you tap \"Send\" does it go to the public project page on GitHub (USA), where everybody can read it: the summary, the page of the app it is about and the version, never your name or your email address. The app then asks GitHub once a day whether it is done. GitHub sees the IP address."
     },
     "lookups": {
       "title": "Looking things up online",
@@ -453,5 +462,54 @@
   "aiAccess": {
     "title": "AI by invitation only",
     "body": "For now the AI is only open to invited accounts. It comes for everyone else later. Recipes, pantry and shopping work without it too."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "entry": "Say what could be better",
+    "question": "What could be better?",
+    "hint": "Just say it, in your own words and your language.",
+    "label": "Your words",
+    "page": "Page: {{page}}",
+    "next": "Next",
+    "busy": "One moment. Your words are being put in order.",
+    "earlier": "What you said so far",
+    "status": {
+      "confirmed": "Not sent yet. It goes out by itself.",
+      "sent": "Arrived, still open",
+      "done": "Done. It comes with the next version.",
+      "doneIn": "Done in version {{version}}",
+      "declined": "Not planned"
+    },
+    "check": "Is this right?",
+    "english": "How it reads in English",
+    "similar": {
+      "title": "Somebody said something similar",
+      "body": "“{{title}}”. Yours is added there.",
+      "notMine": "Mine is something else",
+      "other": "Then yours gets an entry of its own."
+    },
+    "note": "It goes to the public project page, without your name.",
+    "send": "Send",
+    "change": "Change",
+    "thanks": {
+      "title": "Thank you!",
+      "sent": "It has arrived. The app tells you when it is done.",
+      "waiting": "It could not be sent just now. It is kept on your phone and goes out by itself later.",
+      "close": "Close",
+      "more": "Say something else"
+    },
+    "news": "Done in version {{version}}: “{{title}}”",
+    "look": "Look",
+    "closed": {
+      "title": "For family and friends",
+      "body": "Feedback in the app is open to accounts that were invited to it."
+    },
+    "problems": {
+      "ai_offline": "No connection right now. Your words are kept. Try again when you are online.",
+      "ai_not_known": "That was not clear enough. Say in a sentence or two what bothers you or what you wish for.",
+      "ai_limit": "That is enough for today. Your words are kept until tomorrow.",
+      "ai_unavailable": "Feedback is not set up yet. Your words are kept.",
+      "other": "That did not work. Your words are kept. Try again in a moment."
+    }
   }
 }

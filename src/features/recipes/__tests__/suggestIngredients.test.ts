@@ -25,7 +25,6 @@ const catalog: Catalog = {
   ],
   terms: [],
   places: [],
-  themes: [],
 };
 
 describe('withoutExisting', () => {
@@ -56,7 +55,7 @@ describe('proposalsFromSuggestion', () => {
         }),
         line('Guanciale', { rawText: '150 g guanciale', quantity: 150, unit: 'g' }),
       ],
-      { title: 'Carbonara', language: 'en', catalog },
+      { title: 'Carbonara', language: 'en', appLanguage: 'en', catalog },
     );
     expect(proposals).toHaveLength(2);
     expect(proposals[0]?.row).toMatchObject({
@@ -71,6 +70,8 @@ describe('proposalsFromSuggestion', () => {
   });
 
   it('gives nothing for nothing', () => {
-    expect(proposalsFromSuggestion([], { title: 'x', language: 'en', catalog })).toEqual([]);
+    expect(
+      proposalsFromSuggestion([], { title: 'x', language: 'en', appLanguage: 'en', catalog }),
+    ).toEqual([]);
   });
 });

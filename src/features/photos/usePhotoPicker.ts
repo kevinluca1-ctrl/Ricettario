@@ -5,6 +5,8 @@ import { deletePhotoFiles, importPhoto, type StoredPhoto } from '@/lib/photoFile
 
 export type PhotoImportError = 'cameraDenied' | 'importFailed';
 
+const MOST_AT_ONCE = 10;
+
 const ROUND = {
   allowsEditing: true,
   aspect: [1, 1],
@@ -18,7 +20,15 @@ const ROUND = {
  */
 export function usePhotoPicker(
   onStored: (photos: StoredPhoto[]) => void,
-  { round = false }: { /** One photo, cut to a circle first (profile). */ round?: boolean } = {},
+  {
+    round = false,
+    limit = MOST_AT_ONCE,
+  }: {
+    /** One photo, cut to a circle first (profile). */
+    round?: boolean;
+    /** Most photos to choose from the gallery at once. */
+    limit?: number;
+  } = {},
 ) {
   const [importing, setImporting] = useState(0);
   const [error, setError] = useState<PhotoImportError | null>(null);
@@ -61,11 +71,13 @@ export function usePhotoPicker(
   const fromGallery = useCallback(async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      ...(round ? ROUND : { allowsMultipleSelection: true, selectionLimit: 10 }),
+      ...(round
+        ? ROUND
+        : { allowsMultipleSelection: true, selectionLimit: limit, orderedSelection: true }),
       quality: 1,
     });
     if (!result.canceled) await store(result.assets);
-  }, [store, round]);
+  }, [store, round, limit]);
 
   return { fromCamera, fromGallery, importing, error, clearError: () => setError(null) };
 }

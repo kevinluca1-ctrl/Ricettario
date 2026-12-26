@@ -1,6 +1,6 @@
 {
   "origin": {
-    "section": "Origine e temi",
+    "section": "Origine",
     "primary": "Origine",
     "popularIn": "Tipico anche di",
     "choose": "Scegli luogo",
@@ -15,27 +15,17 @@
       "region": "Regione",
       "province_area": "Zona",
       "city_town": "Località"
-    }
-  },
-  "themes": {
-    "title": "Temi",
-    "choose": "Scegli temi",
-    "done": "Fatto",
-    "types": {
-      "historical": "Storia e tradizione",
-      "seasonal": "Stagione",
-      "festival": "Feste e ricorrenze",
-      "occasion": "Occasione",
-      "dietary_tradition": "Tradizione alimentare"
-    }
+    },
+    "done": "Fatto"
   },
   "filters": {
-    "origin": "Origine",
-    "theme": "Tema"
+    "origin": "Origine"
   },
   "detail": {
     "origin": "Origine",
-    "popularIn": "Tipico anche di",
-    "themes": "Temi"
+    "popularIn": "Tipico anche di"
+  },
+  "fields": {
+    "remove": "Rimuovi {{name}}"
   }
 }

@@ -3,13 +3,7 @@ import type { UseFormReturn } from 'react-hook-form';
 
 import type { RecipeFormValues } from '@/features/recipes/form';
 
-import {
-  SUGGESTIBLE_FIELDS,
-  SUGGESTION_AREAS,
-  type SuggestibleField,
-  type SuggestibleValues,
-  type SuggestionArea,
-} from './candidates';
+import { SUGGESTIBLE_FIELDS, type SuggestibleField, type SuggestibleValues } from './candidates';
 import {
   clearSuggestions,
   isEmptyValue,
@@ -25,6 +19,7 @@ const EMPTY: SuggestibleValues = {
   description: '',
   servings: '4',
   yieldNote: '',
+  servingSize: '',
   restMin: '',
   tags: [],
   ingredients: [],
@@ -39,11 +34,12 @@ const EMPTY: SuggestibleValues = {
   prepMin: '',
   cookMin: '',
   origins: [],
-  themeIds: [],
 };
 
 const isSuggestible = (name: string): name is SuggestibleField =>
   (SUGGESTIBLE_FIELDS as readonly string[]).includes(name);
+
+const marked = (suggested: SuggestedBy) => Object.keys(suggested) as SuggestibleField[];
 
 function toStates(
   values: RecipeFormValues,
@@ -67,14 +63,17 @@ function suggestedOf(states: FieldStates<SuggestibleValues>): SuggestedBy {
 }
 
 /**
- * Suggested values in the recipe form (docs/PLAN.md 6.10): which fields hold an
- * unconfirmed suggestion and from where. Typing in such a field confirms it.
+ * Values that were filled in for the user (docs/PLAN.md 6.10, docs/adr/0038): which fields still
+ * hold one and from where. They count as part of the recipe; a change makes a field the user's
+ * own.
  */
 export function useFormSuggestions(
   form: UseFormReturn<RecipeFormValues>,
   initial: SuggestedBy = {},
 ) {
   const [suggested, setSuggested] = useState<SuggestedBy>(initial);
+  /** What came in last while the form was open: this can be taken back. */
+  const [added, setAdded] = useState<readonly SuggestibleField[]>([]);
 
   useEffect(() => {
     return form.subscribe({
@@ -103,16 +102,15 @@ export function useFormSuggestions(
     setSuggested(suggestedOf(next));
   };
 
-  /**
-   * Replaces earlier unconfirmed suggestions with these. Fields the user typed or
-   * confirmed keep their values.
-   */
+  /** Replaces what was filled in earlier. Fields the user typed or changed keep their values. */
   const apply = (values: Partial<SuggestibleValues>, source: SuggestionSource) => {
     const states = toStates(form.getValues(), suggested);
-    write(mergeSuggestions(clearSuggestions(states, EMPTY), values, source), states);
+    const next = mergeSuggestions(clearSuggestions(states, EMPTY), values, source);
+    write(next, states);
+    setAdded(marked(suggestedOf(next)));
   };
 
-  /** Puts values only into fields that are empty now; other suggestions stay as they are. */
+  /** Puts values only into fields that are empty now. */
   const fill = (values: Partial<SuggestibleValues>, source: SuggestionSource): number => {
     const states = toStates(form.getValues(), suggested);
     const missing = Object.fromEntries(
@@ -120,34 +118,25 @@ export function useFormSuggestions(
     ) as Partial<SuggestibleValues>;
     const next = mergeSuggestions(states, missing, source);
     write(next, states);
-    return Object.keys(suggestedOf(next)).length - Object.keys(suggestedOf(states)).length;
+    const now = marked(suggestedOf(next)).filter((key) => !suggested[key]);
+    setAdded(now);
+    return now.length;
   };
 
-  const without = (area: SuggestionArea) => {
-    const rest = { ...suggested };
-    for (const field of SUGGESTION_AREAS[area]) delete rest[field];
-    return rest;
-  };
+  const last = added.filter((key) => suggested[key]);
+  /** Empties what came in last and was not changed since; null when there is nothing. */
+  const undo =
+    last.length === 0
+      ? null
+      : () => {
+          for (const key of last) form.setValue(key, EMPTY[key], { shouldDirty: true });
+          const rest = { ...suggested };
+          for (const key of last) delete rest[key];
+          setSuggested(rest);
+          setAdded([]);
+        };
 
-  /** Keeps what an area suggests. */
-  const confirm = (area: SuggestionArea) => setSuggested(without(area));
-
-  /** Empties the suggested fields of an area. */
-  const remove = (area: SuggestionArea) => {
-    for (const field of SUGGESTION_AREAS[area]) {
-      if (suggested[field]) form.setValue(field, EMPTY[field], { shouldDirty: true });
-    }
-    setSuggested(without(area));
-  };
-
-  const confirmAll = () => setSuggested({});
-
-  const removeAll = () => {
-    const states = toStates(form.getValues(), suggested);
-    write(clearSuggestions(states, EMPTY), states);
-  };
-
-  return { suggested, apply, fill, confirm, remove, confirmAll, removeAll };
+  return { suggested, apply, fill, undo };
 }
 
 export type FormSuggestions = ReturnType<typeof useFormSuggestions>;

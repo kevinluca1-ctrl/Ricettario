@@ -13,10 +13,14 @@ import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { warmUpDatabase } from '@/db/warmUp';
 import { initI18n, loadLanguagePreference, type Language, type LanguagePreference } from '@/i18n';
 import { AutoBackupWatcher } from '@/features/backup/AutoBackupWatcher';
+import { BatchWatcher } from '@/features/batch/BatchWatcher';
+import { FeedbackWatcher } from '@/features/feedback/FeedbackWatcher';
+import { DraftHost } from '@/features/drafts/DraftHost';
 import { GuideFrame } from '@/features/guide/GuideFrame';
 import { HelpButton } from '@/features/help/HelpButton';
 import type { HelpTopic } from '@/features/help/topics';
 import { ShareIntentBridge } from '@/features/import/ShareIntentBridge';
+import { NewsGate } from '@/features/news/NewsGate';
 import { NameTranslationWatcher } from '@/features/translation/NameTranslationWatcher';
 import { TrashHost } from '@/features/trash/TrashHost';
 import { WelcomeGate } from '@/features/welcome/WelcomeGate';
@@ -95,6 +99,7 @@ function AppStack() {
   const { t: td } = useTranslation('discover');
   const { t: tc } = useTranslation();
   const { t: tg } = useTranslation('guide');
+  const { t: tn } = useTranslation('news');
   useThumbnailBackfill();
   const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
   return (
@@ -104,7 +109,11 @@ function AppStack() {
       <NameTranslationWatcher />
       <UpdateWatcher />
       <WelcomeGate />
+      <NewsGate />
       <TrashHost />
+      <DraftHost />
+      <BatchWatcher />
+      <FeedbackWatcher />
       <GuideFrame>
         <Stack
           screenLayout={catchErrors}
@@ -118,6 +127,11 @@ function AppStack() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: tc('app.name') }} />
           <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="news/index" options={{ title: tn('title') }} />
+          <Stack.Screen
+            name="news/pictures"
+            options={{ headerShown: false, animation: 'fade', title: '' }}
+          />
           <Stack.Screen name="guide" options={{ title: tg('title') }} />
           <Stack.Screen name="settings/[section]" options={{ title: '' }} />
           <Stack.Screen name="tour" options={{ title: '' }} />
@@ -133,6 +147,11 @@ function AppStack() {
             name="recipe/recognize"
             options={{ title: t('recognize.title'), headerRight: help('recognize') }}
           />
+          <Stack.Screen
+            name="recipe/batch"
+            options={{ title: t('batch.title'), headerRight: help('batch') }}
+          />
+          <Stack.Screen name="feedback" options={{ title: tc('feedback.title') }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
           <Stack.Screen name="recipe/[id]/index" options={{ title: '' }} />
           <Stack.Screen

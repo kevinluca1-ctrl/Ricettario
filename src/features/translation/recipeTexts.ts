@@ -4,13 +4,15 @@
 import type { RecipeDetail } from '@/db/repositories/recipes';
 import type { I18nText } from '@/db/schema/types';
 import { normalizeName } from '@/features/suggestions/match';
-import type { Language } from '@/i18n/languages';
+import { isLanguage, type Language } from '@/i18n/languages';
 import { tidyText } from '@/lib/tidyText';
+import type { GlossaryEntry } from '@/features/import/ai/translate';
 
 export const TEXT_KINDS = [
   'title',
   'description',
   'yieldNote',
+  'servingSize',
   'group',
   'ingredient',
   'preparation',
@@ -51,6 +53,7 @@ function mapTexts(
       variantSummary: optional(recipe.variantSummary, 'variantSummary'),
       description: optional(recipe.description, 'description'),
       yieldNote: optional(recipe.yieldNote, 'yieldNote'),
+      servingSize: optional(recipe.servingSize, 'servingSize'),
       notes: optional(recipe.notes, 'notes'),
       goodToKnow: optional(recipe.goodToKnow, 'goodToKnow'),
     },
@@ -67,6 +70,10 @@ function mapTexts(
     steps: detail.steps.map((step) => ({ ...step, text: change(step.text, 'step') })),
   };
 }
+
+/** What the ingredient lines say, alternatives included. */
+export const ingredientLines = (detail: RecipeDetail): string[] =>
+  detail.ingredients.flatMap((row) => [row.rawText, ...row.alternatives.map((alt) => alt.rawText)]);
 
 /** Every text once, in reading order. */
 export function recipeTexts(detail: RecipeDetail): RecipeText[] {
@@ -94,9 +101,26 @@ export function translateDetail(detail: RecipeDetail, texts: Translation): Recip
 
 type Food = { id: string; names: I18nText };
 
+/** Names in the language of the recipe, for lines nobody linked. A name of two foods is none. */
+function byName(from: string | null, foods: ReadonlyMap<string, Food>): Map<string, Food | null> {
+  const names = new Map<string, Food | null>();
+  if (!isLanguage(from)) return names;
+  for (const food of foods.values()) {
+    const key = normalizeName(food.names[from] ?? '');
+    if (key !== '') names.set(key, names.has(key) ? null : food);
+  }
+  return names;
+}
+
+/** "tomato" stays small in Italian; German nouns keep their capital. */
+function likeWritten(target: string, text: string, to: Language): string {
+  const small = to !== 'de' && /^\p{Ll}/u.test(text);
+  return small ? target.charAt(0).toLowerCase() + target.slice(1) : target;
+}
+
 /**
- * Ingredient lines the ingredient list can translate by itself: a line linked to a food and
- * written like one of its names. No AI needed, and the word is the same in every recipe.
+ * Ingredient lines the ingredient list can translate by itself: a line written like one of the
+ * names of its food. No AI needed, and the word is the same in every recipe.
  */
 export function knownTexts(
   detail: RecipeDetail,
@@ -104,19 +128,48 @@ export function knownTexts(
   to: Language,
 ): Translation {
   const known: Record<string, string> = {};
+  const named = byName(detail.recipe.languageOriginal, foods);
   const add = (ingredientId: string | null, text: string) => {
-    const names = ingredientId ? foods.get(ingredientId)?.names : undefined;
+    const key = normalizeName(text);
+    const names = (ingredientId ? foods.get(ingredientId) : named.get(key))?.names;
     const target = names?.[to];
     if (!names || !target) return;
-    const key = normalizeName(text);
     if (!Object.values(names).some((name) => name && normalizeName(name) === key)) return;
-    // "tomato" stays small in Italian; German nouns keep their capital.
-    const small = to !== 'de' && /^\p{Ll}/u.test(text);
-    known[text] = small ? target.charAt(0).toLowerCase() + target.slice(1) : target;
+    known[text] = likeWritten(target, text, to);
   };
   for (const row of detail.ingredients) {
     add(row.ingredientId, row.rawText);
     for (const other of row.alternatives) add(other.ingredientId, other.rawText);
   }
   return known;
+}
+
+/**
+ * Names of the ingredient list inside longer lines ("zucchero a velo per spolverare"), for the
+ * AI: it translates the line, but calls the food what the app calls it. The longest name wins.
+ */
+export function ingredientGlossary(
+  lines: readonly string[],
+  foods: ReadonlyMap<string, Food>,
+  from: string | null,
+  to: Language,
+): GlossaryEntry[] {
+  if (!isLanguage(from) || from === to) return [];
+  const names = [...byName(from, foods)].sort(([a], [b]) => b.length - a.length);
+  const found = new Map<string, GlossaryEntry>();
+  for (const line of lines) {
+    let rest = ` ${normalizeName(line)} `;
+    for (const [key, food] of names) {
+      const target = food?.names[to];
+      if (!rest.includes(` ${key} `)) continue;
+      rest = rest.replace(` ${key} `, ' | ');
+      const source = food?.names[from];
+      if (!source || !target || found.has(key)) continue;
+      found.set(key, {
+        from: likeWritten(source, line, from),
+        to: likeWritten(target, line, to),
+      });
+    }
+  }
+  return [...found.values()];
 }

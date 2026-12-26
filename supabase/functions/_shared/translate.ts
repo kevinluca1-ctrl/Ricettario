@@ -5,25 +5,58 @@
 // Function like extract.ts: no network or platform code.
 import { MODEL, type CallModel, type ModelMessage } from './extract.ts';
 
-export const TRANSLATE_PROMPT_VERSION = 'translate-1';
+export const TRANSLATE_PROMPT_VERSION = 'translate-2';
 export const MAX_TRANSLATE_TEXTS = 300;
 export const MAX_TRANSLATE_CHARS = 40000;
+const MAX_GLOSSARY = 80;
+const MAX_GLOSSARY_NAME = 80;
 
 const LANGUAGE_NAMES = { de: 'German', en: 'English', it: 'Italian' } as const;
 
-export type TranslateInput = { texts: string[]; to: 'de' | 'en' | 'it' };
+/** What the app's own ingredient list calls something in both languages. */
+export type GlossaryEntry = { from: string; to: string };
+
+export type TranslateInput = {
+  texts: string[];
+  to: 'de' | 'en' | 'it';
+  glossary?: GlossaryEntry[];
+};
 
 export type TranslateResult =
   | { ok: true; texts: string[]; promptVersion: string; model: string }
   | { ok: false; reason: 'invalid' | 'model_error' };
 
-export function translateSystemPrompt(to: TranslateInput['to']): string {
+/** The usable pairs of a request; anything else in it is ignored. */
+export function glossaryFrom(value: unknown): GlossaryEntry[] {
+  if (!Array.isArray(value)) return [];
+  const name = (part: unknown) =>
+    typeof part === 'string' && part.trim() !== '' && part.length <= MAX_GLOSSARY_NAME
+      ? part.trim()
+      : null;
+  return value
+    .flatMap((entry: unknown) => {
+      if (typeof entry !== 'object' || entry === null) return [];
+      const { from, to } = entry as Record<string, unknown>;
+      const pair = { from: name(from), to: name(to) };
+      return pair.from !== null && pair.to !== null ? [{ from: pair.from, to: pair.to }] : [];
+    })
+    .slice(0, MAX_GLOSSARY);
+}
+
+export function translateSystemPrompt(
+  to: TranslateInput['to'],
+  glossary: readonly GlossaryEntry[] = [],
+): string {
+  const names = glossary
+    .map((entry) => `${JSON.stringify(entry.from)} = ${JSON.stringify(entry.to)}`)
+    .join('; ');
   return `You translate recipe texts into ${LANGUAGE_NAMES[to]}. You receive a JSON array of strings (ingredient names, preparations, steps, notes, titles). Reply with a JSON array of strings only: the same number of items, in the same order, each item the translation of the item at the same position.
 
 Rules:
 - Translate the words only. Keep every number exactly as written (amounts, minutes, temperatures, step numbers); never convert units or recompute anything.
 - Keep the meaning and the cooking terms natural for a home cook. Do not add, remove, merge or split items.
-- If an item is already in ${LANGUAGE_NAMES[to]}, or is a name that is not translated (a dish or brand name), return it unchanged.`;
+- If an item is already in ${LANGUAGE_NAMES[to]}, or is a name that is not translated (a dish or brand name), return it unchanged.
+- An ingredient stays the name of a thing one can buy, in the words a shop or cookbook uses. What it is used for comes after it: "zucchero a velo per spolverare" is "powdered sugar for dusting", never "sugar dusting".${names ? `\n- Ingredient names of this app; use exactly these words for them (singular or plural as it fits): ${names}.` : ''}`;
 }
 
 /** Numbers in a text, with decimal comma and point read alike: "0,5" and "0.5" are the same. */
@@ -87,7 +120,7 @@ export async function translateTexts(
   ) {
     return { ok: false, reason: 'invalid' };
   }
-  const system = translateSystemPrompt(input.to);
+  const system = translateSystemPrompt(input.to, input.glossary);
   const messages: ModelMessage[] = [{ role: 'user', content: JSON.stringify(input.texts) }];
   for (let attempt = 0; attempt < 2; attempt++) {
     let answer: string;

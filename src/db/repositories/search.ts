@@ -12,10 +12,9 @@ import {
   recipes,
   recipeTranslations,
   recipeSteps,
-  recipeThemes,
   terms,
-  themes,
 } from '../schema/tables';
+import { otherTagNames } from '../seed/oldTags';
 import type { AppDb } from '../types';
 
 type Names = Partial<Record<string, string | undefined>>;
@@ -36,14 +35,7 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
       .select()
       .from(terms)
       .all()
-      .map((t) => [t.id, allNames(t.names)]),
-  );
-  const themeNames = new Map(
-    db
-      .select()
-      .from(themes)
-      .all()
-      .map((t) => [t.id, allNames(t.names)]),
+      .map((t) => [t.id, [...allNames(t.names), ...otherTagNames(t.id)]]),
   );
   const placeRows = db.select().from(places).all();
   const placeById = new Map(placeRows.map((place) => [place.id, place]));
@@ -99,10 +91,6 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
     namesOfPlace.set(placeId, names);
     for (const name of names) push(origins, recipeId, name);
   }
-  const themeLabels = new Map<string, string[]>();
-  for (const row of db.select().from(recipeThemes).all()) {
-    for (const name of themeNames.get(row.themeId) ?? []) push(themeLabels, row.recipeId, name);
-  }
 
   // Found by the words of every language the recipe has.
   const translated = new Map<string, string[]>();
@@ -145,7 +133,6 @@ export function listRecipeTexts(db: AppDb): RecipeText[] {
         ...(row.cuisine ? (termNames.get(row.cuisine) ?? [row.cuisine]) : []),
         ...(row.course ? (termNames.get(row.course) ?? [row.course]) : []),
         ...row.tags.flatMap((tag) => termNames.get(tag) ?? [tag]),
-        ...(themeLabels.get(row.id) ?? []),
         ...(origins.get(row.id) ?? []),
         ...(row.sourceAttribution ? [row.sourceAttribution] : []),
       ],

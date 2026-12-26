@@ -3,21 +3,32 @@ import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { Language } from '@/i18n/languages';
 import { newId } from '@/lib/id';
 import { recipes, terms } from '../schema/tables';
+import { isMergedTag, otherTagNames } from '../seed/oldTags';
 import type { TermKind } from '../schema/types';
 import type { AppDb } from '../types';
 import { localizedName, normalizeForSearch } from './ingredients';
 
 export type TermRow = typeof terms.$inferSelect;
 
-/** Library terms in picker order: seeded terms first in their curated order, then custom ones. */
+/**
+ * Library terms in picker order: seeded terms first in their curated order, then custom ones.
+ * Tags that became part of another one stay in the table, but nobody sees them any more.
+ */
 export function listTerms(db: AppDb, kind?: TermKind): TermRow[] {
   return db
     .select()
     .from(terms)
     .where(kind ? eq(terms.kind, kind) : undefined)
     .orderBy(asc(terms.kind), desc(terms.isSeeded), asc(terms.sortOrder), asc(terms.id))
-    .all();
+    .all()
+    .filter((term) => !isMergedTag(term.id));
 }
+
+/** What a term is found by: its name in every language, and what it was called before. */
+const namesOf = (term: TermRow): string[] => [
+  ...Object.values(term.names).filter((name): name is string => !!name),
+  ...otherTagNames(term.id),
+];
 
 export function termLabel(term: Pick<TermRow, 'names'>, language: Language): string {
   return localizedName(term.names, language);
@@ -39,10 +50,13 @@ export function findTermByName(
 ): TermRow | undefined {
   const needle = normalizeForSearch(text);
   if (!needle) return undefined;
-  return all.find(
-    (term) =>
-      term.kind === kind &&
-      Object.values(term.names).some((name) => name && normalizeForSearch(name) === needle),
+  const ofKind = all.filter((term) => term.kind === kind);
+  const isCalled = (names: readonly (string | undefined)[]) =>
+    names.some((name) => name && normalizeForSearch(name) === needle);
+  // The name of today counts more than one of before.
+  return (
+    ofKind.find((term) => isCalled(Object.values(term.names))) ??
+    ofKind.find((term) => isCalled(namesOf(term)))
   );
 }
 
@@ -59,10 +73,9 @@ export function searchTerms(
   const scored: { term: TermRow; score: number }[] = [];
   for (const term of ofKind) {
     let best = Infinity;
-    for (const [lang, name] of Object.entries(term.names)) {
-      if (!name) continue;
+    for (const name of namesOf(term)) {
       const hay = normalizeForSearch(name);
-      const penalty = lang === language ? 0 : 10;
+      const penalty = name === term.names[language] ? 0 : 10;
       if (hay.startsWith(needle)) best = Math.min(best, penalty);
       else if (hay.split(/[\s'(,-]+/).some((word) => word.startsWith(needle)))
         best = Math.min(best, penalty + 1);

@@ -11,6 +11,7 @@ type Topic = {
 export const HELP_TOPICS = {
   recipes: { icons: ['plus', 'magnify', 'gesture-tap-hold'], chapter: 'recipe' },
   newRecipe: { icons: ['pencil-outline', 'creation-outline', 'link-variant'], chapter: 'recipe' },
+  batch: { icons: ['image-multiple-outline', 'creation-outline', 'check'] },
   form: { icons: ['format-list-bulleted', 'format-list-numbered', 'check'], chapter: 'recipe' },
   recipe: { icons: ['account-group-outline', 'chef-hat', 'dots-vertical'], chapter: 'cook' },
   cooking: { icons: ['arrow-right', 'timer-outline', 'format-list-bulleted'] },

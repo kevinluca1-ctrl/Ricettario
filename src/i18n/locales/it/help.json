@@ -15,11 +15,17 @@
       "b": "Inserisci un nome e lascia che l'IA scriva una bozza. Serve un account invitato.",
       "c": "Hai già la ricetta? Usa un link, una foto, un file o dettala."
     },
+    "batch": {
+      "title": "Più ricette in una volta",
+      "a": "Fotografa le pagine di una ricetta. Con «Ricetta successiva» inizia la prossima.",
+      "b": "L'IA le legge una dopo l'altra. Intanto puoi fare altro.",
+      "c": "Controlla ogni ricetta e salvala. Subito dopo arriva la prossima."
+    },
     "form": {
       "title": "Compilare una ricetta",
       "a": "Bastano titolo, ingredienti e passaggi. Il resto è facoltativo.",
       "b": "Tocca un ingrediente o un passaggio per modificarlo o eliminarlo.",
-      "c": "La ricetta è nell'app solo dopo aver toccato \"Salva\" in alto a destra."
+      "c": "Tutto resta come bozza finché non tocchi \"Salva\" in alto a destra."
     },
     "recipe": {
       "title": "Una ricetta",

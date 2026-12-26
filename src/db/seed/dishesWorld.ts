@@ -1627,7 +1627,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     40,
-    'eggplant sesame_seeds lemon garlic',
+    'eggplant tahini lemon garlic',
     { aliases: ['Baba ganoush'] },
   ],
   [
@@ -1641,7 +1641,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     10,
-    'lettuce tomato cucumber bread radish lemon',
+    'lettuce tomato cucumber pita_bread sumac lemon',
   ],
   [
     'kibbeh',
@@ -1654,7 +1654,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     60,
     25,
-    'bulgur lamb onion pine_nuts allspice',
+    'bulgur lamb_minced onion pine_nuts allspice',
   ],
   [
     'mujaddara',
@@ -1695,7 +1695,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     25,
     12,
-    'flour_550 thyme sesame_seeds olive_oil',
+    'flour_550 zaatar olive_oil dry_yeast',
     { local: 'مناقيش', aliases: ['Manakish', 'Manouche'] },
   ],
   [
@@ -1709,7 +1709,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     25,
-    'bell_pepper walnuts breadcrumbs pomegranate chili_flakes',
+    'bell_pepper walnuts breadcrumbs pomegranate_molasses aleppo_pepper',
   ],
   [
     'kofta_tahini',
@@ -1722,7 +1722,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     45,
-    'lamb sesame_seeds potato lemon onion',
+    'lamb_minced tahini potato lemon onion',
     { aliases: ['Kofta bil tahini'] },
   ],
   [
@@ -1751,7 +1751,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     180,
-    'lamb kidney_beans parsley coriander_leaves spinach',
+    'lamb kidney_beans dried_lime fenugreek_leaves parsley',
     { local: 'قورمه سبزی', aliases: ['Ghormeh Sabzi'] },
   ],
   [
@@ -1765,7 +1765,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     120,
-    'chicken_thigh walnuts pomegranate onion',
+    'chicken_thigh walnuts pomegranate_molasses onion',
     { local: 'فسنجان', aliases: ['Fesenjan', 'Fesenjun'] },
   ],
   [
@@ -1793,7 +1793,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     15,
-    'lamb beef_minced onion turmeric rice_basmati',
+    'lamb_minced beef_minced onion turmeric rice_basmati',
     { local: 'کباب کوبیده', aliases: ['Koobideh'] },
   ],
   [
@@ -1807,7 +1807,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     90,
-    'egg_noodles chickpeas lentils spinach yogurt',
+    'egg_noodles chickpeas lentils spinach kashk',
     { local: 'آش رشته', aliases: ['Ash Reshteh'] },
   ],
   [
@@ -1821,7 +1821,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     75,
-    'chicken_thigh rice_basmati saffron onion butter',
+    'chicken_thigh rice_basmati barberries saffron butter',
     { local: 'زرشک پلو', aliases: ['Zereshk Polo'] },
   ],
   [
@@ -1835,7 +1835,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     30,
-    'egg parsley coriander_leaves dill walnuts',
+    'egg parsley coriander_leaves dill walnuts barberries',
     { local: 'کوکو سبزی', aliases: ['Kuku Sabzi'] },
   ],
   [
@@ -1891,7 +1891,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     75,
-    'rice_basmati saffron sugar almonds butter',
+    'rice_basmati saffron sugar almonds rose_water',
     { local: 'شله زرد', aliases: ['Sholeh Zard'] },
   ],
   // North African
@@ -2027,7 +2027,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     45,
-    'rice_long tomato bell_pepper onion thyme',
+    'rice_long tomato bell_pepper scotch_bonnet thyme',
   ],
   [
     'egusi_soup',
@@ -2040,7 +2040,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     60,
-    'pumpkin_seeds spinach beef_stew shrimp',
+    'egusi_seeds spinach beef_stew red_palm_oil dried_shrimp',
     { aliases: ['Egusi'] },
   ],
   [
@@ -2068,7 +2068,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     40,
     90,
-    'sea_bream rice_long tomato_paste carrot white_cabbage',
+    'sea_bream rice_long tomato_paste cassava white_cabbage',
     { local: 'Ceebu jën', aliases: ['Thieboudienne'] },
   ],
   [
@@ -2082,7 +2082,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     90,
-    'peanuts beef_stew tomato_paste sweet_potato',
+    'peanut_butter beef_stew tomato_paste sweet_potato',
     { local: 'Maafé', aliases: ['Mafé', 'Maafe'] },
   ],
   [
@@ -2096,7 +2096,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     100,
-    'chicken_thigh onion egg clarified_butter chili_flakes',
+    'chicken_thigh onion egg niter_kibbeh berbere',
     { aliases: ['Doro Wot'] },
   ],
   [
@@ -2110,7 +2110,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     45,
-    'lentils onion garlic chili_flakes',
+    'red_lentils onion garlic berbere',
     { aliases: ['Misir Wot'] },
   ],
   [
@@ -2124,7 +2124,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     30,
-    'chickpeas onion garlic tomato',
+    'chickpea_flour onion garlic berbere',
   ],
   [
     'bobotie',
@@ -2163,7 +2163,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     60,
-    'rice_long kidney_beans',
+    'rice_long black_eyed_peas',
     { local: 'Waakye' },
   ],
   // Indian
@@ -2178,7 +2178,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     35,
-    'chickpeas tomato onion ginger cumin',
+    'chickpeas tomato onion ginger garam_masala',
   ],
   [
     'aloo_gobi',
@@ -2204,7 +2204,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     45,
     60,
-    'rice_basmati chicken_thigh yogurt saffron onion',
+    'rice_basmati chicken_thigh yogurt saffron garam_masala',
     { aliases: ['Biryani'] },
   ],
   [
@@ -2270,7 +2270,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     40,
     40,
-    'rice_long lentils potato mustard_seed turmeric',
+    'rice_long urad_dal potato mustard_seed curry_leaves',
   ],
   [
     'kheer',
@@ -2298,7 +2298,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     60,
     15,
-    'flour_405 mixed_minced white_cabbage soy_sauce ginger',
+    'flour_405 pork_minced napa_cabbage soy_sauce ginger',
     { local: '饺子', aliases: ['Jiaozi'] },
   ],
   [
@@ -2340,7 +2340,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     50,
-    'pork_shoulder honey soy_sauce garlic',
+    'pork_shoulder honey soy_sauce hoisin_sauce five_spice',
     { local: '叉烧' },
   ],
   [
@@ -2354,7 +2354,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     45,
     15,
-    'flour_405 shrimp mixed_minced chicken_stock soy_sauce',
+    'wonton_wrappers shrimp pork_minced chicken_stock soy_sauce',
     { local: '馄饨汤' },
   ],
   [
@@ -2368,7 +2368,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     15,
-    'tofu mushroom egg soy_sauce white_pepper',
+    'tofu shiitake egg soy_sauce rice_vinegar',
     { local: '酸辣汤' },
   ],
   [
@@ -2382,7 +2382,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     60,
     90,
-    'duck honey soy_sauce flour_405 cucumber',
+    'duck honey hoisin_sauce flour_405 cucumber',
     { local: '北京烤鸭' },
   ],
   [
@@ -2396,7 +2396,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     15,
-    'egg_noodles mixed_minced sesame_seeds chili_flakes soy_sauce',
+    'chinese_egg_noodles pork_minced sesame_seeds sichuan_pepper soy_sauce',
     { local: '担担面' },
   ],
   [
@@ -2425,7 +2425,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     15,
-    'egg_noodles soy_sauce spring_onion tuna_fresh',
+    'soba soy_sauce mirin spring_onion dashi',
     { local: '年越し蕎麦', aliases: ['Toshikoshi Soba'] },
   ],
   [
@@ -2439,7 +2439,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     25,
-    'chicken_thigh rice_arborio carrot spinach soy_sauce',
+    'glutinous_rice chicken_thigh carrot soy_sauce dashi',
     { local: 'お雑煮', aliases: ['Zoni'] },
   ],
   [
@@ -2453,7 +2453,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     10,
-    'pork_loin breadcrumbs egg flour_405 white_cabbage',
+    'pork_loin panko egg flour_405 white_cabbage',
     { local: '豚カツ' },
   ],
   [
@@ -2467,7 +2467,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     15,
-    'white_cabbage flour_405 egg pork_belly mayonnaise',
+    'white_cabbage flour_405 egg pork_belly dashi mayonnaise',
     { local: 'お好み焼き' },
   ],
   [
@@ -2481,7 +2481,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     20,
-    'beef_steak onion rice_arborio soy_sauce ginger',
+    'beef_steak onion sushi_rice soy_sauce mirin',
     { local: '牛丼', aliases: ['Gyudon'] },
   ],
   [
@@ -2495,7 +2495,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     15,
-    'chicken_thigh egg onion rice_arborio soy_sauce',
+    'chicken_thigh egg onion sushi_rice soy_sauce',
     { local: '親子丼', aliases: ['Oyakodon'] },
   ],
   [
@@ -2523,7 +2523,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     25,
     15,
-    'chicken_thigh leek soy_sauce sugar',
+    'chicken_thigh leek soy_sauce mirin',
     { local: '焼き鳥' },
   ],
   [
@@ -2552,7 +2552,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     60,
     0,
-    'white_cabbage chili_flakes garlic ginger shrimp',
+    'napa_cabbage gochugaru garlic ginger fish_sauce dried_shrimp',
     { local: '김치' },
   ],
   [
@@ -2566,7 +2566,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     40,
-    'rice_long beef_stew egg soy_sauce spring_onion',
+    'rice_cakes_korean beef_stew egg soy_sauce spring_onion',
     { local: '떡국', aliases: ['Tteokguk'] },
   ],
   [
@@ -2594,7 +2594,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     20,
-    'sweet_potato beef_steak spinach mushroom soy_sauce',
+    'sweet_potato_noodles beef_steak spinach mushroom soy_sauce sesame_oil',
     { local: '잡채', aliases: ['Japchae'] },
   ],
   [
@@ -2608,7 +2608,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     30,
-    'white_cabbage pork_belly tofu chili_flakes shrimp',
+    'kimchi pork_belly tofu gochugaru',
     { local: '김치찌개', aliases: ['Kimchi Jjigae'] },
   ],
   [
@@ -2622,7 +2622,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     20,
-    'rice_long chili_flakes anchovy soy_sauce sugar',
+    'rice_cakes_korean gochujang dried_anchovies soy_sauce sugar',
     { local: '떡볶이' },
   ],
   [
@@ -2636,7 +2636,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     25,
-    'chicken_whole cornstarch chili_flakes soy_sauce honey',
+    'chicken_wings cornstarch gochujang soy_sauce honey',
     { local: '양념치킨' },
   ],
   [
@@ -2664,7 +2664,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     75,
-    'chicken_whole rice_arborio garlic dates ginger',
+    'chicken_whole glutinous_rice garlic jujube ginger',
     { local: '삼계탕', aliases: ['Samgyetang'] },
   ],
   // Thai
@@ -2679,7 +2679,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     15,
-    'shrimp mushroom lime chili_pepper coriander_leaves',
+    'shrimp mushroom lemongrass makrut_lime_leaves lime fish_sauce',
     { local: 'ต้มยำกุ้ง', aliases: ['Tom Yum'] },
   ],
   [
@@ -2693,7 +2693,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'chicken_breast mushroom lime ginger chili_pepper',
+    'chicken_breast coconut_milk galangal mushroom lime fish_sauce',
     { local: 'ต้มข่าไก่', aliases: ['Tom Kha Gai'] },
   ],
   [
@@ -2707,7 +2707,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     0,
-    'green_beans tomato peanuts lime shrimp',
+    'green_papaya tomato peanuts lime fish_sauce dried_shrimp',
     { local: 'ส้มตำ', aliases: ['Som Tam'] },
   ],
   [
@@ -2721,7 +2721,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     90,
-    'beef_stew potato peanuts onion cinnamon',
+    'beef_stew coconut_milk potato peanuts tamarind_paste fish_sauce',
     { local: 'แกงมัสมั่น' },
   ],
   [
@@ -2735,7 +2735,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'chicken_breast bell_pepper chili_pepper basil shrimp',
+    'chicken_breast coconut_milk red_curry_paste thai_basil fish_sauce',
     { local: 'แกงเผ็ด' },
   ],
   [
@@ -2749,7 +2749,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     10,
-    'pork_shoulder basil chili_pepper soy_sauce egg',
+    'pork_minced thai_basil thai_chili soy_sauce fish_sauce egg',
     { local: 'ผัดกะเพรา', aliases: ['Pad Krapow'] },
   ],
   [
@@ -2763,7 +2763,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     10,
-    'mixed_minced lime mint shallot rice_long',
+    'mixed_minced lime mint shallot fish_sauce',
     { local: 'ลาบ' },
   ],
   [
@@ -2777,7 +2777,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     60,
-    'chicken_whole rice_long ginger garlic soy_sauce',
+    'chicken_whole jasmine_rice ginger garlic soy_sauce',
     { local: 'ข้าวมันไก่' },
   ],
   [
@@ -2791,7 +2791,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     30,
-    'mango rice_arborio sugar sesame_seeds',
+    'mango glutinous_rice coconut_milk sugar',
     { local: 'ข้าวเหนียวมะม่วง' },
   ],
   // Vietnamese
@@ -2806,7 +2806,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     25,
     20,
-    'bread_roll pork_belly liver carrot coriander_leaves',
+    'baguette pork_belly liver carrot coriander_leaves',
     { aliases: ['Banh Mi'] },
   ],
   [
@@ -2820,7 +2820,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     35,
     10,
-    'shrimp pork_belly lettuce mint peanuts',
+    'rice_paper shrimp pork_belly rice_vermicelli peanuts',
     { local: 'Gỏi cuốn' },
   ],
   [
@@ -2834,7 +2834,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     45,
     20,
-    'mixed_minced shrimp carrot egg mushroom',
+    'rice_paper pork_minced shrimp carrot egg fish_sauce',
     { local: 'Chả giò', aliases: ['Nem rán'] },
   ],
   [
@@ -2848,7 +2848,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     30,
     15,
-    'pork_belly mixed_minced lettuce mint lime',
+    'pork_belly pork_minced rice_vermicelli fish_sauce mint',
     { aliases: ['Bun Cha'] },
   ],
   [
@@ -2862,7 +2862,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     30,
     150,
-    'beef_stew pork_shoulder shrimp chili_flakes lime',
+    'beef_stew pork_shoulder rice_noodles lemongrass shrimp_paste',
     { local: 'Bún bò Huế' },
   ],
   [
@@ -2876,7 +2876,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     25,
-    'rice_long turmeric shrimp pork_belly lettuce',
+    'rice_flour coconut_milk turmeric shrimp pork_belly',
     { local: 'Bánh xèo' },
   ],
   [
@@ -2890,7 +2890,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     40,
-    'cod sugar black_pepper shallot',
+    'catfish sugar fish_sauce black_pepper shallot',
     { local: 'Cá kho tộ' },
   ],
   [
@@ -2904,7 +2904,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     90,
-    'pork_belly egg sugar garlic',
+    'pork_belly egg coconut_water fish_sauce',
     { local: 'Thịt kho tàu' },
   ],
   [
@@ -2918,7 +2918,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     90,
     360,
-    'rice_arborio split_peas pork_belly black_pepper',
+    'glutinous_rice mung_beans pork_belly black_pepper',
     { local: 'Bánh chưng' },
   ],
   [
@@ -2932,7 +2932,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'chicken_thigh chili_pepper garlic onion',
+    'chicken_thigh lemongrass chili_pepper garlic fish_sauce',
     { local: 'Gà xào sả ớt' },
   ],
   // Southeast Asian
@@ -2947,7 +2947,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     15,
-    'rice_long egg shrimp soy_sauce shallot',
+    'rice_long egg shrimp kecap_manis shallot',
   ],
   [
     'rendang',
@@ -2960,7 +2960,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     180,
-    'beef_stew shallot ginger chili_pepper turmeric',
+    'beef_stew coconut_milk lemongrass galangal shallot',
     { aliases: ['Rendang'] },
   ],
   [
@@ -2974,7 +2974,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     25,
     20,
-    'peanuts tofu egg green_beans white_cabbage',
+    'peanuts tofu tempeh egg green_beans kecap_manis',
   ],
   [
     'satay',
@@ -2987,7 +2987,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     30,
     12,
-    'chicken_breast peanuts soy_sauce turmeric',
+    'chicken_breast peanuts kecap_manis turmeric',
     { local: 'Sate ayam', aliases: ['Satay'] },
   ],
   [
@@ -3001,7 +3001,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     60,
-    'chicken_whole turmeric ginger egg lime',
+    'chicken_whole turmeric lemongrass egg glass_noodles',
     { local: 'Soto ayam' },
   ],
   [
@@ -3015,7 +3015,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     35,
-    'shrimp egg_noodles tofu chili_pepper turmeric',
+    'shrimp rice_noodles coconut_milk fried_tofu shrimp_paste',
   ],
   [
     'nasi_lemak',
@@ -3028,7 +3028,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     35,
-    'rice_long anchovy peanuts egg cucumber',
+    'rice_long coconut_milk dried_anchovies peanuts egg',
   ],
   [
     'hainanese_chicken',
@@ -3041,7 +3041,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     60,
-    'chicken_whole rice_long ginger cucumber soy_sauce',
+    'chicken_whole jasmine_rice ginger cucumber soy_sauce',
     { aliases: ['Chicken Rice'] },
   ],
   [
@@ -3055,7 +3055,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     50,
-    'chicken_thigh soy_sauce wine_vinegar garlic bay_leaf',
+    'chicken_thigh soy_sauce white_vinegar garlic bay_leaf',
     { local: 'Adobong manok' },
   ],
   [
@@ -3069,7 +3069,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     20,
-    'egg_noodles chicken_breast shrimp white_cabbage soy_sauce',
+    'chinese_egg_noodles chicken_breast shrimp white_cabbage soy_sauce',
   ],
   [
     'sinigang',
@@ -3082,7 +3082,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     75,
-    'pork_belly tomato radish spinach',
+    'pork_belly tomato daikon tamarind_paste water_spinach',
     { local: 'Sinigang' },
   ],
   // American
@@ -3229,7 +3229,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     30,
-    'cornmeal chicken_breast tomato_passata chili_pepper semi_hard_cheese',
+    'corn_tortilla chicken_breast tomato_passata ancho_chili semi_hard_cheese',
   ],
   [
     'mole_poblano',
@@ -3242,7 +3242,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     60,
     120,
-    'chicken_thigh chili_pepper dark_chocolate almonds peanuts sesame_seeds',
+    'chicken_thigh ancho_chili dark_chocolate almonds peanuts sesame_seeds',
   ],
   [
     'pozole',
@@ -3255,7 +3255,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     150,
-    'pork_shoulder corn chili_pepper radish lime',
+    'pork_shoulder hominy guajillo_chili radish lime',
   ],
   [
     'tamales',
@@ -3268,7 +3268,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     90,
     90,
-    'cornmeal pork_shoulder lard chili_pepper',
+    'masa_harina pork_shoulder lard ancho_chili corn_husks',
   ],
   [
     'quesadillas',
@@ -3281,7 +3281,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     10,
-    'cornmeal semi_hard_cheese chili_pepper',
+    'corn_tortilla semi_hard_cheese jalapeno',
   ],
   [
     'chilaquiles',
@@ -3294,7 +3294,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'cornmeal tomato egg sour_cream onion',
+    'corn_tortilla tomato egg sour_cream onion',
   ],
   [
     'tortilla_soup',
@@ -3307,7 +3307,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     35,
-    'tomato chicken_breast cornmeal avocado lime',
+    'corn_tortilla tomato chicken_breast avocado lime',
     { local: 'Sopa de tortilla' },
   ],
   [
@@ -3350,7 +3350,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'cornmeal semi_hard_cheese butter',
+    'precooked_cornmeal semi_hard_cheese butter',
   ],
   [
     'hallacas',
@@ -3363,7 +3363,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'hard',
     120,
     90,
-    'cornmeal pork_shoulder beef_stew olive_green raisins',
+    'precooked_cornmeal pork_shoulder beef_stew olive_green raisins banana_leaf',
   ],
   [
     'bandeja_paisa',
@@ -3376,7 +3376,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     30,
     90,
-    'kidney_beans beef_minced pork_belly egg rice_long',
+    'kidney_beans beef_minced pork_belly egg rice_long plantain',
   ],
   [
     'ajiaco',
@@ -3416,7 +3416,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     25,
     45,
-    'chicken_breast walnuts bread milk chili_pepper',
+    'chicken_breast walnuts bread evaporated_milk aji_amarillo',
     { local: 'Ají de gallina' },
   ],
   [
@@ -3457,7 +3457,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     20,
-    'potato_starch parmigiano egg milk',
+    'tapioca_starch parmigiano egg milk',
     { local: 'Pão de queijo' },
   ],
   [
@@ -3471,7 +3471,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     30,
-    'cod shrimp bell_pepper tomato coriander_leaves',
+    'cod shrimp coconut_milk red_palm_oil bell_pepper',
   ],
   [
     'brigadeiros',
@@ -3484,7 +3484,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     15,
-    'milk cocoa_powder butter sugar',
+    'condensed_milk cocoa_powder butter',
   ],
   // Caribbean
   [
@@ -3498,7 +3498,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     20,
     50,
-    'chicken_thigh allspice chili_pepper thyme lime',
+    'chicken_thigh allspice scotch_bonnet thyme lime',
   ],
   [
     'rice_and_peas',
@@ -3511,7 +3511,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     10,
     40,
-    'rice_long kidney_beans thyme allspice',
+    'rice_long kidney_beans coconut_milk thyme allspice',
   ],
   [
     'ackee_saltfish',
@@ -3524,7 +3524,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'medium',
     20,
     20,
-    'salt_cod onion bell_pepper chili_pepper thyme',
+    'ackee salt_cod onion bell_pepper scotch_bonnet',
   ],
   [
     'curry_goat',
@@ -3537,7 +3537,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     25,
     150,
-    'kid_goat curry_powder potato allspice thyme',
+    'goat_meat curry_powder potato allspice thyme',
   ],
   [
     'black_cake',
@@ -3576,7 +3576,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     60,
-    'kidney_beans rice_long bell_pepper cumin',
+    'black_beans rice_long bell_pepper cumin',
   ],
   [
     'picadillo',
@@ -3602,7 +3602,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     40,
-    'rice_long split_peas ham bell_pepper olive_green',
+    'rice_long pigeon_peas ham annatto olive_green',
     { local: 'Arroz con gandules' },
   ],
   [
@@ -3629,7 +3629,7 @@ export const WORLD_DISHES: readonly WorldDish[] = [
     'easy',
     15,
     35,
-    'spinach pumpkin onion chili_pepper thyme',
+    'taro_leaves coconut_milk okra onion thyme',
   ],
   // Jewish: most of these come from Ashkenazi kitchens across Europe, so they have no one place
   [
@@ -3806,6 +3806,9 @@ export const DISH_THEMES: Readonly<Record<string, readonly string[]>> = {
     'tamales',
     'hallacas',
     'black_cake',
+    'coquito',
+    'pasteles_puertorriquenos',
+    'guyanese_pepperpot',
   ],
   new_year: [
     'berliner',
@@ -3818,8 +3821,10 @@ export const DISH_THEMES: Readonly<Record<string, readonly string[]>> = {
     'hoppin_john',
     'raclette',
     'kaesefondue',
+    'olivier_salad',
+    'soup_joumou',
   ],
-  carnival: ['berliner', 'zippole', 'paczki', 'semla', 'basler_mehlsuppe', 'gumbo'],
+  carnival: ['berliner', 'zippole', 'paczki', 'semla', 'basler_mehlsuppe', 'gumbo', 'blini'],
   easter: [
     'pardulas',
     'agnello_carciofi',
@@ -3833,5 +3838,7 @@ export const DISH_THEMES: Readonly<Record<string, readonly string[]>> = {
     'simnel_cake',
     'maamoul',
     'capirotada',
+    'fanesca',
+    'kulich',
   ],
 };

@@ -1,6 +1,7 @@
 import { i18next } from '@/i18n';
 import type { Difficulty, SpiceLevel } from '@/db/schema/types';
 import type { Language } from '@/i18n/languages';
+import { isMany } from '@/features/recipes/counted';
 import { splitMinutes } from '@/features/recipes/format';
 
 import type { ExportLabels } from './recipeText';
@@ -21,6 +22,7 @@ export function exportLabels(
   };
   return {
     servings: (count) => t('labels.servings', { count }),
+    servingSize: (size) => r('detail.servingSize', { size }),
     minutes,
     difficulty: recipe?.difficulty ? r(`difficulty.${recipe.difficulty}`) : null,
     spice: recipe?.spiceLevel
@@ -49,7 +51,7 @@ export function exportRecipeWords(language: Language) {
   const r = i18next.getFixedT(language, 'recipes');
   return {
     unitLabel: (unit: string, count: number) =>
-      r(`units.${unit as 'g'}`, { count: count === 1 ? 1 : 2 }),
+      r(`units.${unit as 'g'}`, { count: isMany(count) ? 2 : 1 }),
     optionalLabel: r('detail.optional'),
     alternativesLabel: (list: string) => r('detail.alternatives', { list }),
   };

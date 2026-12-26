@@ -8,6 +8,7 @@ import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
 import { listStock } from '@/db/repositories/pantry';
 import { listRecipes, type RecipeSummary } from '@/db/repositories/recipes';
+import { tagOfTheme } from '@/db/seed/oldTags';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { fold } from '@/features/search/text';
@@ -91,7 +92,7 @@ export function useDiscover() {
           course: dish.course,
           placeIds: dish.placeId ? withParents([dish.placeId]) : [],
           ingredientIds: dish.keyIngredientIds,
-          themeIds: dish.themeIds,
+          tagIds: dish.themeIds.map(tagOfTheme),
           minutes: (dish.prepMin ?? 0) + (dish.cookMin ?? 0) || null,
           dietIds: rules.filter((rule) => fits(dish, rule)).map((rule) => rule.id),
         },

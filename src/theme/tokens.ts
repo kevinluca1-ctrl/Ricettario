@@ -1,6 +1,6 @@
 /**
  * Design tokens. Warm neutrals with a terracotta accent; olive for quiet facts, amber for
- * "soon". All colours used in the app should come from here (via the Paper theme).
+ * "soon", leaf green for what was added to a recipe. All colours used in the app should come from here (via the Paper theme).
  */
 export const palette = {
   terracotta: '#A8472E',
@@ -24,6 +24,11 @@ export const palette = {
   night400: '#9B8D82',
   night200: '#CFC3B9',
   night50: '#F4EDE7',
+  /** Accounts of family and friends. */
+  violet: '#7A4FC0',
+  violetLight: '#C4A5F2',
+  leaf: '#4B8B2C',
+  leafLight: '#A3D977',
   white: '#FFFFFF',
   black: '#000000',
 } as const;

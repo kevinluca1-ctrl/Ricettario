@@ -31,7 +31,8 @@ sign in, so the workflow looks for it in the finished file.
 ## Every release
 
 1. Raise the version in `app.json` and `package.json` (`npm version 1.0.1 --no-git-tag-version` for the
-   second one) and write what is new into `CHANGELOG.md`, for users.
+   second one) and write what is new into `CHANGELOG.md`, for users. The app says it too: add the version to
+   `src/features/news/news.ts` with its texts and pictures (ADR-0044). A test fails while it is missing.
    - 1.0.**1**: something was fixed. 1.**1**.0: something is new. **2**.0.0: something works differently
      and needs explaining.
 2. Merge into `main` and check:
@@ -50,7 +51,9 @@ sign in, so the workflow looks for it in the finished file.
    Releases. Install that file on a phone over the version before, open a recipe, and publish the draft.
 
 Until the draft is published, nobody sees it. A release that went wrong is not replaced: publish the
-next version, because a phone never goes back to a lower one.
+next version, because a phone never goes back to a lower one. GitHub also locks a published release: its files
+and its tag cannot be changed any more, and a deleted tag cannot be used again ("immutable releases", on since
+2026-12-27). So look at the draft closely first; title and text can still be changed later.
 
 ### Without GitHub Actions
 

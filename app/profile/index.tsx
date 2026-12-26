@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useDbQuery } from '@/db/DatabaseProvider';
 import { getProfile } from '@/db/repositories/profile';
 import { useAtlas } from '@/features/atlas/useAtlas';
 import { DietProfileSection } from '@/features/diets/DietProfileSection';
-import { ProfileAvatar } from '@/features/profile/ProfileAvatar';
+import { ProfileHead } from '@/features/profile/ProfileHead';
 import { TopRecipes } from '@/features/profile/TopRecipes';
 import { useTerms } from '@/features/recipes/useTerms';
 import { countryName } from '@/lib/countries';
@@ -17,7 +17,6 @@ import { CardGroup, ListRow, Section } from '@/ui';
 /** Who cooks here. Stays on the phone; every part is optional. */
 export default function ProfileScreen() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { language, placeName } = useAtlas();
   const { label } = useTerms();
   const profile = useDbQuery(getProfile);
@@ -52,24 +51,11 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.head}>
-        <ProfileAvatar profile={profile} size={112} />
-        {profile.name ? (
-          <Text variant="headlineSmall" style={styles.center}>
-            {profile.name}
-          </Text>
-        ) : null}
-        <Text
-          variant="bodyLarge"
-          style={[styles.center, { color: theme.colors.onSurfaceVariant }]}
-          testID="profile-about"
-        >
-          {profile.about || t('profile.private')}
-        </Text>
+      <ProfileHead profile={profile}>
         <Button mode="contained-tonal" icon="pencil-outline" onPress={edit} testID="profile-edit">
           {t('profile.edit')}
         </Button>
-      </View>
+      </ProfileHead>
 
       <Section title={t('profile.top.title')}>
         <TopRecipes />
@@ -97,7 +83,5 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
-  head: { alignItems: 'center', gap: 12, padding: spacing.md },
-  center: { textAlign: 'center' },
   cards: { padding: spacing.md, paddingTop: spacing.lg, gap: 20 },
 });

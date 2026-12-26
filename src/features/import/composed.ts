@@ -72,6 +72,7 @@ export function composedToDraft(
     // The amounts were asked for exactly this number, so there is nothing to ask back.
     servings: { value: options.servings, confidence: 'high' },
     yieldNote: recipe.yieldNote,
+    servingSize: recipe.servingSize,
     prepMin: recipe.prepMin,
     cookMin: recipe.cookMin,
     restMin: recipe.restMin,

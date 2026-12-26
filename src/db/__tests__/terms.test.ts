@@ -80,7 +80,7 @@ describe('terms repository', () => {
   });
 
   it('reuses a library term instead of creating a duplicate', () => {
-    expect(findOrCreateTerm(db, 'tag', ' veloce ', 'de')).toBe('tag.quick');
+    expect(findOrCreateTerm(db, 'tag', ' veloce ', 'de')).toBe('tag.under_30_min');
     expect(listTerms(db, 'tag').length).toBe(TERM_SEED.filter((t) => t.kind === 'tag').length);
   });
 
@@ -127,7 +127,7 @@ describe('terms repository', () => {
     const recipe = getRecipe(fresh, recipeId)?.recipe;
     expect(recipe?.cuisine).toBe('cuisine.italian');
     expect(recipe?.course).toMatch(/^course\.custom\./);
-    expect(recipe?.tags[0]).toBe('tag.quick');
+    expect(recipe?.tags[0]).toBe('tag.under_30_min');
     expect(recipe?.tags).toHaveLength(2);
     const nonna = fresh
       .select()

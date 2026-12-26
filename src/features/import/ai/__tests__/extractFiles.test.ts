@@ -37,6 +37,12 @@ describe('files of an AI request', () => {
     });
   });
 
+  it('has room for ten pages as the app stores them', () => {
+    // A page full of small print, 1600 px high, is about 700 kB; base64 adds a third.
+    const page = image('A'.repeat(950_000));
+    expect(checkFiles(Array.from({ length: 10 }, () => page)).ok).toBe(true);
+  });
+
   it('rejects a file or a total over the size caps', () => {
     expect(checkFiles([image('A'.repeat(MAX_FILE_CHARS + 1))])).toEqual({
       ok: false,
@@ -117,6 +123,6 @@ describe('reading scans and documents', () => {
       call,
     );
     expect(result.ok && result.draft.source.kind).toBe('docx');
-    expect(result.ok && result.promptVersion).toBe('extract-3');
+    expect(result.ok && result.promptVersion).toBe('extract-5');
   });
 });

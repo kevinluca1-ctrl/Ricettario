@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Language } from '@/i18n/languages';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { isMany } from './counted';
 import { splitMinutes } from './format';
 import { isUnitCode } from './units';
 
@@ -19,9 +20,10 @@ export function useRecipeFormat(shown?: Language) {
     [appLanguage, appT, i18n, language],
   );
 
+  // Half a clove is "½ clove", in every language.
   const unitLabel = useCallback(
     (unit: string, count: number) =>
-      isUnitCode(unit) ? t(`units.${unit}`, { count: count === 1 ? 1 : 2 }) : unit,
+      isUnitCode(unit) ? t(`units.${unit}`, { count: isMany(count) ? 2 : 1 }) : unit,
     [t],
   );
 

@@ -15,11 +15,17 @@
       "b": "Gib einen Namen ein und lass die KI einen Vorschlag schreiben. Dafür brauchst du ein eingeladenes Konto.",
       "c": "Hast du das Rezept schon? Nimm einen Link, ein Foto, eine Datei oder sprich es ein."
     },
+    "batch": {
+      "title": "Mehrere Rezepte auf einmal",
+      "a": "Fotografiere die Seiten eines Rezepts. Mit „Nächstes Rezept“ beginnt das nächste.",
+      "b": "Die KI liest eins nach dem anderen. Du kannst solange etwas anderes tun.",
+      "c": "Schau jedes Rezept kurz durch und speichere es. Danach kommt gleich das nächste."
+    },
     "form": {
       "title": "Rezept ausfüllen",
       "a": "Titel, Zutaten und Schritte genügen. Alles andere ist freiwillig.",
       "b": "Tippe auf eine Zutat oder einen Schritt, um ihn zu ändern oder zu löschen.",
-      "c": "Erst mit „Speichern“ oben rechts ist das Rezept in der App."
+      "c": "Alles bleibt als Entwurf erhalten, bis du oben rechts auf „Speichern“ tippst."
     },
     "recipe": {
       "title": "Ein Rezept",

@@ -24,7 +24,14 @@ import { inventorySchema, type SeenInventory } from './inventory';
 import { receiptSchema, type Receipt } from './receipt';
 import { familySuggestionSchema, type FamilySuggestion } from './family';
 import { variantProposalSchema, type VariantProposal } from './variant';
+import {
+  feedbackPreviewSchema,
+  type FeedbackPreview,
+  type FeedbackRequest,
+  type FeedbackSend,
+} from './feedback';
 import type { ExtractFile } from './extract';
+import type { TranslateInput } from './translate';
 
 export const AI_FUNCTION = 'ai-extract-recipe';
 
@@ -125,7 +132,7 @@ const translationSchema = z.object({ texts: z.array(z.string()) });
  * here only the count is checked again. Never throws; the result is a draft for the user.
  */
 export async function translateWithAi(
-  input: { texts: string[]; to: 'de' | 'en' | 'it' },
+  input: TranslateInput,
   client: SupabaseClient | null = getSupabase(),
 ): Promise<TranslateAiResult> {
   if (!client) return { ok: false, error: 'ai_unavailable' };
@@ -197,6 +204,8 @@ export async function optimizeWithAi(
     ingredients: string[];
     steps: { text: string; temperatureC: number | null; durationMin: number | null }[];
     uiLanguage: 'de' | 'en' | 'it';
+    /** Language of the reasons; what goes into the recipe is in `uiLanguage`. */
+    reasonLanguage?: 'de' | 'en' | 'it';
   },
   client: SupabaseClient | null = getSupabase(),
 ): Promise<CallResult<OptimizedMethod>> {
@@ -219,6 +228,8 @@ export async function proposeVariantWithAi(
     };
     feedback: string;
     uiLanguage: 'de' | 'en' | 'it';
+    /** Language of the reasons; what goes into the recipe is in `uiLanguage`. */
+    reasonLanguage?: 'de' | 'en' | 'it';
     catalog: string[];
   },
   client: SupabaseClient | null = getSupabase(),
@@ -387,4 +398,43 @@ export async function dictateRecipeWithAi(
     client,
   );
   return result.ok ? { ok: true, data: result.data.recipe } : result;
+}
+
+/** What feedback would look like in public, for the person to read first. Never throws. */
+export async function previewFeedbackWithAi(
+  request: FeedbackRequest,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<{ ok: true; preview: FeedbackPreview } | { ok: false; error: AiError }> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'feedback', ...request },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = z.object({ preview: feedbackPreviewSchema }).safeParse(data);
+    if (!parsed.success) return { ok: false, error: 'ai_invalid' };
+    return { ok: true, preview: parsed.data.preview };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
+}
+
+/** Sends confirmed feedback. May be tried again: the server knows it by its id. Never throws. */
+export async function sendFeedbackToProject(
+  send: FeedbackSend,
+  client: SupabaseClient | null = getSupabase(),
+): Promise<{ ok: true; number: number } | { ok: false; error: AiError }> {
+  if (!client) return { ok: false, error: 'ai_unavailable' };
+  try {
+    const { data, error } = await client.functions.invoke(AI_FUNCTION, {
+      body: { mode: 'feedback_send', ...send },
+    });
+    if (error) return { ok: false, error: await aiErrorFrom(error as FunctionError) };
+    const parsed = z.object({ number: z.number().int().positive() }).safeParse(data);
+    return parsed.success
+      ? { ok: true, number: parsed.data.number }
+      : { ok: false, error: 'ai_invalid' };
+  } catch {
+    return { ok: false, error: 'ai_offline' };
+  }
 }

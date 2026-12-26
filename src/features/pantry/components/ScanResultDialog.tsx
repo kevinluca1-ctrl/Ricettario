@@ -17,7 +17,7 @@ import { issuerOf } from '@/features/barcode/regions';
 import { countryName } from '@/lib/countries';
 import type { ScanDraft } from '@/features/barcode/resolve';
 import { unitPriceOf } from '@/features/prices/prices';
-import { numberToInput, parseQuantity } from '@/features/recipes/format';
+import { parseQuantity, quantityToInput } from '@/features/recipes/format';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { FoodSuggestionList } from '@/features/ingredients/FoodSuggestionList';
 import { spacing } from '@/theme';
@@ -83,7 +83,7 @@ function Content({
   const [ingredientId, setIngredientId] = useState<string | null>(draft.ingredientId ?? lineFood);
   const [foodText, setFoodText] = useState(guessed ? localizedName(guessed.names, language) : '');
   const [suggest, setSuggest] = useState(false);
-  const [quantity, setQuantity] = useState(numberToInput(draft.quantity, language));
+  const [quantity, setQuantity] = useState(quantityToInput(draft.quantity, draft.unit, language));
   const [unit, setUnit] = useState<string | null>(draft.unit);
   const [price, setPrice] = useState('');
   const [store, setStore] = useState<StoreChoice>(

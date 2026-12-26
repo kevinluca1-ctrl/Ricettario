@@ -1,7 +1,7 @@
 // The names the app's library already has, in the UI language, for the enrich mode to choose
 // from: the model then prefers them over inventing new words. And the whole library, to place
 // an answer in.
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
 import type { I18nText } from '@/db/schema/types';
@@ -16,7 +16,8 @@ export function enrichCatalog(db: AppDb, language: 'de' | 'en' | 'it'): EnrichIn
     items.map((item) => item.names[language] ?? item.names.en ?? '').filter(Boolean);
   const terms = listTerms(db);
   return {
-    themes: names(listThemes(db)),
+    // Tags since the merged library; the online function still knows the field.
+    themes: [],
     tags: names(terms.filter((term) => term.kind === 'tag')),
     cuisines: names(terms.filter((term) => term.kind === 'cuisine')),
     courses: names(terms.filter((term) => term.kind === 'course')),
@@ -33,7 +34,7 @@ export function composeCatalog(db: AppDb, language: 'de' | 'en' | 'it'): Compose
     names.slice(0, max).map((name) => name.slice(0, 80));
   const known = enrichCatalog(db, language);
   return {
-    themes: cut(known.themes, 400),
+    themes: known.themes,
     tags: cut(known.tags, 400),
     cuisines: cut(known.cuisines, 200),
     courses: cut(known.courses, 100),
@@ -41,12 +42,11 @@ export function composeCatalog(db: AppDb, language: 'de' | 'en' | 'it'): Compose
   };
 }
 
-/** Everything a draft is placed in: ingredients, terms, places and themes. */
+/** Everything a draft is placed in: ingredients, terms and places. */
 export function loadCatalog(db: AppDb): Catalog {
   return {
     ingredients: listIngredients(db),
     terms: listTerms(db),
     places: listPlaces(db),
-    themes: listThemes(db),
   };
 }

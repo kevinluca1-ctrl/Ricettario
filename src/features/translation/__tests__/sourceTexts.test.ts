@@ -59,5 +59,8 @@ describe('words of a source beside the original', () => {
     const texts = { a: 'before' };
     expect(startValues({}, { texts, fromAi: true }, source)).toEqual(source);
     expect(startValues({}, { texts, fromAi: false }, source)).toEqual({ a: 'before', b: 'source' });
+    // The name of the ingredient list replaces a guess of the AI, never a word of the user.
+    expect(startValues({ a: 'known' }, { texts, fromAi: true }, {})).toEqual({ a: 'known' });
+    expect(startValues({ a: 'known' }, { texts, fromAi: false }, {})).toEqual({ a: 'before' });
   });
 });

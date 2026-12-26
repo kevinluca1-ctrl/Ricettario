@@ -8,21 +8,22 @@ import { useTranslation } from 'react-i18next';
 import { useAiAccess } from '@/features/account/useAiAccess';
 import { useAiPaused } from '@/features/guide/store';
 import { writeLearnCardWithAi, type AiError } from '@/features/import/ai/aiClient';
-import { useLanguage } from '@/i18n/LanguageProvider';
+import type { Language } from '@/i18n/languages';
 
 import { formStyles } from './FormSection';
 
 type Props = {
   title: string;
   empty: boolean;
+  /** Language the recipe is written in. */
+  language: Language;
   onWritten: (text: string) => void;
   /** The text field. */
   children: ReactNode;
 };
 
-export function GoodToKnowField({ title, empty, onWritten, children }: Props) {
+export function GoodToKnowField({ title, empty, language, onWritten, children }: Props) {
   const { t } = useTranslation('recipes');
-  const { language } = useLanguage();
   const { blocked } = useAiAccess();
   const aiPaused = useAiPaused();
   const [busy, setBusy] = useState(false);

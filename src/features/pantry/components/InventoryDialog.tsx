@@ -15,7 +15,7 @@ import { listStores, type StoreRow } from '@/db/repositories/prices';
 import { AmountFields } from './AmountFields';
 import { parsePriceCents } from './BoughtDialog';
 import { DateField, type DayValue } from './DateField';
-import { numberToInput, parseOptionalNumber } from '@/features/recipes/format';
+import { numberToInput, parseOptionalNumber, quantityToInput } from '@/features/recipes/format';
 import { GuideHint } from '@/features/guide/GuideHint';
 import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useGuideFact } from '@/features/guide/store';
@@ -84,7 +84,9 @@ function Content({
   const { language } = useRecipeFormat();
   const [name, setName] = useState(item?.name ?? '');
   const [ingredientId, setIngredientId] = useState<string | null>(item?.ingredientId ?? null);
-  const [quantity, setQuantity] = useState(numberToInput(item?.quantity ?? null, language));
+  const [quantity, setQuantity] = useState(
+    quantityToInput(item?.quantity ?? null, item?.unit ?? null, language),
+  );
   const [unit, setUnit] = useState<string | null>(item?.unit ?? null);
   const [where, setWhere] = useState<WhereToPut>(
     item ?? { location: 'pantry', placeId: defaultPlaceId },

@@ -1,24 +1,14 @@
-import { asc, sql } from 'drizzle-orm';
+import { asc } from 'drizzle-orm';
 
 import type { Language } from '@/i18n/languages';
-import { places, themes } from '../schema/tables';
+import { places } from '../schema/tables';
 import type { AppDb } from '../types';
 import { localizedName, normalizeForSearch } from './ingredients';
 
 export type PlaceRow = typeof places.$inferSelect;
-export type ThemeRow = typeof themes.$inferSelect;
 
 export function listPlaces(db: AppDb): PlaceRow[] {
   return db.select().from(places).orderBy(asc(places.id)).all();
-}
-
-/** Themes grouped by type, in the curated seed order. */
-export function listThemes(db: AppDb): ThemeRow[] {
-  return db
-    .select()
-    .from(themes)
-    .orderBy(asc(themes.type), sql`rowid`)
-    .all();
 }
 
 /** In-memory view of the place hierarchy (a few hundred rows). */

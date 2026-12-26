@@ -459,3 +459,450 @@ semi_hard_cheese,BLS 4.0,M402600,close,Gouda
 soft_cheese,BLS 4.0,M600700,exact,
 blue_cheese,BLS 4.0,M5B1600,close,Gorgonzola
 kashkaval,BLS 4.0,M313600,proxy,"Provolone; Balkan pasta filata, related to Caciocavallo"
+okra,USDA SR Legacy,169260,exact,
+cassava,USDA SR Legacy,169985,exact,
+plantain,USDA SR Legacy,169130,exact,"ripe, yellow"
+green_plantain,USDA SR Legacy,168215,exact,
+taro,USDA SR Legacy,169308,exact,
+taro_leaves,USDA SR Legacy,168487,exact,
+yam,USDA SR Legacy,170071,exact,
+malanga,USDA SR Legacy,169401,exact,
+jicama,USDA SR Legacy,170073,exact,
+lotus_root,USDA SR Legacy,169250,exact,
+bamboo_shoots,USDA SR Legacy,169212,exact,"canned, drained"
+water_chestnut,USDA SR Legacy,170066,exact,
+pak_choi,USDA SR Legacy,170390,exact,
+napa_cabbage,USDA SR Legacy,169979,exact,
+water_spinach,,,none,no data
+mustard_greens,USDA SR Legacy,169256,exact,
+collard_greens,USDA SR Legacy,170406,exact,
+amaranth_leaves,USDA SR Legacy,168385,exact,
+moringa_leaves,USDA SR Legacy,168416,exact,
+cassava_leaves,,,none,no data
+pumpkin_leaves,USDA SR Legacy,169272,exact,
+bitterleaf,,,none,no data
+bitter_melon,USDA SR Legacy,168393,exact,
+bottle_gourd,USDA SR Legacy,169232,exact,
+luffa,USDA SR Legacy,168414,exact,
+winter_melon,USDA SR Legacy,170069,exact,
+chayote,USDA SR Legacy,170402,exact,
+butternut_squash,USDA SR Legacy,169295,exact,
+hokkaido_squash,BLS 4.0,G581000,exact,
+tomatillo,USDA SR Legacy,168566,exact,
+nopales,USDA SR Legacy,168571,exact,
+jalapeno,USDA SR Legacy,168576,exact,
+habanero,USDA SR Legacy,170106,close,red hot chilli pepper
+scotch_bonnet,USDA SR Legacy,170106,close,red hot chilli pepper
+thai_chili,USDA SR Legacy,170106,close,red hot chilli pepper
+aji_amarillo,USDA SR Legacy,170106,proxy,red hot chilli pepper
+green_chili,USDA SR Legacy,170497,exact,
+shiitake,USDA SR Legacy,169242,exact,
+shiitake_dried,USDA SR Legacy,168436,exact,
+enoki,USDA SR Legacy,169382,exact,
+oyster_mushroom,USDA SR Legacy,168580,exact,
+king_oyster_mushroom,USDA SR Legacy,168580,close,oyster mushroom
+wood_ear,USDA SR Legacy,168581,exact,dried
+bean_sprouts,USDA SR Legacy,169957,exact,mung bean sprouts
+snow_peas,USDA SR Legacy,170010,exact,
+yardlong_beans,USDA SR Legacy,169222,exact,
+edamame,USDA SR Legacy,169282,exact,
+baby_corn,,,none,no data
+daikon,USDA SR Legacy,168451,exact,
+kimchi,USDA SR Legacy,170392,exact,often made with fish sauce and shrimp
+nori,,,none,no data for the dried sheet
+wakame,USDA SR Legacy,170496,proxy,fresh; the dried one is lighter
+kombu,USDA SR Legacy,168457,proxy,fresh kelp
+galangal,BLS 4.0,R211200,proxy,ginger
+hearts_of_palm,USDA SR Legacy,168569,exact,canned
+banana_blossom,,,none,no data
+banana_leaf,,,none,only wrapped around the food
+corn_husks,,,none,only wrapped around the food
+grape_leaves,USDA SR Legacy,169393,exact,canned
+watercress,USDA SR Legacy,170068,exact,
+purslane,USDA SR Legacy,169274,exact,
+sorrel,USDA SR Legacy,170076,exact,
+nettles,USDA SR Legacy,169819,close,blanched
+dandelion,USDA SR Legacy,169226,exact,
+jerusalem_artichoke,USDA SR Legacy,169236,exact,
+black_salsify,USDA SR Legacy,169277,close,white salsify
+cardoon,USDA SR Legacy,169981,exact,
+pickled_cucumber,USDA SR Legacy,169379,exact,
+romanesco,BLS 4.0,G311100,proxy,cauliflower
+romaine_lettuce,BLS 4.0,G105100,close,head lettuce
+pointed_cabbage,BLS 4.0,G342100,close,white cabbage
+papaya,USDA SR Legacy,169926,exact,
+green_papaya,USDA SR Legacy,169926,proxy,ripe papaya
+green_mango,BLS 4.0,F516100,proxy,ripe mango
+passion_fruit,USDA SR Legacy,169108,exact,
+kiwi,USDA SR Legacy,168153,exact,
+coconut,USDA SR Legacy,170169,exact,
+desiccated_coconut,USDA SR Legacy,170170,exact,
+jackfruit,USDA SR Legacy,174687,exact,
+breadfruit,USDA SR Legacy,171714,exact,
+lychee,USDA SR Legacy,169086,exact,
+longan,USDA SR Legacy,169089,exact,
+rambutan,USDA SR Legacy,168167,close,canned in syrup
+guava,USDA SR Legacy,173044,exact,
+star_fruit,USDA SR Legacy,171715,exact,
+persimmon,USDA SR Legacy,169941,exact,
+grapefruit,USDA SR Legacy,173033,exact,
+pomelo,USDA SR Legacy,167754,exact,
+kumquat,USDA SR Legacy,168154,exact,
+yuzu,BLS 4.0,F601100,proxy,lemon
+calamansi,BLS 4.0,F602100,proxy,lime
+blackberry,USDA SR Legacy,173946,exact,
+red_currant,USDA SR Legacy,173964,exact,
+black_currant,USDA SR Legacy,173963,exact,
+gooseberry,USDA SR Legacy,173030,exact,
+cranberry,USDA SR Legacy,171722,exact,
+dried_cranberries,USDA SR Legacy,171723,exact,sweetened
+lingonberry,USDA SR Legacy,171722,close,cranberry
+elderberry,USDA SR Legacy,171727,exact,
+rhubarb,USDA SR Legacy,167758,exact,
+prunes,,,none,no data
+nectarine,USDA SR Legacy,169914,exact,
+soursop,USDA SR Legacy,167761,exact,
+cherimoya,USDA SR Legacy,173953,exact,
+cape_gooseberry,USDA SR Legacy,173043,exact,
+prickly_pear,USDA SR Legacy,167750,exact,
+dragon_fruit,,,none,no data
+durian,USDA SR Legacy,168192,exact,
+loquat,USDA SR Legacy,169908,exact,
+mulberry,USDA SR Legacy,169913,exact,
+jujube,USDA SR Legacy,168151,exact,fresh
+ackee,,,none,no data
+dried_currants,USDA SR Legacy,171724,exact,
+barberries,,,none,no data
+lemongrass,USDA SR Legacy,168573,exact,
+thai_basil,BLS 4.0,G061000,close,basil
+curry_leaves,,,none,no data; used in tiny amounts
+makrut_lime_leaves,,,none,no data; used in tiny amounts
+pandan_leaf,,,none,no data; taken out before eating
+epazote,USDA SR Legacy,169398,exact,
+culantro,CIQUAL 2020,11094,close,coriander leaves
+vietnamese_coriander,CIQUAL 2020,11094,proxy,coriander leaves
+shiso,,,none,no data; used in tiny amounts
+savory,USDA SR Legacy,170936,exact,dried
+chervil,,,none,no data; used in tiny amounts
+fenugreek_leaves,,,none,no data
+dried_mint,USDA SR Legacy,172239,exact,
+garlic_chives,BLS 4.0,G081100,close,chives
+herbes_de_provence,,,none,no data; used in tiny amounts
+hibiscus,,,none,no data
+lemon_balm,,,none,no data; used in tiny amounts
+borage,USDA SR Legacy,170481,exact,
+rose_petals,,,none,no data; used in tiny amounts
+cayenne,USDA SR Legacy,170932,exact,
+chili_powder,USDA SR Legacy,170932,close,ground red chilli
+fenugreek_seed,USDA SR Legacy,171324,exact,
+mace,USDA SR Legacy,170927,exact,
+ginger_ground,USDA SR Legacy,170926,exact,
+garlic_powder,USDA SR Legacy,171325,exact,
+onion_powder,USDA SR Legacy,171327,exact,
+celery_seed,USDA SR Legacy,170920,exact,
+nigella,,,none,no data; used in tiny amounts
+ajwain,,,none,no data; used in tiny amounts
+asafoetida,,,none,no data; used in tiny amounts
+sumac,,,none,no data; used in tiny amounts
+zaatar,,,none,no data; used in small amounts
+garam_masala,CIQUAL 2020,11005,proxy,curry powder
+five_spice,,,none,no data; used in tiny amounts
+ras_el_hanout,,,none,no data; used in tiny amounts
+baharat,,,none,no data; used in tiny amounts
+berbere,USDA SR Legacy,171319,proxy,chili powder with other spices
+cajun_spice,,,none,no data; used in tiny amounts
+sichuan_pepper,,,none,no data; used in tiny amounts
+annatto,,,none,no data; used in tiny amounts
+amchur,,,none,no data; used in tiny amounts
+kala_namak,BLS 4.0,R111000,close,table salt
+black_cardamom,CIQUAL 2020,11075,close,green cardamom
+chipotle,USDA SR Legacy,168570,close,sun-dried hot chilli
+ancho_chili,USDA SR Legacy,169396,exact,
+guajillo_chili,USDA SR Legacy,168570,close,sun-dried hot chilli
+dried_chili,USDA SR Legacy,168570,exact,
+aleppo_pepper,USDA SR Legacy,170932,close,ground red chilli
+gochugaru,USDA SR Legacy,170932,close,ground red chilli
+gingerbread_spice,,,none,no data; used in tiny amounts
+mahleb,,,none,no data; used in tiny amounts
+dried_lime,,,none,no data
+tamarind,USDA SR Legacy,167763,exact,pulp
+duck_egg,USDA SR Legacy,172189,exact,
+quail_egg,USDA SR Legacy,172191,exact,
+condensed_milk,USDA SR Legacy,171275,exact,
+evaporated_milk,USDA SR Legacy,172194,exact,
+kefir,USDA SR Legacy,170904,close,low fat
+labneh,BLS 4.0,M141500,proxy,cream yogurt
+queso_fresco,USDA SR Legacy,172223,exact,
+cotija,USDA SR Legacy,170898,exact,
+oaxaca_cheese,USDA SR Legacy,173437,close,asadero cheese
+sulguni,BLS 4.0,M032100,proxy,mozzarella
+kashk,,,none,no data
+milk_powder,USDA SR Legacy,173454,exact,whole milk
+goat_milk,USDA SR Legacy,171278,exact,
+skyr,,,none,no data
+goat_meat,USDA SR Legacy,175303,exact,
+mutton,USDA SR Legacy,174311,proxy,lamb leg
+lamb_shoulder,USDA SR Legacy,172496,exact,
+lamb_shank,USDA SR Legacy,174315,exact,
+lamb_minced,USDA SR Legacy,174370,exact,
+beef_brisket,BLS 4.0,U151100,proxy,"stewing beef, which is leaner"
+beef_short_ribs,USDA SR Legacy,169439,exact,
+beef_shank,USDA SR Legacy,169441,exact,
+beef_cheek,BLS 4.0,U151100,proxy,stewing beef
+oxtail,,,none,no data
+tripe,USDA SR Legacy,170599,exact,
+beef_tongue,USDA SR Legacy,170196,exact,
+pork_minced,BLS 4.0,U632100,proxy,pork neck
+pork_ribs,USDA SR Legacy,167810,proxy,mixed cuts with ribs
+pork_feet,USDA SR Legacy,167859,exact,
+chicken_drumstick,USDA SR Legacy,172373,exact,
+chicken_wings,USDA SR Legacy,172390,exact,
+chicken_liver,USDA SR Legacy,171060,exact,
+chicken_minced,BLS 4.0,V4A5100,proxy,chicken thigh
+turkey_minced,,,none,no data
+duck_breast,BLS 4.0,V464100,close,duck with skin
+quail,USDA SR Legacy,172418,exact,
+pigeon,USDA SR Legacy,174475,exact,
+guinea_fowl,,,none,no data
+chorizo,USDA SR Legacy,173859,close,fresh Mexican kind
+blood_sausage,USDA SR Legacy,171618,exact,
+lap_cheong,,,none,no data
+merguez,,,none,no data
+kielbasa,USDA SR Legacy,173879,exact,
+sucuk,,,none,no data
+smoked_pork_loin,BLS 4.0,W424000,proxy,cooked ham
+smoked_ham_hock,,,none,no data
+dried_beef,USDA SR Legacy,170604,exact,
+liver_sausage,USDA SR Legacy,173870,exact,
+mackerel,USDA SR Legacy,175119,exact,
+catfish,USDA SR Legacy,175165,exact,farmed
+tilapia,USDA SR Legacy,175176,exact,
+red_snapper,USDA SR Legacy,173698,exact,
+milkfish,USDA SR Legacy,173675,exact,
+carp,USDA SR Legacy,171952,exact,
+perch,USDA SR Legacy,173678,exact,
+redfish,USDA SR Legacy,175125,exact,
+pollock,USDA SR Legacy,175129,exact,
+alaska_pollock,USDA SR Legacy,173725,exact,
+haddock,USDA SR Legacy,171964,exact,
+halibut,USDA SR Legacy,171965,close,Greenland halibut
+sole,USDA SR Legacy,174196,exact,flounder and sole
+plaice,USDA SR Legacy,174196,close,flounder and sole
+monkfish,USDA SR Legacy,173676,exact,
+turbot,USDA SR Legacy,173710,exact,
+pike,USDA SR Legacy,173680,exact,
+pike_perch,USDA SR Legacy,175128,close,American walleye
+eel,USDA SR Legacy,174193,exact,
+grouper,USDA SR Legacy,171962,exact,
+hake,USDA SR Legacy,173713,close,whiting
+smoked_fish,USDA SR Legacy,174199,proxy,smoked haddock
+dried_shrimp,,,none,no data
+dried_anchovies,,,none,no data
+crab,USDA SR Legacy,174204,exact,
+crayfish,USDA SR Legacy,175169,exact,
+langoustine,BLS 4.0,T753100,proxy,shrimp
+scallops,USDA SR Legacy,174220,exact,
+oysters,USDA SR Legacy,174219,exact,
+conch,USDA SR Legacy,173720,close,cooked
+caviar,USDA SR Legacy,174188,exact,
+surimi,USDA SR Legacy,173702,exact,
+fish_balls,,,none,no data
+bonito_flakes,,,none,no data
+rice_flour,USDA SR Legacy,169714,exact,
+glutinous_rice_flour,USDA SR Legacy,169714,close,rice flour
+chickpea_flour,USDA SR Legacy,174288,exact,
+buckwheat_flour,USDA SR Legacy,170687,exact,
+masa_harina,USDA SR Legacy,169694,exact,
+fine_cornmeal,USDA SR Legacy,170290,exact,
+precooked_cornmeal,BLS 4.0,C346000,close,cornmeal
+millet_flour,USDA SR Legacy,172023,exact,
+sorghum_flour,USDA SR Legacy,168943,exact,
+teff_flour,USDA SR Legacy,169747,exact,whole grain
+barley_flour,USDA SR Legacy,169739,exact,
+cassava_flour,USDA SR Legacy,169717,proxy,tapioca
+gari,USDA SR Legacy,169717,proxy,tapioca
+tapioca_starch,USDA SR Legacy,169717,close,tapioca pearls
+tapioca_pearls,USDA SR Legacy,169717,exact,
+teff,USDA SR Legacy,169747,exact,
+millet,USDA SR Legacy,169702,exact,
+sorghum,USDA SR Legacy,169716,exact,
+buckwheat,USDA SR Legacy,170286,exact,
+amaranth,USDA SR Legacy,170682,exact,
+fonio,,,none,no data
+hominy,USDA SR Legacy,169701,exact,canned
+wild_rice,USDA SR Legacy,169726,exact,
+brown_rice,USDA SR Legacy,169703,exact,
+sushi_rice,USDA SR Legacy,168931,exact,
+pudding_rice,USDA SR Legacy,168931,close,short grain rice
+glutinous_rice,USDA SR Legacy,168883,exact,
+jasmine_rice,USDA SR Legacy,169756,close,long grain rice
+puffed_rice,USDA SR Legacy,173912,exact,fortified
+flattened_rice,,,none,no data
+freekeh,BLS 4.0,C240100,proxy,emmer
+wheat_berries,BLS 4.0,C240100,proxy,emmer
+corn_tortilla,USDA SR Legacy,175036,exact,
+flour_tortilla,USDA SR Legacy,173242,exact,
+tortilla_chips,USDA SR Legacy,167558,exact,salted
+pita_bread,USDA SR Legacy,172816,exact,
+naan_bread,USDA SR Legacy,171845,exact,
+lavash,,,none,no data
+injera_bread,,,none,no data; many are mixed with wheat
+rice_paper,USDA SR Legacy,169742,proxy,dry rice noodles
+wonton_wrappers,USDA SR Legacy,172802,exact,
+matzo,USDA SR Legacy,172740,exact,
+panko,BLS 4.0,B821000,close,breadcrumbs
+baguette,BLS 4.0,B511000,close,wheat rolls
+burger_bun,BLS 4.0,B511000,proxy,wheat rolls
+rice_noodles,USDA SR Legacy,169742,exact,
+rice_vermicelli,USDA SR Legacy,169742,exact,
+glass_noodles,USDA SR Legacy,174258,exact,mung bean starch
+sweet_potato_noodles,USDA SR Legacy,174258,proxy,glass noodles
+rice_cakes_korean,,,none,no data
+soba,USDA SR Legacy,168906,exact,
+udon,USDA SR Legacy,168908,close,"somen, a thinner wheat noodle"
+ramen_noodles,BLS 4.0,E401000,proxy,dry pasta without egg
+chinese_egg_noodles,BLS 4.0,E432000,close,egg pasta
+vermicelli,BLS 4.0,E401000,close,dry pasta without egg
+orzo_pasta,BLS 4.0,E401000,close,dry pasta without egg
+macaroni,BLS 4.0,E401000,close,dry pasta without egg
+farfalle,BLS 4.0,E401000,close,dry pasta without egg
+conchiglie,BLS 4.0,E401000,close,dry pasta without egg
+ditalini,BLS 4.0,E401000,close,dry pasta without egg
+cannelloni_tubes,BLS 4.0,E401000,close,dry pasta without egg
+black_beans,USDA SR Legacy,173734,exact,
+pinto_beans,USDA SR Legacy,175199,exact,
+black_eyed_peas,USDA SR Legacy,173758,exact,
+pigeon_peas,USDA SR Legacy,172436,exact,
+mung_beans,USDA SR Legacy,174256,exact,
+urad_dal,USDA SR Legacy,174259,exact,
+red_lentils,USDA SR Legacy,174284,exact,
+chana_dal,BLS 4.0,G770400,close,chickpeas
+white_beans,USDA SR Legacy,175202,exact,
+lima_beans,USDA SR Legacy,174252,exact,
+giant_beans,USDA SR Legacy,174252,proxy,lima beans
+adzuki_beans,USDA SR Legacy,173727,exact,
+soybeans,USDA SR Legacy,174270,exact,
+lupin_beans,USDA SR Legacy,172423,exact,
+tempeh,USDA SR Legacy,174272,exact,
+silken_tofu,USDA SR Legacy,172476,close,regular tofu
+smoked_tofu,BLS 4.0,H861000,close,tofu
+fried_tofu,,,none,no data
+natto,USDA SR Legacy,172443,exact,
+textured_soy,USDA SR Legacy,174275,close,defatted soy flour
+seitan,,,none,no data
+cashews,USDA SR Legacy,170162,exact,
+pecans,USDA SR Legacy,170182,exact,
+macadamia,USDA SR Legacy,170178,exact,
+brazil_nuts,USDA SR Legacy,170569,exact,
+candlenuts,USDA SR Legacy,170178,proxy,macadamia nuts
+ground_hazelnuts,BLS 4.0,H130100,exact,
+sliced_almonds,BLS 4.0,H210100,exact,
+tahini,USDA SR Legacy,170189,exact,
+peanut_butter,USDA SR Legacy,174266,exact,salted
+almond_butter,USDA SR Legacy,168603,exact,salted
+cashew_butter,USDA SR Legacy,170163,exact,
+chia_seeds,USDA SR Legacy,170554,exact,
+hemp_seeds,USDA SR Legacy,170148,exact,
+black_sesame,BLS 4.0,H420100,exact,sesame
+egusi_seeds,USDA SR Legacy,169407,close,watermelon seeds
+lotus_seeds,USDA SR Legacy,170149,exact,dried
+ogbono_seeds,,,none,no data
+vegetable_oil,BLS 4.0,Q180000,close,rapeseed oil
+coconut_oil,USDA SR Legacy,171412,exact,
+red_palm_oil,USDA SR Legacy,171015,exact,
+peanut_oil,USDA SR Legacy,171410,exact,
+mustard_oil,USDA SR Legacy,172337,exact,
+corn_oil,USDA SR Legacy,171029,exact,
+pumpkin_seed_oil,BLS 4.0,Q180000,proxy,rapeseed oil
+walnut_oil,BLS 4.0,Q180000,proxy,rapeseed oil
+niter_kibbeh,BLS 4.0,Q683000,close,clarified butter
+duck_fat,BLS 4.0,Q860000,proxy,pork lard
+palm_sugar,BLS 4.0,S112000,close,brown sugar
+jaggery,BLS 4.0,S112000,close,brown sugar
+panela,BLS 4.0,S112000,close,brown sugar
+coconut_sugar,BLS 4.0,S112000,close,brown sugar
+rock_sugar,BLS 4.0,S111000,exact,
+jam_sugar,BLS 4.0,S111000,close,sugar
+molasses,USDA SR Legacy,168820,exact,
+agave_syrup,USDA SR Legacy,170277,exact,
+glucose_syrup,USDA SR Legacy,168837,exact,light corn syrup
+rice_syrup,,,none,no data
+date_syrup,,,none,no data
+dulce_de_leche,USDA SR Legacy,173461,exact,
+agar,USDA SR Legacy,170090,exact,dried
+cream_of_tartar,USDA SR Legacy,175041,exact,
+rose_water,BLS 4.0,N110000,close,water
+orange_blossom_water,BLS 4.0,N110000,close,water
+bitter_almond_extract,,,none,no data; used in tiny amounts
+chocolate_chips,BLS 4.0,S560000,close,dark chocolate
+hazelnut_spread,,,none,no data
+custard_powder,BLS 4.0,C446000,proxy,cornstarch
+filo_pastry,USDA SR Legacy,172791,exact,
+kataifi,USDA SR Legacy,172791,close,phyllo dough
+pizza_dough,,,none,no data
+amaretti,,,none,no data
+butter_biscuits,,,none,no data
+coconut_milk,USDA SR Legacy,170173,exact,canned
+coconut_cream,USDA SR Legacy,170580,exact,
+fish_sauce,USDA SR Legacy,174531,exact,
+oyster_sauce,USDA SR Legacy,174529,exact,
+hoisin_sauce,USDA SR Legacy,172886,exact,
+teriyaki_sauce,USDA SR Legacy,171167,exact,
+plum_sauce,USDA SR Legacy,172879,exact,
+barbecue_sauce,USDA SR Legacy,174523,exact,
+sriracha,USDA SR Legacy,171186,exact,
+hot_sauce,USDA SR Legacy,174527,exact,
+sambal_oelek,USDA SR Legacy,171604,close,red hot chilli sauce
+sweet_chili_sauce,,,none,no data
+gochujang,,,none,no data
+doenjang,USDA SR Legacy,172442,close,miso
+miso,USDA SR Legacy,172442,exact,
+mirin,,,none,no data
+rice_vinegar,USDA SR Legacy,172237,close,distilled vinegar
+white_vinegar,USDA SR Legacy,172237,exact,
+black_vinegar,,,none,no data
+tamari,USDA SR Legacy,174278,exact,
+dark_soy_sauce,BLS 4.0,R143000,close,soy sauce
+kecap_manis,,,none,no data
+shrimp_paste,,,none,no data
+chili_bean_paste,,,none,no data
+fermented_black_beans,,,none,no data
+red_curry_paste,,,none,no data; most hold shrimp paste
+green_curry_paste,,,none,no data; most hold shrimp paste
+yellow_curry_paste,,,none,no data; most hold shrimp paste
+harissa,,,none,no data
+tamarind_paste,USDA SR Legacy,167763,proxy,tamarind pulp
+pomegranate_molasses,,,none,no data
+preserved_lemon,,,none,no data
+pickled_ginger,,,none,no data
+mango_chutney,,,none,no data
+ajvar_jar,,,none,no data
+achiote_paste,,,none,no data
+wasabi,USDA SR Legacy,168583,close,fresh root
+dashi,,,none,no data
+fish_stock,USDA SR Legacy,171606,exact,
+veal_stock,BLS 4.0,Y183013,close,beef stock
+dijon_mustard,BLS 4.0,R132000,close,mustard
+nutritional_yeast,,,none,no data
+sake,USDA SR Legacy,167723,exact,
+shaoxing_wine,USDA SR Legacy,167723,proxy,sake
+vodka,USDA SR Legacy,174818,exact,
+gin,USDA SR Legacy,174815,exact,
+whisky,USDA SR Legacy,174815,exact,
+tequila,USDA SR Legacy,174815,close,spirits of 40 % vol
+pisco,USDA SR Legacy,174815,close,spirits of 40 % vol
+cachaca,USDA SR Legacy,174815,close,spirits of 40 % vol
+brandy,USDA SR Legacy,174815,close,spirits of 40 % vol
+orange_liqueur,CIQUAL 2020,1003,close,liqueur
+amaretto,CIQUAL 2020,1003,close,liqueur
+port_wine,CIQUAL 2020,1015,close,marsala
+sherry,CIQUAL 2020,1015,proxy,marsala
+sparkling_wine,BLS 4.0,P210000,close,white wine
+coconut_water,USDA SR Legacy,170174,exact,
+oat_milk,,,none,no data
+soy_milk,USDA SR Legacy,175215,exact,
+almond_milk,USDA SR Legacy,174832,exact,
+matcha,,,none,no data; used in small amounts
+black_tea,,,none,no data; only its water is drunk
+instant_coffee,USDA SR Legacy,171893,exact,
+tomato_juice,BLS 4.0,R161200,close,strained tomatoes

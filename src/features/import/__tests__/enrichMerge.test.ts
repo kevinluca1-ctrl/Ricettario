@@ -73,7 +73,6 @@ describe('marking what the AI filled in', () => {
         'prepMin',
         'servings',
         'tags',
-        'themeIds',
       ].sort(),
     );
     // The cuisine was in the source, so it is not marked.
