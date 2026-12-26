@@ -252,6 +252,31 @@ function baseModifier(token: string, language: string): string {
 
 type Token = { text: string; word: string };
 
+/**
+ * A name of the list that holds one of the words left out below: "farina di mandorle", "cream
+ * cheese", "dried figs". It is asked for as it is written, the longest first: without the word the
+ * rest is another food (cream cheese is no cream).
+ */
+function writtenName(
+  index: IngredientIndex,
+  tokens: readonly Token[],
+  language: string,
+): { id: string; run: readonly Token[] } | null {
+  for (let size = Math.min(tokens.length, 6); size >= 2; size--) {
+    for (let start = 0; start + size <= tokens.length; start++) {
+      const run = tokens.slice(start, start + size);
+      if (!run.some((token) => DESCRIPTIVE.has(token.word))) continue;
+      const hit = lookupPhrase(
+        index,
+        run.map((token) => token.word),
+      );
+      const [id, other] = narrow(index, hit.ids, hit.phrase, language);
+      if (id && !other) return { id, run };
+    }
+  }
+  return null;
+}
+
 function tokensOf(name: string): Token[] {
   return name
     .split(/[^\p{L}\p{N}]+/u)
@@ -291,6 +316,12 @@ export function matchIngredientName(
   if (general && index.perLanguage.has(general)) {
     const used = tokens.filter((token) => namesFood(token.word));
     return { ingredientId: general, kind: 'exact', candidates: [general], ...describe(used) };
+  }
+
+  const written = writtenName(index, tokens, language);
+  if (written) {
+    const { id, run } = written;
+    return { ingredientId: id, kind: 'exact', candidates: [id], ...describe(run) };
   }
 
   const hit = lookupPhrase(index, words.length <= 4 ? words : words.slice(0, 4));

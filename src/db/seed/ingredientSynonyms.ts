@@ -39,6 +39,10 @@ export const INGREDIENT_SYNONYMS: Readonly<Record<string, Synonyms>> = {
     it: ['Zucchero semolato'],
   },
   egg_yolk: { de: ['Eidotter'] },
+  fresh_yeast: { it: ['Lievito di birra'] },
+  clarified_butter: { de: ['Ghee'], en: ['Ghee'], it: ['Ghee'] },
+  raisins: { de: ['Sultaninen'], en: ['Sultanas'], it: ['Uva sultanina'] },
+  cornmeal: { de: ['Polenta'], en: ['Polenta'], it: ['Polenta', 'Farina per polenta'] },
   flour_405: {
     de: ['Mehl', 'Weizenmehl', 'Haushaltsmehl', 'Weißmehl'],
     en: ['Flour', 'All-purpose flour', 'AP flour', 'Wheat flour', 'White flour'],
