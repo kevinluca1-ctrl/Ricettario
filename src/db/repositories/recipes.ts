@@ -30,7 +30,6 @@ import {
   recipeOrigins,
   recipes,
   recipeSteps,
-  recipeThemes,
   recipeTranslations,
 } from '../schema/tables';
 import type { SpiceLevel, VariantType } from '../schema/types';
@@ -66,7 +65,6 @@ export type RecipeDetail = {
   /** Steps in order, each with its photos. */
   steps: RecipeStepWithPhotos[];
   origins: RecipeOriginRow[];
-  themeIds: string[];
   photos: PhotoRow[];
   parent: RecipeLink | null;
   variants: RecipeLink[];
@@ -112,7 +110,6 @@ export type RecipeFilter = {
   spiceLevel?: SpiceLevel;
   /** Includes every place below it (Sardinia finds Gallura). */
   placeId?: string;
-  themeId?: string;
   /** Only recipes that certainly fit every listed diet (unknown does not count). */
   dietIds?: readonly string[];
   /**
@@ -125,7 +122,7 @@ export type RecipeFilter = {
 type Clock = () => number;
 
 /**
- * Write the child rows of a recipe (ingredients, steps with photos, origins, themes).
+ * Write the child rows of a recipe (ingredients, steps with photos, origins).
  * Returns step photo files that are no longer used.
  */
 function insertChildren(db: AppDb, recipeId: string, input: RecipeInput, now: number): string[] {
@@ -145,11 +142,6 @@ function insertChildren(db: AppDb, recipeId: string, input: RecipeInput, now: nu
   if (input.origins.length > 0) {
     db.insert(recipeOrigins)
       .values(input.origins.map((origin) => ({ recipeId, ...origin, confirmed: true })))
-      .run();
-  }
-  if (input.themeIds.length > 0) {
-    db.insert(recipeThemes)
-      .values(input.themeIds.map((themeId) => ({ recipeId, themeId })))
       .run();
   }
   return unusedPhotoUris;
@@ -172,7 +164,7 @@ function withOwnFoods(
 }
 
 function recipeColumns(input: RecipeInput) {
-  const { ingredients: _i, steps: _s, origins: _o, themeIds: _t, ...columns } = input;
+  const { ingredients: _i, steps: _s, origins: _o, ...columns } = input;
   return columns;
 }
 
@@ -249,7 +241,6 @@ export function updateRecipe(
     if (updated.length === 0) throw new Error(`Recipe not found: ${id}`);
     tx.delete(recipeIngredients).where(eq(recipeIngredients.recipeId, id)).run();
     tx.delete(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).run();
-    tx.delete(recipeThemes).where(eq(recipeThemes.recipeId, id)).run();
     const removedPhotoUris = insertChildren(tx, id, input, now);
     refreshTranslatedTitles(tx, id, input.title);
     refreshRecipeFacts(tx, [id]);
@@ -319,12 +310,6 @@ export function getRecipe(db: AppDb, id: string): RecipeDetail | null {
       .all(),
     steps: getStepsWithPhotos(db, id),
     origins: db.select().from(recipeOrigins).where(eq(recipeOrigins.recipeId, id)).all(),
-    themeIds: db
-      .select({ themeId: recipeThemes.themeId })
-      .from(recipeThemes)
-      .where(eq(recipeThemes.recipeId, id))
-      .all()
-      .map((row) => row.themeId),
     photos: db
       .select()
       .from(photos)
@@ -384,7 +369,6 @@ export function toRecipeInput(detail: RecipeDetail): RecipeInput {
       photos: row.photos.map(toStepPhotoInput),
     })),
     origins: detail.origins.map((row) => ({ placeId: row.placeId, role: row.role })),
-    themeIds: detail.themeIds,
   };
 }
 
@@ -429,12 +413,6 @@ function filterConditions(filter: RecipeFilter): SQL[] {
         )
         SELECT id FROM sub
       )
-    )`);
-  }
-  if (filter.themeId) {
-    conditions.push(sql`EXISTS (
-      SELECT 1 FROM ${recipeThemes}
-      WHERE ${recipeThemes.recipeId} = ${recipes.id} AND ${recipeThemes.themeId} = ${filter.themeId}
     )`);
   }
   for (const dietId of filter.dietIds ?? []) {
@@ -587,7 +565,6 @@ export type RecipeFacets = {
   courses: string[];
   /** The levels in use, mildest first. */
   spiceLevels: SpiceLevel[];
-  themeIds: string[];
 };
 
 /** Distinct values the user has used so far, for filter chips and form suggestions. */
@@ -608,12 +585,6 @@ export function listRecipeFacets(db: AppDb): RecipeFacets {
     )
     .map((row) => row.value);
 
-  const themeIds = db
-    .selectDistinct({ id: recipeThemes.themeId })
-    .from(recipeThemes)
-    .all()
-    .map((row) => row.id);
-
   return {
     tags,
     cuisines: distinctColumn(recipes.cuisine),
@@ -625,7 +596,6 @@ export function listRecipeFacets(db: AppDb): RecipeFacets {
       .orderBy(recipes.spiceLevel)
       .all()
       .flatMap((row) => row.level ?? []),
-    themeIds,
   };
 }
 

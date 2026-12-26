@@ -76,8 +76,8 @@ describe('suggestions learn from the own archive', () => {
   });
 
   it('lists the usual cuisines and tags first, but not while searching', async () => {
-    createRecipe(db, { title: 'A', cuisine: 'cuisine.french', tags: ['tag.quick'] });
-    createRecipe(db, { title: 'B', cuisine: 'cuisine.french', tags: ['tag.quick'] });
+    createRecipe(db, { title: 'A', cuisine: 'cuisine.french', tags: ['tag.under_30_min'] });
+    createRecipe(db, { title: 'B', cuisine: 'cuisine.french', tags: ['tag.under_30_min'] });
     createRecipe(db, { title: 'C', cuisine: 'cuisine.italian' });
     await openNewRecipe(db);
 
@@ -96,12 +96,15 @@ describe('suggestions learn from the own archive', () => {
   });
 
   it('shows the usual tags above the tag groups', async () => {
-    createRecipe(db, { title: 'A', tags: ['tag.quick'] });
-    createRecipe(db, { title: 'B', tags: ['tag.quick'] });
+    createRecipe(db, { title: 'A', tags: ['tag.under_30_min'] });
+    createRecipe(db, { title: 'B', tags: ['tag.under_30_min'] });
     await openNewRecipe(db);
     await press('form-more');
     await press('pick-tags');
-    expect(screen.getByTestId('term-usual-tag.quick')).toBeTruthy();
-    expect(screen.getByTestId('term-tag.quick')).toBeTruthy();
+    expect(screen.getByTestId('term-usual-tag.under_30_min')).toBeTruthy();
+    // The groups below stay closed until one is wanted.
+    expect(screen.queryByTestId('term-tag.under_30_min')).toBeNull();
+    await press('tag-group-effort');
+    expect(screen.getByTestId('term-tag.under_30_min')).toBeTruthy();
   });
 });

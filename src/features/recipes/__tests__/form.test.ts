@@ -32,7 +32,6 @@ const recipe: RecipeInput = recipeInputSchema.parse({
     { text: 'Bake.', temperatureC: 180, durationSec: 2700 },
   ],
   origins: [{ placeId: 'it-emr' }],
-  themeIds: ['sunday'],
 });
 
 function valid(values: RecipeFormValues): RecipeInput {

@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
 import { runSeed } from '@/db/seed';
@@ -24,7 +24,6 @@ beforeAll(async () => {
     ingredients: listIngredients(db),
     terms: listTerms(db),
     places: listPlaces(db),
-    themes: listThemes(db),
   };
 });
 
@@ -69,7 +68,6 @@ describe('fill in details with AI', () => {
   it('counts nothing as missing that the AI cannot answer or that is rightly empty', () => {
     const missing = emptyFields(base());
     expect(missing).not.toContain('description');
-    expect(missing).not.toContain('themeIds');
     // Tiramisu is prepared, not cooked.
     expect(emptyFields({ ...base(), prepMin: '30' })).not.toContain('cookMin');
     expect(emptyFields({ ...base(), cookMin: '30' })).toContain('prepMin');

@@ -185,12 +185,12 @@ describe('a new recipe', () => {
     expect(mockReplace).toHaveBeenCalledTimes(1);
   });
 
-  // An own ingredient or theme can be deleted while a draft names it.
+  // An own ingredient or place can be deleted while a draft names it.
   it('can still be saved when something it names is gone', async () => {
     const values = {
       title: 'Focaccia',
       ingredients: [{ kind: 'ingredient', rawText: 'Farina di Rita', ingredientId: 'gone' }],
-      themeIds: ['gone', 'christmas'],
+      tags: ['tag.quick', 'tag.christmas'],
       origins: [{ placeId: 'gone', role: 'primary' }],
     };
     const payload = JSON.stringify({ form: { values, base: {}, suggested: {} }, files: [] });
@@ -201,7 +201,8 @@ describe('a new recipe', () => {
     const { id } = mockReplace.mock.calls[0][0].params;
     const saved = getRecipe(db, id);
     expect(saved?.ingredients.map((row) => row.rawText)).toEqual(['Farina di Rita']);
-    expect(saved?.themeIds).toEqual(['christmas']);
+    // A tag that became part of another one since comes as that one.
+    expect(saved?.recipe.tags).toEqual(['tag.under_30_min', 'tag.christmas']);
     expect(saved?.origins).toEqual([]);
     expect(listDrafts(db)).toEqual([]);
   });

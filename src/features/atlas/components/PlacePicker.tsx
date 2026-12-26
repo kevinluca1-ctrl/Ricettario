@@ -144,7 +144,7 @@ export function PlacePickerDialog({ title, initialPlaceId, onSelect, onDismiss }
           </ScrollView>
         </Dialog.ScrollArea>
         <Dialog.Actions>
-          <Button onPress={onDismiss}>{t('themes.done')}</Button>
+          <Button onPress={onDismiss}>{t('origin.done')}</Button>
         </Dialog.Actions>
       </Dialog>
     </Portal>

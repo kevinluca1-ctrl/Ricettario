@@ -4,7 +4,7 @@ import { Button, Dialog, HelperText, Portal, Text, useTheme } from 'react-native
 import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/db/DatabaseProvider';
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
 import { useAiAccess } from '@/features/account/useAiAccess';
@@ -79,7 +79,6 @@ export function SuggestIngredientsDialog(props: Props) {
       ingredients: listIngredients(db),
       terms: listTerms(db),
       places: listPlaces(db),
-      themes: listThemes(db),
     };
     const proposals = proposalsFromSuggestion(withoutExisting(result.data.ingredients, existing), {
       title: title.trim(),

@@ -39,7 +39,6 @@ describe('recipe variants', () => {
         ],
         steps: [{ text: 'Make the filling.' }, { text: 'Close them like ears of wheat.' }],
         origins: [{ placeId: 'it.sardegna.ogliastra' }],
-        themeIds: ['cucina_povera'],
       },
       { now: () => 1, languageOriginal: 'it' },
     );

@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients } from '@/db/repositories/ingredients';
 import { listTerms } from '@/db/repositories/terms';
 import { runSeed } from '@/db/seed';
@@ -22,7 +22,6 @@ beforeAll(async () => {
     ingredients: listIngredients(db),
     terms: listTerms(db),
     places: listPlaces(db),
-    themes: listThemes(db),
   };
 });
 
@@ -72,7 +71,6 @@ describe('fitting a draft into the app', () => {
       sourceAttribution:
         'Chefkoch, Alea1972: https://www.chefkoch.de/rezepte/406811130193846/Apfelkuchen-Grossmutters-Art.html',
       origins: [],
-      themeIds: [],
     });
     expect(mapped.recipe.ingredients?.[0]).toMatchObject({
       // "große" is an adjective: the line keeps the ingredient, the preparation the rest.
@@ -139,7 +137,7 @@ describe('fitting a draft into the app', () => {
     expect(mapped.recipe.course).toBeNull();
     expect(mapped.unplaced).toEqual({ cuisine: null, course: 'Abendessen', tags: [] });
     const tagged = mapDraft(draftOf({ tags: ['Schnell', 'Pasta', 'Lieblingsrezept'] }), catalog);
-    expect(tagged.recipe.tags).toEqual(['tag.quick', 'tag.pasta']);
+    expect(tagged.recipe.tags).toEqual(['tag.under_30_min', 'tag.pasta']);
     expect(tagged.unplaced.tags).toEqual(['Lieblingsrezept']);
   });
 
@@ -160,8 +158,7 @@ describe('fitting a draft into the app', () => {
     expect(mapDraft(draftOf({ course: 'Pork' }), catalog).recipe.course).toBeNull();
   });
 
-  it('turns reader uncertainties, and unknown servings into questions, origin and themes into suggestions', () => {
-    const christmas = catalog.themes.find((theme) => theme.names.en === 'Christmas');
+  it('turns reader uncertainties, and unknown servings into questions, the origin into a suggestion, feasts into tags', () => {
     const draft = draftOf({
       servings: { value: null, confidence: 'low' },
       ingredients: [
@@ -189,9 +186,9 @@ describe('fitting a draft into the app', () => {
       kind: 'ingredient',
       candidates: expect.arrayContaining(['flour_405']),
     });
-    expect(mapped.suggested).toEqual({ placeId: 'it.sardegna', themeIds: [christmas?.id] });
+    expect(mapped.suggested).toEqual({ placeId: 'it.sardegna' });
     expect(mapped.recipe.origins).toEqual([{ placeId: 'it.sardegna', role: 'primary' }]);
-    expect(mapped.recipe.themeIds).toEqual([christmas?.id]);
+    expect(mapped.recipe.tags).toEqual(['tag.christmas']);
   });
 
   it('falls back to the country when the place is not in the atlas', () => {

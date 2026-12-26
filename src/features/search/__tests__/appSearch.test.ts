@@ -63,14 +63,14 @@ describe('library entries', () => {
       names: ['Sardinia', 'Sardinien', 'Sardegna'],
     },
     {
-      id: 'christmas',
-      kind: 'theme',
+      id: 'tag.christmas',
+      kind: 'tag',
       label: 'Christmas',
       names: ['Christmas', 'Weihnachten', 'Natale'],
     },
   ];
 
-  it('finds ingredients, places and themes in any language, shortest name first', () => {
+  it('finds ingredients, places and tags in any language, shortest name first', () => {
     expect(searchLibrary('egg', items).map((r) => r.id)).toEqual([
       'ingredient:egg',
       'ingredient:egg_noodles',
@@ -79,7 +79,7 @@ describe('library entries', () => {
       kind: 'place',
       target: { type: 'place', id: 'it.sardegna' },
     });
-    expect(searchLibrary('weihnacht', items)[0]).toMatchObject({ kind: 'theme' });
+    expect(searchLibrary('weihnacht', items)[0]).toMatchObject({ kind: 'tag' });
     expect(searchLibrary('uovo', items)[0]?.target).toEqual({ type: 'ingredient', name: 'Egg' });
   });
 

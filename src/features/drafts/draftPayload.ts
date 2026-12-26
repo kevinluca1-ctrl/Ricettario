@@ -3,6 +3,7 @@
 import { z } from 'zod';
 
 import { DIFFICULTIES, SCALING_RULES, SPICE_LEVELS } from '@/db/schema/types';
+import { currentTags } from '@/db/seed/oldTags';
 import { draftRecipeSchema } from '@/features/import/draft';
 import type { IngredientFormRow, RecipeFormValues, StepFormRow } from '@/features/recipes/form';
 import { recipeInputSchema, stepPhotoInputSchema } from '@/features/recipes/schema';
@@ -61,7 +62,8 @@ const FIELDS = {
   yieldNote: z.string(),
   cuisine: z.string(),
   course: z.string(),
-  tags: z.array(z.string()),
+  // Merged since the draft was written: the tag of today.
+  tags: z.array(z.string()).transform((tags) => currentTags(tags)),
   difficulty: z.enum(DIFFICULTIES).nullable(),
   spiceLevel: z.literal(SPICE_LEVELS).nullable(),
   prepMin: z.string(),
@@ -75,7 +77,6 @@ const FIELDS = {
   ingredients: rows(ingredientRow),
   steps: rows(stepRow),
   origins: recipeInputSchema.shape.origins.unwrap(),
-  themeIds: z.array(z.string()),
   appliances: recipeInputSchema.shape.appliances.unwrap(),
 } satisfies { [K in keyof RecipeFormValues]: z.ZodType<RecipeFormValues[K]> };
 

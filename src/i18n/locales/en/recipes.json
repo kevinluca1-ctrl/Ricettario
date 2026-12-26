@@ -200,6 +200,10 @@
       "all": "All",
       "remove": "Remove {{name}}"
     },
+    "tagPicker": {
+      "search": "Search or create a tag",
+      "inRecipe": "In this recipe"
+    },
     "reorder": "Reorder",
     "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",
     "equipmentOptional": "Optional",
@@ -301,11 +305,14 @@
     "invalidValue": "Invalid value"
   },
   "tagGroups": {
-    "effort": "Time and effort",
+    "effort": "Everyday and effort",
     "occasion": "Occasion",
-    "technique": "Technique",
+    "feast": "Feasts of the year",
+    "season": "Season",
+    "technique": "Cooking method",
     "character": "Character",
     "main_ingredient": "Main ingredient",
+    "history": "History and tradition",
     "custom": "Your own tags"
   },
   "photos": {
@@ -858,7 +865,7 @@
         "action": "Action",
         "ingredient": "Ingredient",
         "place": "Origin",
-        "theme": "Theme"
+        "tag": "Tag"
       }
     },
     "entry": {
@@ -1026,7 +1033,7 @@
       "notes": "Notes",
       "goodToKnow": "Good to know",
       "tag": "Tag",
-      "theme": "Theme",
+      "theme": "Tag",
       "appliance": "Equipment",
       "group": "Ingredient heading",
       "ingredient": "Ingredient",

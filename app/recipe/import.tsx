@@ -173,7 +173,7 @@ function mapFor(draft: DraftRecipe, catalog: Catalog, aiFields: readonly Suggest
 }
 
 const suggestedIn = (values: RecipeFormValues, aiFields: readonly SuggestibleField[]) =>
-  aiSuggestions(values, [...aiFields, 'origins', 'themeIds']);
+  aiSuggestions(values, [...aiFields, 'origins']);
 
 type PhotoLoad = { total: number; loaded: number; failed: number };
 
@@ -418,7 +418,7 @@ export default function ImportRecipeScreen() {
       setMealState({ loading: false, error: 'ai_invalid' });
       return;
     }
-    // TheMealDB is the source; the AI only fills what it leaves empty (themes, history, times).
+    // TheMealDB is the source; the AI only fills what it leaves empty (tags, history, times).
     // The setting can switch this off: the plain recipe then goes on, and the recipe menu can
     // fill the gaps later.
     if (!aiOnImport || blocked !== null) {

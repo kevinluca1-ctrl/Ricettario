@@ -13,11 +13,12 @@ import {
   searchTerms,
   type TermRow,
 } from '@/db/repositories/terms';
-import { APPLIANCE_GROUPS, TAG_GROUPS, type TermKind } from '@/db/schema/types';
+import { APPLIANCE_GROUPS, type TermKind } from '@/db/schema/types';
 import { usualTerms, type HabitField } from '@/features/suggestions/archiveHabits';
 import { spacing } from '@/theme';
 import { Chip, GroupTitle, ListRow } from '@/ui';
 import { useTerms } from '../useTerms';
+import { TagPickerDialog } from './TagPicker';
 
 type Props = {
   kind: TermKind;
@@ -32,7 +33,7 @@ type Props = {
 /**
  * Field for cuisine, course or tags. Shows the chosen terms as chips and opens a
  * searchable picker over the term library; a custom term is offered only when
- * nothing in the library matches.
+ * nothing in the library matches. Tags have a picker of their own.
  */
 export function TermField({ kind, label, value, onChange, multiple = false, testID }: Props) {
   const { t } = useTranslation('recipes');
@@ -64,7 +65,14 @@ export function TermField({ kind, label, value, onChange, multiple = false, test
           {t('form.picker.choose')}
         </Chip>
       </View>
-      {open ? (
+      {open && kind === 'tag' ? (
+        <TagPickerDialog
+          title={label}
+          value={value}
+          onChange={onChange}
+          onDismiss={() => setOpen(false)}
+        />
+      ) : open ? (
         <TermPickerDialog
           kind={kind}
           title={label}
@@ -130,17 +138,13 @@ function TermPickerDialog({
     }
   };
 
-  // Without a search, tags and equipment are shown in their groups; custom entries come last.
-  const grouped = (kind === 'tag' || kind === 'appliance') && !query.trim();
-  const groups: readonly string[] = kind === 'tag' ? TAG_GROUPS : APPLIANCE_GROUPS;
+  // Without a search, equipment is shown in its groups; custom entries come last.
+  const grouped = kind === 'appliance' && !query.trim();
   const librarySections = grouped
-    ? [...groups, 'custom']
+    ? [...APPLIANCE_GROUPS, 'custom' as const]
         .map((group) => ({
           key: group,
-          title:
-            kind === 'tag'
-              ? t(`tagGroups.${group}` as 'tagGroups.effort')
-              : t(`applianceGroups.${group}` as 'applianceGroups.heat'),
+          title: t(`applianceGroups.${group}`),
           items: results.filter((term: TermRow) =>
             group === 'custom' ? !term.isSeeded : term.group === group,
           ),
@@ -224,11 +228,10 @@ function TermPickerDialog({
   );
 }
 
-/** Term kinds the archive habits cover; equipment lives in its own table. */
+/** Kinds the archive habits cover here; equipment lives in its own table. */
 const HABIT_FIELDS: Partial<Record<TermKind, HabitField>> = {
   cuisine: 'cuisine',
   course: 'course',
-  tag: 'tags',
 };
 
 const styles = StyleSheet.create({

@@ -12,7 +12,7 @@
 import { sql } from 'drizzle-orm';
 
 import { listIngredients } from '../repositories/ingredients';
-import { listPlaces, listThemes } from '../repositories/atlas';
+import { listPlaces } from '../repositories/atlas';
 import { listAllNutritionInputs, listDietDefinitions } from '../repositories/nutrition';
 import { rebuildAllRecipeFacts } from '../repositories/derived';
 import {
@@ -77,7 +77,7 @@ it('measures what one write makes the app recompute', async () => {
       createRecipe(db, {
         title: `Recipe ${r}`,
         cuisine: 'cuisine.italian',
-        tags: ['tag.quick', 'tag.classic'],
+        tags: ['tag.under_30_min', 'tag.traditional'],
         ingredients: Array.from({ length: LINES }, (_, i) => {
           const ing = INGREDIENT_SEED[(r * 7 + i * 13) % INGREDIENT_SEED.length]!;
           return { rawText: ing.names.en, ingredientId: ing.id, quantity: 100, unit: 'g' };
@@ -104,7 +104,6 @@ it('measures what one write makes the app recompute', async () => {
     count: time('countRecipes', () => countRecipes(db)),
     terms: time('listTerms (all)', () => listTerms(db)),
     places: time('listPlaces', () => listPlaces(db)),
-    themes: time('listThemes', () => listThemes(db)),
     ingredients: time('listIngredients', () => listIngredients(db)),
     diets: time('listDietDefinitions', () => listDietDefinitions(db)),
     allInputs: time('listAllNutritionInputs', () => listAllNutritionInputs(db), 5),

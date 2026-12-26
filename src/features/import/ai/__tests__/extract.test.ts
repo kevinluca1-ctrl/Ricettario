@@ -79,7 +79,7 @@ describe('AI reader', () => {
       url: 'https://example.com/pancakes',
       name: 'Example Kitchen',
     });
-    expect(result.promptVersion).toBe('extract-3');
+    expect(result.promptVersion).toBe('extract-5');
   });
 
   it('marks pasted text as source kind text', async () => {

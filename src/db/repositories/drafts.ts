@@ -2,15 +2,7 @@
 // away. The payload is text for the database; features/drafts knows what is in it.
 import { desc, eq, inArray } from 'drizzle-orm';
 
-import {
-  ingredients,
-  photos,
-  places,
-  recipeDrafts,
-  recipes,
-  themes,
-  trashItems,
-} from '../schema/tables';
+import { ingredients, photos, places, recipeDrafts, recipes, trashItems } from '../schema/tables';
 import type { DraftKind } from '../schema/types';
 import type { AppDb } from '../types';
 import { trashPhotoUris } from './trash';
@@ -73,16 +65,15 @@ export function removeDraft(db: AppDb, id: string): void {
 type Named = {
   ingredients: readonly ({ kind: 'group' } | { kind: 'ingredient'; ingredientId: string | null })[];
   origins: readonly { placeId: string }[];
-  themeIds: readonly string[];
 };
 
 /**
- * The values without what is no longer there: an own ingredient, theme or place may be deleted
+ * The values without what is no longer there: an own ingredient or place may be deleted
  * while a draft names it, and the recipe could then not be saved.
  */
 export function withoutGone<T extends Partial<Named>>(db: AppDb, values: T): T {
-  const { ingredients: rows, origins, themeIds } = values;
-  const known = (table: typeof ingredients | typeof places | typeof themes, ids: string[]) =>
+  const { ingredients: rows, origins } = values;
+  const known = (table: typeof ingredients | typeof places, ids: string[]) =>
     new Set(
       ids.length === 0
         ? []
@@ -103,7 +94,6 @@ export function withoutGone<T extends Partial<Named>>(db: AppDb, values: T): T {
     places,
     (origins ?? []).map((origin) => origin.placeId),
   );
-  const about = known(themes, [...(themeIds ?? [])]);
   return {
     ...values,
     ...(rows && {
@@ -114,7 +104,6 @@ export function withoutGone<T extends Partial<Named>>(db: AppDb, values: T): T {
       ),
     }),
     ...(origins && { origins: origins.filter((origin) => where.has(origin.placeId)) }),
-    ...(themeIds && { themeIds: themeIds.filter((id) => about.has(id)) }),
   };
 }
 

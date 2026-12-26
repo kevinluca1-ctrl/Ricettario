@@ -12,7 +12,7 @@ const at = (...placeIds: string[]): { match: Matchable } => ({
     dietIds: [],
     course: null,
     ingredientIds: [],
-    themeIds: [],
+    tagIds: [],
     minutes: null,
   },
 });

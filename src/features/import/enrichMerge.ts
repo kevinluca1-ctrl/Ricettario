@@ -63,11 +63,12 @@ export function aiFilledFields(before: DraftRecipe, after: DraftRecipe): Suggest
   if (before.cookMin === null && after.cookMin !== null) fields.push('cookMin');
   if (before.restMin === null && after.restMin !== null) fields.push('restMin');
   if (before.servings.value === null && after.servings.value !== null) fields.push('servings');
-  if (after.tags.length > before.tags.length) fields.push('tags');
+  if (after.tags.length > before.tags.length || after.themes.length > before.themes.length) {
+    fields.push('tags');
+  }
   if (!before.localDishName && after.localDishName) fields.push('dishLocalName');
   if (!before.origin && after.origin) fields.push('origins');
   if (!before.goodToKnow && after.goodToKnow) fields.push('goodToKnow');
-  if (after.themes.length > before.themes.length) fields.push('themeIds');
   return fields;
 }
 

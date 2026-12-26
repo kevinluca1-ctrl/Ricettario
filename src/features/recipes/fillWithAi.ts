@@ -25,7 +25,6 @@ import { toFormValues, type RecipeFormValues } from './form';
 const NEVER_MISSING = [
   'title',
   'description',
-  'themeIds',
   'yieldNote',
   'restMin',
   'dishLocalName',

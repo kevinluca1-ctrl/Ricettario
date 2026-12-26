@@ -4,7 +4,7 @@ import glyphs from '@expo/vector-icons/build/vendor/react-native-vector-icons/gl
 import { DISH_SEED } from '@/db/seed/dishes';
 import { INGREDIENT_SEED } from '@/db/seed/ingredients';
 import { TERM_SEED } from '@/db/seed/terms';
-import { THEME_SEED } from '@/db/seed/themes';
+import { tagOfTheme } from '@/db/seed/oldTags';
 import { ideasRequestSchema, suggestIdeas } from '@/features/import/ai/ideas';
 import { learnRequestSchema, learnSystemPrompt, writeLearnCard } from '@/features/import/ai/learn';
 
@@ -91,7 +91,7 @@ describe('collections', () => {
     cuisine: dish.cuisine,
     course: dish.course,
     ingredientIds: dish.keyIngredientIds,
-    themeIds: dish.themeIds,
+    tagIds: dish.themeIds.map(tagOfTheme),
     minutes: (dish.prepMin ?? 0) + (dish.cookMin ?? 0) || null,
     dietIds: [],
   });
@@ -107,10 +107,9 @@ describe('collections', () => {
   const none = { pinned: [], hidden: [], favourites: [] };
 
   it('point at things that exist and hold dishes', () => {
-    const themes = new Set(THEME_SEED.map((row) => row.id));
     const terms = new Set(TERM_SEED.map((row) => row.id));
     for (const { rule, items } of entries) {
-      if (rule.themeId) expect(themes).toContain(rule.themeId);
+      if (rule.tagId) expect(terms).toContain(rule.tagId);
       expect((rule.courses ?? []).filter((id) => !terms.has(id))).toEqual([]);
       expect((rule.ingredientIds ?? []).filter((id) => !foods.has(id))).toEqual([]);
       expect(Object.keys(glyphs)).toContain(rule.icon);
@@ -202,7 +201,7 @@ describe('collections', () => {
       cuisine: 'cuisine.thai',
       course: 'course.soup',
       ingredientIds: ['shrimp'],
-      themeIds: [],
+      tagIds: [],
       minutes: 30,
       dietIds: ['low_salt'],
     };

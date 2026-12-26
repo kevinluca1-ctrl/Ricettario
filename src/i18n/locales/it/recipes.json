@@ -200,6 +200,10 @@
       "all": "Tutti",
       "remove": "Rimuovi {{name}}"
     },
+    "tagPicker": {
+      "search": "Cerca o crea un'etichetta",
+      "inRecipe": "In questa ricetta"
+    },
     "reorder": "Riordina",
     "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",
     "equipmentOptional": "Facoltativo",
@@ -301,11 +305,14 @@
     "invalidValue": "Valore non valido"
   },
   "tagGroups": {
-    "effort": "Tempo e impegno",
+    "effort": "Ogni giorno e impegno",
     "occasion": "Occasione",
-    "technique": "Tecnica",
+    "feast": "Feste dell'anno",
+    "season": "Stagione",
+    "technique": "Preparazione",
     "character": "Carattere",
     "main_ingredient": "Ingrediente principale",
+    "history": "Storia e tradizione",
     "custom": "Le tue etichette"
   },
   "photos": {
@@ -858,7 +865,7 @@
         "action": "Azione",
         "ingredient": "Ingrediente",
         "place": "Origine",
-        "theme": "Tema"
+        "tag": "Etichetta"
       }
     },
     "entry": {
@@ -1026,7 +1033,7 @@
       "notes": "Note",
       "goodToKnow": "Buono a sapersi",
       "tag": "Etichetta",
-      "theme": "Tema",
+      "theme": "Etichetta",
       "appliance": "Attrezzatura",
       "group": "Titolo degli ingredienti",
       "ingredient": "Ingrediente",

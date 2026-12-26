@@ -98,7 +98,7 @@ export function Chip({
       hitSlop={compact ? { top: 10, bottom: 10 } : { top: 6, bottom: 6 }}
       android_ripple={{ color: theme.colors.outlineVariant, foreground: true }}
       accessibilityRole="button"
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ selected: selected || added, disabled }}
       accessibilityLabel={accessibilityLabel}
       style={box}
       testID={testID}

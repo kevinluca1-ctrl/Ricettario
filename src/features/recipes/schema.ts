@@ -131,10 +131,6 @@ export const recipeInputSchema = z
         }),
       )
       .default([]),
-    themeIds: z
-      .array(z.string().min(1))
-      .default([])
-      .transform((ids) => [...new Set(ids)]),
   })
   .refine((recipe) => recipe.origins.filter((o) => o.role === 'primary').length <= 1, {
     message: 'validation.onePrimaryOrigin',

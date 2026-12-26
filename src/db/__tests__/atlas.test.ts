@@ -2,7 +2,6 @@
 import {
   indexPlaces,
   listPlaces,
-  listThemes,
   placePath,
   placePathLabel,
   searchPlaces,
@@ -10,6 +9,7 @@ import {
 import { createRecipe, listRecipes } from '../repositories/recipes';
 import { runSeed } from '../seed';
 import { PLACE_SEED } from '../seed/places';
+import { themes } from '../schema/tables';
 import { THEME_SEED } from '../seed/themes';
 import { createTestDb } from '../testing/testDb';
 import type { AppDb } from '../types';
@@ -72,9 +72,8 @@ describe('atlas repository', () => {
 
   it('loads the seed into the database', () => {
     expect(listPlaces(db)).toHaveLength(PLACE_SEED.length);
-    expect(listThemes(db).map((theme) => theme.id)).toEqual(
-      expect.arrayContaining(THEME_SEED.map((theme) => theme.id)),
-    );
+    // Tags since the merged library, but the old entries stay (docs/adr/0040).
+    expect(db.select().from(themes).all()).toHaveLength(THEME_SEED.length);
   });
 
   it('builds paths and labels in the UI language', () => {
@@ -112,15 +111,15 @@ describe('atlas repository', () => {
     const id = createRecipe(db, {
       title: 'Zuppa gallurese',
       origins: [{ placeId: 'it.sardegna.gallura' }],
-      themeIds: ['christmas', 'cucina_povera'],
+      tags: ['tag.christmas', 'tag.cucina_povera'],
     });
     createRecipe(db, { title: 'Stollen', origins: [{ placeId: 'de.sachsen.dresden' }] });
     for (const placeId of ['it', 'it.sardegna', 'it.sardegna.gallura']) {
       expect(listRecipes(db, { placeId }).map((r) => r.id)).toEqual([id]);
     }
     expect(listRecipes(db, { placeId: 'it.sardegna.gallura.olbia' })).toEqual([]);
-    expect(listRecipes(db, { themeId: 'christmas', placeId: 'it' }).map((r) => r.id)).toEqual([id]);
-    expect(listRecipes(db, { themeId: 'cucina_povera' }).map((r) => r.id)).toEqual([id]);
-    expect(listRecipes(db, { themeId: 'easter', placeId: 'it' })).toEqual([]);
+    expect(listRecipes(db, { tag: 'tag.christmas', placeId: 'it' }).map((r) => r.id)).toEqual([id]);
+    expect(listRecipes(db, { tag: 'tag.cucina_povera' }).map((r) => r.id)).toEqual([id]);
+    expect(listRecipes(db, { tag: 'tag.easter', placeId: 'it' })).toEqual([]);
   });
 });

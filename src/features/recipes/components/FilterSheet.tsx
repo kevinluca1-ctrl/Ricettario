@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@/theme';
@@ -9,7 +9,8 @@ import { BottomSheet, Chip, ListRow } from '@/ui';
 export type FilterGroup = {
   key: string;
   label: string;
-  options: readonly { value: string; label: string }[];
+  /** `section`: the group of the library it belongs to, shown when all options are open. */
+  options: readonly { value: string; label: string; section?: string }[];
   value: string | undefined;
   onChange: (value: string | undefined) => void;
 };
@@ -80,6 +81,7 @@ export function FilterSheet({ visible, groups, rows, count, onClear, onDismiss }
 }
 
 function Group({ group, moreLabel }: { group: FilterGroup; moreLabel: string }) {
+  const theme = useTheme();
   const [expanded, setExpanded] = useState(false);
   const all = expanded || group.options.length <= SHOWN_OPTIONS + 1;
   const shown = all
@@ -87,23 +89,42 @@ function Group({ group, moreLabel }: { group: FilterGroup; moreLabel: string }) 
     : group.options.filter(
         (option, index) => index < SHOWN_OPTIONS || option.value === group.value,
       );
+  const chip = (option: FilterGroup['options'][number]) => {
+    const selected = option.value === group.value;
+    return (
+      <Chip
+        key={option.value}
+        selected={selected}
+        onPress={() => group.onChange(selected ? undefined : option.value)}
+        testID={`filter-${group.key}-${option.value}`}
+      >
+        {option.label}
+      </Chip>
+    );
+  };
+  const sections = expanded ? [...new Set(shown.map((option) => option.section ?? ''))] : [];
+  if (sections.length > 1) {
+    return (
+      <View style={styles.group}>
+        <Text variant="titleSmall">{group.label}</Text>
+        {sections.map((section) => (
+          <View key={section} style={styles.section}>
+            <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              {section}
+            </Text>
+            <View style={styles.chips}>
+              {shown.filter((option) => (option.section ?? '') === section).map(chip)}
+            </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={styles.group}>
       <Text variant="titleSmall">{group.label}</Text>
       <View style={styles.chips}>
-        {shown.map((option) => {
-          const selected = option.value === group.value;
-          return (
-            <Chip
-              key={option.value}
-              selected={selected}
-              onPress={() => group.onChange(selected ? undefined : option.value)}
-              testID={`filter-${group.key}-${option.value}`}
-            >
-              {option.label}
-            </Chip>
-          );
-        })}
+        {shown.map(chip)}
         {all ? null : (
           <Chip opensMenu onPress={() => setExpanded(true)} testID={`filter-more-${group.key}`}>
             {moreLabel}
@@ -117,6 +138,7 @@ function Group({ group, moreLabel }: { group: FilterGroup; moreLabel: string }) 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  section: { gap: spacing.xs, paddingTop: spacing.xs },
   footer: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   show: { flex: 1 },
 });

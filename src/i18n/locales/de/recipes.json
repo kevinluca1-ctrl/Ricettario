@@ -200,6 +200,10 @@
       "all": "Alle",
       "remove": "{{name}} entfernen"
     },
+    "tagPicker": {
+      "search": "Schlagwort suchen oder anlegen",
+      "inRecipe": "In diesem Rezept"
+    },
     "reorder": "Sortieren",
     "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",
     "equipmentOptional": "Optional",
@@ -301,11 +305,14 @@
     "invalidValue": "Ungültiger Wert"
   },
   "tagGroups": {
-    "effort": "Zeit und Aufwand",
+    "effort": "Alltag und Aufwand",
     "occasion": "Anlass",
-    "technique": "Zubereitungsart",
+    "feast": "Feste im Jahr",
+    "season": "Jahreszeit",
+    "technique": "Zubereitung",
     "character": "Charakter",
     "main_ingredient": "Hauptzutat",
+    "history": "Geschichte und Tradition",
     "custom": "Deine eigenen Schlagwörter"
   },
   "photos": {
@@ -858,7 +865,7 @@
         "action": "Aktion",
         "ingredient": "Zutat",
         "place": "Herkunft",
-        "theme": "Thema"
+        "tag": "Schlagwort"
       }
     },
     "entry": {
@@ -1025,8 +1032,8 @@
       "localDishName": "Name vor Ort",
       "notes": "Notizen",
       "goodToKnow": "Gut zu wissen",
-      "tag": "Tag",
-      "theme": "Thema",
+      "tag": "Schlagwort",
+      "theme": "Schlagwort",
       "appliance": "Gerät",
       "group": "Überschrift der Zutaten",
       "ingredient": "Zutat",

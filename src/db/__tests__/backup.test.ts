@@ -34,7 +34,7 @@ async function fillArchive(db: AppDb) {
       spiceLevel: 3,
       cuisine: 'cuisine.italian',
       course: 'course.dessert',
-      tags: ['tag.traditional', custom],
+      tags: ['tag.traditional', custom, 'tag.carnival', 'tag.pastoral'],
       ingredients: [
         {
           rawText: 'Semola',
@@ -59,7 +59,6 @@ async function fillArchive(db: AppDb) {
         { placeId: 'it.sardegna.barbagia' },
         { placeId: 'it.sardegna.ogliastra', role: 'popular_in' },
       ],
-      themeIds: ['carnival', 'pastoral'],
     },
     { now: () => 100, languageOriginal: 'it' },
   );
@@ -156,7 +155,7 @@ describe('backup and restore', () => {
     expect(new TextDecoder().decode(await opened.images.get('dough2.jpg')!.read())).toBe(
       'jpeg:dough2.jpg',
     );
-    expect(listRecipes(fresh, { placeId: 'it.sardegna', themeId: 'carnival' })).toHaveLength(2);
+    expect(listRecipes(fresh, { placeId: 'it.sardegna', tag: 'tag.carnival' })).toHaveLength(2);
     expect(listTerms(fresh, 'tag').filter((term) => !term.isSeeded)).toHaveLength(1);
     expect(listRecipeFacets(fresh).spiceLevels).toEqual([3]);
   });

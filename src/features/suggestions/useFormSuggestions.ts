@@ -33,7 +33,6 @@ const EMPTY: SuggestibleValues = {
   prepMin: '',
   cookMin: '',
   origins: [],
-  themeIds: [],
 };
 
 const isSuggestible = (name: string): name is SuggestibleField =>

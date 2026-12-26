@@ -1,6 +1,7 @@
 // Turns dictionary dishes and own recipes into title candidates and into the form
 // values they suggest. Pure; numbers stay text like in the form.
 import type { ArchiveDish, DishRow } from '@/db/repositories/dishes';
+import { tagOfTheme } from '@/db/seed/oldTags';
 import type { Language } from '@/i18n/languages';
 import type { RecipeFormValues } from '@/features/recipes/form';
 
@@ -20,7 +21,6 @@ export const SUGGESTIBLE_FIELDS = [
   'cuisine',
   'tags',
   'origins',
-  'themeIds',
   'dishLocalName',
   'ingredients',
   'appliances',
@@ -68,7 +68,7 @@ export function dishSuggestion(dish: DishRow, language: Language): Partial<Sugge
     prepMin: text(dish.prepMin),
     cookMin: text(dish.cookMin),
     origins: dish.placeId ? [{ placeId: dish.placeId, role: 'primary' }] : [],
-    themeIds: dish.themeIds,
+    tags: dish.themeIds.map(tagOfTheme),
   };
 }
 

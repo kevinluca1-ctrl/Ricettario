@@ -10,7 +10,7 @@ export type RecipeText = {
   titles: readonly string[];
   /** Ingredient lines as written, plus the library names of the linked ingredients. */
   ingredients: readonly string[];
-  /** Cuisine, course, tags, themes and origin places, in all languages. */
+  /** Cuisine, course, tags and origin places, in all languages. */
   labels: readonly string[];
   notes: string;
   steps: string;

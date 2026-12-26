@@ -114,13 +114,16 @@ export type Nutrients = {
 export const TERM_KINDS = ['cuisine', 'course', 'tag', 'appliance'] as const;
 export type TermKind = (typeof TERM_KINDS)[number];
 
-/** Groups that structure the tag picker. */
+/** The sub categories of the tag library, in the order the picker shows them (docs/adr/0040). */
 export const TAG_GROUPS = [
   'effort',
   'occasion',
+  'feast',
+  'season',
   'technique',
   'character',
   'main_ingredient',
+  'history',
 ] as const;
 export type TagGroup = (typeof TAG_GROUPS)[number];
 

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { StableTextInput } from '@/components/StableTextInput';
 
 import { DIFFICULTIES } from '@/db/schema/types';
-import { OriginField, ThemeField } from '@/features/atlas/components/AtlasFields';
+import { OriginField } from '@/features/atlas/components/AtlasFields';
 import { DietConsentDialog } from '@/features/diets/DietConsentDialog';
 import { DraftBanner } from '@/features/drafts/components/DraftBanner';
 import { GuideTarget } from '@/features/guide/GuideTarget';
@@ -73,7 +73,6 @@ const MORE_FIELDS = [
   'cuisine',
   'tags',
   'origins',
-  'themeIds',
   'appliances',
   'notes',
   'goodToKnow',
@@ -102,7 +101,6 @@ const BLOCKS: readonly SuggestibleField[] = [
   'cuisine',
   'tags',
   'origins',
-  'themeIds',
   'appliances',
 ];
 
@@ -505,16 +503,6 @@ export function RecipeForm({
                 suggestable(
                   'origins',
                   <OriginField value={field.value} onChange={field.onChange} />,
-                )
-              }
-            />
-            <Controller
-              control={control}
-              name="themeIds"
-              render={({ field }) =>
-                suggestable(
-                  'themeIds',
-                  <ThemeField value={field.value} onChange={field.onChange} />,
                 )
               }
             />

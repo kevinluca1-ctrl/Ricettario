@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Dialog, Portal, Text } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
+import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
-import { THEME_TYPES, type OriginRole } from '@/db/schema/types';
-import { localizedName } from '@/db/repositories/ingredients';
+import type { OriginRole } from '@/db/schema/types';
 import { spacing } from '@/theme';
-import { Chip, GroupTitle, ListRow } from '@/ui';
+import { Chip } from '@/ui';
 import { useAtlas } from '../useAtlas';
 import { PlacePickerDialog } from './PlacePicker';
 
@@ -103,99 +102,7 @@ export function OriginField({
   );
 }
 
-export function ThemeField({
-  value,
-  onChange,
-}: {
-  value: string[];
-  onChange: (ids: string[]) => void;
-}) {
-  const { t } = useTranslation('atlas');
-  const { themeName } = useAtlas();
-  const [open, setOpen] = useState(false);
-
-  return (
-    <View style={styles.field}>
-      <Text variant="labelLarge">{t('themes.title')}</Text>
-      <View style={styles.chips}>
-        {value.map((id) => (
-          <Chip
-            key={id}
-            compact
-            added
-            onClose={() => onChange(value.filter((v) => v !== id))}
-            closeIconAccessibilityLabel={t('fields.remove', { name: themeName(id) })}
-            testID={`chosen-${id}`}
-          >
-            {themeName(id)}
-          </Chip>
-        ))}
-        <Chip compact icon="plus" onPress={() => setOpen(true)} testID="pick-themes">
-          {t('themes.choose')}
-        </Chip>
-      </View>
-      {open ? (
-        <ThemePickerDialog value={value} onChange={onChange} onDismiss={() => setOpen(false)} />
-      ) : null}
-    </View>
-  );
-}
-
-function ThemePickerDialog({
-  value,
-  onChange,
-  onDismiss,
-}: {
-  value: string[];
-  onChange: (ids: string[]) => void;
-  onDismiss: () => void;
-}) {
-  const { t } = useTranslation('atlas');
-  const { themes, language } = useAtlas();
-  const sections = THEME_TYPES.map((type) => ({
-    type,
-    items: themes.filter((theme) => theme.type === type),
-  })).filter((section) => section.items.length > 0);
-  const toggle = (id: string) =>
-    onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
-
-  return (
-    <Portal>
-      <Dialog visible onDismiss={onDismiss} style={styles.dialog}>
-        <Dialog.Title>{t('themes.title')}</Dialog.Title>
-        <Dialog.ScrollArea style={styles.scrollArea}>
-          <ScrollView>
-            {sections.map((section) => (
-              <View key={section.type}>
-                <GroupTitle style={styles.groupTitle}>
-                  {t(`themes.types.${section.type}`)}
-                </GroupTitle>
-                {section.items.map((theme) => (
-                  <ListRow
-                    key={theme.id}
-                    choice="many"
-                    selected={value.includes(theme.id)}
-                    title={localizedName(theme.names, language)}
-                    onPress={() => toggle(theme.id)}
-                    testID={`theme-${theme.id}`}
-                  />
-                ))}
-              </View>
-            ))}
-          </ScrollView>
-        </Dialog.ScrollArea>
-        <Dialog.Actions>
-          <Button onPress={onDismiss}>{t('themes.done')}</Button>
-        </Dialog.Actions>
-      </Dialog>
-    </Portal>
-  );
-}
-
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  dialog: { maxHeight: '90%' },
-  scrollArea: { paddingHorizontal: 0 },
-  groupTitle: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
 });

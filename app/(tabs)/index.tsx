@@ -6,7 +6,7 @@ import { Button, FAB, IconButton, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
 import { useCatalogQuery, useDb, useDbQuery } from '@/db/DatabaseProvider';
-import { listPlaces, listThemes } from '@/db/repositories/atlas';
+import { listPlaces } from '@/db/repositories/atlas';
 import { listIngredients, localizedName } from '@/db/repositories/ingredients';
 import {
   countRecipes,
@@ -27,6 +27,7 @@ import { listRecipeAllergens } from '@/db/repositories/discover';
 import { useCookability } from '@/features/pantry/useCookability';
 import { usePreferences } from '@/features/preferences/PreferencesProvider';
 import { listDietDefinitions } from '@/db/repositories/nutrition';
+import { otherTagNames } from '@/db/seed/oldTags';
 import { PlacePickerDialog } from '@/features/atlas/components/PlacePicker';
 import { NutritionFilterDialog } from '@/features/diets/NutritionFilterDialog';
 import { EMPTY_FACT_FILTER, hasFactFilter, type FactFilter } from '@/features/diets/recipeFacts';
@@ -37,6 +38,7 @@ import { RecipeCard } from '@/features/recipes/components/RecipeCard';
 import { groupVariants } from '@/features/recipes/groupVariants';
 import { VariantSheet } from '@/features/recipes/components/VariantSheet';
 import { getVariantGroup } from '@/db/repositories/variants';
+import { groupTags } from '@/features/recipes/tagGroups';
 import { useTerms } from '@/features/recipes/useTerms';
 import {
   searchApp,
@@ -90,7 +92,7 @@ export default function RecipeListScreen() {
   const { label } = useTerms();
   const { language } = useLanguage();
   const { t: tAtlas } = useTranslation('atlas');
-  const { placeName, themeName } = useAtlas();
+  const { placeName } = useAtlas();
   const [pickingPlace, setPickingPlace] = useState(false);
   const toOptions = (ids: string[]) =>
     ids
@@ -318,7 +320,6 @@ export default function RecipeListScreen() {
   // Settings, actions and library entries that match the text.
   const ingredientRows = useCatalogQuery('ingredients', listIngredients);
   const placeRows = useCatalogQuery('places', listPlaces);
-  const themeRows = useCatalogQuery('themes', listThemes);
   const libraryItems = useMemo<LibraryItem[]>(() => {
     const names = (n: Parameters<typeof localizedName>[0]) =>
       Object.values(n).filter((name): name is string => !!name);
@@ -335,14 +336,16 @@ export default function RecipeListScreen() {
         label: localizedName(row.names, language),
         names: names(row.names),
       })),
-      ...themeRows.map((row) => ({
-        id: row.id,
-        kind: 'theme' as const,
-        label: localizedName(row.names, language),
-        names: names(row.names),
-      })),
+      ...terms
+        .filter((term) => term.kind === 'tag' && !term.isHidden)
+        .map((term) => ({
+          id: term.id,
+          kind: 'tag' as const,
+          label: localizedName(term.names, language),
+          names: [...names(term.names), ...otherTagNames(term.id)],
+        })),
     ];
-  }, [ingredientRows, placeRows, themeRows, language]);
+  }, [ingredientRows, placeRows, terms, language]);
   const appResults = useMemo(
     () => [
       ...searchApp(deferredSearch, (id) => t(`search.entry.${id}` as 'search.entry.language')),
@@ -369,9 +372,9 @@ export default function RecipeListScreen() {
         onSearchChange('');
         setFilter('placeId')(target.id);
         break;
-      case 'theme':
+      case 'tag':
         onSearchChange('');
-        setFilter('themeId')(target.id);
+        setFilter('tag')(target.id);
         break;
     }
   };
@@ -380,6 +383,15 @@ export default function RecipeListScreen() {
     value: rule.id,
     label: localizedName(rule.names, language),
   }));
+  // Tags in use, in library order and under the names of their groups.
+  const inUse = new Set(facets.tags);
+  const tagOptions = groupTags(terms.filter((term) => inUse.has(term.id))).flatMap((group) =>
+    group.tags.map((tag) => ({
+      value: tag.id,
+      label: label(tag.id),
+      section: t(`tagGroups.${group.key}`),
+    })),
+  );
   const setDiet = (dietId: string | undefined) =>
     setFactFilter((current) => ({ ...current, dietIds: dietId ? [dietId] : [] }));
   const filterGroups = [
@@ -421,18 +433,9 @@ export default function RecipeListScreen() {
     {
       key: 'tag',
       label: t('list.filters.tag'),
-      options: toOptions(facets.tags),
+      options: tagOptions,
       value: filters.tag,
       onChange: setFilter('tag'),
-    },
-    {
-      key: 'theme',
-      label: tAtlas('filters.theme'),
-      options: facets.themeIds
-        .map((id) => ({ value: id, label: themeName(id) }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-      value: filters.themeId,
-      onChange: setFilter('themeId'),
     },
   ];
   const nutritionLabel =

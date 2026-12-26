@@ -61,7 +61,6 @@ describe('recycle bin', () => {
         ingredients: [{ rawText: 'Tomaten', ingredientId: 'tomato', quantity: 400, unit: 'g' }],
         steps: [{ text: 'Kochen' }, { text: 'Rühren' }],
         origins: [{ placeId: 'it', role: 'primary' }],
-        themeIds: [],
       },
       { languageOriginal: 'de' },
     );

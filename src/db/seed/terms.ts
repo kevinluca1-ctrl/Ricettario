@@ -2,6 +2,7 @@
 // Ids are `<kind>.<slug>` and stable: recipes and backups point to them.
 // The list order is the display order in pickers.
 import type { ApplianceGroup, TagGroup, TermKind } from '../schema/types';
+import { THEME_SEED } from './themes';
 
 type Row = readonly [slug: string, de: string, en: string, it: string];
 
@@ -73,45 +74,74 @@ const CUISINES: readonly Row[] = [
   ['fusion', 'Fusion', 'Fusion', 'Fusion'],
 ];
 
+/** A theme of the first versions, which is a tag today: same names, same slug. */
+function theme(id: string): Row {
+  const names = THEME_SEED.find((row) => row.id === id)?.names;
+  if (!names) throw new Error(`No theme ${id}`);
+  return [id, names.de, names.en, names.it];
+}
+
+/** One library in eight groups. What was merged or renamed on the way: `oldTags.ts`. */
 const TAGS: Record<TagGroup, readonly Row[]> = {
   effort: [
-    ['quick', 'Schnell', 'Quick', 'Veloce'],
     ['under_30_min', 'Unter 30 Minuten', 'Under 30 minutes', 'In meno di 30 minuti'],
     ['easy_weeknight', 'Feierabendküche', 'Easy weeknight', 'Cena veloce infrasettimanale'],
     ['make_ahead', 'Gut vorzubereiten', 'Make ahead', 'Si prepara in anticipo'],
-    ['one_pot', 'Ein-Topf-Gericht', 'One pot', 'Tutto in una pentola'],
-    ['sheet_pan', 'Vom Blech', 'Sheet pan', 'In teglia'],
-    ['no_cook', 'Ohne Kochen', 'No cook', 'Senza cottura'],
-    ['batch_cooking', 'Vorkochen', 'Batch cooking', 'Cucina in grandi quantità'],
     ['freezer_friendly', 'Gut einzufrieren', 'Freezer friendly', 'Si congela bene'],
     ['leftovers', 'Resteverwertung', 'Leftovers', 'Recupero avanzi'],
     ['budget', 'Günstig', 'Budget', 'Economico'],
-    ['project', 'Aufwendig, aber lohnend', 'Weekend project', 'Impegnativo ma ne vale la pena'],
+    ['one_pot', 'Ein-Topf-Gericht', 'One pot', 'Tutto in una pentola'],
+    ['sheet_pan', 'Vom Blech', 'Sheet pan', 'In teglia'],
+    ['no_cook', 'Ohne Kochen', 'No cooking', 'Senza cottura'],
+    ['lunchbox', 'Zum Mitnehmen', 'To go', 'Da portare via'],
+    ['project', 'Aufwendig, aber lohnend', 'Worth the effort', 'Impegnativo ma ne vale la pena'],
   ],
   occasion: [
-    ['family', 'Familienessen', 'Family meal', 'Pranzo in famiglia'],
-    ['kids', 'Kinderfreundlich', 'Kid friendly', 'Adatto ai bambini'],
+    ['family', 'Familie und Kinder', 'Family and kids', 'Famiglia e bambini'],
     ['guests', 'Für Gäste', 'For guests', 'Per ospiti'],
+    ['festive', 'Festlich', 'Festive', 'Per le grandi occasioni'],
     ['party_buffet', 'Party und Buffet', 'Party and buffet', 'Festa e buffet'],
     ['picnic', 'Picknick', 'Picnic', 'Picnic'],
-    ['lunchbox', 'Zum Mitnehmen', 'Lunchbox', 'Schiscetta'],
     ['brunch', 'Brunch', 'Brunch', 'Brunch'],
     ['sunday_lunch', 'Sonntagsessen', 'Sunday lunch', 'Pranzo della domenica'],
     ['romantic', 'Zu zweit', 'Dinner for two', 'Cena per due'],
     ['gift', 'Zum Verschenken', 'Food gift', 'Da regalare'],
+    theme('birthday'),
+    theme('wedding'),
+    theme('baptism_communion'),
+    theme('mourning'),
   ],
+  feast: [
+    theme('advent'),
+    theme('christmas'),
+    theme('new_year'),
+    theme('epiphany'),
+    theme('carnival'),
+    theme('lent'),
+    theme('st_joseph'),
+    theme('easter'),
+    theme('ferragosto'),
+    theme('oktoberfest'),
+    theme('harvest_festival'),
+    theme('all_saints'),
+    theme('st_martin'),
+    theme('sagra'),
+    theme('patron_saint'),
+  ],
+  season: [theme('spring'), theme('summer'), theme('autumn'), theme('winter')],
   technique: [
-    ['baked', 'Aus dem Ofen', 'Baked', 'Al forno'],
-    ['roasted', 'Ofengebraten', 'Roasted', 'Arrosto'],
-    ['grilled', 'Gegrillt', 'Grilled', 'Alla griglia'],
-    ['bbq', 'Barbecue', 'Barbecue', 'Barbecue'],
+    ['baked', 'Aus dem Ofen', 'From the oven', 'Al forno'],
+    ['grilled', 'Gegrillt und Barbecue', 'Grilled and barbecue', 'Alla griglia e barbecue'],
     ['pan_fried', 'In der Pfanne', 'Pan fried', 'In padella'],
     ['deep_fried', 'Frittiert', 'Deep fried', 'Fritto'],
-    ['braised', 'Geschmort', 'Braised', 'Brasato'],
-    ['slow_cooked', 'Langsam gegart', 'Slow cooked', 'Cottura lenta'],
+    [
+      'braised',
+      'Geschmort und langsam gegart',
+      'Braised and slow-cooked',
+      'Brasato e a cottura lenta',
+    ],
     ['steamed', 'Gedämpft', 'Steamed', 'Al vapore'],
     ['boiled', 'Gekocht', 'Boiled', 'Bollito'],
-    ['raw', 'Roh', 'Raw', 'Crudo'],
     ['fermented', 'Fermentiert', 'Fermented', 'Fermentato'],
     ['smoked', 'Geräuchert', 'Smoked', 'Affumicato'],
     ['cured', 'Gepökelt und luftgetrocknet', 'Cured', 'Stagionato'],
@@ -123,19 +153,14 @@ const TAGS: Record<TagGroup, readonly Row[]> = {
     ['homemade_pasta', 'Pasta selbst gemacht', 'Homemade pasta', 'Pasta fatta in casa'],
   ],
   character: [
-    ['classic', 'Klassiker', 'Classic', 'Classico'],
     ['traditional', 'Traditionell', 'Traditional', 'Tradizionale'],
     ['family_recipe', 'Familienrezept', 'Family recipe', 'Ricetta di famiglia'],
     ['comfort_food', 'Seelenfutter', 'Comfort food', 'Cibo confortante'],
-    ['light', 'Leicht', 'Light', 'Leggero'],
+    ['light', 'Leicht und frisch', 'Light and fresh', 'Leggero e fresco'],
     ['hearty', 'Deftig', 'Hearty', 'Sostanzioso'],
     ['spicy', 'Scharf', 'Spicy', 'Piccante'],
     ['sweet_savory', 'Süß-herzhaft', 'Sweet and savory', 'Agrodolce'],
-    ['fresh', 'Frisch', 'Fresh', 'Fresco'],
     ['street_food', 'Streetfood', 'Street food', 'Cibo di strada'],
-    ['festive', 'Festlich', 'Festive', 'Festivo'],
-    ['rustic', 'Rustikal', 'Rustic', 'Rustico'],
-    ['elegant', 'Raffiniert', 'Elegant', 'Raffinato'],
     ['to_try', 'Noch ausprobieren', 'To try', 'Da provare'],
   ],
   main_ingredient: [
@@ -158,6 +183,23 @@ const TAGS: Record<TagGroup, readonly Row[]> = {
     ['fruit', 'Obst', 'Fruit', 'Frutta'],
     ['chocolate', 'Schokolade', 'Chocolate', 'Cioccolato'],
     ['nuts', 'Nüsse', 'Nuts', 'Frutta secca'],
+  ],
+  history: [
+    theme('ancient_rome'),
+    theme('medieval'),
+    theme('renaissance_courts'),
+    theme('monastic'),
+    theme('arab_norman_sicily'),
+    theme('habsburg'),
+    theme('cucina_povera'),
+    theme('pastoral'),
+    theme('wartime_postwar'),
+    theme('emigrant'),
+    theme('ddr'),
+    theme('harvest_work'),
+    theme('meatless_friday'),
+    theme('kosher'),
+    theme('halal'),
   ],
 };
 

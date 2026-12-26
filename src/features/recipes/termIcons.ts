@@ -2,6 +2,8 @@
 // flags as emoji for national cuisines. Custom terms fall back to their group icon.
 import type { ApplianceGroup, TagGroup, TermKind } from '@/db/schema/types';
 
+import { TAG_GROUP_ICONS } from './tagGroups';
+
 export type TermIcon = { kind: 'icon'; name: string } | { kind: 'emoji'; value: string };
 
 const COURSE_ICONS: Record<string, string> = {
@@ -55,21 +57,18 @@ const CUISINE_ICONS: Record<string, string> = {
 
 const TAG_ICONS: Record<string, string> = {
   // effort
-  quick: 'clock-fast',
   under_30_min: 'timer-outline',
   easy_weeknight: 'sofa-outline',
   make_ahead: 'calendar-clock',
   one_pot: 'pot-outline',
   sheet_pan: 'tray',
   no_cook: 'food-off-outline',
-  batch_cooking: 'pot-mix-outline',
   freezer_friendly: 'snowflake',
   leftovers: 'recycle',
   budget: 'piggy-bank-outline',
   project: 'trophy-outline',
   // occasion
   family: 'account-group-outline',
-  kids: 'human-male-child',
   guests: 'account-heart-outline',
   party_buffet: 'party-popper',
   picnic: 'basket-outline',
@@ -78,18 +77,30 @@ const TAG_ICONS: Record<string, string> = {
   sunday_lunch: 'silverware-variant',
   romantic: 'heart-outline',
   gift: 'gift-outline',
+  birthday: 'cake-variant-outline',
+  wedding: 'ring',
+  baptism_communion: 'church',
+  mourning: 'candle',
+  // feast
+  christmas: 'pine-tree',
+  new_year: 'glass-flute',
+  carnival: 'drama-masks',
+  easter: 'egg-easter',
+  oktoberfest: 'glass-mug-variant',
+  harvest_festival: 'barley',
+  // season
+  spring: 'sprout',
+  summer: 'white-balance-sunny',
+  autumn: 'leaf-maple',
+  winter: 'snowflake',
   // technique
   baked: 'stove',
-  roasted: 'stove',
   grilled: 'grill-outline',
-  bbq: 'grill-outline',
   pan_fried: 'pot-outline',
   deep_fried: 'fire',
   braised: 'pot-steam-outline',
-  slow_cooked: 'timer-sand',
   steamed: 'kettle-steam-outline',
   boiled: 'water-thermometer-outline',
-  raw: 'leaf',
   fermented: 'bottle-tonic-outline',
   smoked: 'smoke',
   cured: 'clock-outline',
@@ -100,7 +111,6 @@ const TAG_ICONS: Record<string, string> = {
   sourdough: 'bread-slice',
   homemade_pasta: 'noodles',
   // character
-  classic: 'star-outline',
   traditional: 'book-heart-outline',
   family_recipe: 'home-heart',
   comfort_food: 'sofa-outline',
@@ -108,11 +118,8 @@ const TAG_ICONS: Record<string, string> = {
   hearty: 'weight',
   spicy: 'chili-hot',
   sweet_savory: 'scale-balance',
-  fresh: 'flower-outline',
   street_food: 'truck-outline',
   festive: 'party-popper',
-  rustic: 'pine-tree',
-  elegant: 'diamond-stone',
   to_try: 'bookmark-outline',
   // main ingredient
   pasta: 'noodles',
@@ -134,15 +141,6 @@ const TAG_ICONS: Record<string, string> = {
   fruit: 'food-apple-outline',
   chocolate: 'candy-outline',
   nuts: 'peanut-outline',
-};
-
-export const TAG_GROUP_ICONS: Record<TagGroup | 'custom', string> = {
-  effort: 'timer-outline',
-  occasion: 'calendar-star',
-  technique: 'chef-hat',
-  character: 'star-outline',
-  main_ingredient: 'food-apple-outline',
-  custom: 'tag-outline',
 };
 
 /** Equipment shows the icon of its group. */

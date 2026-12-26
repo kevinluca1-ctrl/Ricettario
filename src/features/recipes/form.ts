@@ -73,7 +73,6 @@ export type RecipeFormValues = {
   ingredients: IngredientFormRow[];
   steps: StepFormRow[];
   origins: RecipeInput['origins'];
-  themeIds: string[];
   appliances: RecipeAppliance[];
 };
 
@@ -131,7 +130,6 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       ingredients: [],
       steps: [],
       origins: [],
-      themeIds: [],
       appliances: [],
     };
   }
@@ -189,7 +187,6 @@ export function toFormValues(input: RecipeInput | null, language: Language): Rec
       photos: step.photos,
     })),
     origins: input.origins,
-    themeIds: input.themeIds,
     appliances: input.appliances,
   };
 }
@@ -273,7 +270,6 @@ export function fromFormValues(values: RecipeFormValues): FormConversion {
     ingredients,
     steps,
     origins: values.origins,
-    themeIds: values.themeIds,
     appliances: values.appliances,
   };
 

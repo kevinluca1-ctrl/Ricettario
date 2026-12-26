@@ -25,7 +25,6 @@ const catalog: Catalog = {
   ],
   terms: [],
   places: [],
-  themes: [],
 };
 
 describe('withoutExisting', () => {

@@ -12,16 +12,16 @@ import { lightTheme } from '@/theme';
 
 // The pesto recipe from the user's screenshot: 15 tags.
 const TAGS = [
-  'quick',
   'under_30_min',
+  'make_ahead',
   'one_pot',
   'budget',
   'family',
-  'kids',
+  'picnic',
   'sunday_lunch',
   'romantic',
   'homemade_pasta',
-  'classic',
+  'traditional',
   'light',
   'pasta',
 ].map((slug) => `tag.${slug}`);
@@ -75,7 +75,7 @@ describe('RecipeHeader', () => {
 
   it('shows six tags in library order and folds the rest', async () => {
     await renderHeader();
-    expect(screen.getByText('Quick')).toBeTruthy();
+    expect(screen.getByText('Under 30 minutes')).toBeTruthy();
     expect(screen.queryByText('Pasta')).toBeNull();
     await act(async () => {
       fireEvent.press(screen.getByText('+6 more'));

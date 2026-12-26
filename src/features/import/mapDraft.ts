@@ -1,8 +1,9 @@
 // Phase 3.3: fits a draft into the app (docs/PLAN.md 6.1). Free text from the reader
 // becomes the app's own ids: ingredients (so nutrition and diet badges work), cuisine,
-// course and tag terms, themes and places. Pure: the caller passes the catalog. What
+// course and tag terms and places. Pure: the caller passes the catalog. What
 // cannot be placed with certainty becomes a question; nothing is decided silently.
 import type { I18nText, PlaceLevel, TermKind } from '@/db/schema/types';
+import { otherTagNames } from '@/db/seed/oldTags';
 import type { RecipeInputDraft } from '@/features/recipes/schema';
 import { generalFood, isGeneralName, namesFood } from '@/features/ingredients/generalNames';
 import { normalizeName } from '@/features/suggestions/match';
@@ -25,13 +26,11 @@ export type CatalogPlace = {
   names: I18nText;
   isoCode: string | null;
 };
-export type CatalogTheme = { id: string; names: I18nText };
 
 export type Catalog = {
   ingredients: readonly CatalogIngredient[];
   terms: readonly CatalogTerm[];
   places: readonly CatalogPlace[];
-  themes: readonly CatalogTheme[];
 };
 
 /** How an ingredient line was placed. */
@@ -62,8 +61,8 @@ export type MappedDraft = {
   recipe: RecipeInputDraft;
   ingredients: IngredientMatch[];
   questions: ImportQuestion[];
-  /** Origin and themes are never facts from the source: the form shows them as suggestions. */
-  suggested: { placeId: string | null; themeIds: string[] };
+  /** The origin is never a fact from the source: the form shows it as a suggestion. */
+  suggested: { placeId: string | null };
   /** Words from the source the app has no term for, shown as hints next to the fields. */
   unplaced: { cuisine: string | null; course: string | null; tags: string[] };
 };
@@ -525,14 +524,18 @@ function matchLabels(
   const known = terms.filter((term) => term.kind === kind && !term.isHidden);
   for (const tag of tags) {
     const key = normalizeName(tag);
-    const term = known.find((item) => termNames(item).some((name) => sameStem(name, key)));
+    const term =
+      known.find((item) => termNames(item).some((name) => sameStem(name, key))) ??
+      known.find((item) =>
+        otherTagNames(item.id).some((name) => sameStem(normalizeName(name), key)),
+      );
     if (term && !ids.includes(term.id)) ids.push(term.id);
     else if (!term) unplaced.push(tag);
   }
   return { ids, unplaced };
 }
 
-// ---------- Places and themes ----------
+// ---------- Places ----------
 
 export function matchPlace(
   places: readonly CatalogPlace[],
@@ -560,18 +563,6 @@ export function matchPlace(
     if (inCountry) return inCountry.id;
   }
   return named[0]?.id ?? country?.id ?? null;
-}
-
-export function matchThemes(themes: readonly CatalogTheme[], names: readonly string[]): string[] {
-  const ids: string[] = [];
-  for (const name of names) {
-    const key = normalizeName(name);
-    const theme = themes.find((item) =>
-      Object.values(item.names).some((value) => value && sameStem(normalizeName(value), key)),
-    );
-    if (theme && !ids.includes(theme.id)) ids.push(theme.id);
-  }
-  return ids;
 }
 
 // ---------- The draft ----------
@@ -657,12 +648,12 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     placeId: draft.origin
       ? matchPlace(catalog.places, draft.origin.placeName, draft.origin.countryCode)
       : null,
-    themeIds: matchThemes(catalog.themes, draft.themes),
   };
 
   const cuisine = matchTerm(catalog.terms, 'cuisine', draft.cuisine);
   const course = matchTerm(catalog.terms, 'course', draft.course);
-  const tags = matchLabels(catalog.terms, 'tag', draft.tags);
+  // An answer of the online function may still name feasts and traditions apart from the tags.
+  const tags = matchLabels(catalog.terms, 'tag', [...draft.tags, ...draft.themes]);
   const appliances = matchLabels(catalog.terms, 'appliance', draft.appliances);
 
   const recipe: RecipeInputDraft = {
@@ -712,7 +703,6 @@ export function mapDraft(draft: DraftRecipe, catalog: Catalog): MappedDraft {
     })),
     appliances: appliances.ids.map((termId) => ({ termId })),
     origins: suggested.placeId ? [{ placeId: suggested.placeId, role: 'primary' }] : [],
-    themeIds: suggested.themeIds,
   };
 
   return {

@@ -3,10 +3,13 @@
 import { migrateRecipeTermsToIds } from '../repositories/terms';
 import type { AppDb } from '../types';
 import { adoptKnownFoods } from './adoptFoods';
+import { convertTags } from './convertTags';
 import { repairCutWords } from './cutWords';
 
 /** Every step may run again on rows it has already converted. */
 export function convertOwnRows(db: AppDb): void {
+  // Version 17: one library of tags. First, so that no old id is taken for free text.
+  convertTags(db);
   // Version 2 introduced the term library: older rows hold free text.
   migrateRecipeTermsToIds(db);
   // Version 17: words the import had cut get their letters back.

@@ -9,8 +9,8 @@ import {
   type FieldStates,
 } from '../merge';
 
-type Form = { title: string; cuisine: string; difficulty: string | null; themeIds: string[] };
-const EMPTY: Form = { title: '', cuisine: '', difficulty: null, themeIds: [] };
+type Form = { title: string; cuisine: string; difficulty: string | null; tags: string[] };
+const EMPTY: Form = { title: '', cuisine: '', difficulty: null, tags: [] };
 
 function fields(values: Partial<Form> = {}): FieldStates<Form> {
   const all = { ...EMPTY, ...values };
@@ -18,7 +18,7 @@ function fields(values: Partial<Form> = {}): FieldStates<Form> {
     title: { value: all.title },
     cuisine: { value: all.cuisine },
     difficulty: { value: all.difficulty },
-    themeIds: { value: all.themeIds },
+    tags: { value: all.tags },
   };
 }
 
@@ -26,7 +26,7 @@ const crème = {
   title: 'Crème brûlée',
   cuisine: 'cuisine.french',
   difficulty: 'medium',
-  themeIds: ['theme.christmas'],
+  tags: ['tag.christmas'],
 };
 
 describe('isEmptyValue and canSuggest', () => {
@@ -46,7 +46,7 @@ describe('mergeSuggestions', () => {
   it('fills empty fields and marks them with the source', () => {
     const next = mergeSuggestions(fields(), crème, 'dictionary');
     expect(next.cuisine).toEqual({ value: 'cuisine.french', suggestedBy: 'dictionary' });
-    expect(suggestedKeys(next)).toEqual(['title', 'cuisine', 'difficulty', 'themeIds']);
+    expect(suggestedKeys(next)).toEqual(['title', 'cuisine', 'difficulty', 'tags']);
   });
 
   it('never overwrites what the user typed', () => {
@@ -77,7 +77,7 @@ describe('confirming and clearing', () => {
   it('editing one field confirms only that field', () => {
     const next = editField(suggested, 'difficulty', 'hard');
     expect(next.difficulty).toEqual({ value: 'hard' });
-    expect(suggestedKeys(next)).toEqual(['title', 'cuisine', 'themeIds']);
+    expect(suggestedKeys(next)).toEqual(['title', 'cuisine', 'tags']);
     // A later suggestion leaves the edited field alone.
     expect(mergeSuggestions(next, { difficulty: 'easy' }, 'ai').difficulty).toEqual({
       value: 'hard',
@@ -95,7 +95,7 @@ describe('confirming and clearing', () => {
       title: { value: 'Meine Crème' },
       cuisine: { value: 'cuisine.french' },
       difficulty: { value: null },
-      themeIds: { value: [] },
+      tags: { value: [] },
     });
   });
 });

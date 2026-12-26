@@ -138,13 +138,18 @@ describe('habit rows', () => {
       title: 'Sugo',
       cuisine: 'cuisine.italian',
       course: 'course.main',
-      tags: ['tag.quick'],
+      tags: ['tag.under_30_min'],
       servingsBase: 2,
     });
     createRecipe(db, { title: 'Plain' });
     expect(listHabitRows(db)).toEqual(
       expect.arrayContaining([
-        { cuisine: 'cuisine.italian', course: 'course.main', tags: ['tag.quick'], servings: 2 },
+        {
+          cuisine: 'cuisine.italian',
+          course: 'course.main',
+          tags: ['tag.under_30_min'],
+          servings: 2,
+        },
         { cuisine: null, course: null, tags: [], servings: 4 },
       ]),
     );

@@ -15,7 +15,6 @@ import {
   recipeIngredients,
   recipeOrigins,
   recipes,
-  recipeThemes,
 } from '../schema/tables';
 import type { Allergen } from '../schema/types';
 import type { AppDb } from '../types';
@@ -28,6 +27,7 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
         id: recipes.id,
         cuisine: recipes.cuisine,
         course: recipes.course,
+        tags: recipes.tags,
         prep: recipes.prepMin,
         cook: recipes.cookMin,
         rest: recipes.restMin,
@@ -41,7 +41,7 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
           course: row.course,
           minutes: (row.prep ?? 0) + (row.cook ?? 0) + (row.rest ?? 0) || null,
           placeIds: [] as string[],
-          themeIds: [] as string[],
+          tagIds: row.tags,
           ingredientIds: [] as string[],
           dietIds: [] as string[],
         },
@@ -49,9 +49,6 @@ export function listRecipeTraits(db: AppDb): Map<string, Matchable> {
   );
   for (const row of db.select().from(recipeOrigins).all()) {
     traits.get(row.recipeId)?.placeIds.push(row.placeId);
-  }
-  for (const row of db.select().from(recipeThemes).all()) {
-    traits.get(row.recipeId)?.themeIds.push(row.themeId);
   }
   const lines = db
     .select({ recipeId: recipeIngredients.recipeId, foodId: recipeIngredients.ingredientId })

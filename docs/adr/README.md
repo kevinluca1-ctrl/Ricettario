@@ -43,3 +43,4 @@ Numbered globally, one file per decision. Status: Accepted, Proposed or Supersed
 | 0037 | [Unfinished work is kept as a draft](0037-unfinished-work-is-kept-as-a-draft.md)                                                               | Accepted |
 | 0038 | [What was filled in counts, and shows a green frame](0038-a-green-frame-instead-of-a-confirmation.md)                                          | Accepted |
 | 0039 | ["Flour" means plain flour](0039-general-names-mean-the-usual-food.md)                                                                         | Accepted |
+| 0040 | [One library of tags in eight groups](0040-one-library-of-tags.md)                                                                             | Accepted |
