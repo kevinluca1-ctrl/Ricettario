@@ -1116,6 +1116,21 @@ read another person's suggestions, proven by tests; `docs/SUGGESTIONS.md` holds 
 - [x] 18.3 Delete the account in the app, accounts by invitation, legal notice and contact (ADR-0034)
 - [x] 18.4 The app asks before diet and allergies go to the AI (ADR-0035)
 
+### Phase 19: Easier editing (asked for on 2026-12-26; 19.1 to 19.7 built 2026-12-26, phone checks 147 to 163 open)
+
+- [x] 19.1 Issues 10, 11 and 12: write into a recipe in its own language, edit the translation on screen, reasons of
+      the optimizer in the language of the app
+- [x] 19.2 An update converts the data by itself, with a copy first (ADR-0036)
+- [x] 19.3 No cut letters in ingredients; one egg, two eggs; amounts as ½ ¼ ¾, no letters in the amount
+- [x] 19.4 Unfinished work is kept as a draft (ADR-0037)
+- [x] 19.5 Green frames instead of the confirmation box, green tags (ADR-0038)
+- [x] 19.6 "Flour" means plain flour, also in saved recipes (ADR-0039); up to 10 pages at once
+- [x] 19.7 "AI unlimited" and a violet ring for accounts without limits
+- [ ] 19.8 One library of tags with sub categories, themes included (needs a decision)
+- [ ] 19.9 Feedback from inside the app (needs a decision)
+- [ ] 19.10 Up to 10 recipes in one import (needs a decision)
+- [ ] 19.11 More dishes from far away, more ingredients with nutrition values (needs a decision)
+
 ## 10. What you need to know (and what you can ignore)
 
 ### Need to know

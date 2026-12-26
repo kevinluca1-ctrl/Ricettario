@@ -343,7 +343,7 @@ describe('Edge Function: scans, PDF and Word files', () => {
   // checked by hand against a real .docx (docs/STATUS.md 3.6).
 
   it('answers 413 for too many pages or too much data, 400 for a bad list', async () => {
-    const many = Array.from({ length: 7 }, () => image);
+    const many = Array.from({ length: 11 }, () => image);
     expect((await call({ files: many })).status).toBe(413);
     const big = { ...image, data: 'A'.repeat(7_000_001) };
     expect((await call({ files: [big] })).status).toBe(413);

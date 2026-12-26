@@ -4,11 +4,11 @@ What only a real phone can show. Everything else is covered by the automatic che
 change, because other documents and the code point to them. Settings and buttons are partly named in German,
 the language of the test phone.
 
-## State on 2026-12-25
+## State on 2026-12-26
 
 | Checks                                                                 | State                                                                                        |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 146 | **Open.** 122 takes a day; 124 and 138 to 146 need 1.0.1                                     |
+| 89 to 109, 111 to 114, 116 to 118, 122, 124, 125, 127, 128, 132 to 163 | **Open.** 122 takes a day; 124 and 138 to 163 need 1.0.1                                     |
 | 119, 120, 121, 123                                                     | Passed with 1.0.0: update over the old app, backup, restore, damaged file                    |
 | 88, 110, 115, 126, 129, 130, 131                                       | Passed with 1.0.0: file name, guide, overwrite with AI, offline, large text, dark mode, back |
 | 63 to 87                                                               | Passed                                                                                       |
@@ -256,6 +256,30 @@ Allergien".
 | 144 | No                              | Ask again, "Nicht senden": ideas come all the same, with the note that they may contain something you avoid. A new recipe by the AI does not ask again, and "Meine Ernährung beachten" is off.        |
 | 145 | Yes                             | In that draft switch "Meine Ernährung beachten" on: the app asks again. "Zustimmen", write the draft: it leaves out what you avoid.                                                                   |
 | 146 | Changing the answer, large text | Settings, "Konto und KI": "Ernährung und Allergien an die KI" is on; switch it off, the ideas show the note again. With the largest system font the question scrolls and both buttons can be reached. |
+
+## Easier editing (1.0.1)
+
+These need the version 1.0.1. 148, 149 and 161 also need the function deployed again (docs/SUPABASE.md).
+
+| #   | Check                       | Steps and expected result                                                                                                                                                                                                              |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 147 | Editing a translated recipe | App in German, open a recipe written in Italian, "Bearbeiten": the fields show the Italian words, and nothing is replaced by German ones after saving.                                                                                 |
+| 148 | Correcting a translation    | On the same recipe with the German translation in front, edit the translation: only the German words change.                                                                                                                           |
+| 149 | Reasons of the optimizer    | "Methode mit KI optimieren" on the Italian recipe with the app in German: the steps are Italian, the reasons German.                                                                                                                   |
+| 150 | The update itself           | Install 1.0.1 over 1.0.0 with your recipes in it. "Deine Rezepte werden für die neue Version vorbereitet" may show for a moment. Every recipe, photo, stock and price is there, and nobody asked for a backup.                         |
+| 151 | Repaired words              | Look at old recipes with a preparation behind the comma ("Saft", "gehackt"): no word misses its last letters.                                                                                                                          |
+| 152 | One and many                | A recipe with 2 eggs, set to half the servings: "1 Ei", in Italian "1 uovo". Back again: "2 Eier", "2 uova".                                                                                                                           |
+| 153 | Halves and quarters         | Amount 1/2, then 0,5, then the button ½: each time the line shows ½, and doubling the servings makes 1. Letters cannot be typed.                                                                                                       |
+| 154 | A draft survives            | New recipe, type a title and two ingredients, swipe the app away from the recent apps, open it again: "Noch nicht fertig" on the overview, one tap goes on with everything.                                                            |
+| 155 | Changes of a recipe         | Edit a saved recipe, go back without saving: the message says that the draft is kept, and the recipe is unchanged. Its page shows "Änderungen". Open them, "Speichern": the card is gone.                                              |
+| 156 | Discarding                  | On the card tap the cross: the app asks first. After "Verwerfen" the recipe is as it was saved.                                                                                                                                        |
+| 157 | Call while typing           | Let somebody ring while a window for an ingredient is open. Afterwards what was typed is still there.                                                                                                                                  |
+| 158 | Green frames                | New recipe, only a title, "Leere Felder mit KI füllen": the filled fields glow green, there is no box to confirm. Change one: its frame goes, the keyboard stays open. "Rückgängig" takes the rest back. Light and dark.               |
+| 159 | Green tags                  | In the same form the chosen tags, course, cuisine and themes are green with a check.                                                                                                                                                   |
+| 160 | Flour                       | Import a recipe with "Mehl" or "farina": no question. The nutrition counts it and gluten shows. "Reismehl" is not taken for it. An old recipe with "Mehl" now has nutrition as well.                                                   |
+| 161 | Ten pages                   | "Foto, PDF oder Word", "Aus der Galerie": choose ten pages at once, they come in the order tapped. Take one with the camera first: the button then says "Nächste Seite fotografieren". Read them: one recipe. Watch how long it takes. |
+| 162 | Account without limits      | With an account in `ai_access`: a violet ring around the photo and "KI unbegrenzt" on the profile, the ring in Settings, the same words under "Konto und KI". In aeroplane mode the ring stays.                                        |
+| 163 | Largest system font         | The form with green frames, the draft card and the window for an ingredient: nothing is cut off, every button can be reached.                                                                                                          |
 
 ## Still to judge
 

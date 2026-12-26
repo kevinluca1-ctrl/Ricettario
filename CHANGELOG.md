@@ -15,6 +15,9 @@ place, on your phone, in German, English and Italian.
 - Scale servings, cook step by step with timers, and see nutrition, diets and allergens per portion.
 - Keep variants side by side and choose which one is the main recipe.
 - Read a recipe in each of the three languages, with its original name next to the translated one.
+- What you type is kept by itself. If the phone rings or the app closes, you go on where you stopped.
+- What the AI fills in for you has a green frame. Change what does not fit, then save.
+- Photograph up to ten pages of a recipe, or pick them all at once.
 
 **Kitchen**
 
@@ -36,6 +39,7 @@ place, on your phone, in German, English and Italian.
 - No ads, no tracking, and no account needed. Signing in is only for the AI features and TheMealDB.
 - For now accounts are by invitation only. Everything else works for everybody.
 - The app asks before your diet and your allergies go to the AI. Without a yes everything still works.
+- When you update, the app brings your recipes along by itself. It makes a copy first, just in case.
 - You can delete your account in the app, under Settings, Account and AI. Your recipes stay on the phone.
 - Settings names who is responsible for the app and how to reach them.
 - The app looks for new versions once a day and can install them itself. You can switch that off under

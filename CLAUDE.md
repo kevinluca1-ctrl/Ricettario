@@ -15,6 +15,8 @@ Full plan: docs/PLAN.md. Work only on the phase I name.
 - Variants (regional, dietary, personal) are new linked recipes; never modify the original.
 - Recipe card stays simple; educational content (origin, history, dish family) goes one tap deeper.
 - Local SQLite is the source of truth (offline-first).
+- Every new version converts the data on the phone by itself and never costs a recipe, without the user needing a backup (docs/ENGINEERING.md, "Updates never cost a recipe").
+- The app is for people who are not good with phones: every step explains itself, nothing typed is lost.
 - Plan first, wait for approval, then implement. Small commits.
 - Run lint + tests before saying a task is done.
 - Do not use the em dash character in UI copy or docs.

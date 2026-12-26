@@ -21,7 +21,10 @@ import {
 } from '../schema/tables';
 import type { AppDb } from '../types';
 
-/** Own food -> food of the list, when all names it has mean that one. */
+/**
+ * Own food -> food of the list, when all names it has mean that one. An own food with nutrition
+ * values stays: they are the user's.
+ */
 function knownByNow(db: AppDb): Map<string, string> {
   const all = listIngredients(db);
   const byName = new Map<string, Set<string>>();
@@ -32,9 +35,16 @@ function knownByNow(db: AppDb): Map<string, string> {
       if (key) byName.set(key, (byName.get(key) ?? new Set()).add(food.id));
     }
   }
+  const valued = new Set(
+    db
+      .select({ id: ingredientNutrition.ingredientId })
+      .from(ingredientNutrition)
+      .all()
+      .map(({ id }) => id),
+  );
   const known = new Map<string, string>();
   for (const food of all) {
-    if (food.isSeeded) continue;
+    if (food.isSeeded || valued.has(food.id)) continue;
     const names = Object.values(food.names).filter((name) => name?.trim());
     const meant = new Set(names.flatMap((name) => [...(byName.get(normalizeName(name)) ?? [])]));
     const agreed = names.some((name) => byName.get(normalizeName(name))?.size === 1);
@@ -55,7 +65,7 @@ function moveLinks(db: AppDb, from: string, to: string): void {
   ]) {
     db.update(table).set({ ingredientId: to }).where(eq(table.ingredientId, from)).run();
   }
-  // One aisle per food and shop, and one set of numbers per food: what the list has stays.
+  // One aisle per food and shop: what the list has stays.
   for (const row of db.select().from(foodAisles).where(eq(foodAisles.ingredientId, from)).all()) {
     db.insert(foodAisles)
       .values({ ...row, id: row.id.replace(from, to), ingredientId: to })
@@ -63,7 +73,6 @@ function moveLinks(db: AppDb, from: string, to: string): void {
       .run();
   }
   db.delete(foodAisles).where(eq(foodAisles.ingredientId, from)).run();
-  db.delete(ingredientNutrition).where(eq(ingredientNutrition.ingredientId, from)).run();
 }
 
 export function adoptKnownFoods(db: AppDb): void {

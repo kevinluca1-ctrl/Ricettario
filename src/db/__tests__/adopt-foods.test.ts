@@ -2,6 +2,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { getTableConfig, type SQLiteTable } from 'drizzle-orm/sqlite-core';
 
+import { restoreSnapshot, snapshot } from '../backup/backup';
 import { foodPlacer } from '../repositories/ownFoods';
 import { createRecipe, getRecipe } from '../repositories/recipes';
 import * as schema from '../schema/tables';
@@ -126,6 +127,34 @@ describe('an own ingredient the list knows by now', () => {
     ownFood({ de: 'Omas Mehlmischung' }, 'own.b');
     adoptKnownFoods(db);
     expect(own().sort()).toEqual(['own.a', 'own.b']);
+  });
+
+  it('stays when somebody gave it nutrition values', () => {
+    ownFood({ de: 'Mehl' });
+    db.insert(schema.ingredientNutrition)
+      .values({ ingredientId: OWN, kcal: 300, isUserOverride: true })
+      .run();
+    adoptKnownFoods(db);
+    expect(own()).toEqual([OWN]);
+  });
+
+  it('is replaced in a backup of an older version as well', () => {
+    ownFood({ de: 'Mehl' });
+    const id = createRecipe(db, {
+      title: 'Pfannkuchen',
+      ingredients: [{ rawText: 'Mehl', ingredientId: OWN, quantity: 200, unit: 'g' }],
+    });
+    const old = snapshot(db);
+    db.delete(schema.recipes).run();
+    adoptKnownFoods(db);
+    expect(own()).toEqual([]);
+
+    restoreSnapshot(db, old);
+    expect(getRecipe(db, id)?.ingredients[0]).toMatchObject({
+      rawText: 'Mehl',
+      ingredientId: 'flour_405',
+    });
+    expect(own()).toEqual([]);
   });
 
   it('is only looked for when there is something new', () => {

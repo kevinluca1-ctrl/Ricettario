@@ -12,8 +12,9 @@ network call to exist.
 _Avoid_: Entry, Item.
 
 **Draft**:
-A recipe that is not saved yet: imported, read by the AI, or started from a database. It is
-shown in the review screen and becomes a Recipe only when the user taps Save.
+A recipe that is not saved yet: imported, read by the AI, started from a database or typed. It is kept
+by itself while the user works, also when the app closes (ADR-0037), and becomes a Recipe only when the
+user taps Save. Changes to a Recipe and an unfinished Translation are Drafts too.
 _Avoid_: Preview, Import (an import is the process, a Draft is its result).
 
 **Variant**:
@@ -37,8 +38,8 @@ It always outranks a Suggestion for exactly what it covers.
 _Avoid_: Real data, Original data.
 
 **Suggestion**:
-A value an engine proposes (dictionary, archive habits, Wikidata, AI). It is marked until
-the user keeps it, and it only ever fills an empty field.
+A value an engine fills in (dictionary, archive habits, Wikidata, AI). It counts like a typed one and has a
+green frame until the user changes it (ADR-0038). It only ever fills an empty field.
 _Avoid_: Autofill, Prediction.
 
 **Enrichment**:

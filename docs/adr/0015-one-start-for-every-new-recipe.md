@@ -1,6 +1,6 @@
 # One start for every new recipe
 
-Status: Accepted. Date: 2026-12-22.
+Status: Accepted. Date: 2026-12-22. The panel with the suggestions was replaced by ADR-0038.
 
 ## Context
 
