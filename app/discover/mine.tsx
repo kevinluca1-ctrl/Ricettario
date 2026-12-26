@@ -119,6 +119,7 @@ export default function MyCollectionScreen() {
                       <Chip
                         key={recipeId}
                         compact
+                        added
                         onClose={() => set({ recipeIds: toggled(draft.recipeIds, recipeId) })}
                         closeIconAccessibilityLabel={t('mine.remove', { name: title })}
                         testID={`mine-recipe-${recipeId}`}
@@ -163,6 +164,7 @@ export default function MyCollectionScreen() {
                   <Chip
                     key={food}
                     compact
+                    added
                     onClose={() => set({ ingredientIds: toggled(draft.ingredientIds, food) })}
                     closeIconAccessibilityLabel={t('mine.remove', { name: foodName(food) })}
                   >

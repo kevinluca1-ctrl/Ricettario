@@ -197,7 +197,8 @@
       "done": "Done",
       "custom": "Custom",
       "usual": "Your usual",
-      "all": "All"
+      "all": "All",
+      "remove": "Remove {{name}}"
     },
     "reorder": "Reorder",
     "equipmentHint": "Only what not every kitchen has. Stove, oven, pots, pans, knives and boards are assumed.",
@@ -537,8 +538,6 @@
       "wikidata": "From Wikidata",
       "ai": "Suggested by the AI"
     },
-    "acceptAll": "Keep all",
-    "removeAll": "Remove all",
     "usage": {
       "title": "Usually in your recipes",
       "amount_one": "{{amount}} for {{count}} serving",
@@ -551,32 +550,8 @@
       "notNow": "Not now"
     },
     "fromWikidata": "From Wikidata",
-    "panel": {
-      "title": "Suggestions to check",
-      "body": "The coloured fields below are suggestions. Keep or remove them by area, or change a field directly. Saving keeps what is still there.",
-      "keep": "Keep {{area}}",
-      "remove": "Remove {{area}}"
-    },
-    "areas": {
-      "basics": "Basics",
-      "kind": "Category and origin",
-      "ingredients": "Ingredients",
-      "steps": "Method",
-      "notes": "Notes"
-    },
-    "fields": {
-      "yieldNote": "Yield",
-      "origins": "Origin",
-      "themeIds": "Themes"
-    },
-    "count": {
-      "ingredients_one": "{{count}} ingredient",
-      "ingredients_other": "{{count}} ingredients",
-      "groups_one": "{{count}} group",
-      "groups_other": "{{count}} groups",
-      "steps_one": "{{count}} step",
-      "steps_other": "{{count}} steps"
-    }
+    "legend": "Green frame: filled in for you. Just change what does not fit.",
+    "undo": "Undo"
   },
   "import": {
     "title": "New recipe",

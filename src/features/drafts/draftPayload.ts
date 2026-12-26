@@ -129,7 +129,7 @@ const payloadSchema = z.object({
       translated: flag,
       /** What the source gave: questions and form are made from it again. */
       recipe: draftRecipeSchema.nullable().catch(null),
-      aiFields: rows(z.enum(SUGGESTIBLE_FIELDS as [SuggestibleField])).catch([]),
+      aiFields: rows(z.enum(SUGGESTIBLE_FIELDS)).catch([]),
     })
     .optional()
     .catch(undefined),

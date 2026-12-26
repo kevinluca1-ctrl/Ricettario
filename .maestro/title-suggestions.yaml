@@ -1,5 +1,5 @@
-# Typing a dish name offers the known dish; picking it fills the form with marked
-# suggestions that can be kept or removed (Phase 3b).
+# Typing a dish name offers the known dish; picking it fills the form; what was
+# filled in has a green frame and is saved like the rest.
 appId: app.ricettario
 ---
 - launchApp:
@@ -16,13 +16,9 @@ appId: app.ricettario
 - tapOn:
     id: title-suggestion-creme_brulee
 - assertVisible:
-    id: suggestion-bar
+    id: suggestion-legend
 - assertVisible:
     id: suggested-cuisine
-- tapOn:
-    id: suggestions-keep-all
-- assertNotVisible:
-    id: suggestion-bar
 - tapOn:
     id: save-recipe
 - assertVisible: Crème brûlée

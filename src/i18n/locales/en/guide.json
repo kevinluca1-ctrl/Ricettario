@@ -112,7 +112,7 @@
         "menu": "Tap the three dots at the top right.",
         "fill": "Tap \"$t(recipes:fillAi.menu)\" and wait a moment. If the line is missing, the recipe is complete already: pick another one."
       },
-      "done": "The suggestions of the AI are at the top. Keep or remove them, then tap \"$t(recipes:form.save)\"."
+      "done": "What the AI added has a green frame. Change what does not fit, then tap \"$t(recipes:form.save)\"."
     }
   },
   "skip": "Skip",

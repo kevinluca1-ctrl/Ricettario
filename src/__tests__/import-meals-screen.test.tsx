@@ -156,12 +156,12 @@ describe('start from a known recipe (TheMealDB)', () => {
     );
     await waitFor(() => expect(screen.getByTestId('import-continue')).toBeTruthy());
     await press('import-continue');
-    // What the AI filled in is marked as a suggestion; what the database said is not.
+    // What the AI filled in has a frame; what the database said is not.
     expect(screen.getByTestId('suggested-difficulty')).toBeTruthy();
     expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
     expect(screen.getByTestId('suggested-cookMin')).toBeTruthy();
     expect(screen.queryByTestId('suggested-title')).toBeNull();
-    expect(screen.getAllByText('Suggested by the AI').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByLabelText('Suggested by the AI').length).toBeGreaterThanOrEqual(3);
   });
 
   it('asks the AI nothing on import when the setting is off', async () => {

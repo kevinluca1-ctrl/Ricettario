@@ -53,9 +53,11 @@ export function OriginField({
       <View style={styles.chips}>
         {primary ? (
           <Chip
+            added
             icon="map-marker"
             onPress={() => setPicking('primary')}
             onClose={() => onChange(value.filter((origin) => origin !== primary))}
+            closeIconAccessibilityLabel={t('fields.remove', { name: placePath(primary.placeId) })}
           >
             {placePath(primary.placeId)}
           </Chip>
@@ -77,7 +79,9 @@ export function OriginField({
           <Chip
             key={origin.placeId}
             compact
+            added
             onClose={() => onChange(value.filter((o) => o !== origin))}
+            closeIconAccessibilityLabel={t('fields.remove', { name: placePath(origin.placeId) })}
           >
             {placePath(origin.placeId)}
           </Chip>
@@ -115,7 +119,14 @@ export function ThemeField({
       <Text variant="labelLarge">{t('themes.title')}</Text>
       <View style={styles.chips}>
         {value.map((id) => (
-          <Chip key={id} compact onClose={() => onChange(value.filter((v) => v !== id))}>
+          <Chip
+            key={id}
+            compact
+            added
+            onClose={() => onChange(value.filter((v) => v !== id))}
+            closeIconAccessibilityLabel={t('fields.remove', { name: themeName(id) })}
+            testID={`chosen-${id}`}
+          >
             {themeName(id)}
           </Chip>
         ))}

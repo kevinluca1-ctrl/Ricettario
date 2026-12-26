@@ -1,7 +1,6 @@
 import {
   canSuggest,
   clearSuggestions,
-  confirmAll,
   confirmField,
   editField,
   isEmptyValue,
@@ -85,10 +84,8 @@ describe('confirming and clearing', () => {
     });
   });
 
-  it('confirms one field or all', () => {
+  it('confirms one field', () => {
     expect(confirmField(suggested, 'cuisine').cuisine).toEqual({ value: 'cuisine.french' });
-    expect(suggestedKeys(confirmAll(suggested))).toEqual([]);
-    expect(confirmAll(suggested).themeIds).toEqual({ value: ['theme.christmas'] });
   });
 
   it('removes unconfirmed suggestions and keeps the rest', () => {

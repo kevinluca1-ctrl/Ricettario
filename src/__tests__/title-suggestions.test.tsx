@@ -71,11 +71,10 @@ describe('title suggestions in the recipe form', () => {
     for (const field of ['cuisine', 'course', 'difficulty', 'prepMin', 'cookMin', 'origins']) {
       expect(screen.getByTestId(`suggested-${field}`)).toBeTruthy();
     }
-    expect(screen.getByTestId('suggested-area-basics')).toBeTruthy();
-    expect(screen.getByTestId('suggested-area-kind')).toBeTruthy();
+    expect(screen.getByTestId('suggestion-legend')).toBeTruthy();
   });
 
-  it('keeps the field the user edits and the area kept, and removes the rest', async () => {
+  it('keeps the field the user edits, and takes the rest back with one tap', async () => {
     await openForm(db);
     await type('field-title', 'creme brulee');
     await press('title-suggestion-creme_brulee');
@@ -84,19 +83,14 @@ describe('title suggestions in the recipe form', () => {
     expect(screen.queryByTestId('suggested-cookMin')).toBeNull();
     expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
 
-    await press('suggested-area-kind-keep');
-    expect(screen.queryByTestId('suggested-course')).toBeNull();
-    expect(screen.queryByTestId('suggested-area-kind')).toBeNull();
-    expect(screen.getByTestId('suggested-prepMin')).toBeTruthy();
-
-    await press('suggestions-remove');
-    expect(screen.queryByTestId('suggestion-bar')).toBeNull();
+    await press('suggestions-undo');
+    expect(screen.queryByTestId('suggestion-legend')).toBeNull();
     expect(screen.getByTestId('field-prepMin').props.value).toBe('');
     expect(screen.getByTestId('field-cookMin').props.value).toBe('50');
     expect(screen.getByTestId('field-title').props.value).toBe('Crème brûlée');
   });
 
-  it('never overwrites typed values and saves kept suggestions', async () => {
+  it('never overwrites typed values and saves the framed fields as they are', async () => {
     const onSubmit = await openForm(db);
     await press('form-more');
     await type('field-prepMin', '5');
@@ -105,8 +99,6 @@ describe('title suggestions in the recipe form', () => {
     expect(screen.getByTestId('field-prepMin').props.value).toBe('5');
     expect(screen.queryByTestId('suggested-prepMin')).toBeNull();
 
-    await press('suggestions-keep-all');
-    expect(screen.queryByTestId('suggestion-bar')).toBeNull();
     await press('save-recipe');
     const saved = onSubmit.mock.calls[0]?.[0] as RecipeInput;
     expect(saved).toMatchObject({

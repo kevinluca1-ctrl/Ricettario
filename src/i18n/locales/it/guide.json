@@ -112,7 +112,7 @@
         "menu": "Tocca i tre puntini in alto a destra.",
         "fill": "Tocca \"$t(recipes:fillAi.menu)\" e aspetta un momento. Se la riga manca, la ricetta è già completa: scegline un'altra."
       },
-      "done": "In alto trovi le proposte dell'IA. Tienile o toglile e poi tocca \"$t(recipes:form.save)\"."
+      "done": "Quello che ha aggiunto l'IA ha un bordo verde. Cambia quello che non va e poi tocca \"$t(recipes:form.save)\"."
     }
   },
   "skip": "Salta",

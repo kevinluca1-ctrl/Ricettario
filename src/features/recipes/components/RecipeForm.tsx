@@ -15,8 +15,8 @@ import { GuideTarget } from '@/features/guide/GuideTarget';
 import { useAiPaused, useGuideFact } from '@/features/guide/store';
 import { HelpButton } from '@/features/help/HelpButton';
 import type { SuggestibleField } from '@/features/suggestions/candidates';
+import { FilledInLegend, FillWithAi } from '@/features/suggestions/components/FilledIn';
 import { SuggestedField } from '@/features/suggestions/components/SuggestedField';
-import { SuggestionPanel } from '@/features/suggestions/components/SuggestionPanel';
 import { TitleSuggestions } from '@/features/suggestions/components/TitleSuggestions';
 import { useFormSuggestions, type SuggestedBy } from '@/features/suggestions/useFormSuggestions';
 import type { Language } from '@/i18n/languages';
@@ -27,7 +27,6 @@ import { parseQuantity } from '../format';
 import { emptyFields, needsWriting, type GapField } from '../fillWithAi';
 import { fromFormValues, type RecipeFormField, type RecipeFormValues } from '../form';
 import type { RecipeInput } from '../schema';
-import { suggestedAreas } from '../suggestedAreas';
 import { useGapFiller } from '../useGapFiller';
 import { EquipmentEditor } from './Equipment';
 import { FormSectionTitle, formStyles } from './form/FormSection';
@@ -54,7 +53,7 @@ type Props = {
   draft: FormDraft;
   /** Shown above the fields, e.g. the source of an import. */
   header?: ReactNode;
-  /** Fields that start out as unconfirmed suggestions, e.g. what the AI filled in on import. */
+  /** Fields that start out as filled in for the user, e.g. by the AI on import. */
   initialSuggested?: SuggestedBy;
   /** Language the recipe is written in; the app's own when left out. */
   language?: Language;
@@ -140,7 +139,7 @@ export function RecipeForm({
     });
   }, [form]);
 
-  /** Tints a field while it holds a suggestion. */
+  /** Frames a field while it holds what was filled in for the user. */
   const suggestable = (name: SuggestibleField, node: ReactNode) => (
     <SuggestedField source={suggestions.suggested[name]} testID={`suggested-${name}`}>
       {node}
@@ -292,12 +291,8 @@ export function RecipeForm({
             }}
           />
         ) : null}
-        <SuggestionPanel
-          areas={suggestedAreas(suggestions.suggested, values, t)}
-          onKeep={suggestions.confirm}
-          onRemove={suggestions.remove}
-          onKeepAll={suggestions.confirmAll}
-          onRemoveAll={suggestions.removeAll}
+        {Object.keys(suggested).length > 0 ? <FilledInLegend onUndo={suggestions.undo} /> : null}
+        <FillWithAi
           fill={
             // Once the AI had nothing to add, asking again would only repeat that.
             filler.open &&

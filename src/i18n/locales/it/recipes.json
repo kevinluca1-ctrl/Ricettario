@@ -197,7 +197,8 @@
       "done": "Fatto",
       "custom": "Voce personale",
       "usual": "I tuoi soliti",
-      "all": "Tutti"
+      "all": "Tutti",
+      "remove": "Rimuovi {{name}}"
     },
     "reorder": "Riordina",
     "equipmentHint": "Solo ciò che non tutte le cucine hanno. Fornelli, forno, pentole, padelle, coltelli e taglieri sono dati per scontati.",
@@ -537,8 +538,6 @@
       "wikidata": "Da Wikidata",
       "ai": "Proposta dell'IA"
     },
-    "acceptAll": "Tieni tutto",
-    "removeAll": "Rimuovi tutto",
     "usage": {
       "title": "Di solito nelle tue ricette",
       "amount_one": "{{amount}} per {{count}} porzione",
@@ -551,32 +550,8 @@
       "notNow": "Non ora"
     },
     "fromWikidata": "Da Wikidata",
-    "panel": {
-      "title": "Proposte da controllare",
-      "body": "I campi colorati qui sotto sono proposte. Tienile o rimuovile per area, oppure modifica direttamente un campo. Salvando resta ciò che c'è ancora.",
-      "keep": "Tieni {{area}}",
-      "remove": "Rimuovi {{area}}"
-    },
-    "areas": {
-      "basics": "Dati di base",
-      "kind": "Categoria e origine",
-      "ingredients": "Ingredienti",
-      "steps": "Preparazione",
-      "notes": "Note"
-    },
-    "fields": {
-      "yieldNote": "Resa",
-      "origins": "Origine",
-      "themeIds": "Temi"
-    },
-    "count": {
-      "ingredients_one": "{{count}} ingrediente",
-      "ingredients_other": "{{count}} ingredienti",
-      "groups_one": "{{count}} gruppo",
-      "groups_other": "{{count}} gruppi",
-      "steps_one": "{{count}} passaggio",
-      "steps_other": "{{count}} passaggi"
-    }
+    "legend": "Bordo verde: compilato per te. Cambia pure quello che non va.",
+    "undo": "Annulla"
   },
   "import": {
     "title": "Nuova ricetta",

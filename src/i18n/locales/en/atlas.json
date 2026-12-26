@@ -37,5 +37,8 @@
     "origin": "Origin",
     "popularIn": "Also typical in",
     "themes": "Themes"
+  },
+  "fields": {
+    "remove": "Remove {{name}}"
   }
 }

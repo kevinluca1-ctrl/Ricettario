@@ -118,7 +118,6 @@ describe('starting a new recipe', () => {
       }),
     );
     await waitFor(() => expect(screen.getByTestId('ai-draft')).toBeTruthy());
-    expect(screen.getByText('3 ingredients, 2 groups')).toBeTruthy();
     expect(screen.getByText('Group: For the sauce')).toBeTruthy();
     for (const field of ['description', 'ingredients', 'steps', 'notes', 'servings', 'origins']) {
       expect(screen.getByTestId(`suggested-${field}`)).toBeTruthy();
@@ -137,16 +136,17 @@ describe('starting a new recipe', () => {
     ]);
   });
 
-  it('removes one area of the draft and keeps the rest', async () => {
+  it('has nothing to take back at once: the whole recipe came from the AI', async () => {
     mockParams = { title: 'Pasta' };
     await open();
     await press('start-draft');
     await press('draft-write');
     await waitFor(() => expect(screen.getByTestId('ai-draft')).toBeTruthy());
-    await press('suggested-area-notes-remove');
-    expect(screen.getByTestId('field-notes').props.value).toBe('');
-    expect(screen.queryByTestId('suggested-area-notes')).toBeNull();
-    expect(screen.getByTestId('suggested-area-ingredients')).toBeTruthy();
+    expect(screen.getByTestId('suggestion-legend')).toBeTruthy();
+    expect(screen.queryByTestId('suggestions-undo')).toBeNull();
+    await type('field-notes', '');
+    expect(screen.queryByTestId('suggested-notes')).toBeNull();
+    expect(screen.getByTestId('suggested-ingredients')).toBeTruthy();
   });
 
   it('ignores the answer after Cancel and shows an error with the wishes kept', async () => {
@@ -218,7 +218,7 @@ describe('filling the gaps of a form', () => {
     await press('form-more');
     await type('field-prepMin', '5');
     await press('fill-gaps');
-    await waitFor(() => expect(screen.getByTestId('suggestion-bar')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('suggestion-legend')).toBeTruthy());
     expect(mockCompose).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Pasta',
@@ -229,7 +229,7 @@ describe('filling the gaps of a form', () => {
     expect(screen.getByTestId('field-prepMin').props.value).toBe('5');
     expect(screen.queryByTestId('suggested-prepMin')).toBeNull();
     expect(screen.getByTestId('suggested-ingredients')).toBeTruthy();
-    await press('suggestions-remove');
+    await press('suggestions-undo');
     expect(screen.queryByTestId('suggested-steps')).toBeNull();
     expect(screen.getByTestId('field-prepMin').props.value).toBe('5');
   });

@@ -197,7 +197,8 @@
       "done": "Fertig",
       "custom": "Eigener Eintrag",
       "usual": "Deine üblichen",
-      "all": "Alle"
+      "all": "Alle",
+      "remove": "{{name}} entfernen"
     },
     "reorder": "Sortieren",
     "equipmentHint": "Nur was nicht jede Küche hat. Herd, Backofen, Töpfe, Pfannen, Messer und Brettchen werden vorausgesetzt.",
@@ -537,8 +538,6 @@
       "wikidata": "Aus Wikidata",
       "ai": "Vorschlag der KI"
     },
-    "acceptAll": "Alle behalten",
-    "removeAll": "Alle entfernen",
     "usage": {
       "title": "Meist in deinen Rezepten",
       "amount_one": "{{amount}} für {{count}} Portion",
@@ -551,32 +550,8 @@
       "notNow": "Jetzt nicht"
     },
     "fromWikidata": "Von Wikidata",
-    "panel": {
-      "title": "Vorschläge zum Prüfen",
-      "body": "Die farbigen Felder unten sind Vorschläge. Behalte oder entferne sie bereichsweise, oder ändere ein Feld direkt. Beim Speichern bleibt, was dann noch da steht.",
-      "keep": "{{area}} behalten",
-      "remove": "{{area}} entfernen"
-    },
-    "areas": {
-      "basics": "Grunddaten",
-      "kind": "Einordnung und Herkunft",
-      "ingredients": "Zutaten",
-      "steps": "Zubereitung",
-      "notes": "Notizen"
-    },
-    "fields": {
-      "yieldNote": "Ergibt",
-      "origins": "Herkunft",
-      "themeIds": "Themen"
-    },
-    "count": {
-      "ingredients_one": "{{count}} Zutat",
-      "ingredients_other": "{{count}} Zutaten",
-      "groups_one": "{{count}} Gruppe",
-      "groups_other": "{{count}} Gruppen",
-      "steps_one": "{{count}} Schritt",
-      "steps_other": "{{count}} Schritte"
-    }
+    "legend": "Grün umrandet: für dich ausgefüllt. Ändere einfach, was nicht passt.",
+    "undo": "Rückgängig"
   },
   "import": {
     "title": "Neues Rezept",

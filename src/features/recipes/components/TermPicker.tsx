@@ -44,7 +44,14 @@ export function TermField({ kind, label, value, onChange, multiple = false, test
       <Text variant="labelLarge">{label}</Text>
       <View style={styles.chips}>
         {value.map((id) => (
-          <Chip key={id} compact onClose={() => onChange(value.filter((v) => v !== id))}>
+          <Chip
+            key={id}
+            compact
+            added
+            onClose={() => onChange(value.filter((v) => v !== id))}
+            closeIconAccessibilityLabel={t('form.picker.remove', { name: termLabel(id) })}
+            testID={`chosen-${id}`}
+          >
             {termLabel(id)}
           </Chip>
         ))}
